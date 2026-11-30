@@ -1284,7 +1284,7 @@
 
                         <div class="form-group">
                             <label for="inputNumeroCorrelativo">Número Secuencial <span class="req">*</span></label>
-                            <input type="number" id="inputNumeroCorrelativo" class="form-control" min="1" value="51"
+                            <input type="number" id="inputNumeroCorrelativo" class="form-control" min="1" value="67"
                                 oninput="onNumeroCorrelativoManualInput()">
                         </div>
 
@@ -2004,8 +2004,13 @@
             return sel;
         }
 
+        function obtenerBasePrefijo(prefijo) {
+            return normalizarPrefijo(prefijo) === 'INFO' ? 67 : 1;
+        }
+
         function obtenerResumenCorrelativos(prefijo) {
             const prefijoNorm = normalizarPrefijo(prefijo);
+            const basePrefijo = obtenerBasePrefijo(prefijoNorm);
             const numerosActivos = new Set();
             const numerosAnulados = new Set();
             const liberadosMap = new Map();
@@ -2023,7 +2028,7 @@
 
                 if (esMemorandoAnulado(m)) {
                     numerosAnulados.add(num);
-                    if (!liberadosMap.has(num)) {
+                    if (num >= basePrefijo && !liberadosMap.has(num)) {
                         liberadosMap.set(num, m);
                     }
                 } else {
@@ -2052,7 +2057,6 @@
             }
 
             const huecosEliminados = [];
-            const basePrefijo = prefijoNorm === 'INFO' ? 59 : 1;
             const pisoHuecos = Number.isFinite(minRegistrado) ? Math.max(basePrefijo, minRegistrado) : basePrefijo;
             if (maxActivo > pisoHuecos) {
                 for (let n = pisoHuecos; n < maxActivo; n++) {
@@ -2071,11 +2075,12 @@
             }
 
             const numerosLiberados = Array.from(liberadosMap.keys()).sort((a, b) => a - b);
-            const siguientePorMax = maxActivo > 0 ? maxActivo + 1 : basePrefijo;
+            const siguientePorMax = Math.max(basePrefijo, maxActivo > 0 ? maxActivo + 1 : basePrefijo);
             const siguienteSecuencial = huecosEliminados.length > 0 ? huecosEliminados[0] : siguientePorMax;
 
             return {
                 prefijo: prefijoNorm,
+                basePrefijo,
                 numerosActivos,
                 liberadosMap,
                 numerosLiberados,
@@ -3425,7 +3430,9 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                 if (anulado) {
                     const numMemo = parseInt(m.numero, 10);
                     const prefNorm = normalizarPrefijo(m.prefijo);
-                    const numDisponible = Number.isInteger(numMemo) && !obtenerActivosPrefijo(prefNorm).has(numMemo);
+                    const basePrefijo = obtenerBasePrefijo(prefNorm);
+                    const dentroDeRegla = Number.isInteger(numMemo) && numMemo >= basePrefijo;
+                    const numDisponible = dentroDeRegla && !obtenerActivosPrefijo(prefNorm).has(numMemo);
                     const fechaAnul = formatearFechaCortaISO(m.fechaAnulacion);
                     const detalleAnul = [
                         m.motivoAnulacion ? escapeHTML(m.motivoAnulacion) : '',
@@ -3435,7 +3442,9 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
 
                     const botonReusar = numDisponible
                         ? `<button type="button" class="btn-chip-reusar-tabla" onclick="usarNumeroLiberado('${escapeJSAttr(prefNorm)}', ${numMemo})" title="Asignar este número disponible al formulario">🔓 N° ${numMemo} disponible</button>`
-                        : `<small style="display:block; color:#64748b; margin-top:3px;">N° ${Number.isInteger(numMemo) ? numMemo : ''} ya reasignado</small>`;
+                        : (!dentroDeRegla
+                            ? `<small style="display:block; color:#64748b; margin-top:3px;">Histórico (&lt; ${basePrefijo})</small>`
+                            : `<small style="display:block; color:#64748b; margin-top:3px;">N° ${Number.isInteger(numMemo) ? numMemo : ''} ya reasignado</small>`);
 
                     estadoHtml = `
                         <span class="estado-pill estado-anulado" title="${detalleAnul}">🚫 Anulado</span>
@@ -3496,7 +3505,8 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                     if (btnMismo) {
                         const resumen = obtenerResumenCorrelativos(memorandoCargadoAnulado.prefijo);
                         const numMemo = parseInt(memorandoCargadoAnulado.numero, 10);
-                        const sigueDisponible = Number.isInteger(numMemo) && !resumen.numerosActivos.has(numMemo);
+                        const basePrefijo = obtenerBasePrefijo(memorandoCargadoAnulado.prefijo);
+                        const sigueDisponible = Number.isInteger(numMemo) && numMemo >= basePrefijo && !resumen.numerosActivos.has(numMemo);
                         btnMismo.style.display = sigueDisponible ? 'inline-flex' : 'none';
                         btnMismo.textContent = `🔓 Reutilizar con N° #${numMemo}`;
                     }
