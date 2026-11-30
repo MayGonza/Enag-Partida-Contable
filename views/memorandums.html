@@ -1790,6 +1790,7 @@
         let memoParaAnularId = null;
         let numeroSeleccionadoManualmente = false;
         let guardadoEnProgreso = false;
+        let numerosEliminadosSesion = {};
         // Usar la instancia de Firestore del firebase-config.js global (no redeclarar)
         let _memoDb = null;
 
@@ -1858,7 +1859,11 @@
         }
 
         // Inicialización al cargar el DOM con manejo seguro de excepciones
+        let memoDomInicializado = false;
         document.addEventListener('DOMContentLoaded', () => {
+            if (memoDomInicializado) return;
+            memoDomInicializado = true;
+
             try {
                 inicializarFechaHoy();
             } catch (e) {
@@ -2002,15 +2007,22 @@
         function obtenerResumenCorrelativos(prefijo) {
             const prefijoNorm = normalizarPrefijo(prefijo);
             const numerosActivos = new Set();
+            const numerosAnulados = new Set();
             const liberadosMap = new Map();
             let maxActivo = 0;
+            let maxRegistrado = 0;
+            let minRegistrado = Infinity;
 
             memorandumsGlobal.forEach(m => {
                 if (normalizarPrefijo(m.prefijo) !== prefijoNorm) return;
                 const num = parseInt(m.numero, 10);
                 if (!Number.isInteger(num) || num < 1) return;
 
+                if (num > maxRegistrado) maxRegistrado = num;
+                if (num < minRegistrado) minRegistrado = num;
+
                 if (esMemorandoAnulado(m)) {
+                    numerosAnulados.add(num);
                     if (!liberadosMap.has(num)) {
                         liberadosMap.set(num, m);
                     }
@@ -2027,14 +2039,47 @@
                 }
             }
 
+            // Limpiar números eliminados en sesión si ya fueron reocupados
+            const eliminadosSet = numerosEliminadosSesion[prefijoNorm];
+            if (eliminadosSet) {
+                for (const num of Array.from(eliminadosSet)) {
+                    if (numerosActivos.has(num) || numerosAnulados.has(num)) {
+                        eliminadosSet.delete(num);
+                    } else if (num < minRegistrado) {
+                        minRegistrado = num;
+                    }
+                }
+            }
+
+            const huecosEliminados = [];
+            const basePrefijo = prefijoNorm === 'INFO' ? 59 : 1;
+            const pisoHuecos = Number.isFinite(minRegistrado) ? Math.max(basePrefijo, minRegistrado) : basePrefijo;
+            if (maxActivo > pisoHuecos) {
+                for (let n = pisoHuecos; n < maxActivo; n++) {
+                    if (!numerosActivos.has(n) && !liberadosMap.has(n)) {
+                        huecosEliminados.push(n);
+                    }
+                }
+            }
+            if (eliminadosSet) {
+                eliminadosSet.forEach(n => {
+                    if (n >= basePrefijo && n <= maxActivo && !numerosActivos.has(n) && !liberadosMap.has(n) && !huecosEliminados.includes(n)) {
+                        huecosEliminados.push(n);
+                    }
+                });
+                huecosEliminados.sort((a, b) => a - b);
+            }
+
             const numerosLiberados = Array.from(liberadosMap.keys()).sort((a, b) => a - b);
-            const siguienteSecuencial = maxActivo > 0 ? maxActivo + 1 : (prefijoNorm === 'INFO' ? 59 : 1);
+            const siguientePorMax = maxActivo > 0 ? maxActivo + 1 : basePrefijo;
+            const siguienteSecuencial = huecosEliminados.length > 0 ? huecosEliminados[0] : siguientePorMax;
 
             return {
                 prefijo: prefijoNorm,
                 numerosActivos,
                 liberadosMap,
                 numerosLiberados,
+                huecosEliminados,
                 maxActivo,
                 siguienteSecuencial
             };
@@ -2089,13 +2134,29 @@
         }
 
         function sugerirSiguienteCorrelativo(desdeBoton = false) {
+            const prefijo = obtenerPrefijoActual();
+            const numInput = document.getElementById('inputNumeroCorrelativo');
+
+            if (desdeBoton && memorandoEnEdicionId && !memorandoCargadoAnulado) {
+                const memoEditado = memorandumsGlobal.find(m => m.id === memorandoEnEdicionId);
+                if (memoEditado && normalizarPrefijo(memoEditado.prefijo) === normalizarPrefijo(prefijo)) {
+                    const numOriginal = parseInt(memoEditado.numero, 10);
+                    if (Number.isInteger(numOriginal) && numInput) {
+                        numInput.value = numOriginal;
+                        numeroSeleccionadoManualmente = true;
+                        actualizarCodigoCompleto();
+                        renderizarChipsCorrelativosDisponibles();
+                        showToast(`ℹ️ Está editando el ${memoEditado.codigo || ''}. Use 'Salir de edición (Nuevo)' para generar el siguiente correlativo.`, "info");
+                        return;
+                    }
+                }
+            }
+
             if (desdeBoton) {
                 numeroSeleccionadoManualmente = false;
             }
-            const prefijo = obtenerPrefijoActual();
             const resumen = obtenerResumenCorrelativos(prefijo);
 
-            const numInput = document.getElementById('inputNumeroCorrelativo');
             if (numInput) numInput.value = resumen.siguienteSecuencial;
             actualizarCodigoCompleto();
             renderizarChipsCorrelativosDisponibles();
@@ -2127,9 +2188,27 @@
                 return;
             }
 
+            if (memorandoEnEdicionId && !memorandoCargadoAnulado) {
+                const memoEditado = memorandumsGlobal.find(m => m.id === memorandoEnEdicionId);
+                if (memoEditado && normalizarPrefijo(memoEditado.prefijo) === normalizarPrefijo(prefijo)) {
+                    const numOriginal = parseInt(memoEditado.numero, 10);
+                    if (Number.isInteger(numOriginal) && num !== numOriginal) {
+                        statusElem.textContent = `⚠️ Cambiando N° original (#${numOriginal} → #${num})`;
+                        statusElem.className = 'correlativo-status status-warn';
+                        return;
+                    }
+                    statusElem.textContent = `✏️ Editando memorándum #${num}`;
+                    statusElem.className = 'correlativo-status status-ok';
+                    return;
+                }
+            }
+
             const resumen = obtenerResumenCorrelativos(prefijo);
             if (resumen.liberadosMap.has(num)) {
                 statusElem.textContent = '🟢 Disponible (Liberado por anulación)';
+                statusElem.className = 'correlativo-status status-ok';
+            } else if (resumen.huecosEliminados.includes(num)) {
+                statusElem.textContent = '🟢 Disponible (Recuperado de secuencia)';
                 statusElem.className = 'correlativo-status status-ok';
             } else {
                 statusElem.textContent = '🟢 Correlativo Disponible';
@@ -2145,8 +2224,9 @@
             const prefijo = obtenerPrefijoActual();
             const resumen = obtenerResumenCorrelativos(prefijo);
             const numActual = parseInt(document.getElementById('inputNumeroCorrelativo')?.value, 10);
+            const huecosExtras = resumen.huecosEliminados.filter(n => !resumen.liberadosMap.has(n));
 
-            if (resumen.numerosLiberados.length === 0) {
+            if (resumen.numerosLiberados.length === 0 && huecosExtras.length === 0) {
                 panel.style.display = 'none';
                 chipsCont.innerHTML = '';
                 return;
@@ -2164,6 +2244,17 @@
                 const detalleMotivo = memoAnulado && memoAnulado.motivoAnulacion ? ` | Motivo: ${memoAnulado.motivoAnulacion}` : '';
                 btn.title = `Número liberado al anular ${memoAnulado ? (memoAnulado.codigo || '') : ''}${detalleMotivo}`;
                 btn.textContent = estaSeleccionado ? `✓ #${num} seleccionado` : `🔓 Usar #${num}`;
+                btn.onclick = () => usarNumeroLiberado(prefijo, num);
+                chipsCont.appendChild(btn);
+            });
+
+            huecosExtras.forEach(num => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const estaSeleccionado = (numActual === num);
+                btn.className = `chip-num-disponible${estaSeleccionado ? ' active' : ''}`;
+                btn.title = `Número disponible sin asignar en la secuencia de ${prefijo}`;
+                btn.textContent = estaSeleccionado ? `✓ #${num} seleccionado` : `📌 Usar #${num} disponible`;
                 btn.onclick = () => usarNumeroLiberado(prefijo, num);
                 chipsCont.appendChild(btn);
             });
@@ -2243,13 +2334,15 @@
 
         // 4. Plantillas y Asistentes de Redacción
         function cargarPlantillaCamaras() {
+            memorandoEnEdicionId = null;
+            memorandoCargadoAnulado = null;
+            numeroSeleccionadoManualmente = false;
+
             const deptoSel = document.getElementById('selectDepartamento');
             if (deptoSel) deptoSel.value = 'INFO';
             const groupOtro = document.getElementById('groupPrefijoPersonalizado');
             if (groupOtro) groupOtro.style.display = 'none';
 
-            const numInput = document.getElementById('inputNumeroCorrelativo');
-            if (numInput) numInput.value = 51;
             const sufInput = document.getElementById('inputSufijoInstitucional');
             if (sufInput) sufInput.value = 'ENAG';
 
@@ -2277,11 +2370,16 @@ Agradezco de antemano su atención y apoyo a esta solicitud.`;
             document.getElementById('inputCopia1').value = 'C.C. Archivo.';
             document.getElementById('inputCopia2').value = '';
 
-            actualizarCodigoCompleto();
+            actualizarEstadoEdicionUI();
+            sugerirSiguienteCorrelativo(false);
             actualizarVistaPrevia();
         }
 
         function cargarPlantillaMantenimiento() {
+            memorandoEnEdicionId = null;
+            memorandoCargadoAnulado = null;
+            numeroSeleccionadoManualmente = false;
+
             document.getElementById('selectDepartamento').value = 'INFO';
             const groupOtro = document.getElementById('groupPrefijoPersonalizado');
             if (groupOtro) groupOtro.style.display = 'none';
@@ -2298,8 +2396,8 @@ Dicho mantenimiento abarcará los siguientes puntos:
 Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
 
             document.getElementById('textareaCuerpo').value = textoCuerpo;
-            actualizarCodigoCompleto();
-            renderizarChipsCorrelativosDisponibles();
+            actualizarEstadoEdicionUI();
+            sugerirSiguienteCorrelativo(false);
             actualizarVistaPrevia();
             showToast("Plantilla de Mantenimiento cargada.", "info");
         }
@@ -2831,9 +2929,9 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                 // Descargar el documento PDF directamente
                 doc.save(fileName);
 
-                // Auto-guardar en Firestore en segundo plano solo si no es un memo anulado
+                // Auto-guardar en Firestore antes de finalizar descarga si no es un memo anulado
                 if (!esAnulado) {
-                    guardarMemorandoEnFirestore({ silencioso: true }).catch(e => console.warn('Auto-guardado background:', e));
+                    await guardarMemorandoEnFirestore({ silencioso: true }).catch(e => console.warn('Auto-guardado background:', e));
                 }
 
                 showToast(`✅ ¡Memorándum descargado: ${fileName}!`, "success");
@@ -2942,15 +3040,23 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
 
         function sincronizarListaMemorandums(lista) {
             memorandumsGlobal = Array.isArray(lista) ? lista : [];
+            try {
+                localStorage.setItem('enag_memorandums_local', JSON.stringify(memorandumsGlobal));
+            } catch (e) { }
+
             if (memorandoEnEdicionId) {
                 const actualizado = memorandumsGlobal.find(m => m.id === memorandoEnEdicionId);
                 if (actualizado) {
                     memorandoCargadoAnulado = esMemorandoAnulado(actualizado) ? actualizado : null;
+                } else {
+                    memorandoEnEdicionId = null;
+                    memorandoCargadoAnulado = null;
+                    numeroSeleccionadoManualmente = false;
                 }
             }
             actualizarEstadoEdicionUI();
             actualizarEstadisticasYTabla();
-            if (!memorandoEnEdicionId && !numeroSeleccionadoManualmente) {
+            if (!memorandoEnEdicionId && !numeroSeleccionadoManualmente && !guardadoEnProgreso) {
                 sugerirSiguienteCorrelativo(false);
             } else {
                 validarNumeroCorrelativoManual();
@@ -3174,6 +3280,8 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                 memorandoEnEdicionId = docId;
                 memorandoCargadoAnulado = null;
                 numeroSeleccionadoManualmente = false;
+                const numInputGuardado = document.getElementById('inputNumeroCorrelativo');
+                if (numInputGuardado) numInputGuardado.value = String(num);
                 actualizarEstadoEdicionUI();
                 actualizarEstadisticasYTabla();
                 validarNumeroCorrelativoManual();
@@ -3237,7 +3345,11 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
             const badgeUltimo = document.getElementById('badgeUltimoCorrelativo');
             if (badgeUltimo) {
                 if (activos.length > 0) {
-                    const ultimo = activos[0];
+                    const ultimo = activos.reduce((best, cur) => {
+                        const nCur = parseInt(cur.numero, 10) || 0;
+                        const nBest = parseInt(best.numero, 10) || 0;
+                        return nCur > nBest ? cur : best;
+                    }, activos[0]);
                     badgeUltimo.textContent = `🔢 Último: ${ultimo.codigo || (ultimo.prefijo + '-' + ultimo.numero)}`;
                 } else {
                     badgeUltimo.textContent = `🔢 Último: N/A`;
@@ -3637,13 +3749,18 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
 
         async function eliminarMemorando(id) {
             const m = memorandumsGlobal.find(item => item.id === id);
-            const cod = m ? m.codigo : id;
+            const cod = m ? (m.codigo || `${m.prefijo}-${m.numero}-${m.sufijo || 'ENAG'}`) : id;
 
-            if (!confirm(`¿Está seguro de eliminar el memorándum ${cod}? Esta acción no se puede deshacer.`)) {
+            const confirmado = await confirmarAccion(`¿Está seguro de eliminar el memorándum ${cod}? Esta acción no se puede deshacer.`);
+            if (!confirmado) {
                 return;
             }
 
             try {
+                const prefElim = m ? normalizarPrefijo(m.prefijo) : obtenerPrefijoActual();
+                const numElim = m ? parseInt(m.numero, 10) : NaN;
+                const estElimAnulado = esMemorandoAnulado(m);
+
                 const db = obtenerDB();
                 if (db) {
                     await db.collection('memorandums').doc(id).delete();
@@ -3653,6 +3770,11 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                 try {
                     localStorage.setItem('enag_memorandums_local', JSON.stringify(memorandumsGlobal));
                 } catch (e) { }
+
+                if (!estElimAnulado && prefElim && Number.isInteger(numElim) && numElim >= 1) {
+                    if (!numerosEliminadosSesion[prefElim]) numerosEliminadosSesion[prefElim] = new Set();
+                    numerosEliminadosSesion[prefElim].add(numElim);
+                }
 
                 if (window.registrarBitacora) {
                     window.registrarBitacora('Administración', 'Eliminar Memorando', `Se eliminó el memorándum ${cod}`);
@@ -3668,8 +3790,21 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
 
                 showToast(`Memorándum ${cod} eliminado con éxito.`, "success");
                 actualizarEstadisticasYTabla();
-                if (!memorandoEnEdicionId && !numeroSeleccionadoManualmente) {
-                    sugerirSiguienteCorrelativo(false);
+                if (!memorandoEnEdicionId) {
+                    const prefActual = normalizarPrefijo(obtenerPrefijoActual());
+                    const numInput = document.getElementById('inputNumeroCorrelativo');
+                    const numActual = numInput ? parseInt(numInput.value, 10) : NaN;
+                    const resumenDespues = obtenerResumenCorrelativos(prefActual);
+                    const chipSigueValido = numeroSeleccionadoManualmente && Number.isInteger(numActual) && (
+                        resumenDespues.liberadosMap.has(numActual) || resumenDespues.huecosEliminados.includes(numActual)
+                    );
+                    if (!chipSigueValido) {
+                        numeroSeleccionadoManualmente = false;
+                        sugerirSiguienteCorrelativo(false);
+                    } else {
+                        validarNumeroCorrelativoManual();
+                        renderizarChipsCorrelativosDisponibles();
+                    }
                 } else {
                     validarNumeroCorrelativoManual();
                     renderizarChipsCorrelativosDisponibles();
