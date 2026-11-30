@@ -1020,6 +1020,7 @@
             <span class="portal-badge">📊 Reporte Resumen de Planilla</span>
             <a href="vouchers.html" class="btn-nav" style="background-color: #059669; color: white;">💵 Vouchers Acuerdo</a>
             <a href="vouchers_contrato.html" class="btn-nav" style="background-color: #0d9488; color: white;">💵 Vouchers Contrato</a>
+            <a href="vouchers_interinato.html" class="btn-nav" style="background-color: #15803d; color: white;">💵 Vouchers Interinato</a>
         </div>
         <div class="nav-right-group">
             <span id="badgeCurrentUser" class="portal-user-badge">
@@ -1084,7 +1085,7 @@
                         d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
                 </svg>
                 <p>Arrastra aquí cualquier archivo de Planilla Excel (.xls / .xlsx)</p>
-                <span>Compatible con nóminas de Acuerdo, Contrato o planillas institucionales ENAG</span>
+                <span>Compatible con nóminas de Acuerdo, Contrato, Interinato o planillas institucionales ENAG</span>
                 <input type="file" id="excelFile" accept=".xlsx, .xls, .csv" style="display: none;"
                     onchange="handleFileSelect(event)">
             </div>
@@ -1127,6 +1128,7 @@
                     <option value="GENERAL">General / Consolidado</option>
                     <option value="ACUERDO">Personal por Acuerdo</option>
                     <option value="CONTRATO">Personal por Contrato</option>
+                    <option value="INTERINATO">Personal por Interinato</option>
                 </select>
             </div>
             <div class="config-group">
@@ -1504,7 +1506,7 @@
                 norm === "reingreso" || norm === "fechadereingreso" || norm.includes("identidad") || norm === "dni" || norm === "rtn" || norm === "periodo" ||
                 norm.includes("periododecontratacion") || norm.includes("periodocontratacion") || norm.includes("periodecontracion") || norm.includes("contracion") ||
                 norm.includes("claveplaza") || norm.includes("clavepor") || norm === "tipo" || norm === "contrato" || norm === "acuerdo" ||
-                norm.includes("observacion") || norm.includes("firma")
+                norm === "genero" || norm === "sexo" || norm.includes("interinato") || norm.includes("observacion") || norm.includes("firma")
             ) return false;
 
             return true;
@@ -1550,7 +1552,7 @@
         }
 
         function obtenerHojaPredeterminada(workbook) {
-            const keywords = ["planilla pago", "planilla", "pago", "sueldo", "salario", "acuerdo", "contrato"];
+            const keywords = ["interinato", "planilla pago", "planilla", "pago", "sueldo", "salario", "acuerdo", "contrato"];
             for (const kw of keywords) {
                 const found = workbook.SheetNames.find(n => n.toLowerCase().includes(kw));
                 if (found) return found;
@@ -1644,12 +1646,12 @@
 
                 // Detectar si la hoja utiliza formato de doble fila por empleado
                 let esDobleFila = false;
-                for (let k = startRow; k < Math.min(rowsData.length, startRow + 10); k++) {
+                for (let k = startRow; k < Math.min(rowsData.length, startRow + 15); k++) {
                     const r1 = rowsData[k] || [];
                     const r2 = rowsData[k + 1] || [];
                     let foundNum = -1;
                     for (let c = 0; c < 3; c++) {
-                        if (r1[c] && /^\d+$/.test(r1[c].toString().trim())) { foundNum = c; break; }
+                        if (r1[c] !== undefined && r1[c] !== '' && /^\d+(?:\.0+)?$/.test(r1[c].toString().trim())) { foundNum = c; break; }
                     }
                     if (foundNum !== -1 && (!r2[foundNum] || r2[foundNum].toString().trim() === '') && r2.some((c, idx) => idx !== foundNum && c !== '')) {
                         esDobleFila = true;
@@ -1658,23 +1660,31 @@
                 }
 
                 const empleados = [];
-                let step = esDobleFila ? 2 : 1;
 
-                for (let i = startRow; i < rowsData.length; i += step) {
+                for (let i = startRow; i < rowsData.length;) {
                     const row = rowsData[i];
-                    if (!row) continue;
+                    if (!row) { i++; continue; }
+                    const tieneNumEmp = [0, 1, 2].some(c => row[c] !== undefined && row[c] !== '' && /^\d+(?:\.0+)?$/.test(row[c].toString().trim()));
+                    if (esDobleFila && !tieneNumEmp) { i++; continue; }
+
                     let empName = row[nombreIdx] ? row[nombreIdx].toString().trim() : '';
-                    if (!empName || normalize(empName).startsWith('total') || normalize(empName).startsWith('gran') || normalize(empName).includes('vanal')) continue;
+                    if (!empName || normalize(empName).startsWith('total') || normalize(empName).startsWith('gran') || normalize(empName).includes('subtotal') || normalize(empName).includes('vanal')) {
+                        i += esDobleFila ? 2 : 1;
+                        continue;
+                    }
 
                     let asig = parseCleanFloat(row[asignadoIdx]);
                     let dev = parseCleanFloat(row[devengadoIdx]);
                     if (dev === 0 && asig > 0) dev = asig;
-                    if (dev === 0 && !row.some(c => typeof c === 'number' && c > 100)) continue;
+                    if (dev === 0 && !row.some(c => typeof c === 'number' && c > 100)) {
+                        i += esDobleFila ? 2 : 1;
+                        continue;
+                    }
 
                     const rowNext = esDobleFila ? (rowsData[i + 1] || []) : null;
                     let cargo = '';
                     if (cargoIdx !== -1) {
-                        cargo = row[cargoIdx] || (rowNext && rowNext[cargoIdx]) || '';
+                        cargo = (row[cargoIdx] || (rowNext && rowNext[cargoIdx]) || '').toString().trim();
                     }
 
                     const deducs = [];
@@ -1703,6 +1713,8 @@
                         totalDeducciones: totalDeduc,
                         netoPagar: neto
                     });
+
+                    i += esDobleFila ? 2 : 1;
                 }
 
                 if (empleados.length === 0) {
