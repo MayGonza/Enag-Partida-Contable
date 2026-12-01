@@ -917,6 +917,7 @@
 
     <script>
         let areaSeleccionada = "";
+        let usuarioEsSuperAdminTI = false;
 
         const contrasenas = {
             contabilidad: "CONTA@2026",
@@ -926,12 +927,20 @@
             ti: "" // No requiere contraseña
         };
 
+        function normalizarDepartamentoAcceso(dep) {
+            const raw = (dep || '').toString().toLowerCase().trim();
+            if (raw === 'rh' || raw === 'recursos_humanos' || raw === 'recursos humanos') {
+                return 'rrhh';
+            }
+            return raw;
+        }
+
         function solicitarAcceso(area) {
             areaSeleccionada = area;
             const passRequerida = contrasenas[area];
 
-            if (passRequerida === "") {
-                // Redirigir o mostrar directamente si no requiere contraseña
+            if (usuarioEsSuperAdminTI || passRequerida === "") {
+                // Super Admin TI o áreas sin contraseña ingresan directo
                 mostrarSubmenu(area);
                 return;
             }
@@ -1364,7 +1373,7 @@
                     const userDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
                     if (userDoc.exists) {
                         const data = userDoc.data();
-                        const dep = data.departamento;
+                        const dep = normalizarDepartamentoAcceso(data.departamento);
 
                         const deptosOrden = ['correccion', 'diseno_grafico', 'control_calidad', 'sub_gerencia_produccion', 'ctp', 'almacen', 'offset_guillotina', 'digital'];
                         
@@ -1380,6 +1389,7 @@
                             userLower === 'steven.gonzales' ||
                             user.uid === 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2'
                         );
+                        usuarioEsSuperAdminTI = esSuperAdminTI;
 
                         if (esSuperAdminTI) {
                             // Usuario Administrador Principal de TI: Acceso total a todas las funciones y módulos
