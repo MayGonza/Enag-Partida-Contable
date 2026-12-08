@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/logo.ico" type="image/x-icon">
+    <title>Control de Ventas y Cotizaciones — ENAG</title>
+    <style>
+        :root {
+            --primary: #002147;
+            --primary-light: #0a3d74;
+            --bg-body: #002147;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --ok: #15803d;
+            --warn: #b45309;
+            --danger: #b91c1c;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 25px 18px 50px;
+            background-color: var(--bg-body);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: url('../assets/logo.jpeg') no-repeat center center;
+            background-size: 40%;
+            filter: blur(10px) opacity(0.14);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 26px 28px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            border-top: 8px solid var(--primary);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 14px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.65rem;
+        }
+
+        .page-header p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.87rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            transition: all 0.18s;
+        }
+
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: linear-gradient(135deg, #002147 0%, #0a3d74 100%); color: #fff; }
+        .btn-info { background: #0284c7; color: #fff; }
+        .btn-excel { background: #15803d; color: #fff; }
+        .btn-pdf { background: #b91c1c; color: #fff; }
+        .btn-warn { background: #d97706; color: #fff; }
+        .btn-outline { background: #f8fafc; color: var(--primary); border: 1.5px solid var(--border); }
+
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid var(--primary);
+            border-radius: 12px;
+            padding: 12px 15px;
+        }
+
+        .kpi-card.green { border-left-color: #16a34a; }
+        .kpi-card.sky { border-left-color: #0284c7; }
+        .kpi-card.amber { border-left-color: #d97706; }
+        .kpi-card.red { border-left-color: #dc2626; }
+
+        .kpi-lbl {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .kpi-val {
+            font-size: 1.38rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        .kpi-sub {
+            font-size: 0.77rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .filters-panel {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .filter-group input, .filter-group select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 0.86rem;
+            font-family: inherit;
+            background: #fff;
+        }
+
+        .tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .tab-btn {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+
+        .tab-btn:hover { background: #e2e8f0; }
+        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .tab-count {
+            background: rgba(0, 0, 0, 0.12);
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+        }
+
+        .tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.22); }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+            max-height: 68vh;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: var(--primary);
+            color: #fff;
+            text-align: left;
+            padding: 10px 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: top;
+        }
+
+        tbody tr:hover td { background: #f8fafc; }
+
+        .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pill-ok { background: #dcfce7; color: #166534; }
+        .pill-warn { background: #fef3c7; color: #92400e; }
+        .pill-danger { background: #fee2e2; color: #991b1b; }
+        .pill-info { background: #e0f2fe; color: #075985; }
+        .pill-muted { background: #f1f5f9; color: #475569; }
+
+        .inline-sel {
+            padding: 4px 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.79rem;
+            font-family: inherit;
+            font-weight: 600;
+            background: #fff;
+            max-width: 175px;
+        }
+
+        .btn-xs {
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .btn-xs:hover { background: #f1f5f9; }
+        .btn-xs.edit { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-xs.del { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+            gap: 18px;
+        }
+
+        .dash-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .dash-card.full { grid-column: 1 / -1; }
+
+        .dash-card h3 {
+            margin: 0 0 10px;
+            font-size: 1rem;
+            color: var(--primary);
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 6px;
+        }
+
+        .section-note {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 5px solid #d97706;
+            color: #78350f;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 33, 71, 0.65);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 14px;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 16px;
+            max-width: 920px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 24px 26px;
+            border-top: 6px solid var(--primary);
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+
+        .modal-header h2 { margin: 0; color: var(--primary); font-size: 1.22rem; }
+        .modal-close { background: none; border: none; font-size: 1.6rem; cursor: pointer; color: #64748b; }
+
+        .modal-subtabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .modal-subtab-btn {
+            padding: 7px 12px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        .modal-subtab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .modal-pane { display: none; }
+        .modal-pane.active { display: block; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 0.88rem;
+            font-family: inherit;
+        }
+
+        .field textarea { min-height: 68px; resize: vertical; }
+        .field.full { grid-column: 1 / -1; }
+
+        .auto-preview-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 0.84rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1.5px solid #e2e8f0;
+            padding-top: 14px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-navbar">
+        <div class="nav-left-group">
+            <a href="../index.html" class="btn-nav btn-nav-back"><span>←</span> Volver al Portal</a>
+            <span class="portal-badge">📊 Control de Ventas y Cotizaciones</span>
+            <a href="cotizaciones.html" class="btn-nav" style="background:#0284c7; color:#fff;">📄 Cotizador PDF</a>
+            <a href="orden_produccion.html" class="btn-nav" style="background:#475569; color:#fff;">🏭 Órdenes Producción</a>
+        </div>
+        <div class="nav-right-group">
+            <span id="badgeCurrentUser" class="portal-user-badge">
+                <span class="user-status-dot"></span>
+                <span id="navUserName">👤 Cargando...</span>
+            </span>
+            <span id="badgeCurrentDate" class="portal-date-badge"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>📊 Matriz Automática de Control de Ventas y Cotizaciones</h1>
+                <p>Control integral automático en Cloud Firestore: seguimiento comercial, expediente documental, diseño/VB, OP vinculadas, vencimientos hábiles, incidencias y tablero corporativo.</p>
+            </div>
+            <div class="actions-bar">
+                <button type="button" class="btn btn-primary" onclick="abrirModalExpediente()">➕ Nuevo Expediente</button>
+                <button type="button" class="btn btn-info" onclick="abrirModalImportarSistema()">🔗 Desde Cotizador ENAG</button>
+                <button type="button" class="btn btn-warn" onclick="abrirModalIncidencia()">🚨 Nueva Incidencia</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('inputImportExcel').click()">📥 Importar Excel</button>
+                <input type="file" id="inputImportExcel" accept=".xlsx,.xls" style="display:none" onchange="manejarImportacionExcel(event)">
+                <button type="button" class="btn btn-excel" onclick="exportarExcelMatriz()">📤 Exportar Excel</button>
+                <button type="button" class="btn btn-pdf" onclick="exportarPDFEjecutivo()">📄 Reporte PDF</button>
+            </div>
+        </div>
+
+        <div class="kpi-strip">
+            <div class="kpi-card">
+                <div class="kpi-lbl">Expedientes</div>
+                <div class="kpi-val" id="kpiTotalExp">0</div>
+                <div class="kpi-sub" id="kpiAceptadasSub">0 aceptadas • 0 en seguimiento</div>
+            </div>
+            <div class="kpi-card sky">
+                <div class="kpi-lbl">Monto Cotizado</div>
+                <div class="kpi-val" id="kpiMontoCotizado">L. 0.00</div>
+                <div class="kpi-sub" id="kpiDecisionesSub">Conversión decisiones: 0.0%</div>
+            </div>
+            <div class="kpi-card green">
+                <div class="kpi-lbl">Monto Facturado</div>
+                <div class="kpi-val" id="kpiMontoFacturado">L. 0.00</div>
+                <div class="kpi-sub" id="kpiTasaFacturadaSub">Conversión facturada: 0.0%</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-lbl">Control Documental</div>
+                <div class="kpi-val" id="kpiDocsListos">0 / 0</div>
+                <div class="kpi-sub" id="kpiOpsEjecutadasSub">0 OP ejecutadas</div>
+            </div>
+            <div class="kpi-card red">
+                <div class="kpi-lbl">Subsanar / Incidencias</div>
+                <div class="kpi-val" id="kpiAlertas">0</div>
+                <div class="kpi-sub" id="kpiAlertasSub">0 a subsanar • 0 incidencias abiertas</div>
+            </div>
+        </div>
+
+        <div class="filters-panel">
+            <div class="filter-group" style="grid-column: span 2;">
+                <label for="fBusqueda">Buscar (ID, Odoo, Cliente, Trabajo, OP, Factura)</label>
+                <input type="text" id="fBusqueda" placeholder="🔍 Escriba cliente, expediente, Odoo, OP..." oninput="renderizarTodo()">
+            </div>
+            <div class="filter-group">
+                <label for="fPeriodo">Período Rápido</label>
+                <select id="fPeriodo" onchange="aplicarPeriodoRapido()">
+                    <option value="TODOS">Todos los registros</option>
+                    <option value="MES_ACTUAL">Mes actual</option>
+                    <option value="TRIMESTRE_ACTUAL">Trimestre actual</option>
+                    <option value="PERSONALIZADO">Rango personalizado</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="fDesde">Desde</label>
+                <input type="date" id="fDesde" onchange="onFiltroFechaManual()">
+            </div>
+            <div class="filter-group">
+                <label for="fHasta">Hasta</label>
+                <input type="date" id="fHasta" onchange="onFiltroFechaManual()">
+            </div>
+            <div class="filter-group">
+                <label for="fEstadoComercial">Estado Comercial</label>
+                <select id="fEstadoComercial" onchange="renderizarTodo()"><option value="TODOS">Todos</option></select>
+            </div>
+            <div class="filter-group">
+                <label for="fTipoCliente">Tipo de Cliente</label>
+                <select id="fTipoCliente" onchange="renderizarTodo()"><option value="TODOS">Todos</option></select>
+            </div>
+            <div class="filter-group">
+                <label for="fEtapa">Etapa Operativa</label>
+                <select id="fEtapa" onchange="renderizarTodo()"><option value="TODOS">Todas</option></select>
+            </div>
+            <div class="filter-group">
+                <label for="fAsesor">Asesor Comercial</label>
+                <select id="fAsesor" onchange="renderizarTodo()"><option value="TODOS">Todos</option></select>
+            </div>
+            <div class="filter-group">
+                <label for="fPrioridad">Prioridad</label>
+                <select id="fPrioridad" onchange="renderizarTodo()"><option value="TODOS">Todas</option></select>
+            </div>
+            <div class="filter-group">
+                <button type="button" class="btn btn-outline" style="width:100%" onclick="limpiarFiltros()">🔄 Limpiar Filtros</button>
+            </div>
+        </div>
+
+        <div class="tabs-bar">
+            <button type="button" class="tab-btn active" data-tab="matriz" onclick="cambiarTab('matriz', this)">📋 Matriz General <span class="tab-count" id="cntMatriz">0</span></button>
+            <button type="button" class="tab-btn" data-tab="documental" onclick="cambiarTab('documental', this)">📑 Control Documental <span class="tab-count" id="cntDocumental">0</span></button>
+            <button type="button" class="tab-btn" data-tab="diseno" onclick="cambiarTab('diseno', this)">🎨 Diseño y VB <span class="tab-count" id="cntDiseno">0</span></button>
+            <button type="button" class="tab-btn" data-tab="op" onclick="cambiarTab('op', this)">🏭 Control OP y Subsanar <span class="tab-count" id="cntOP">0</span></button>
+            <button type="button" class="tab-btn" data-tab="contactos" onclick="cambiarTab('contactos', this)">📞 Contactos y Vencimientos <span class="tab-count" id="cntContactos">0</span></button>
+            <button type="button" class="tab-btn" data-tab="incidencias" onclick="cambiarTab('incidencias', this)">🚨 Incidencias <span class="tab-count" id="cntIncidencias">0</span></button>
+            <button type="button" class="tab-btn" data-tab="tablero" onclick="cambiarTab('tablero', this)">📊 Tablero Corporativo y Top 10</button>
+            <button type="button" class="tab-btn" data-tab="jefatura" onclick="cambiarTab('jefatura', this)">👔 Resumen Jefatura</button>
+        </div>
+
+        <!-- TAB 1: MATRIZ GENERAL -->
+        <div id="tab_matriz" class="tab-pane active">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Expediente / Odoo</th>
+                            <th>Solicitud</th>
+                            <th>Cliente / Sector</th>
+                            <th>Descripción del Trabajo</th>
+                            <th>Asesor / Cotizador</th>
+                            <th class="num">Cotizado (L)</th>
+                            <th class="num">Facturado (L)</th>
+                            <th>Estado Comercial</th>
+                            <th>Etapa Operativa</th>
+                            <th>Doc. / OP</th>
+                            <th>Prioridad</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyMatriz"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: CONTROL DOCUMENTAL -->
+        <div id="tab_documental" class="tab-pane">
+            <div class="section-note">
+                📌 <strong>Criterio automático (antes de emitir OP):</strong> Se enlistan aquí automáticamente todos los expedientes con estado <em>Aceptada</em> o etapa <em>Documentación pendiente</em>. Un expediente pasa a <strong>COMPLETO</strong> únicamente cuando cumple OC/Oficio, F-01, Arte Digital, VB Firmado, Cotización Aceptada y Revisión de Precio.
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Expediente / Odoo</th>
+                            <th>Cliente</th>
+                            <th>OC u Oficio</th>
+                            <th>F-01</th>
+                            <th>Arte Digital</th>
+                            <th>VB Firmado</th>
+                            <th>Cotiz. Aceptada</th>
+                            <th>Cambios Precio</th>
+                            <th>Estatus Expediente</th>
+                            <th>Responsable / Verif.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyDocumental"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: DISEÑO Y VB -->
+        <div id="tab_diseno" class="tab-pane">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Expediente / Odoo</th>
+                            <th>Cliente</th>
+                            <th>Ítems / Artes</th>
+                            <th>Complejidad</th>
+                            <th>Compromiso</th>
+                            <th>Artes Entregados</th>
+                            <th>Versión / VB</th>
+                            <th>Estado VB</th>
+                            <th>Responsable / Incidencia</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyDiseno"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 4: CONTROL OP Y SUBSANAR -->
+        <div id="tab_op" class="tab-pane">
+            <div id="panelSubsanarBox" class="dash-card" style="margin-bottom:16px; border-left:5px solid #dc2626;">
+                <h3>🔧 Procesos a Subsanar (Detección Automática: Devuelta / Por verificar / OP contradictoria)</h3>
+                <div class="table-wrap" style="max-height:260px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Expediente</th>
+                                <th>Odoo</th>
+                                <th>N.º OP</th>
+                                <th>Cliente</th>
+                                <th>Descripción</th>
+                                <th>Etapa / Situación</th>
+                                <th>Asesor</th>
+                                <th>Observación</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodySubsanar"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <h3>🏭 Seguimiento de Órdenes de Producción Vinculadas (Control OP)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Expediente / Odoo</th>
+                                <th>Cliente / Sector</th>
+                                <th>N.º OP</th>
+                                <th>Situación OP (Auto)</th>
+                                <th>Ingreso OP</th>
+                                <th>Prevista Entrega</th>
+                                <th>Avance Producción</th>
+                                <th>Factura</th>
+                                <th>Próxima Gestión</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyOP"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: CONTACTOS Y VENCIMIENTOS -->
+        <div id="tab_contactos" class="tab-pane">
+            <div class="section-note">
+                ⏱️ <strong>Vencimiento automático en días hábiles:</strong> El sistema calcula el vencimiento sumando los <em>Días Hábiles Informados</em> (lunes a viernes, equivalente a <code>WORKDAY</code>) a partir de la fecha de entrega de cotización.
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Expediente / Odoo</th>
+                            <th>Cliente</th>
+                            <th>Contacto (Tel. / Correo)</th>
+                            <th>Fecha Entrega</th>
+                            <th>Días Hábiles</th>
+                            <th>Vencimiento (Auto)</th>
+                            <th>Semáforo</th>
+                            <th>Estado Comercial</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyContactos"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 6: INCIDENCIAS -->
+        <div id="tab_incidencias" class="tab-pane">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Área / Tipo</th>
+                            <th>Descripción</th>
+                            <th>Impacto</th>
+                            <th>Acción Correctiva</th>
+                            <th>Responsable / Escalado</th>
+                            <th>Estado / Solución</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyIncidencias"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 7: TABLERO CORPORATIVO Y TOP 10 -->
+        <div id="tab_tablero" class="tab-pane">
+            <div class="section-note">
+                📊 <strong>Nota gerencial:</strong> Cotización aceptada ≠ OP emitida ≠ venta ejecutada. Los indicadores se recalculan automáticamente sobre los filtros activos, normalizando valores monetarios para evitar omisiones por texto.
+            </div>
+            <div class="dashboard-grid">
+                <div class="dash-card full" id="cardTop10Clientes"></div>
+                <div class="dash-card" id="cardEstadoComercial"></div>
+                <div class="dash-card" id="cardTipoCliente"></div>
+                <div class="dash-card" id="cardPorAsesor"></div>
+                <div class="dash-card" id="cardPorCotizador"></div>
+                <div class="dash-card" id="cardEtapaPrioridad"></div>
+                <div class="dash-card" id="cardConsolidadoModulos"></div>
+                <div class="dash-card full" id="cardTop10Expedientes"></div>
+            </div>
+        </div>
+
+        <!-- TAB 8: RESUMEN JEFATURA -->
+        <div id="tab_jefatura" class="tab-pane">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Expediente</th>
+                            <th>Solicitud</th>
+                            <th>Odoo</th>
+                            <th>Entrega Cotiz.</th>
+                            <th>Cliente / Institución</th>
+                            <th>Trabajo</th>
+                            <th class="num">Cotizado (L)</th>
+                            <th>Cotizador</th>
+                            <th>Sector</th>
+                            <th>Asesor</th>
+                            <th>Estado Comercial</th>
+                            <th>Artes</th>
+                            <th>Estado VB</th>
+                            <th>OP Vinculadas</th>
+                            <th>Ingreso OP</th>
+                            <th>Avance Prod.</th>
+                            <th>Prevista</th>
+                            <th class="num">Facturado (L)</th>
+                            <th>Factura</th>
+                            <th>Próxima Gestión</th>
+                            <th>Observaciones</th>
+                            <th>Contacto</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyJefatura"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EXPEDIENTE (CREATE / EDIT UNIFICADO) -->
+    <div id="modalExpediente" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modalExpTitulo">➕ Nuevo Expediente de Control</h2>
+                <button type="button" class="modal-close" onclick="cerrarModal('modalExpediente')">&times;</button>
+            </div>
+            <form id="formExpediente" onsubmit="guardarExpediente(event)">
+                <input type="hidden" id="expDocId">
+                <div class="auto-preview-box" id="autoPreviewModal"></div>
+
+                <div class="modal-subtabs">
+                    <button type="button" class="modal-subtab-btn active" onclick="cambiarModalTab('comercial', this)">1. Matriz Comercial</button>
+                    <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('documental', this)">2. Control Documental</button>
+                    <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('diseno', this)">3. Diseño y VB</button>
+                    <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('op', this)">4. Control OP y Contacto</button>
+                </div>
+
+                <!-- Subtab 1 -->
+                <div id="mpane_comercial" class="modal-pane active">
+                    <div class="form-grid">
+                        <div class="field"><label>ID Expediente *</label><input type="text" id="mIdExpediente" required></div>
+                        <div class="field"><label>N.º Cotización Odoo</label><input type="text" id="mOdoo" placeholder="Ej. 32307"></div>
+                        <div class="field"><label>Fecha Solicitud</label><input type="date" id="mFechaSol"></div>
+                        <div class="field"><label>Tipo de Cliente</label><select id="mTipoCliente"></select></div>
+                        <div class="field full"><label>Cliente / Institución *</label><input type="text" id="mCliente" required placeholder="Nombre completo de la institución o empresa"></div>
+                        <div class="field full"><label>Descripción del Trabajo *</label><input type="text" id="mDescripcion" required placeholder="Detalle, cantidades o especificaciones"></div>
+                        <div class="field"><label>Fecha Entrega Cotización</label><input type="date" id="mFechaEntregaCot" oninput="actualizarPreviewModal()"></div>
+                        <div class="field"><label>Fecha Cotización</label><input type="date" id="mFechaCot"></div>
+                        <div class="field"><label>Asesor Comercial</label><input type="text" id="mAsesor" list="dlAsesores" placeholder="Nombre del asesor"></div>
+                        <div class="field"><label>Cotizador</label><input type="text" id="mCotizador" list="dlCotizadores" placeholder="Nombre del cotizador"></div>
+                        <div class="field"><label>Monto Cotizado (L)</label><input type="number" id="mMontoCot" step="0.01" min="0" value="0"></div>
+                        <div class="field"><label>Monto Facturado (L)</label><input type="number" id="mMontoFac" step="0.01" min="0" value="0"></div>
+                        <div class="field"><label>Estado Comercial</label><select id="mEstadoCom" onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>N.º Factura</label><input type="text" id="mFactura" placeholder="000-001-01-..."></div>
+                        <div class="field"><label>Etapa Operativa</label><select id="mEtapaOp" onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>Prioridad</label><select id="mPrioridad"></select></div>
+                        <div class="field"><label>Próxima Gestión</label><input type="text" id="mProximaGestion" placeholder="Ej. Contactar al cliente"></div>
+                        <div class="field"><label>Fecha Próxima Gestión</label><input type="date" id="mFechaProxima"></div>
+                        <div class="field"><label>Ruta Expediente Digital</label><input type="text" id="mRutaDigital" placeholder="URL o carpeta compartida"></div>
+                        <div class="field full"><label>Observaciones</label><textarea id="mObservaciones" oninput="actualizarPreviewModal()" placeholder="Notas generales (si escribe 'OP 14325' se vincula automáticamente)"></textarea></div>
+                    </div>
+                </div>
+
+                <!-- Subtab 2 -->
+                <div id="mpane_documental" class="modal-pane">
+                    <div class="form-grid">
+                        <div class="field"><label>OC u Oficio</label><select id="dOcOficio" onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>F-01</label><select id="dF01" onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>Arte Digital Recibido</label><select id="dArteDigital" onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>VB por Ítem Firmado / Sellado</label><select id="dVbFirmado" onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>Cotización Aceptada</label><select id="dCotAceptada" onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>Cambios de Precio Revisados</label><select id="dCambiosPrecio" onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>Responsable Verificación</label><input type="text" id="dResponsable"></div>
+                        <div class="field"><label>Fecha Verificación</label><input type="date" id="dFechaVerif"></div>
+                        <div class="field full"><label>Observaciones / Excepción Autorizada</label><textarea id="dObs"></textarea></div>
+                    </div>
+                </div>
+
+                <!-- Subtab 3 -->
+                <div id="mpane_diseno" class="modal-pane">
+                    <div class="form-grid">
+                        <div class="field full"><label>Ítems / Artes Solicitados</label><input type="text" id="gItems"></div>
+                        <div class="field"><label>Complejidad</label><select id="gComplejidad"></select></div>
+                        <div class="field"><label>Fecha Solicitud Diseño</label><input type="date" id="gFechaSol"></div>
+                        <div class="field"><label>Fecha Compromiso Diseño</label><input type="date" id="gFechaComp"></div>
+                        <div class="field"><label>Artes Entregados</label><input type="text" id="gArtesEntregados" placeholder="Ej. ENTREGADO o PENDIENTE 1/16"></div>
+                        <div class="field"><label>Fecha Entrega Completa</label><input type="date" id="gFechaEntregaComp"></div>
+                        <div class="field"><label>Versión Actual</label><input type="text" id="gVersion" placeholder="Ej. 1, 2, 3"></div>
+                        <div class="field"><label>VB Aprobados / Total</label><input type="text" id="gVbTotal" placeholder="Ej. 1/16"></div>
+                        <div class="field"><label>Estado VB</label><select id="gEstadoVB"></select></div>
+                        <div class="field"><label>Último Envío Cliente</label><input type="date" id="gUltimoEnvio"></div>
+                        <div class="field"><label>Fecha Aprobación VB</label><input type="date" id="gFechaAprob"></div>
+                        <div class="field"><label>Responsable Diseño</label><input type="text" id="gResponsable"></div>
+                        <div class="field full"><label>Incidencia / Corrección de Diseño</label><textarea id="gIncidencia"></textarea></div>
+                    </div>
+                </div>
+
+                <!-- Subtab 4 -->
+                <div id="mpane_op" class="modal-pane">
+                    <div class="form-grid">
+                        <div class="field"><label>N.º OP Vinculada</label><input type="text" id="oNumOP" oninput="actualizarPreviewModal()" placeholder="Ej. 14325 o 14350-14351"></div>
+                        <div class="field"><label>Fecha Ingreso Producción</label><input type="date" id="oFechaIngreso"></div>
+                        <div class="field"><label>Fecha Prevista Entrega</label><input type="date" id="oFechaPrevista"></div>
+                        <div class="field"><label>Avance de Producción</label><input type="text" id="oAvance" placeholder="Ej. En Diseño, Recibida Producción, Ejecutada"></div>
+                        <div class="field"><label>Entrega Efectiva</label><input type="date" id="oEntregaEfectiva"></div>
+                        <div class="field"><label>Fuente de Información</label><input type="text" id="oFuente" value="Sistema ENAG"></div>
+                        <div class="field full"><label>Observación OP</label><textarea id="oObs"></textarea></div>
+                        <div class="field"><label>Contacto Cliente (Teléfono / Correo)</label><input type="text" id="cContacto" placeholder="Tel / correo"></div>
+                        <div class="field"><label>Fecha Entrega para Cómputo</label><input type="date" id="cFechaEntrega" oninput="actualizarPreviewModal()"></div>
+                        <div class="field"><label>Días Hábiles Informados (WORKDAY)</label><input type="number" id="cDiasHabiles" min="0" step="1" oninput="actualizarPreviewModal()" placeholder="Ej. 5"></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="cerrarModal('modalExpediente')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnGuardarExp">💾 Guardar Expediente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL INCIDENCIA -->
+    <div id="modalIncidencia" class="modal-overlay">
+        <div class="modal-card" style="max-width:720px;">
+            <div class="modal-header">
+                <h2 id="modalIncTitulo">🚨 Registrar Incidencia</h2>
+                <button type="button" class="modal-close" onclick="cerrarModal('modalIncidencia')">&times;</button>
+            </div>
+            <form id="formIncidencia" onsubmit="guardarIncidencia(event)">
+                <input type="hidden" id="incDocId">
+                <div class="form-grid">
+                    <div class="field"><label>Fecha *</label><input type="date" id="iFecha" required></div>
+                    <div class="field"><label>Cliente *</label><input type="text" id="iCliente" required></div>
+                    <div class="field"><label>Área Responsable</label><input type="text" id="iArea" value="VENTAS"></div>
+                    <div class="field"><label>Tipo de Incidencia *</label><input type="text" id="iTipo" required placeholder="Ej. CANCELACIÓN DE FACTURA"></div>
+                    <div class="field"><label>Impacto</label><select id="iImpacto"></select></div>
+                    <div class="field"><label>Estado</label><select id="iEstado"></select></div>
+                    <div class="field"><label>Responsable</label><input type="text" id="iResponsable" value="VENTAS"></div>
+                    <div class="field"><label>Escalado a</label><input type="text" id="iEscalado" placeholder="Ej. Producción, GERENCIA"></div>
+                    <div class="field"><label>Fecha Compromiso</label><input type="date" id="iFechaComp"></div>
+                    <div class="field"><label>Fecha Solución</label><input type="date" id="iFechaSol"></div>
+                    <div class="field full"><label>Descripción *</label><textarea id="iDesc" required></textarea></div>
+                    <div class="field full"><label>Acción Correctiva</label><textarea id="iAccion"></textarea></div>
+                    <div class="field full"><label>Observación</label><textarea id="iObs"></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="cerrarModal('modalIncidencia')">Cancelar</button>
+                    <button type="submit" class="btn btn-warn">💾 Guardar Incidencia</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL IMPORTAR DESDE COTIZACIONES DEL SISTEMA -->
+    <div id="modalImportarCotizaciones" class="modal-overlay">
+        <div class="modal-card" style="max-width:780px;">
+            <div class="modal-header">
+                <h2>🔗 Importar desde Cotizador Oficial ENAG</h2>
+                <button type="button" class="modal-close" onclick="cerrarModal('modalImportarCotizaciones')">&times;</button>
+            </div>
+            <p style="margin:0 0 12px; color:#475569; font-size:0.88rem;">Selecciona las cotizaciones registradas en el módulo <strong>Cotizador PDF</strong> para incorporarlas automáticamente a esta Matriz de Control de Ventas sin volver a digitarlas.</p>
+            <div class="table-wrap" style="max-height:360px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cotización #</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Comercial</th>
+                            <th class="num">Total (L)</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyCotizacionesSistema"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="cerrarModal('modalImportarCotizaciones')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <datalist id="dlAsesores"></datalist>
+    <datalist id="dlCotizadores"></datalist>
+
+    <script src="../js/xlsx.full.min.js"></script>
+    <script src="../js/jspdf.umd.min.js"></script>
+    <script src="../js/jspdf-autotable.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js?v=2"></script>
+    <script src="../js/rbac-enag.js?v=2"></script>
+    <script src="../js/control-ventas-engine.js?v=1"></script>
+    <script src="../js/portal-header.js?v=2"></script>
+
+    <script>
+        const CV = window.ENAG_CONTROL_VENTAS;
+        let expedientesRaw = [];
+        let incidenciasRaw = [];
+        let tablerosCache = null;
+        let unsubExps = null;
+        let unsubIncs = null;
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function pdfSafe(str) {
+            return String(str || '')
+                .replace(/[—–]/g, '-')
+                .replace(/[“”]/g, '"')
+                .replace(/[‘’]/g, "'")
+                .replace(/[^\x20-\xFF]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function poblarSelect(el, items, optTodosLabel) {
+            if (!el) return;
+            el.innerHTML = '';
+            if (optTodosLabel) {
+                const opt = document.createElement('option');
+                opt.value = 'TODOS';
+                opt.textContent = optTodosLabel;
+                el.appendChild(opt);
+            }
+            items.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v;
+                opt.textContent = v;
+                el.appendChild(opt);
+            });
+        }
+
+        function inicializarCatalogosUI() {
+            poblarSelect(document.getElementById('fEstadoComercial'), CV.ESTADOS_COMERCIALES, 'Todos');
+            poblarSelect(document.getElementById('fTipoCliente'), CV.TIPOS_CLIENTE, 'Todos');
+            poblarSelect(document.getElementById('fEtapa'), CV.ETAPAS_OPERATIVAS, 'Todas');
+            poblarSelect(document.getElementById('fPrioridad'), CV.PRIORIDADES, 'Todas');
+
+            poblarSelect(document.getElementById('mTipoCliente'), CV.TIPOS_CLIENTE);
+            poblarSelect(document.getElementById('mEstadoCom'), CV.ESTADOS_COMERCIALES);
+            poblarSelect(document.getElementById('mEtapaOp'), CV.ETAPAS_OPERATIVAS);
+            poblarSelect(document.getElementById('mPrioridad'), CV.PRIORIDADES);
+
+            ['dOcOficio', 'dF01', 'dArteDigital', 'dVbFirmado', 'dCotAceptada', 'dCambiosPrecio'].forEach(id => {
+                poblarSelect(document.getElementById(id), CV.OPCIONES_CHECKLIST);
+            });
+            poblarSelect(document.getElementById('gComplejidad'), ['', ...CV.COMPLEJIDAD_DISENO]);
+            poblarSelect(document.getElementById('gEstadoVB'), ['', ...CV.ESTADOS_VB]);
+            poblarSelect(document.getElementById('iImpacto'), CV.IMPACTOS_INCIDENCIA);
+            poblarSelect(document.getElementById('iEstado'), CV.ESTADOS_INCIDENCIA);
+        }
+
+        function aplicarPeriodoRapido() {
+            const p = document.getElementById('fPeriodo').value;
+            const hoy = new Date();
+            const fDesde = document.getElementById('fDesde');
+            const fHasta = document.getElementById('fHasta');
+            if (p === 'TODOS') {
+                fDesde.value = '';
+                fHasta.value = '';
+            } else if (p === 'MES_ACTUAL') {
+                const y = hoy.getFullYear();
+                const m = String(hoy.getMonth() + 1).padStart(2, '0');
+                const lastDay = new Date(y, hoy.getMonth() + 1, 0).getDate();
+                fDesde.value = `${y}-${m}-01`;
+                fHasta.value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
+            } else if (p === 'TRIMESTRE_ACTUAL') {
+                const y = hoy.getFullYear();
+                const qStartMonth = Math.floor(hoy.getMonth() / 3) * 3;
+                const mIni = String(qStartMonth + 1).padStart(2, '0');
+                const mFin = String(qStartMonth + 3).padStart(2, '0');
+                const lastDay = new Date(y, qStartMonth + 3, 0).getDate();
+                fDesde.value = `${y}-${mIni}-01`;
+                fHasta.value = `${y}-${mFin}-${String(lastDay).padStart(2, '0')}`;
+            }
+            renderizarTodo();
+        }
+
+        function onFiltroFechaManual() {
+            document.getElementById('fPeriodo').value = 'PERSONALIZADO';
+            renderizarTodo();
+        }
+
+        function limpiarFiltros() {
+            document.getElementById('fBusqueda').value = '';
+            document.getElementById('fPeriodo').value = 'TODOS';
+            document.getElementById('fDesde').value = '';
+            document.getElementById('fHasta').value = '';
+            document.getElementById('fEstadoComercial').value = 'TODOS';
+            document.getElementById('fTipoCliente').value = 'TODOS';
+            document.getElementById('fEtapa').value = 'TODOS';
+            document.getElementById('fAsesor').value = 'TODOS';
+            document.getElementById('fPrioridad').value = 'TODOS';
+            renderizarTodo();
+        }
+
+        function actualizarListasPersonas() {
+            const asesoresSet = new Set();
+            const cotizSet = new Set();
+            expedientesRaw.forEach(e => {
+                if (e.asesor && String(e.asesor).trim()) asesoresSet.add(String(e.asesor).trim().toUpperCase());
+                if (e.cotizador && String(e.cotizador).trim()) cotizSet.add(String(e.cotizador).trim().toUpperCase());
+            });
+            const selAsesor = document.getElementById('fAsesor');
+            const prev = selAsesor.value;
+            poblarSelect(selAsesor, Array.from(asesoresSet).sort((a, b) => a.localeCompare(b, 'es')), 'Todos');
+            if (Array.from(selAsesor.options).some(o => o.value === prev)) selAsesor.value = prev;
+
+            const fillDL = (id, set) => {
+                const dl = document.getElementById(id);
+                if (!dl) return;
+                dl.innerHTML = Array.from(set).sort().map(v => `<option value="${escapeHTML(v)}">`).join('');
+            };
+            fillDL('dlAsesores', asesoresSet);
+            fillDL('dlCotizadores', cotizSet);
+        }
+
+        function obtenerFiltrados() {
+            const q = CV.normalizarTexto(document.getElementById('fBusqueda').value);
+            const desde = document.getElementById('fDesde').value;
+            const hasta = document.getElementById('fHasta').value;
+            const est = document.getElementById('fEstadoComercial').value;
+            const tc = document.getElementById('fTipoCliente').value;
+            const etapa = document.getElementById('fEtapa').value;
+            const asesor = document.getElementById('fAsesor').value;
+            const prio = document.getElementById('fPrioridad').value;
+
+            const evaluados = expedientesRaw.map(e => CV.evaluarExpediente(e));
+            return evaluados.filter(e => {
+                if (desde && (!e.fechaSolicitud || e.fechaSolicitud < desde)) return false;
+                if (hasta && (!e.fechaSolicitud || e.fechaSolicitud > hasta)) return false;
+                if (est !== 'TODOS' && CV.normalizarTexto(e.estadoComercial) !== CV.normalizarTexto(est)) return false;
+                if (tc !== 'TODOS' && CV.normalizarTexto(e.tipoCliente) !== CV.normalizarTexto(tc)) return false;
+                if (etapa !== 'TODOS' && CV.normalizarTexto(e.etapaOperativa) !== CV.normalizarTexto(etapa)) return false;
+                if (asesor !== 'TODOS' && CV.normalizarTexto(e.asesor).toUpperCase() !== CV.normalizarTexto(asesor).toUpperCase()) return false;
+                if (prio !== 'TODOS' && CV.normalizarTexto(e.prioridad) !== CV.normalizarTexto(prio)) return false;
+                if (!q) return true;
+                const haystack = CV.normalizarTexto([
+                    e.idExpediente, e.cotizacionOdoo, e.cliente, e.descripcion,
+                    e.asesor, e.cotizador, e.numeroFactura, e._calc.opNumero, e.observaciones
+                ].join(' '));
+                return haystack.includes(q);
+            });
+        }
+
+        function obtenerIncidenciasFiltradas() {
+            const q = CV.normalizarTexto(document.getElementById('fBusqueda').value);
+            if (!q) return incidenciasRaw;
+            return incidenciasRaw.filter(i => CV.normalizarTexto([
+                i.cliente, i.tipoIncidencia, i.descripcion, i.responsable, i.escaladoA, i.observaciones
+            ].join(' ')).includes(q));
+        }
+
+        function cambiarTab(tabId, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const pane = document.getElementById('tab_' + tabId);
+            if (pane) pane.classList.add('active');
+        }
+
+        function badgeEstadoComercial(est) {
+            const n = CV.normalizarTexto(est);
+            if (n === 'aceptada') return 'pill-ok';
+            if (n === 'cancelada' || n === 'rechazada') return 'pill-danger';
+            if (n.includes('pendiente') || n.includes('sin respuesta')) return 'pill-warn';
+            return 'pill-info';
+        }
+
+        function renderizarTodo() {
+            const exps = obtenerFiltrados();
+            const incs = obtenerIncidenciasFiltradas();
+            const tab = CV.calcularTablero(exps, incs);
+            tablerosCache = tab;
+            const ind = tab.indicadores;
+
+            // KPIs
+            document.getElementById('kpiTotalExp').textContent = ind.totalExpedientes;
+            document.getElementById('kpiAceptadasSub').textContent = `${ind.cotAceptadas} aceptadas • ${ind.cotSeguimiento} en seguimiento`;
+            document.getElementById('kpiMontoCotizado').textContent = CV.formatLempiras(ind.montoTotalCotizado);
+            document.getElementById('kpiDecisionesSub').textContent = `Conversión decisiones: ${ind.tasaConversionDecisiones.toFixed(1)}%`;
+            document.getElementById('kpiMontoFacturado').textContent = CV.formatLempiras(ind.montoTotalFacturado);
+            document.getElementById('kpiTasaFacturadaSub').textContent = `Conversión facturada: ${ind.tasaConversionFacturada.toFixed(1)}%`;
+            document.getElementById('kpiDocsListos').textContent = `${ind.docsCompletos} / ${ind.docsTotal}`;
+            document.getElementById('kpiOpsEjecutadasSub').textContent = `${ind.opEjecutadas} OP ejecutadas (${CV.formatLempiras(ind.montoEjecutadoConfirmado)})`;
+            document.getElementById('kpiAlertas').textContent = ind.subsanarCount + ind.incidenciasAbiertas;
+            document.getElementById('kpiAlertasSub').textContent = `${ind.subsanarCount} a subsanar • ${ind.incidenciasAbiertas} incidencias abiertas`;
+
+            // Contadores de pestañas
+            const docExps = tab.expedientes.filter(e => e._calc.aplicaControlDocumental);
+            const disExps = tab.expedientes.filter(e => e._calc.requiereDiseno);
+            const opExps = tab.expedientes.filter(e => e._calc.opNumero || CV.normalizarTexto(e.estadoComercial) === 'aceptada' || e._calc.esSubsanar || ['op emitida', 'recibida produccion', 'ejecutada'].includes(CV.normalizarTexto(e.etapaOperativa)));
+            const subExps = tab.expedientes.filter(e => e._calc.esSubsanar);
+
+            document.getElementById('cntMatriz').textContent = tab.expedientes.length;
+            document.getElementById('cntDocumental').textContent = docExps.length;
+            document.getElementById('cntDiseno').textContent = disExps.length;
+            document.getElementById('cntOP').textContent = `${opExps.length} / ${subExps.length}`;
+            document.getElementById('cntContactos').textContent = tab.expedientes.length;
+            document.getElementById('cntIncidencias').textContent = incs.length;
+
+            renderMatrizGeneral(tab.expedientes);
+            renderControlDocumental(docExps);
+            renderDisenoVB(disExps);
+            renderControlOP(opExps, subExps);
+            renderContactos(tab.expedientes);
+            renderIncidencias(incs);
+            renderTableroCorporativo(tab);
+            renderResumenJefatura(tab.expedientes);
+        }
+
+        function optionsHtml(lista, selected) {
+            const normSel = CV.normalizarTexto(selected);
+            return lista.map(opt => `<option value="${escapeHTML(opt)}" ${CV.normalizarTexto(opt) === normSel ? 'selected' : ''}>${escapeHTML(opt)}</option>`).join('');
+        }
+
+        function renderMatrizGeneral(lista) {
+            const tbody = document.getElementById('tbodyMatriz');
+            if (!lista.length) {
+                tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:26px; color:#64748b;">No hay expedientes para los filtros seleccionados. Usa "➕ Nuevo Expediente", "🔗 Desde Cotizador ENAG" o "📥 Importar Excel".</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            lista.forEach(e => {
+                const tr = document.createElement('tr');
+                const docPill = e._calc.estadoDocumental === 'COMPLETO'
+                    ? '<span class="pill pill-ok">Doc: COMPLETO</span>'
+                    : (e._calc.estadoDocumental === 'PENDIENTE' ? '<span class="pill pill-warn">Doc: PENDIENTE</span>' : '<span class="pill pill-muted">Doc: N/A</span>');
+                const opLine = e._calc.opNumero ? `<span class="pill pill-info">OP ${escapeHTML(e._calc.opNumero)}</span>` : '<span class="pill pill-muted">Sin OP</span>';
+                const prioCls = e.prioridad === 'Alta' ? 'pill-danger' : (e.prioridad === 'Media' ? 'pill-warn' : 'pill-muted');
+
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small style="color:#64748b;">Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
+                    <td style="white-space:nowrap;">${escapeHTML(CV.formatearFechaCorta(e.fechaSolicitud))}</td>
+                    <td><strong>${escapeHTML(e.cliente)}</strong><br><span class="pill pill-muted">${escapeHTML(e.tipoCliente)}</span></td>
+                    <td style="max-width:240px;">${escapeHTML(e.descripcion)}</td>
+                    <td>${escapeHTML(e.asesor || 'Por asignar')}<br><small style="color:#64748b;">Cot: ${escapeHTML(e.cotizador || '-')}</small></td>
+                    <td class="num"><strong>${escapeHTML(CV.formatLempiras(e.montoCotizado))}</strong></td>
+                    <td class="num">${e.montoFacturado > 0 ? `<strong style="color:#15803d;">${escapeHTML(CV.formatLempiras(e.montoFacturado))}</strong>` : '<span style="color:#94a3b8;">L. 0.00</span>'}${e.numeroFactura ? `<br><small>${escapeHTML(e.numeroFactura)}</small>` : ''}</td>
+                    <td><select class="inline-sel" onchange="actualizacionRapida('${escapeHTML(e.docId)}', 'estadoComercial', this.value)">${optionsHtml(CV.ESTADOS_COMERCIALES, e.estadoComercial)}</select></td>
+                    <td><select class="inline-sel" onchange="actualizacionRapida('${escapeHTML(e.docId)}', 'etapaOperativa', this.value)">${optionsHtml(CV.ETAPAS_OPERATIVAS, e.etapaOperativa)}</select></td>
+                    <td>${docPill}<br>${opLine}</td>
+                    <td><span class="pill ${prioCls}">${escapeHTML(e.prioridad)}</span></td>
+                    <td style="white-space:nowrap;">
+                        <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}')">✏️</button>
+                        <button type="button" class="btn-xs del" onclick="eliminarExpediente('${escapeHTML(e.docId)}')">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderControlDocumental(lista) {
+            const tbody = document.getElementById('tbodyDocumental');
+            if (!lista.length) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No hay expedientes en control documental.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            lista.forEach(e => {
+                const d = e.checklistDocumental;
+                const badgeDoc = e._calc.expedienteCompleto
+                    ? '<span class="pill pill-ok">COMPLETO</span>'
+                    : '<span class="pill pill-danger">PENDIENTE</span>';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small>Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
+                    <td><strong>${escapeHTML(e.cliente)}</strong></td>
+                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','ocOficio',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.ocOficio)}</select></td>
+                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','f01',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.f01)}</select></td>
+                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','arteDigital',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.arteDigital)}</select></td>
+                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','vbFirmado',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.vbFirmado)}</select></td>
+                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','cotizacionAceptada',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.cotizacionAceptada)}</select></td>
+                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','cambiosPrecioRevisados',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.cambiosPrecioRevisados)}</select></td>
+                    <td>${badgeDoc}</td>
+                    <td>${escapeHTML(d.responsableVerificacion || '-')}<br><small>${escapeHTML(CV.formatearFechaCorta(d.fechaVerificacion))}</small></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderDisenoVB(lista) {
+            const tbody = document.getElementById('tbodyDiseno');
+            if (!lista.length) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No hay expedientes en flujo de Diseño y VB.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            lista.forEach(e => {
+                const g = e.disenoVB;
+                const vbNorm = CV.normalizarTexto(g.estadoVB);
+                const cls = vbNorm.includes('aprobado') ? 'pill-ok' : (vbNorm.includes('revision') || vbNorm.includes('parcial') ? 'pill-warn' : 'pill-danger');
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small>Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
+                    <td><strong>${escapeHTML(e.cliente)}</strong></td>
+                    <td>${escapeHTML(g.itemsArtes || e.descripcion)}</td>
+                    <td>${escapeHTML(g.complejidad || '-')}</td>
+                    <td>${escapeHTML(CV.formatearFechaCorta(g.fechaCompromiso))}</td>
+                    <td>${escapeHTML(g.artesEntregados || '-')}</td>
+                    <td>v${escapeHTML(g.versionActual || '-')} • VB: ${escapeHTML(g.vbAprobadosTotal || '-')}</td>
+                    <td><span class="pill ${cls}">${escapeHTML(g.estadoVB || 'Sin definir')}</span></td>
+                    <td>${escapeHTML(g.responsableDiseno || '-')}<br><small style="color:#64748b;">${escapeHTML(g.incidenciaDiseno || '')}</small></td>
+                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','diseno')">✏️</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderControlOP(opExps, subExps) {
+            const tbSub = document.getElementById('tbodySubsanar');
+            if (!subExps.length) {
+                tbSub.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:16px; color:#15803d;">✅ Sin procesos pendientes de subsanación.</td></tr>';
+            } else {
+                tbSub.innerHTML = '';
+                subExps.forEach(e => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${escapeHTML(e.idExpediente)}</strong></td>
+                        <td>${escapeHTML(e.cotizacionOdoo || '-')}</td>
+                        <td>${escapeHTML(e.controlOP.numeroOPTexto || e._calc.opNumero || '-')}</td>
+                        <td><strong>${escapeHTML(e.cliente)}</strong></td>
+                        <td>${escapeHTML(e.descripcion)}</td>
+                        <td><span class="pill pill-danger">${escapeHTML(e.etapaOperativa)}</span><br><small>${escapeHTML(e._calc.situacionOP)}</small></td>
+                        <td>${escapeHTML(e.asesor || '-')}</td>
+                        <td>${escapeHTML(e.observaciones || e.controlOP.observacionOP || '-')}</td>
+                    `;
+                    tbSub.appendChild(tr);
+                });
+            }
+
+            const tbOp = document.getElementById('tbodyOP');
+            if (!opExps.length) {
+                tbOp.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No hay órdenes vinculadas registradas.</td></tr>';
+                return;
+            }
+            tbOp.innerHTML = '';
+            opExps.forEach(e => {
+                const o = e.controlOP;
+                const sit = e._calc.situacionOP;
+                const sitCls = sit === 'OP identificada' ? 'pill-ok' : (sit.includes('contradictoria') || sit.includes('verificar') ? 'pill-danger' : 'pill-warn');
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small>Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
+                    <td><strong>${escapeHTML(e.cliente)}</strong><br><small>${escapeHTML(e.tipoCliente)}</small></td>
+                    <td><strong>${escapeHTML(e._calc.opNumero || o.numeroOPTexto || '-')}</strong></td>
+                    <td><span class="pill ${sitCls}">${escapeHTML(sit)}</span></td>
+                    <td>${escapeHTML(CV.formatearFechaCorta(o.fechaIngresoOP))}</td>
+                    <td>${escapeHTML(CV.formatearFechaCorta(o.fechaPrevistaEntrega))}</td>
+                    <td>${escapeHTML(e._calc.avanceOP)}</td>
+                    <td>${escapeHTML(e.numeroFactura || '-')}</td>
+                    <td>${escapeHTML(e.proximaGestion || '-')}</td>
+                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')">✏️</button></td>
+                `;
+                tbOp.appendChild(tr);
+            });
+        }
+
+        function renderContactos(lista) {
+            const tbody = document.getElementById('tbodyContactos');
+            if (!lista.length) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">Sin expedientes registrados.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            lista.forEach(e => {
+                const c = e.contacto;
+                const estV = e._calc.estadoVencimiento;
+                const cls = estV === 'Vencido' ? 'pill-danger' : (estV === 'Por vencer' ? 'pill-warn' : (estV === 'Cerrado' ? 'pill-ok' : 'pill-muted'));
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small>Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
+                    <td><strong>${escapeHTML(e.cliente)}</strong></td>
+                    <td>${escapeHTML(c.telefonoCorreo || 'Sin contacto')}</td>
+                    <td>${escapeHTML(CV.formatearFechaCorta(c.fechaEntrega))}</td>
+                    <td>${escapeHTML(c.diasHabiles ? `${c.diasHabiles} días` : '-')}</td>
+                    <td><strong>${escapeHTML(CV.formatearFechaCorta(c.fechaVencimiento))}</strong></td>
+                    <td><span class="pill ${cls}">${escapeHTML(estV)}</span></td>
+                    <td><span class="pill ${badgeEstadoComercial(e.estadoComercial)}">${escapeHTML(e.estadoComercial)}</span></td>
+                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')">✏️</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderIncidencias(lista) {
+            const tbody = document.getElementById('tbodyIncidencias');
+            if (!lista.length) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">No hay incidencias registradas.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            lista.forEach(i => {
+                const estCls = CV.normalizarTexto(i.estado) === 'resuelta' ? 'pill-ok' : 'pill-danger';
+                const impCls = CV.normalizarTexto(i.impacto) === 'alto' ? 'pill-danger' : (CV.normalizarTexto(i.impacto) === 'medio' ? 'pill-warn' : 'pill-info');
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="white-space:nowrap;">${escapeHTML(CV.formatearFechaCorta(i.fecha))}</td>
+                    <td><strong>${escapeHTML(i.cliente)}</strong></td>
+                    <td>${escapeHTML(i.areaResponsable)}<br><small>${escapeHTML(i.tipoIncidencia)}</small></td>
+                    <td style="max-width:250px;">${escapeHTML(i.descripcion)}<br><small style="color:#64748b;">${escapeHTML(i.observaciones || '')}</small></td>
+                    <td><span class="pill ${impCls}">${escapeHTML(i.impacto)}</span></td>
+                    <td style="max-width:200px;">${escapeHTML(i.accionCorrectiva || '-')}</td>
+                    <td>${escapeHTML(i.responsable || '-')}<br><small>Escala: ${escapeHTML(i.escaladoA || '-')}</small></td>
+                    <td><span class="pill ${estCls}">${escapeHTML(i.estado)}</span><br><small>${escapeHTML(CV.formatearFechaCorta(i.fechaSolucion))}</small></td>
+                    <td style="white-space:nowrap;">
+                        <button type="button" class="btn-xs edit" onclick="abrirModalIncidencia('${escapeHTML(i.docId)}')">✏️</button>
+                        <button type="button" class="btn-xs del" onclick="eliminarIncidencia('${escapeHTML(i.docId)}')">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function tablaSimple(headers, rowsHtml) {
+            return `<div class="table-wrap" style="max-height:none;"><table><thead><tr>${headers.map(h => `<th>${escapeHTML(h)}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+        }
+
+        function renderTableroCorporativo(tab) {
+            const rk = tab.rankingClientes;
+            const ind = tab.indicadores;
+
+            // 1. TOP 10 CLIENTES
+            let topRows = rk.top10Clientes.map(c => `
+                <tr>
+                    <td><strong>#${c.posicion}</strong></td>
+                    <td><strong>${escapeHTML(c.cliente)}</strong></td>
+                    <td><span class="pill pill-muted">${escapeHTML(c.tipoCliente)}</span></td>
+                    <td class="num">${c.ordenesFacturadas}</td>
+                    <td class="num"><strong>${escapeHTML(CV.formatLempiras(c.montoFacturado))}</strong></td>
+                    <td class="num">${c.porcentajeTotal.toFixed(2)}%</td>
+                    <td class="num">${escapeHTML(CV.formatLempiras(c.montoCotizadoEnFacturadas))}</td>
+                </tr>
+            `).join('');
+            topRows += `
+                <tr style="background:#f8fafc; font-weight:700;">
+                    <td></td><td>Subtotal Top 10 Clientes</td><td>Top 10</td>
+                    <td class="num">${rk.subtotalTop10Ordenes}</td>
+                    <td class="num">${escapeHTML(CV.formatLempiras(rk.subtotalTop10Facturado))}</td>
+                    <td class="num">${rk.concentracionTop10Pct.toFixed(2)}%</td>
+                    <td class="num">${escapeHTML(CV.formatLempiras(rk.subtotalTop10Cotizado))}</td>
+                </tr>
+                <tr>
+                    <td>11+</td><td>Otros Clientes (${rk.otrosClientesCount})</td><td>Varios</td>
+                    <td class="num">${rk.otrosClientesOrdenes}</td>
+                    <td class="num">${escapeHTML(CV.formatLempiras(rk.otrosClientesFacturado))}</td>
+                    <td class="num">${(ind.montoTotalFacturado > 0 ? (rk.otrosClientesFacturado / ind.montoTotalFacturado) * 100 : 0).toFixed(2)}%</td>
+                    <td class="num">${escapeHTML(CV.formatLempiras(rk.otrosClientesCotizado))}</td>
+                </tr>
+                <tr style="background:#e0f2fe; font-weight:800;">
+                    <td></td><td>TOTAL GENERAL FACTURADO</td><td>${rk.totalClientesFacturados} clientes</td>
+                    <td class="num">${rk.totalOrdenesFacturadas}</td>
+                    <td class="num">${escapeHTML(CV.formatLempiras(ind.montoTotalFacturado))}</td>
+                    <td class="num">100.00%</td>
+                    <td class="num">${escapeHTML(CV.formatLempiras(rk.totalCotizadoEnFacturadas))}</td>
+                </tr>
+            `;
+            document.getElementById('cardTop10Clientes').innerHTML = `
+                <h3>🏆 Ranking Top 10 Clientes por Monto Facturado ${rk.clienteLider ? `(Líder: ${escapeHTML(rk.clienteLider.cliente)} — ${escapeHTML(CV.formatLempiras(rk.clienteLider.montoFacturado))})` : ''}</h3>
+                ${tablaSimple(['Pos.', 'Cliente / Institución', 'Tipo', 'Órdenes', 'Facturado (L)', '% Total', 'Cotizado en Fact.'], topRows)}
+            `;
+
+            // 2. Estado Comercial
+            const estRows = tab.porEstadoComercial.map(r => `
+                <tr><td>${escapeHTML(r.label)}</td><td class="num">${r.count}</td><td class="num">${escapeHTML(CV.formatLempiras(r.montoCotizado))}</td><td class="num">${escapeHTML(CV.formatLempiras(r.montoFacturado))}</td><td class="num">${r.pctCotizado.toFixed(1)}%</td></tr>
+            `).join('');
+            document.getElementById('cardEstadoComercial').innerHTML = `<h3>1. Desglose por Estado Comercial</h3>` +
+                tablaSimple(['Estado Comercial', 'Exp.', 'Cotizado (L)', 'Facturado (L)', '% Cot.'], estRows);
+
+            // 3. Tipo Cliente
+            const tcRows = tab.porTipoCliente.map(r => `
+                <tr><td>${escapeHTML(r.label)}</td><td class="num">${r.count}</td><td class="num">${escapeHTML(CV.formatLempiras(r.montoCotizado))}</td><td class="num">${escapeHTML(CV.formatLempiras(r.montoFacturado))}</td><td class="num">${r.pctCotizado.toFixed(1)}%</td></tr>
+            `).join('');
+            document.getElementById('cardTipoCliente').innerHTML = `<h3>2. Desglose por Tipo de Cliente</h3>` +
+                tablaSimple(['Sector / Tipo', 'Exp.', 'Cotizado (L)', 'Facturado (L)', '% Cot.'], tcRows);
+
+            // 4. Por Asesor
+            const asRows = tab.porAsesor.map(r => `
+                <tr><td>${escapeHTML(r.label)}</td><td class="num">${r.count}</td><td class="num">${escapeHTML(CV.formatLempiras(r.montoCotizado))}</td><td class="num">${escapeHTML(CV.formatLempiras(r.montoFacturado))}</td><td class="num">${r.pctEfectividad.toFixed(1)}%</td></tr>
+            `).join('');
+            document.getElementById('cardPorAsesor').innerHTML = `<h3>3. Desempeño por Asesor Comercial</h3>` +
+                tablaSimple(['Asesor Comercial', 'Cotiz.', 'Cotizado (L)', 'Facturado (L)', '% Efect.'], asRows);
+
+            // 5. Por Cotizador
+            const cotRows = tab.porCotizador.map(r => `
+                <tr><td>${escapeHTML(r.label)}</td><td class="num">${r.count}</td><td class="num">${escapeHTML(CV.formatLempiras(r.montoCotizado))}</td><td class="num">${escapeHTML(CV.formatLempiras(r.montoFacturado))}</td><td class="num">${r.pctCotizado.toFixed(1)}%</td></tr>
+            `).join('');
+            document.getElementById('cardPorCotizador').innerHTML = `<h3>4. Desempeño por Cotizador</h3>` +
+                tablaSimple(['Cotizador', 'Cotiz.', 'Cotizado (L)', 'Facturado (L)', '% Part.'], cotRows);
+
+            // 6. Etapa Operativa & Prioridad
+            const etRows = tab.porEtapaOperativa.map(r => `<tr><td>${escapeHTML(r.label)}</td><td class="num">${r.count}</td><td class="num">${r.pct.toFixed(1)}%</td></tr>`).join('');
+            const prRows = tab.porPrioridad.map(r => `<tr><td><strong>${escapeHTML(r.label)}</strong></td><td class="num">${r.count}</td></tr>`).join('');
+            document.getElementById('cardEtapaPrioridad').innerHTML = `<h3>5. Control de Etapa Operativa y Prioridad</h3>` +
+                tablaSimple(['Etapa Operativa', 'Exp.', '%'], etRows) + `<div style="margin-top:10px;">` +
+                tablaSimple(['Prioridad', 'Expedientes'], prRows) + `</div>`;
+
+            // 7. Consolidado Documental, Diseño e Incidencias
+            const consRows = `
+                <tr><td>Control Documental</td><td>Expedientes en Verificación</td><td class="num">${ind.docsTotal}</td></tr>
+                <tr><td>Control Documental</td><td>Listos para OP (COMPLETO)</td><td class="num">${ind.docsCompletos}</td></tr>
+                <tr><td>Control Documental</td><td>Pendientes de Documentos</td><td class="num">${ind.docsPendientes}</td></tr>
+                <tr><td>Diseño y VB</td><td>Artes Aprobados Completos</td><td class="num">${ind.disenoAprobados}</td></tr>
+                <tr><td>Diseño y VB</td><td>En Revisión Cliente / Parcial</td><td class="num">${ind.disenoEnRevision}</td></tr>
+                <tr><td>Diseño y VB</td><td>Sin Enviar / Correcciones</td><td class="num">${ind.disenoSinEnviar}</td></tr>
+                <tr><td>Incidencias</td><td>Incidencias Abiertas</td><td class="num">${ind.incidenciasAbiertas}</td></tr>
+                <tr><td>Procesos a Subsanar</td><td>Expedientes a Subsanar</td><td class="num">${ind.subsanarCount}</td></tr>
+            `;
+            document.getElementById('cardConsolidadoModulos').innerHTML = `<h3>6. Consolidado Documental, Diseño e Incidencias</h3>` +
+                tablaSimple(['Módulo / Área', 'Indicador', 'Cantidad'], consRows);
+
+            // 8. Top 10 Expedientes por Mayor Monto Cotizado
+            const expTopRows = tab.top10Expedientes.map(e => `
+                <tr>
+                    <td><strong>${escapeHTML(e.cliente)}</strong></td>
+                    <td>${escapeHTML(e.idExpediente)}</td>
+                    <td>${escapeHTML(e.tipoCliente)}</td>
+                    <td>${escapeHTML(e.asesor || 'Por asignar')}</td>
+                    <td><span class="pill ${badgeEstadoComercial(e.estadoComercial)}">${escapeHTML(e.estadoComercial)}</span></td>
+                    <td>${escapeHTML(e.etapaOperativa)}</td>
+                    <td class="num"><strong>${escapeHTML(CV.formatLempiras(e.montoCotizado))}</strong></td>
+                    <td class="num">${escapeHTML(CV.formatLempiras(e.montoFacturado))}</td>
+                </tr>
+            `).join('');
+            document.getElementById('cardTop10Expedientes').innerHTML = `<h3>7. Top 10 Expedientes por Mayor Monto Cotizado</h3>` +
+                tablaSimple(['Cliente / Institución', 'Expediente', 'Sector', 'Asesor', 'Estado', 'Etapa', 'Cotizado (L)', 'Facturado (L)'], expTopRows);
+        }
+
+        function renderResumenJefatura(lista) {
+            const tbody = document.getElementById('tbodyJefatura');
+            if (!lista.length) {
+                tbody.innerHTML = '<tr><td colspan="22" style="text-align:center; padding:24px; color:#64748b;">Sin datos para Resumen Jefatura.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            lista.forEach(e => {
+                const g = e.disenoVB;
+                const o = e.controlOP;
+                const c = e.contacto;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(e.idExpediente)}</strong></td>
+                    <td>${escapeHTML(CV.formatearFechaCorta(e.fechaSolicitud))}</td>
+                    <td>${escapeHTML(e.cotizacionOdoo || '-')}</td>
+                    <td>${escapeHTML(CV.formatearFechaCorta(e.fechaEntregaCotizacion))}</td>
+                    <td><strong>${escapeHTML(e.cliente)}</strong></td>
+                    <td style="min-width:190px;">${escapeHTML(e.descripcion)}</td>
+                    <td class="num">${escapeHTML(CV.formatLempiras(e.montoCotizado))}</td>
+                    <td>${escapeHTML(e.cotizador || '-')}</td>
+                    <td>${escapeHTML(e.tipoCliente)}</td>
+                    <td>${escapeHTML(e.asesor || '-')}</td>
+                    <td>${escapeHTML(e.estadoComercial)}</td>
+                    <td>${escapeHTML(g.artesEntregados || '-')}</td>
+                    <td>${escapeHTML(g.estadoVB || '-')}</td>
+                    <td>${escapeHTML(e._calc.opNumero || '-')}</td>
+                    <td>${escapeHTML(CV.formatearFechaCorta(o.fechaIngresoOP))}</td>
+                    <td>${escapeHTML(e._calc.avanceOP)}</td>
+                    <td>${escapeHTML(CV.formatearFechaCorta(o.fechaPrevistaEntrega))}</td>
+                    <td class="num">${escapeHTML(CV.formatLempiras(e.montoFacturado))}</td>
+                    <td>${escapeHTML(e.numeroFactura || '-')}</td>
+                    <td>${escapeHTML(e.proximaGestion || '-')}</td>
+                    <td style="min-width:180px;">${escapeHTML(e.observaciones || '-')}</td>
+                    <td>${escapeHTML(c.telefonoCorreo || '-')}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ===== MODAL EXPEDIENTE =====
+        function cambiarModalTab(tabKey, btn) {
+            document.querySelectorAll('.modal-subtab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.modal-pane').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const p = document.getElementById('mpane_' + tabKey);
+            if (p) p.classList.add('active');
+        }
+
+        function actualizarPreviewModal() {
+            const draft = {
+                estadoComercial: document.getElementById('mEstadoCom').value,
+                etapaOperativa: document.getElementById('mEtapaOp').value,
+                fechaEntregaCotizacion: document.getElementById('mFechaEntregaCot').value,
+                observaciones: document.getElementById('mObservaciones').value,
+                checklistDocumental: {
+                    ocOficio: document.getElementById('dOcOficio').value,
+                    f01: document.getElementById('dF01').value,
+                    arteDigital: document.getElementById('dArteDigital').value,
+                    vbFirmado: document.getElementById('dVbFirmado').value,
+                    cotizacionAceptada: document.getElementById('dCotAceptada').value,
+                    cambiosPrecioRevisados: document.getElementById('dCambiosPrecio').value
+                },
+                controlOP: { numeroOP: document.getElementById('oNumOP').value },
+                contacto: {
+                    fechaEntrega: document.getElementById('cFechaEntrega').value,
+                    diasHabiles: document.getElementById('cDiasHabiles').value
+                }
+            };
+            const ev = CV.evaluarExpediente(draft);
+            document.getElementById('autoPreviewModal').innerHTML = `
+                <span>📑 Doc. Pre-OP: <strong>${escapeHTML(ev._calc.estadoDocumental)}</strong></span>
+                <span>🏭 OP detectada: <strong>${escapeHTML(ev._calc.opNumero || 'Ninguna')}</strong> (${escapeHTML(ev._calc.situacionOP)})</span>
+                <span>⏱️ Vencimiento hábil: <strong>${escapeHTML(CV.formatearFechaCorta(ev._calc.fechaVencimiento))}</strong></span>
+                <span>🔧 Subsanación: <strong>${ev._calc.esSubsanar ? 'Sí' : 'No'}</strong></span>
+            `;
+        }
+
+        function abrirModalExpediente(docId, startTab) {
+            const form = document.getElementById('formExpediente');
+            form.reset();
+            const isEdit = Boolean(docId);
+            const exp = isEdit ? expedientesRaw.find(item => item.docId === docId) : null;
+
+            document.getElementById('expDocId').value = exp ? exp.docId : '';
+            document.getElementById('modalExpTitulo').textContent = exp ? `✏️ Editar ${exp.idExpediente}` : '➕ Nuevo Expediente de Control';
+
+            const hoy = CV.parseFechaISO(new Date());
+            const e = exp ? CV.evaluarExpediente(exp) : CV.evaluarExpediente({
+                idExpediente: CV.generarSiguienteIdExpediente(expedientesRaw, hoy),
+                fechaSolicitud: hoy,
+                fechaEntregaCotizacion: hoy,
+                fechaCotizacion: hoy
+            });
+
+            document.getElementById('mIdExpediente').value = e.idExpediente || '';
+            document.getElementById('mOdoo').value = e.cotizacionOdoo || '';
+            document.getElementById('mFechaSol').value = e.fechaSolicitud || '';
+            document.getElementById('mTipoCliente').value = e.tipoCliente || 'INSTITUCIONAL';
+            document.getElementById('mCliente').value = e.cliente || '';
+            document.getElementById('mDescripcion').value = e.descripcion || '';
+            document.getElementById('mFechaEntregaCot').value = e.fechaEntregaCotizacion || '';
+            document.getElementById('mFechaCot').value = e.fechaCotizacion || '';
+            document.getElementById('mAsesor').value = e.asesor || '';
+            document.getElementById('mCotizador').value = e.cotizador || '';
+            document.getElementById('mMontoCot').value = e.montoCotizado || 0;
+            document.getElementById('mMontoFac').value = e.montoFacturado || 0;
+            document.getElementById('mEstadoCom').value = e.estadoComercial || 'Cotizada / seguimiento';
+            document.getElementById('mFactura').value = e.numeroFactura || '';
+            document.getElementById('mEtapaOp').value = e.etapaOperativa || 'Sin iniciar';
+            document.getElementById('mPrioridad').value = e.prioridad || 'Media';
+            document.getElementById('mProximaGestion').value = e.proximaGestion || '';
+            document.getElementById('mFechaProxima').value = e.fechaProximaGestion || '';
+            document.getElementById('mRutaDigital').value = e.rutaExpedienteDigital || '';
+            document.getElementById('mObservaciones').value = e.observaciones || '';
+
+            const d = e.checklistDocumental;
+            document.getElementById('dOcOficio').value = d.ocOficio || 'Pendiente';
+            document.getElementById('dF01').value = d.f01 || 'Pendiente';
+            document.getElementById('dArteDigital').value = d.arteDigital || 'Pendiente';
+            document.getElementById('dVbFirmado').value = d.vbFirmado || 'Pendiente';
+            document.getElementById('dCotAceptada').value = d.cotizacionAceptada || 'Pendiente';
+            document.getElementById('dCambiosPrecio').value = d.cambiosPrecioRevisados || 'Pendiente';
+            document.getElementById('dResponsable').value = d.responsableVerificacion || '';
+            document.getElementById('dFechaVerif').value = d.fechaVerificacion || '';
+            document.getElementById('dObs').value = d.observacionesDoc || '';
+
+            const g = e.disenoVB;
+            document.getElementById('gItems').value = g.itemsArtes || '';
+            document.getElementById('gComplejidad').value = g.complejidad || '';
+            document.getElementById('gFechaSol').value = g.fechaSolicitudDiseno || '';
+            document.getElementById('gFechaComp').value = g.fechaCompromiso || '';
+            document.getElementById('gArtesEntregados').value = g.artesEntregados || '';
+            document.getElementById('gFechaEntregaComp').value = g.fechaEntregaCompleta || '';
+            document.getElementById('gVersion').value = g.versionActual || '';
+            document.getElementById('gVbTotal').value = g.vbAprobadosTotal || '';
+            document.getElementById('gEstadoVB').value = g.estadoVB || '';
+            document.getElementById('gUltimoEnvio').value = g.fechaUltimoEnvio || '';
+            document.getElementById('gFechaAprob').value = g.fechaAprobacion || '';
+            document.getElementById('gResponsable').value = g.responsableDiseno || '';
+            document.getElementById('gIncidencia').value = g.incidenciaDiseno || '';
+
+            const o = e.controlOP;
+            document.getElementById('oNumOP').value = o.numeroOPTexto || o.numeroOP || '';
+            document.getElementById('oFechaIngreso').value = o.fechaIngresoOP || '';
+            document.getElementById('oFechaPrevista').value = o.fechaPrevistaEntrega || '';
+            document.getElementById('oAvance').value = o.avanceProduccion || '';
+            document.getElementById('oEntregaEfectiva').value = o.entregaEfectiva || '';
+            document.getElementById('oFuente').value = o.fuenteInfo || 'Sistema ENAG';
+            document.getElementById('oObs').value = o.observacionOP || '';
+
+            document.getElementById('cContacto').value = e.contacto.telefonoCorreo || '';
+            document.getElementById('cFechaEntrega').value = e.contacto.fechaEntrega || '';
+            document.getElementById('cDiasHabiles').value = e.contacto.diasHabiles || '';
+
+            const firstTabBtn = document.querySelectorAll('.modal-subtab-btn')[startTab === 'diseno' ? 2 : (startTab === 'op' ? 3 : 0)];
+            cambiarModalTab(startTab || 'comercial', firstTabBtn);
+            actualizarPreviewModal();
+            document.getElementById('modalExpediente').classList.add('active');
+        }
+
+        function cerrarModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        async function guardarExpediente(event) {
+            event.preventDefault();
+            const existingDocId = document.getElementById('expDocId').value.trim();
+            const idExpediente = document.getElementById('mIdExpediente').value.trim();
+            const docId = existingDocId || idExpediente.replace(/[^a-zA-Z0-9_-]/g, '_');
+
+            const payload = {
+                idExpediente,
+                cotizacionOdoo: document.getElementById('mOdoo').value.trim(),
+                fechaSolicitud: document.getElementById('mFechaSol').value,
+                tipoCliente: document.getElementById('mTipoCliente').value,
+                cliente: document.getElementById('mCliente').value.trim(),
+                descripcion: document.getElementById('mDescripcion').value.trim(),
+                fechaEntregaCotizacion: document.getElementById('mFechaEntregaCot').value,
+                fechaCotizacion: document.getElementById('mFechaCot').value,
+                asesor: document.getElementById('mAsesor').value.trim(),
+                cotizador: document.getElementById('mCotizador').value.trim(),
+                montoCotizado: CV.parseMonto(document.getElementById('mMontoCot').value),
+                montoFacturado: CV.parseMonto(document.getElementById('mMontoFac').value),
+                estadoComercial: document.getElementById('mEstadoCom').value,
+                numeroFactura: document.getElementById('mFactura').value.trim(),
+                etapaOperativa: document.getElementById('mEtapaOp').value,
+                prioridad: document.getElementById('mPrioridad').value,
+                proximaGestion: document.getElementById('mProximaGestion').value.trim(),
+                fechaProximaGestion: document.getElementById('mFechaProxima').value,
+                rutaExpedienteDigital: document.getElementById('mRutaDigital').value.trim(),
+                observaciones: document.getElementById('mObservaciones').value.trim(),
+                checklistDocumental: {
+                    ocOficio: document.getElementById('dOcOficio').value,
+                    f01: document.getElementById('dF01').value,
+                    arteDigital: document.getElementById('dArteDigital').value,
+                    vbFirmado: document.getElementById('dVbFirmado').value,
+                    cotizacionAceptada: document.getElementById('dCotAceptada').value,
+                    cambiosPrecioRevisados: document.getElementById('dCambiosPrecio').value,
+                    responsableVerificacion: document.getElementById('dResponsable').value.trim(),
+                    fechaVerificacion: document.getElementById('dFechaVerif').value,
+                    observacionesDoc: document.getElementById('dObs').value.trim()
+                },
+                disenoVB: {
+                    itemsArtes: document.getElementById('gItems').value.trim(),
+                    complejidad: document.getElementById('gComplejidad').value,
+                    fechaSolicitudDiseno: document.getElementById('gFechaSol').value,
+                    fechaCompromiso: document.getElementById('gFechaComp').value,
+                    artesEntregados: document.getElementById('gArtesEntregados').value.trim(),
+                    fechaEntregaCompleta: document.getElementById('gFechaEntregaComp').value,
+                    versionActual: document.getElementById('gVersion').value.trim(),
+                    vbAprobadosTotal: document.getElementById('gVbTotal').value.trim(),
+                    estadoVB: document.getElementById('gEstadoVB').value,
+                    fechaUltimoEnvio: document.getElementById('gUltimoEnvio').value,
+                    fechaAprobacion: document.getElementById('gFechaAprob').value,
+                    responsableDiseno: document.getElementById('gResponsable').value.trim(),
+                    incidenciaDiseno: document.getElementById('gIncidencia').value.trim()
+                },
+                controlOP: {
+                    numeroOP: document.getElementById('oNumOP').value.trim(),
+                    fechaIngresoOP: document.getElementById('oFechaIngreso').value,
+                    fechaPrevistaEntrega: document.getElementById('oFechaPrevista').value,
+                    avanceProduccion: document.getElementById('oAvance').value.trim(),
+                    entregaEfectiva: document.getElementById('oEntregaEfectiva').value,
+                    fuenteInfo: document.getElementById('oFuente').value.trim(),
+                    observacionOP: document.getElementById('oObs').value.trim()
+                },
+                contacto: {
+                    telefonoCorreo: document.getElementById('cContacto').value.trim(),
+                    fechaEntrega: document.getElementById('cFechaEntrega').value,
+                    diasHabiles: parseInt(document.getElementById('cDiasHabiles').value, 10) || ''
+                },
+                actualizadoPor: localStorage.getItem('enag_username') || 'Comercialización',
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            const btn = document.getElementById('btnGuardarExp');
+            btn.disabled = true;
+            try {
+                await dbFirestore.collection('control_ventas_expedientes').doc(docId).set(payload, { merge: true });
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora('Comercialización', 'Control de Ventas', `${existingDocId ? 'Actualizó' : 'Creó'} expediente ${idExpediente} (${payload.cliente})`);
+                }
+                cerrarModal('modalExpediente');
+                alert(`✅ Expediente ${idExpediente} guardado en la nube.`);
+            } catch (err) {
+                alert('Error al guardar expediente: ' + err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function actualizacionRapida(docId, campo, valor) {
+            try {
+                await dbFirestore.collection('control_ventas_expedientes').doc(docId).set({
+                    [campo]: valor,
+                    actualizadoPor: localStorage.getItem('enag_username') || 'Comercialización',
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            } catch (err) {
+                alert('Error actualizando campo: ' + err.message);
+            }
+        }
+
+        async function actualizarChecklistCampo(docId, subCampo, valor) {
+            try {
+                await dbFirestore.collection('control_ventas_expedientes').doc(docId).set({
+                    checklistDocumental: {
+                        [subCampo]: valor,
+                        responsableVerificacion: localStorage.getItem('enag_username') || 'Comercialización',
+                        fechaVerificacion: CV.parseFechaISO(new Date())
+                    },
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            } catch (err) {
+                alert('Error actualizando checklist documental: ' + err.message);
+            }
+        }
+
+        async function eliminarExpediente(docId) {
+            const exp = expedientesRaw.find(e => e.docId === docId);
+            const ok = window.enagConfirm
+                ? await window.enagConfirm(`¿Eliminar el expediente ${exp ? exp.idExpediente : docId}? Esta acción no se puede deshacer.`)
+                : confirm(`¿Eliminar el expediente ${exp ? exp.idExpediente : docId}?`);
+            if (!ok) return;
+
+            try {
+                await dbFirestore.collection('control_ventas_expedientes').doc(docId).delete();
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora('Comercialización', 'Eliminar Expediente', `Eliminó expediente ${exp ? exp.idExpediente : docId}`);
+                }
+            } catch (err) {
+                alert('Error al eliminar expediente: ' + err.message);
+            }
+        }
+
+        // ===== INCIDENCIAS =====
+        function abrirModalIncidencia(docId) {
+            document.getElementById('formIncidencia').reset();
+            const inc = docId ? incidenciasRaw.find(i => i.docId === docId) : null;
+            document.getElementById('incDocId').value = inc ? inc.docId : '';
+            document.getElementById('modalIncTitulo').textContent = inc ? '✏️ Editar Incidencia' : '🚨 Registrar Incidencia';
+            document.getElementById('iFecha').value = inc ? inc.fecha : CV.parseFechaISO(new Date());
+            document.getElementById('iCliente').value = inc ? inc.cliente : '';
+            document.getElementById('iArea').value = inc ? inc.areaResponsable : 'VENTAS';
+            document.getElementById('iTipo').value = inc ? inc.tipoIncidencia : '';
+            document.getElementById('iImpacto').value = inc ? inc.impacto : 'Alto';
+            document.getElementById('iEstado').value = inc ? inc.estado : 'Abierta';
+            document.getElementById('iResponsable').value = inc ? inc.responsable : 'VENTAS';
+            document.getElementById('iEscalado').value = inc ? inc.escaladoA : '';
+            document.getElementById('iFechaComp').value = inc ? inc.fechaCompromiso : '';
+            document.getElementById('iFechaSol').value = inc ? inc.fechaSolucion : '';
+            document.getElementById('iDesc').value = inc ? inc.descripcion : '';
+            document.getElementById('iAccion').value = inc ? inc.accionCorrectiva : '';
+            document.getElementById('iObs').value = inc ? inc.observaciones : '';
+            document.getElementById('modalIncidencia').classList.add('active');
+        }
+
+        async function guardarIncidencia(event) {
+            event.preventDefault();
+            const existingId = document.getElementById('incDocId').value.trim();
+            const docId = existingId || ('INC-' + Date.now());
+            const payload = {
+                fecha: document.getElementById('iFecha').value,
+                cliente: document.getElementById('iCliente').value.trim(),
+                areaResponsable: document.getElementById('iArea').value.trim(),
+                tipoIncidencia: document.getElementById('iTipo').value.trim(),
+                impacto: document.getElementById('iImpacto').value,
+                estado: document.getElementById('iEstado').value,
+                responsable: document.getElementById('iResponsable').value.trim(),
+                escaladoA: document.getElementById('iEscalado').value.trim(),
+                fechaCompromiso: document.getElementById('iFechaComp').value,
+                fechaSolucion: document.getElementById('iFechaSol').value,
+                descripcion: document.getElementById('iDesc').value.trim(),
+                accionCorrectiva: document.getElementById('iAccion').value.trim(),
+                observaciones: document.getElementById('iObs').value.trim(),
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            try {
+                await dbFirestore.collection('control_ventas_incidencias').doc(docId).set(payload, { merge: true });
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora('Comercialización', 'Incidencia Ventas', `${existingId ? 'Actualizó' : 'Registró'} incidencia para ${payload.cliente} (${payload.tipoIncidencia})`);
+                }
+                cerrarModal('modalIncidencia');
+                alert('✅ Incidencia guardada correctamente.');
+            } catch (err) {
+                alert('Error al guardar incidencia: ' + err.message);
+            }
+        }
+
+        async function eliminarIncidencia(docId) {
+            const ok = window.enagConfirm ? await window.enagConfirm('¿Eliminar esta incidencia?') : confirm('¿Eliminar esta incidencia?');
+            if (!ok) return;
+            try {
+                await dbFirestore.collection('control_ventas_incidencias').doc(docId).delete();
+            } catch (err) {
+                alert('Error al eliminar incidencia: ' + err.message);
+            }
+        }
+
+        // ===== INTEGRACIÓN CON COTIZADOR ENAG Y EXCEL =====
+        async function abrirModalImportarSistema() {
+            const tbody = document.getElementById('tbodyCotizacionesSistema');
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px;">Cargando cotizaciones del sistema...</td></tr>';
+            document.getElementById('modalImportarCotizaciones').classList.add('active');
+
+            try {
+                const snap = await dbFirestore.collection('cotizaciones').get();
+                const lista = [];
+                snap.forEach(doc => lista.push({ id: doc.id, ...doc.data() }));
+                lista.sort((a, b) => Number(b.numero || 0) - Number(a.numero || 0));
+
+                if (!lista.length) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px;">No hay cotizaciones registradas en Firestore.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                lista.slice(0, 60).forEach(c => {
+                    const num = String(c.numero || c.id);
+                    const yaEnMatriz = expedientesRaw.some(e => String(e.cotizacionOdoo || '') === num);
+                    const total = (c.items || []).reduce((s, it) => s + (Number(it.cantidad || 0) * Number(it.precioUnitario || 0)), 0) * (c.aplicarISV !== false ? 1.15 : 1);
+                    const desc = (c.items || []).map(it => `${it.cantidad || 1} ${it.producto || ''}`).join(', ').slice(0, 100);
+                    const infoPayload = {
+                        num,
+                        fecha: c.fecha || '',
+                        cliente: c.cliente ? c.cliente.nombre : '',
+                        contacto: c.cliente ? (c.cliente.telefono || c.cliente.correo || '') : '',
+                        comercial: c.comercial || '',
+                        total,
+                        estado: c.estado || '',
+                        desc
+                    };
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>#${escapeHTML(num)}</strong></td>
+                        <td>${escapeHTML(CV.formatearFechaCorta(c.fecha))}</td>
+                        <td>${escapeHTML(c.cliente ? c.cliente.nombre : '-')}</td>
+                        <td>${escapeHTML(c.comercial || '-')}</td>
+                        <td class="num">${escapeHTML(CV.formatLempiras(total))}</td>
+                        <td>${escapeHTML(c.estado || 'Pendiente')}</td>
+                        <td class="td-import-action"></td>
+                    `;
+                    const tdAction = tr.querySelector('.td-import-action');
+                    if (yaEnMatriz) {
+                        tdAction.innerHTML = '<span class="pill pill-ok">Ya registrada</span>';
+                    } else {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'btn-xs edit';
+                        btn.textContent = '➕ Importar';
+                        btn.addEventListener('click', () => importarCotizacionIndividual(infoPayload));
+                        tdAction.appendChild(btn);
+                    }
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" style="color:#b91c1c; padding:16px;">Error leyendo cotizaciones: ${escapeHTML(err.message)}</td></tr>`;
+            }
+        }
+
+        async function importarCotizacionIndividual(info) {
+            const fechaIso = CV.parseFechaISO(info.fecha) || CV.parseFechaISO(new Date());
+            const idExpediente = CV.generarSiguienteIdExpediente(expedientesRaw, fechaIso);
+            const estadoMap = info.estado === 'Aprobada' ? 'Aceptada' : (info.estado === 'Rechazada' ? 'Rechazada' : 'Cotizada / seguimiento');
+            const payload = {
+                idExpediente,
+                cotizacionOdoo: String(info.num),
+                fechaSolicitud: fechaIso,
+                fechaEntregaCotizacion: fechaIso,
+                fechaCotizacion: fechaIso,
+                cliente: info.cliente,
+                tipoCliente: 'INSTITUCIONAL',
+                descripcion: info.desc || `Cotización #${info.num}`,
+                asesor: info.comercial,
+                cotizador: info.comercial,
+                montoCotizado: CV.parseMonto(info.total),
+                montoFacturado: 0,
+                estadoComercial: estadoMap,
+                prioridad: 'Media',
+                etapaOperativa: estadoMap === 'Aceptada' ? 'Documentación pendiente' : 'Sin iniciar',
+                contacto: { telefonoCorreo: info.contacto || '', fechaEntrega: fechaIso, diasHabiles: '' },
+                controlOP: { fuenteInfo: 'Cotizador ENAG' },
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            await dbFirestore.collection('control_ventas_expedientes').doc(idExpediente).set(payload, { merge: true });
+            if (window.registrarBitacora) {
+                await window.registrarBitacora('Comercialización', 'Importar Cotización', `Importó cotización #${info.num} a ${idExpediente}`);
+            }
+            abrirModalImportarSistema();
+        }
+
+        async function manejarImportacionExcel(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+
+            try {
+                const buf = await file.arrayBuffer();
+                const wb = XLSX.read(buf, { type: 'array', cellFormula: true });
+                const { expedientes, incidencias } = CV.importarDesdeWorkbook(wb, XLSX);
+                if (!expedientes.length && !incidencias.length) {
+                    alert('No se detectaron registros compatibles con la Matriz de Control de Ventas.');
+                    return;
+                }
+                const ok = window.enagConfirm
+                    ? await window.enagConfirm(`Se detectaron ${expedientes.length} expedientes y ${incidencias.length} incidencias en "${file.name}".\n\n¿Deseas guardarlos en Firebase Firestore?`)
+                    : confirm(`Importar ${expedientes.length} expedientes y ${incidencias.length} incidencias a Firestore?`);
+                if (!ok) return;
+
+                const ops = [];
+                const usedExpDocIds = new Set();
+                expedientes.forEach((e, idx) => {
+                    const { _calc, docId: _ignore, ...clean } = e;
+                    const baseId = String(e.idExpediente || '').replace(/[^a-zA-Z0-9_-]/g, '_') || `EXP_${idx + 1}`;
+                    let id = baseId;
+                    if (usedExpDocIds.has(id)) {
+                        const cotSuffix = String(e.cotizacionOdoo || '').replace(/[^a-zA-Z0-9_-]/g, '');
+                        id = cotSuffix && cotSuffix !== 'N_A' && !usedExpDocIds.has(`${baseId}_${cotSuffix}`)
+                            ? `${baseId}_${cotSuffix}`
+                            : `${baseId}_R${idx + 1}`;
+                    }
+                    let seq = 2;
+                    while (usedExpDocIds.has(id)) { id = `${baseId}_${seq++}`; }
+                    usedExpDocIds.add(id);
+                    ops.push({ ref: dbFirestore.collection('control_ventas_expedientes').doc(id), data: { ...clean, fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp() } });
+                });
+                const usedIncDocIds = new Set();
+                incidencias.forEach((inc, idx) => {
+                    const baseId = String(inc.id || `INC-${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+                    let id = baseId;
+                    let seq = 2;
+                    while (usedIncDocIds.has(id)) { id = `${baseId}_${seq++}`; }
+                    usedIncDocIds.add(id);
+                    ops.push({ ref: dbFirestore.collection('control_ventas_incidencias').doc(id), data: { ...inc, fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp() } });
+                });
+
+                for (let i = 0; i < ops.length; i += 400) {
+                    const batch = dbFirestore.batch();
+                    ops.slice(i, i + 400).forEach(op => batch.set(op.ref, op.data, { merge: true }));
+                    await batch.commit();
+                }
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora('Comercialización', 'Importar Matriz Excel', `Importó ${expedientes.length} expedientes y ${incidencias.length} incidencias desde ${file.name}`);
+                }
+                alert(`✅ Se sincronizaron ${expedientes.length} expedientes y ${incidencias.length} incidencias en Firestore.`);
+            } catch (err) {
+                console.error('Error importando Excel:', err);
+                alert('Error al leer Excel: ' + err.message);
+            }
+        }
+
+        function exportarExcelMatriz() {
+            const exps = obtenerFiltrados();
+            const incs = obtenerIncidenciasFiltradas();
+            if (!exps.length && !incs.length) {
+                alert('No hay datos para exportar con los filtros actuales.');
+                return;
+            }
+            const desde = document.getElementById('fDesde').value;
+            const hasta = document.getElementById('fHasta').value;
+            const titulo = (desde || hasta) ? `${desde || '...'} a ${hasta || '...'}` : 'Consolidado General';
+            const wb = CV.construirWorkbookExport(exps, incs, XLSX, titulo);
+            XLSX.writeFile(wb, `Control_Ventas_Cotizaciones_ENAG_${CV.parseFechaISO(new Date())}.xlsx`);
+        }
+
+        async function cargarMembreteBase64() {
+            try {
+                const res = await fetch(encodeURI('../assets/Logo odoo.png'));
+                if (!res.ok) return null;
+                const blob = await res.blob();
+                return await new Promise(resolve => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(r.result);
+                    r.onerror = () => resolve(null);
+                    r.readAsDataURL(blob);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function exportarPDFEjecutivo() {
+            const tab = tablerosCache || CV.calcularTablero(obtenerFiltrados(), obtenerIncidenciasFiltradas());
+            if (!tab.expedientes.length) {
+                alert('No hay expedientes para generar el reporte PDF.');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'letter' });
+            const pw = doc.internal.pageSize.getWidth();
+            const ph = doc.internal.pageSize.getHeight();
+            const bg = await cargarMembreteBase64();
+
+            const drawBg = () => { if (bg) doc.addImage(bg, 'PNG', 0, 0, pw, ph); };
+            drawBg();
+            const origAddPage = doc.addPage.bind(doc);
+            doc.addPage = function (...args) {
+                const out = origAddPage(...args);
+                drawBg();
+                return out;
+            };
+
+            const ind = tab.indicadores;
+            const rk = tab.rankingClientes;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(13);
+            doc.setTextColor(0, 33, 71);
+            doc.text('REPORTE EJECUTIVO DE CONTROL DE VENTAS Y COTIZACIONES', pw / 2, 42, { align: 'center' });
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.setTextColor(71, 85, 105);
+            doc.text(pdfSafe(`Fecha emision: ${CV.formatearFechaCorta(new Date())} | Expedientes: ${ind.totalExpedientes} | Cotizado: ${CV.formatLempiras(ind.montoTotalCotizado)} | Facturado: ${CV.formatLempiras(ind.montoTotalFacturado)}`), pw / 2, 48, { align: 'center' });
+
+            doc.autoTable({
+                startY: 54,
+                margin: { top: 40, bottom: 32, left: 14, right: 14 },
+                head: [['Indicador Ejecutivo', 'Resultado', 'Detalle Operativo', 'Valor']],
+                body: [
+                    ['Expedientes Registrados', String(ind.totalExpedientes), 'Listos para OP (COMPLETO)', `${ind.docsCompletos} / ${ind.docsTotal}`],
+                    ['Monto Total Cotizado', pdfSafe(CV.formatLempiras(ind.montoTotalCotizado)), 'OP Ejecutadas', String(ind.opEjecutadas)],
+                    ['Monto Total Facturado', pdfSafe(CV.formatLempiras(ind.montoTotalFacturado)), 'Monto Ejecutado Confirmado', pdfSafe(CV.formatLempiras(ind.montoEjecutadoConfirmado))],
+                    ['Conversion Facturada', `${ind.tasaConversionFacturada.toFixed(1)}%`, 'Procesos a Subsanar / Incidencias', `${ind.subsanarCount} / ${ind.incidenciasAbiertas}`],
+                    ['Cotizaciones Aceptadas', String(ind.cotAceptadas), 'Conversion sobre Decisiones', `${ind.tasaConversionDecisiones.toFixed(1)}%`]
+                ],
+                styles: { fontSize: 8.5, cellPadding: 2.5, fillColor: false },
+                headStyles: { fillColor: [0, 33, 71], textColor: 255 }
+            });
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 6,
+                margin: { top: 40, bottom: 32, left: 14, right: 14 },
+                head: [['Pos.', 'Top 10 Clientes Facturados', 'Tipo', 'Ordenes', 'Facturado (L)', '% Total']],
+                body: rk.top10Clientes.map(c => [
+                    `#${c.posicion}`, pdfSafe(c.cliente), pdfSafe(c.tipoCliente),
+                    String(c.ordenesFacturadas), pdfSafe(CV.formatLempiras(c.montoFacturado)), `${c.porcentajeTotal.toFixed(2)}%`
+                ]),
+                styles: { fontSize: 7.5, cellPadding: 2, fillColor: false },
+                headStyles: { fillColor: [0, 33, 71], textColor: 255 },
+                columnStyles: { 0: { cellWidth: 12 }, 2: { cellWidth: 30 }, 3: { cellWidth: 18, halign: 'right' }, 4: { cellWidth: 32, halign: 'right' }, 5: { cellWidth: 18, halign: 'right' } }
+            });
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 6,
+                margin: { top: 40, bottom: 32, left: 14, right: 14 },
+                head: [['ID Exp.', 'Odoo', 'Cliente', 'Estado', 'Etapa', 'OP', 'Cotizado (L)', 'Facturado (L)']],
+                body: tab.expedientes.map(e => [
+                    pdfSafe(e.idExpediente), pdfSafe(e.cotizacionOdoo || '-'), pdfSafe(e.cliente),
+                    pdfSafe(e.estadoComercial), pdfSafe(e.etapaOperativa), pdfSafe(e._calc.opNumero || '-'),
+                    pdfSafe(CV.formatLempiras(e.montoCotizado)), pdfSafe(CV.formatLempiras(e.montoFacturado))
+                ]),
+                styles: { fontSize: 6.5, cellPadding: 1.4, overflow: 'linebreak', fillColor: false },
+                headStyles: { fillColor: [0, 33, 71], textColor: 255 },
+                columnStyles: { 0: { cellWidth: 26 }, 1: { cellWidth: 13 }, 3: { cellWidth: 25 }, 4: { cellWidth: 25 }, 5: { cellWidth: 13 }, 6: { cellWidth: 23, halign: 'right' }, 7: { cellWidth: 23, halign: 'right' } }
+            });
+
+            const totalPgs = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPgs; p++) {
+                doc.setPage(p);
+                doc.setFontSize(8);
+                doc.setTextColor(100);
+                doc.text(`Pagina ${p} de ${totalPgs}`, pw - 14, ph - 20, { align: 'right' });
+            }
+            doc.save(`Reporte_Control_Ventas_ENAG_${CV.parseFechaISO(new Date())}.pdf`);
+        }
+
+        function suscribirDatosFirestore() {
+            if (unsubExps) unsubExps();
+            if (unsubIncs) unsubIncs();
+
+            unsubExps = dbFirestore.collection('control_ventas_expedientes').onSnapshot(snap => {
+                const list = [];
+                snap.forEach(doc => list.push({ docId: doc.id, ...doc.data() }));
+                list.sort((a, b) => String(b.idExpediente || b.docId).localeCompare(String(a.idExpediente || a.docId), 'es'));
+                expedientesRaw = list;
+                actualizarListasPersonas();
+                renderizarTodo();
+            }, err => console.error('Error leyendo expedientes:', err));
+
+            unsubIncs = dbFirestore.collection('control_ventas_incidencias').onSnapshot(snap => {
+                const list = [];
+                snap.forEach(doc => list.push({ docId: doc.id, ...doc.data() }));
+                list.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
+                incidenciasRaw = list;
+                renderizarTodo();
+            }, err => console.error('Error leyendo incidencias:', err));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            inicializarCatalogosUI();
+        });
+
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (!user || !user.emailVerified) {
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                const uData = uDoc.exists ? uDoc.data() : null;
+                if (typeof ENAG_RBAC !== 'undefined' && uData) {
+                    if (!ENAG_RBAC.estaCuentaActiva(uData)) {
+                        window.location.href = 'login.html?bloqueado=1';
+                        return;
+                    }
+                    if (!ENAG_RBAC.puedeVerAreaPortal(user, uData, 'comercializacion')) {
+                        alert('Acceso Restringido: No tienes privilegios asignados para Comercialización.');
+                        window.location.href = '../index.html';
+                        return;
+                    }
+                }
+                suscribirDatosFirestore();
+            } catch (err) {
+                console.error('Error validando acceso a Control de Ventas:', err);
+            }
+        });
+    </script>
+</body>
+
+</html>

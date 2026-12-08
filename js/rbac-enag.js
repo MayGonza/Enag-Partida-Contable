@@ -48,7 +48,7 @@
         { id: 'contabilidad', label: '💼 Contabilidad', desc: 'Retenciones, Partidas, Crédito, Viáticos, Conciliación, Disponibilidad y Bienes.' },
         { id: 'rrhh', label: '👥 Recursos Humanos', desc: 'Permisos, Reporte Planilla, Vouchers y Constancias (Acuerdo/Contrato/Interinato), Incapacidades.' },
         { id: 'produccion', label: '🏭 Producción', desc: 'Órdenes de producción y talleres gráficos.' },
-        { id: 'comercializacion', label: '🎯 Comercialización', desc: 'Cotizaciones y Detector de Espacio.' },
+        { id: 'comercializacion', label: '🎯 Comercialización', desc: 'Cotizaciones, Control de Ventas y Detector de Espacio.' },
         { id: 'bienes_nacionales', label: '🏛️ Bienes Nacionales', desc: 'Inventario estatal, fichas por usuario y etiquetas QR/Barra.' },
         { id: 'memorandums', label: '📑 Memorándums Oficiales', desc: 'Emisión de memorandos con correlativo por departamento.' },
         { id: 'reporte_tecnico', label: '🛠️ Reportes Técnicos', desc: 'Emisión oficial de dictámenes técnicos de Informática.' },
