@@ -613,7 +613,11 @@
                     </div>
                     <div class="form-field">
                         <label for="editUsuario">Nombre de Usuario *</label>
-                        <input type="text" id="editUsuario" required>
+                        <div style="display:flex; gap:6px;">
+                            <input type="text" id="editUsuario" required style="flex:1;">
+                            <button type="button" class="btn-secondary" style="padding:8px 10px; font-size:0.78rem; white-space:nowrap;"
+                                onclick="regenerarUsuarioDesdeEditNombre()" title="Generar automáticamente: 1ª letra primer nombre + primer apellido">⚡ Auto</button>
+                        </div>
                     </div>
                     <div class="form-field">
                         <label for="editCorreo">Correo Institucional</label>
@@ -682,15 +686,23 @@
                 <div class="form-grid">
                     <div class="form-field">
                         <label for="newNombre">Nombre Completo *</label>
-                        <input type="text" id="newNombre" required placeholder="Ej. Ana María López">
+                        <input type="text" id="newNombre" required placeholder="Ej. Ana María López"
+                            oninput="actualizarUsuarioAutomaticoCrear()">
                     </div>
                     <div class="form-field">
                         <label for="newCargo">Cargo</label>
                         <input type="text" id="newCargo" placeholder="Ej. Auxiliar Contable">
                     </div>
                     <div class="form-field">
-                        <label for="newUsuario">Usuario *</label>
-                        <input type="text" id="newUsuario" required placeholder="ej. alopez">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px;">
+                            <label for="newUsuario" style="margin:0;">Usuario * <span style="color:#0284c7; font-size:0.75rem;">(Automático)</span></label>
+                            <label for="newUsuarioManual" style="display:inline-flex; align-items:center; gap:4px; font-weight:normal; font-size:0.76rem; color:#475569; cursor:pointer; margin:0;">
+                                <input type="checkbox" id="newUsuarioManual" onchange="alternarUsuarioManualCrear()" style="width:auto; padding:0;"> Editar manual
+                            </label>
+                        </div>
+                        <input type="text" id="newUsuario" required readonly
+                            style="background:#f1f5f9;" placeholder="Se genera automático (ej. alopez)">
+                        <small id="helpNewUsuario" style="color:#475569; font-size:0.75rem; margin-top:3px; display:block;">1ª letra del primer nombre + primer apellido</small>
                     </div>
                     <div class="form-field">
                         <label for="newCorreo">Correo Institucional *</label>
@@ -743,7 +755,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js?v=2"></script>
-    <script src="../js/rbac-enag.js?v=3"></script>
+    <script src="../js/rbac-enag.js?v=4"></script>
     <script src="../js/portal-header.js?v=2"></script>
 
     <script>
@@ -1188,9 +1200,56 @@
             }
         }
 
+        function actualizarUsuarioAutomaticoCrear() {
+            const chkManual = document.getElementById('newUsuarioManual');
+            const inpUser = document.getElementById('newUsuario');
+            const inpNombre = document.getElementById('newNombre');
+            if (!inpUser || !inpNombre) return;
+            if (chkManual && chkManual.checked) return;
+
+            const existentes = usuariosLista.map(u => u.usuario).filter(Boolean);
+            const generado = ENAG_RBAC.generarUsuarioDesdeNombre(inpNombre.value, existentes);
+            inpUser.value = generado;
+        }
+
+        function alternarUsuarioManualCrear() {
+            const chkManual = document.getElementById('newUsuarioManual');
+            const inpUser = document.getElementById('newUsuario');
+            if (!inpUser || !chkManual) return;
+            const manual = chkManual.checked;
+            inpUser.readOnly = !manual;
+            inpUser.style.background = manual ? '#ffffff' : '#f1f5f9';
+            if (!manual) {
+                actualizarUsuarioAutomaticoCrear();
+            } else {
+                inpUser.focus();
+            }
+        }
+
+        function regenerarUsuarioDesdeEditNombre() {
+            const editUid = document.getElementById('editUid')?.value;
+            const nombre = document.getElementById('editNombre')?.value || '';
+            const inp = document.getElementById('editUsuario');
+            if (!inp) return;
+            const existentes = usuariosLista
+                .filter(u => u.uid !== editUid)
+                .map(u => u.usuario)
+                .filter(Boolean);
+            const gen = ENAG_RBAC.generarUsuarioDesdeNombre(nombre, existentes);
+            if (gen) inp.value = gen;
+        }
+
         function abrirModalCrearUsuario() {
             document.getElementById('formCrearUsuario').reset();
             document.getElementById('newEnviarVerificacion').checked = true;
+            const chkManual = document.getElementById('newUsuarioManual');
+            const inpUser = document.getElementById('newUsuario');
+            if (chkManual) chkManual.checked = false;
+            if (inpUser) {
+                inpUser.readOnly = true;
+                inpUser.style.background = '#f1f5f9';
+                inpUser.value = '';
+            }
             actualizarAyudaRolVentas('new');
             document.getElementById('modalCrearUsuario').classList.add('active');
         }
@@ -1203,7 +1262,16 @@
             event.preventDefault();
             const nombre = document.getElementById('newNombre').value.trim();
             const cargo = document.getElementById('newCargo').value.trim();
-            const usuario = document.getElementById('newUsuario').value.trim().toLowerCase();
+            const chkManual = document.getElementById('newUsuarioManual');
+            const existentes = usuariosLista.map(u => u.usuario).filter(Boolean);
+            const usuario = (chkManual && chkManual.checked)
+                ? (document.getElementById('newUsuario').value.trim().toLowerCase() || ENAG_RBAC.generarUsuarioDesdeNombre(nombre, existentes))
+                : ENAG_RBAC.generarUsuarioDesdeNombre(nombre, existentes);
+            if (!usuario) {
+                alert('Por favor, ingrese el Nombre Completo para generar el nombre de usuario.');
+                return;
+            }
+            document.getElementById('newUsuario').value = usuario;
             const correo = document.getElementById('newCorreo').value.trim();
             const password = document.getElementById('newPassword').value;
             const departamento = document.getElementById('newDepartamento').value;

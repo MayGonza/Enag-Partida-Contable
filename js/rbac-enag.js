@@ -404,6 +404,46 @@
         };
     }
 
+    /**
+     * Genera un nombre de usuario automático: primera letra del primer nombre + primer apellido.
+     * Omite conectores españoles (de, del, la, las, los, y, e) y evita colisiones si se pasa un listado existente.
+     */
+    function generarUsuarioDesdeNombre(nombreCompleto, usuariosExistentes) {
+        const clean = (nombreCompleto || '')
+            .toString()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .trim();
+        if (!clean) return '';
+
+        const conectores = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e']);
+        const tokens = clean.split(/\s+/).filter(t => t && !conectores.has(t));
+        if (!tokens.length) return '';
+
+        let base = tokens[0];
+        if (tokens.length === 2) {
+            base = tokens[0].charAt(0) + tokens[1];
+        } else if (tokens.length >= 3) {
+            base = tokens[0].charAt(0) + tokens[2];
+        }
+
+        if (!usuariosExistentes) return base;
+        const usados = new Set(
+            Array.from(usuariosExistentes)
+                .map(u => String(u || '').toLowerCase().trim())
+                .filter(Boolean)
+        );
+        if (!usados.has(base)) return base;
+
+        let seq = 2;
+        while (usados.has(`${base}${seq}`)) {
+            seq++;
+        }
+        return `${base}${seq}`;
+    }
+
     global.ENAG_RBAC = {
         SUPER_ADMIN_UID,
         SUPER_ADMIN_EMAIL,
@@ -418,6 +458,7 @@
         obtenerRolVentas,
         obtenerEtiquetaRolVentas,
         obtenerPermisosVentas,
+        generarUsuarioDesdeNombre,
         esSuperAdminPrincipal,
         esSuperAdmin,
         estaCuentaActiva,
