@@ -334,15 +334,15 @@
 
         <!-- SIDEBAR -->
         <div class="sidebar">
-            <h3>Arquitectura TI</h3>
+            <h3>Arquitectura TI (v6.0)</h3>
             <ul class="sidebar-menu">
                 <li><a href="#arquitectura" class="sidebar-link active">1. Arquitectura General</a></li>
                 <li><a href="#stack" class="sidebar-link">2. Stack Tecnológico</a></li>
                 <li><a href="#directorios" class="sidebar-link">3. Estructura de Archivos</a></li>
                 <li><a href="#firestore" class="sidebar-link">4. Esquema de Base de Datos</a></li>
                 <li><a href="#seguridad" class="sidebar-link">5. Seguridad y Reglas</a></li>
-                <li><a href="#concurrencia" class="sidebar-link">6. Control de Sesión Única</a></li>
-                <li><a href="#algoritmos" class="sidebar-link">7. Algoritmos y Fórmulas</a></li>
+                <li><a href="#concurrencia" class="sidebar-link">6. Sesiones, RBAC y Firewall</a></li>
+                <li><a href="#algoritmos" class="sidebar-link">7. Algoritmos y Flujos</a></li>
                 <li><a href="#instalacion" class="sidebar-link">8. Instalación y Entorno</a></li>
                 <li><a href="#despliegue" class="sidebar-link">9. Despliegue en Firebase</a></li>
                 <li><a href="#troubleshooting" class="sidebar-link">10. Resolución de Errores</a></li>
@@ -358,7 +358,7 @@
                 <p>El <strong>Sistema Integral de Gestión Administrativa de la ENAG</strong> está fundamentado en un modelo <strong>Jamstack / Serverless</strong> desacoplado, diseñado para garantizar alta velocidad, cero costo fijo de infraestructura de servidores y máxima seguridad institucional.</p>
                 
                 <div class="callout callout-info">
-                    <strong>Patrón Arquitectónico:</strong> Frontend modular desacoplado en cliente (HTML5/Vanilla CSS/ES6+) comunicándose directamente mediante protocolos seguros HTTPS y WebSocket con <strong>Google Firebase</strong> (Firebase Authentication y Cloud Firestore NoSQL).
+                    <strong>Patrón Arquitectónico:</strong> Frontend modular desacoplado en cliente (HTML5/Vanilla CSS/ES6+) comunicándose mediante HTTPS y <code>experimentalAutoDetectLongPolling</code> con <strong>Google Firebase</strong> (Firebase Auth, Cloud Firestore con reglas endurecidas v2 y Firebase Hosting con redirecciones cortas <code>/soporte</code> y <code>/solicitud</code>).
                 </div>
 
                 <pre>
@@ -366,18 +366,18 @@
 │                   CLIENTE / NAVEGADOR                  │
 │                                                        │
 │   • HTML5 Semántico + CSS Variables (:root)            │
-│   • Lógica en JavaScript ES6+ (Async/Await nativo)     │
-│   • Generación Client-Side de PDF (jsPDF + AutoTable)  │
-│   • Parseo de Libros Excel en Navegador (SheetJS)      │
+│   • Motor RBAC y Gestión (rbac-enag.js / portal-header)│
+│   • Interinato (interinato-planilla.js) y Soporte      │
+│   • Generación PDF (jsPDF + AutoTable) / Excel (SheetJS)│
 └───────────────────────────┬────────────────────────────┘
-                            │ HTTPS / WebSockets WSS
+                            │ HTTPS / Long-Polling / WSS
                             ▼
 ┌────────────────────────────────────────────────────────┐
 │               GOOGLE FIREBASE SERVICES                 │
 │                                                        │
-│   • Firebase Hosting: Red CDN global con SSL y caché   │
-│   • Firebase Authentication: Usuarios y email verif.   │
-│   • Cloud Firestore: Almacén NoSQL y sync tiempo real  │
+│   • Firebase Hosting: CDN SSL, no-cache HTML/JS, 302   │
+│   • Firebase Auth: Verificación email y provisión sec. │
+│   • Cloud Firestore: NoSQL + onSnapshot + Rules v2     │
 └────────────────────────────────────────────────────────┘</pre>
             </div>
 
@@ -401,27 +401,27 @@
                         <tr>
                             <td>Frontend Lógica</td>
                             <td>JavaScript ES6+</td>
-                            <td>Control reactivo del DOM, validaciones, cálculos y promesas asíncronas.</td>
+                            <td>Control RBAC (<code>rbac-enag.js</code>), interinato (<code>interinato-planilla.js</code>), DOM reactivo y SweetAlert2.</td>
                         </tr>
                         <tr>
                             <td>BaaS / Nube</td>
                             <td>Firebase Auth & Firestore v10</td>
-                            <td>Autenticación, tokens JWT, verificación de email y persistencia distribuida.</td>
+                            <td>Autenticación, provisión secundaria de cuentas, <code>LongPolling</code> (FortiGate) y sync <code>onSnapshot</code>.</td>
                         </tr>
                         <tr>
-                            <td>Reportes PDF</td>
-                            <td>jsPDF v2.5.1 + AutoTable v3.5.25</td>
-                            <td>Generación vectorial de cotizaciones, vouchers, cartas de constancia y reportes.</td>
+                            <td>Reportes PDF / Lectura</td>
+                            <td>jsPDF v2.5.1 + AutoTable + PDF.js</td>
+                            <td>Generación vectorial y lectura inteligente para Detector de Espacio, Memorándums y Reportes Técnicos.</td>
                         </tr>
                         <tr>
                             <td>Planillas Excel</td>
                             <td>SheetJS (xlsx.full.min.js)</td>
-                            <td>Lectura y extracción de datos de empleados de archivos .xls/.xlsx para RRHH.</td>
+                            <td>Extracción de nóminas .xls/.xlsx para Acuerdo, Contrato e Interinato.</td>
                         </tr>
                         <tr>
-                            <td>Validación QR</td>
-                            <td>qrcode.js</td>
-                            <td>Generación de sellos QR para verificación de constancias laborales.</td>
+                            <td>Validación QR / Barras</td>
+                            <td>qrcode.js + JsBarcode + html5-qrcode</td>
+                            <td>Sellos QR en constancias/solicitudes y etiquetas Code 128 en Bienes Nacionales.</td>
                         </tr>
                         <tr>
                             <td>Escritorio (Opcional)</td>
@@ -437,42 +437,48 @@
                 <h1>3. Estructura de Archivos del Proyecto</h1>
                 <pre>
 Enag-Partida-Contable/
-├── assets/                 # Membretes, logos y capturas oficiales
-├── css/                    # Estilos auxiliares
+├── assets/                          # Membretes (La Gaceta, Logo odoo.png) y capturas
+├── css/                             # Estilos auxiliares
 ├── js/
-│   ├── firebase-config.js  # Credenciales de Firebase y utilidades globales
-│   ├── jspdf.umd.min.js    # Motor gráfico jsPDF
-│   ├── jspdf-autotable.min.js # Motor de tablas jsPDF
-│   ├── xlsx.full.min.js    # Parser de hojas Excel SheetJS
-│   ├── qrcode.js           # Generador de códigos QR
-│   ├── flatpickr.min.js    # Selector de fechas
-│   └── soporte.js          # Emisión de tickets y bitácora de TI
-├── views/                  # Vistas modulares de cada área institucional
-│   ├── bienes_nacionales.html # Inventario patrimonial y etiquetas QR / Barras
-│   ├── bitacora.html       # Auditoría histórica del sistema
-│   ├── comprobante_retencion.html # Retenciones de impuestos SAR
-│   ├── constancias*.html   # Emisión de 4 variantes de constancias
-│   ├── consulta_bien.html  # Consulta móvil pública de activos vía QR
-│   ├── cotizaciones.html   # Módulo oficial de cotizaciones La Gaceta
-│   ├── detector_espacio.html # Estimación de espacio tabloide y tarifas
-│   ├── incapacidades.html  # Cálculo y reintegros de subsidios IHSS
-│   ├── login.html          # Control de acceso, sesión única y recuperación
-│   ├── manual.html         # Manual de Usuario interactivo
-│   ├── manual_tecnico.html # Este Manual Técnico de Arquitectura
-│   ├── memorandums.html    # Emisión de memorándums con correlativo institucional
-│   ├── mesa_ayuda.html     # Mesa de Ayuda TI (Helpdesk GLPI), tickets y tablero Kanban
-│   ├── orden_produccion.html # Órdenes y fases de producción en talleres
-│   ├── parametros.html     # Parámetros dinámicos y timeouts
-│   ├── partidas*.html      # Partidas contables de diario y crédito
-│   ├── reporte_tecnico.html # Reportes técnicos del Departamento de Informática
-│   ├── rrhh_permisos.html  # Control de permisos laborales
-│   ├── solicitud_personal.html # Requisición de plazas
-│   ├── vacaciones.html     # Control de vacaciones
-│   └── vouchers*.html      # Vouchers para Acuerdo y Contrato
-├── firebase.json           # Configuración de Firebase Hosting
-├── firestore.rules         # Directivas de seguridad de Firestore
-├── index.html              # Portal central del sistema
-└── MANUAL_TECNICO.md       # Documento técnico canónico en Markdown</pre>
+│   ├── firebase-config.js           # Firebase SDK, LongPolling, sesión única y bitácora
+│   ├── rbac-enag.js                 # Motor RBAC: 14 deptos/talleres, 4 roles y permisos
+│   ├── portal-header.js             # Barra superior y visibilidad dinámica de enlaces
+│   ├── interinato-planilla.js       # Utilidades compartidas de planilla por interinato
+│   ├── soporte.js                   # Botón flotante Soporte TI, Mis Tickets y validación
+│   ├── jspdf.umd.min.js / AutoTable # Motor gráfico PDF
+│   ├── xlsx.full.min.js / qrcode.js # Parser Excel y generador QR
+│   └── flatpickr.min.js / honduras-datepicker.js
+├── views/                           # Vistas modulares de cada área institucional
+│   ├── usuarios_admin.html          # Consola Super Admin: roles, áreas, bloqueo y suspensión
+│   ├── autorizacion_viaticos.html   # Autorización de Gastos de Viáticos (L / US$)
+│   ├── bienes_nacionales.html       # Inventario patrimonial y etiquetas QR / Barras
+│   ├── bitacora.html                # Auditoría histórica (/bitacora_global)
+│   ├── comprobante_retencion.html   # Retenciones de impuestos SAR
+│   ├── conciliacion_bancaria.html   # Conciliación Bancaria BCH vs Disponibilidad ENAG
+│   ├── disponibilidad_presupuestaria.html # Disponibilidad Presupuestaria SIAFI y Diario
+│   ├── constancias*.html            # 6 variantes: Con/Sin deducciones (Acuerdo, Contrato, Interinato)
+│   ├── consulta_bien.html           # Consulta móvil pública de activos vía QR
+│   ├── cotizaciones.html            # Módulo oficial de cotizaciones La Gaceta
+│   ├── detector_espacio.html        # Estimación multi-página tabloide y tarifas
+│   ├── estado_solicitud.html        # Consulta pública QR de solicitud de personal
+│   ├── incapacidades.html           # Cálculo y reintegros de subsidios IHSS
+│   ├── liquidacion_viaticos.html    # Liquidación de Gastos de Viaje y cálculo reembolso/reintegro
+│   ├── login.html / registro.html   # Autenticación, estado activo y auto-registro estándar
+│   ├── manual.html / manual_tecnico.html # Manuales interactivos de usuario y arquitectura
+│   ├── memorandums.html             # Memorándums (base INFO 67, anulación y correlativos)
+│   ├── mesa_ayuda.html              # Mesa de Ayuda TI (Kanban, Por Validar, técnicos dinámicos)
+│   ├── orden_produccion.html        # Órdenes y fases de producción en talleres
+│   ├── parametros.html              # Parámetros dinámicos (/parametros/sistema)
+│   ├── partidas*.html               # Partidas contables de diario y crédito BCH
+│   ├── reporte_planilla.html        # Resumen de planilla (Acuerdo, Contrato e Interinato)
+│   ├── reporte_tecnico.html         # Reportes técnicos del Departamento de Informática
+│   ├── rrhh_permisos.html / vacaciones.html / solicitud_personal.html
+│   ├── solicitud_soporte.html       # Portal público de tickets (/soporte, /solicitud)
+│   └── vouchers*.html               # Vouchers para Acuerdo, Contrato e Interinato
+├── firebase.json                    # Hosting, redirects (/soporte, /solicitud), headers no-cache/CORS
+├── firestore.rules                  # Reglas Rules v2 endurecidas para /usuarios y colecciones
+├── index.html                       # Portal central con sincronización RBAC onSnapshot
+└── MANUAL_TECNICO.md                # Documento técnico canónico en Markdown</pre>
             </div>
 
             <!-- 4. FIRESTORE -->
@@ -481,15 +487,20 @@ Enag-Partida-Contable/
                 <p>Las colecciones principales almacenadas en Firestore son:</p>
 
                 <h2>4.1. Colección <code>usuarios</code></h2>
-                <p>Documentos ubicados en <code>/usuarios/{uid}</code>:</p>
+                <p>Documentos ubicados en <code>/usuarios/{uid}</code> (controlados por RBAC y reglas estrictas):</p>
                 <ul>
-                    <li><code>uid</code> (string): ID único de usuario en Firebase Auth.</li>
-                    <li><code>nombre</code> (string): Nombre completo del colaborador.</li>
-                    <li><code>usuario</code> (string): Nombre de usuario institucional.</li>
-                    <li><code>email</code> (string): Correo corporativo autenticado.</li>
-                    <li><code>departamento</code> (string): Contabilidad, RRHH, Producción, Comercialización, TI.</li>
-                    <li><code>sessionId</code> (string): UUID de la sesión activa para prevención de concurrencia.</li>
-                    <li><code>lastLogin</code> (timestamp): Registro del último acceso.</li>
+                    <li><code>uid</code> (string): ID único de usuario en Firebase Auth (debe coincidir con <code>{userId}</code>).</li>
+                    <li><code>nombre</code> (string): Nombre completo del colaborador (1–150 chars).</li>
+                    <li><code>cargo</code> (string, opcional): Puesto funcional (0–150 chars).</li>
+                    <li><code>usuario</code> (string): Nombre de usuario institucional en minúsculas (1–100 chars).</li>
+                    <li><code>correo</code> (string): Correo corporativo institucional (1–150 chars).</li>
+                    <li><code>departamento</code> (string): ID normalizado (1–60 chars): <code>contabilidad</code>, <code>rrhh</code>, <code>produccion</code>, <code>comercializacion</code>, <code>ti</code>, <code>direccion</code> o talleres gráficos.</li>
+                    <li><code>rol</code> (string): <code>'estandar'</code>, <code>'multiarea'</code>, <code>'admin_ti'</code> o <code>'super_admin'</code>.</li>
+                    <li><code>activo</code> (boolean): Habilitación de la cuenta (<code>false</code> suspende y expulsa sesiones).</li>
+                    <li><code>permisos</code> (map, solo Admin): <code>{ areas: string[] (&lt;=30), modulosBloqueados: string[] (&lt;=30), sinPinAreas: bool }</code>.</li>
+                    <li><code>session_id</code> (string): Token activo (<code>sess_...</code>, <code>revoked_...</code> o <code>suspended_...</code>, max 128 chars).</li>
+                    <li><code>ultimoAcceso</code> (timestamp): Marca temporal de servidor del último heartbeat o inicio de sesión.</li>
+                    <li><code>creadoPorAdmin</code> / <code>modificadoPorAdmin</code> (string) y <code>fechaRegistro</code> / <code>fechaActualizacion</code> (timestamp).</li>
                 </ul>
 
                 <h2>4.2. Colección <code>cotizaciones</code></h2>
@@ -519,240 +530,176 @@ Enag-Partida-Contable/
                 <h2>4.4. Colección <code>memorandums</code></h2>
                 <p>Registro de comunicaciones formales (<code>/memorandums/{docId}</code>):</p>
                 <ul>
-                    <li><code>codigo</code> (string): Formato completo (ej. <code>"MEMORANDO INFO-59-ENAG"</code>).</li>
-                    <li><code>prefijo</code> (string): <code>'INFO'</code>, <code>'ADMON'</code>, <code>'PROD'</code>, <code>'CONT'</code>, etc.</li>
-                    <li><code>numero</code> (number): Secuencia numérica consecutiva.</li>
+                    <li><code>codigo</code> (string): Formato completo (ej. <code>"MEMORANDO INFO-67-ENAG"</code>).</li>
+                    <li><code>prefijo</code> (string): <code>'INFO'</code> (base correlativa <code>67</code>), <code>'ADMON'</code>, <code>'PROD'</code>, <code>'CONT'</code>, etc.</li>
+                    <li><code>numero</code> (number): Secuencia numérica consecutiva sin saltos al editar o eliminar.</li>
                     <li><code>sufijo</code> (string): <code>'ENAG'</code>.</li>
-                    <li><code>para</code> (map): <code>{ nombre, cargo }</code>.</li>
-                    <li><code>de</code> (map): <code>{ nombre, cargo }</code>.</li>
+                    <li><code>para</code> / <code>de</code> (map): <code>{ nombre, cargo }</code>.</li>
                     <li><code>fecha</code>, <code>asunto</code>, <code>saludo</code>, <code>cuerpo</code>, <code>despedida</code> (strings).</li>
                     <li><code>copias</code> (map): <code>{ original, copia1, copia2 }</code>.</li>
-                    <li><code>estado</code> (string): <code>'Activo'</code> (por defecto / vigente) o <code>'Anulado'</code>.</li>
-                    <li><code>motivoAnulacion</code>, <code>anuladoPor</code>, <code>fechaAnulacion</code> (strings): Metadatos de auditoría cuando el memorándum es anulado y su correlativo queda disponible para reasignación.</li>
-                    <li><code>elaboradoPor</code> (string): Nombre de usuario o correo emisor.</li>
-                    <li><code>timestamp</code> (timestamp): Marca temporal del servidor.</li>
+                    <li><code>estado</code> (string): <code>'Activo'</code> o <code>'Anulado'</code> (libera correlativos <code>&gt;= basePrefijo</code> para reasignación; números previos históricos quedan ocultos).</li>
+                    <li><code>motivoAnulacion</code>, <code>anuladoPor</code>, <code>fechaAnulacion</code> (strings): Metadatos de auditoría de anulación.</li>
+                    <li><code>elaboradoPor</code> (string) y <code>timestamp</code> (timestamp).</li>
                 </ul>
 
                 <h2>4.5. Colección <code>reportes_tecnicos</code></h2>
                 <p>Dictámenes de peritaje del Departamento de Informática (<code>/reportes_tecnicos/{docId}</code>):</p>
                 <ul>
                     <li><code>numero</code> (string): Código oficial (ej. <code>"RT 2026-11"</code> o <code>"2026-11"</code>).</li>
-                    <li><code>fecha</code> (string): Fecha de emisión formal.</li>
-                    <li><code>elaboradoPor</code> (string): Técnico de TI evaluador.</li>
-                    <li><code>responsable</code> (string): Custodio del activo evaluado.</li>
-                    <li><code>departamento</code> (string): Área asignataria del equipo.</li>
-                    <li><code>descripcion</code> (string): Ficha descriptiva consolidada.</li>
-                    <li><code>serie</code>, <code>inventario</code>, <code>problema</code> (strings).</li>
-                    <li><code>diagnostico</code> (string): Dictamen técnico de falla, reparación o solicitud de descargo.</li>
-                    <li><code>ultimaLinea</code> (string): Separador de seguridad inmutable.</li>
-                    <li><code>firmas</code> (map): <code>{ f1, f2, f3, f4 }</code> (Responsable, Técnico, Sub-Gerente, Jefe TI).</li>
-                    <li><code>copias</code> (map): <code>{ c1, c2, c3 }</code>.</li>
-                    <li><code>timestamp</code> (timestamp): Registro temporal en el servidor.</li>
+                    <li><code>fecha</code>, <code>elaboradoPor</code>, <code>responsable</code>, <code>departamento</code>, <code>descripcion</code>, <code>serie</code>, <code>inventario</code>, <code>problema</code>, <code>diagnostico</code>, <code>ultimaLinea</code>.</li>
+                    <li><code>firmas</code> (map): <code>{ f1, f2, f3, f4 }</code> y <code>copias</code> (map): <code>{ c1, c2, c3 }</code>.</li>
                 </ul>
 
                 <h2>4.6. Colección <code>bitacora_global</code></h2>
-                <p>Registro histórico inmutable de auditoría institucional:</p>
+                <p>Registro histórico de auditoría institucional escrito vía <code>window.registrarBitacora</code>:</p>
                 <ul>
-                    <li><code>modulo</code> (string): Área de origen del evento.</li>
-                    <li><code>accion</code> (string): Crear, Modificar, Eliminar, Generar PDF, etc.</li>
-                    <li><code>detalles</code> (string): Detalle textual legible.</li>
-                    <li><code>usuario</code> (string): Operador responsable.</li>
-                    <li><code>timestamp</code> (timestamp): Fecha y hora exacta registrada en servidor.</li>
+                    <li><code>modulo</code>, <code>accion</code>, <code>detalles</code>, <code>usuario</code> (strings) y <code>timestamp</code> (timestamp).</li>
                 </ul>
 
                 <h2>4.7. Colección <code>tickets_soporte</code> (Mesa de Ayuda / GLPI)</h2>
-                <p>Gestión integral de tickets de soporte técnico e incidencias de usuarios (<code>/tickets_soporte/{docId}</code>):</p>
+                <p>Gestión integral de tickets de soporte técnico (<code>/tickets_soporte/{docId}</code>):</p>
                 <ul>
-                    <li><code>codigo</code> (string): Correlativo institucional único (ej. <code>"TICK-2026-001"</code>).</li>
-                    <li><code>solicitante</code> (string): Nombre completo del empleado que levanta la solicitud.</li>
-                    <li><code>departamento</code> (string): Departamento o área de trabajo (ej. <code>"Contabilidad"</code>).</li>
-                    <li><code>ubicacion</code> (string): Oficina física o extensión telefónica.</li>
-                    <li><code>categoria</code> (string): <code>'Hardware / Computadoras'</code>, <code>'Conectividad y Redes'</code>, <code>'Impresoras y Escáneres'</code>, <code>'Software y Sistemas'</code>, <code>'Talleres de Producción'</code>, <code>'Cuentas y Accesos'</code>, <code>'Asistencia General'</code>.</li>
-                    <li><code>prioridad</code> (string): <code>'Baja'</code>, <code>'Media'</code>, <code>'Alta'</code>, <code>'Urgente'</code>.</li>
-                    <li><code>equipoReferencia</code> (string): Descripción libre del equipo o periférico (completamente independiente del inventario de Bienes Nacionales).</li>
-                    <li><code>asunto</code> (string): Título o descripción sintética del problema.</li>
-                    <li><code>descripcion</code> (string): Detalle amplio de la falla o solicitud.</li>
-                    <li><code>estado</code> (string): Ciclo ITIL (<code>'Nuevo'</code>, <code>'Asignado'</code>, <code>'En Proceso'</code>, <code>'En Espera'</code>, <code>'Resuelto'</code>, <code>'Cerrado'</code>).</li>
-                    <li><code>tecnicoAsignado</code> (string): Nombre del técnico de informática responsable (ej. <code>"Wilson Tinoco"</code>).</li>
-                    <li><code>diagnostico</code> (string): Diagnóstico técnico elaborado durante o tras la intervención.</li>
-                    <li><code>solucion</code> (string): Procedimiento técnico aplicado para resolver el requerimiento.</li>
-                    <li><code>bitacora</code> (array de objetos): Historial cronológico con <code>fecha</code>, <code>autor</code>, <code>accion</code> y <code>nota</code>.</li>
-                    <li><code>fechaCreacion</code> (string ISO): Marca de tiempo del registro.</li>
+                    <li><code>codigo</code> (string): Correlativo único (<code>"TICK-2026-001"</code>).</li>
+                    <li><code>solicitante</code>, <code>departamento</code>, <code>ubicacion</code>, <code>categoria</code>, <code>prioridad</code>, <code>equipoReferencia</code>, <code>asunto</code>, <code>descripcion</code>.</li>
+                    <li><code>estado</code> (string): Ciclo ITIL de 7 estados: <code>'Nuevo'</code>, <code>'Asignado'</code>, <code>'En Proceso'</code>, <code>'En Espera'</code>, <code>'Por Validar'</code> (confirmación del solicitante tras visita técnica), <code>'Resuelto'</code>, <code>'Cerrado'</code>.</li>
+                    <li><code>tecnicoAsignado</code>, <code>diagnostico</code>, <code>solucion</code>, <code>bitacora</code> (array de eventos) y <code>fechaCreacion</code>.</li>
+                </ul>
+
+                <h2>4.8. Solicitudes de Personal (<code>solicitudes_personal</code> y <code>consulta_solicitudes</code>)</h2>
+                <ul>
+                    <li><code>/solicitudes_personal/{id}</code> y subcolección <code>/adjuntos/{adjId}</code> (PDF/JPEG &lt; 1 MB en batch).</li>
+                    <li><code>/consulta_solicitudes/{id}</code>: Espejo sin PII para consulta QR en <code>estado_solicitud.html</code> (<code>get</code> individual permitido, listado bloqueado).</li>
+                </ul>
+
+                <h2>4.9. Viáticos y Gastos de Viaje (<code>autorizaciones_viaticos</code> y <code>liquidaciones_viaticos</code>)</h2>
+                <ul>
+                    <li><code>/autorizaciones_viaticos/{docId}</code>: Folio <code>AUT-YYYY-NNN</code>, solicitante, destino, motivo, fechas, categoría, medio de transporte, moneda (<code>L</code> / <code>US$</code>), viáticos (tarifa × días), transportes, combustible, impuestos aeroportuarios, otros gastos, total y monto en letras.</li>
+                    <li><code>/liquidaciones_viaticos/{docId}</code>: Folio <code>LIQ-YYYY-NNN</code>, enlace opcional <code>autorizacionIdRef</code>, fechas/horas de salida y regreso, comprobantes acompañados, fondo recibido, detalle de gastos (hotel, alimento, combustible, reparaciones, impuestos, taxis, otros, seminarios), <code>reembolsoFavor</code>, <code>reintegroEnag</code> y <code>totalGastos</code>.</li>
+                </ul>
+
+                <h2>4.10. Conciliación Bancaria (<code>conciliaciones_bancarias</code>)</h2>
+                <ul>
+                    <li><code>/conciliaciones_bancarias/{docId}</code>: Persiste el código (<code>CB-YYYY-MM</code>), cuenta bancaria (<code>1110201000070-0</code>), período, importaciones de <code>Disponibilidad</code> y <code>Estado de Cuenta BCH</code>, cruce automático multi-paso, diferencias (<code>BCH − Libros</code>), arrastre de meses anteriores, cuadro comparativo con cuadre en <code>0.00</code> y respaldo completo de movimientos para reapertura o exportación PDF/Excel.</li>
+                </ul>
+
+                <h2>4.11. Disponibilidad Presupuestaria (<code>presupuesto_catalogo</code> y <code>presupuesto_movimientos</code>)</h2>
+                <ul>
+                    <li><code>/presupuesto_catalogo/{fuente}_{codigo}</code>: Colección en tiempo real inicializada automáticamente con los <strong>85 Objetos del Gasto SIAFI 2026</strong> (Fuente <code>11</code> y <code>12</code>), permitiendo edición directa de <code>saldoInicial</code>, adición de nuevos objetos, y actualización automática de <code>totalDisminuciones</code>, <code>totalAumentos</code> y <code>disponibleActual</code>.</li>
+                    <li><code>/presupuesto_movimientos/{movId}</code>: Libro Diario en tiempo real de disminuciones y aumentos con cálculo instantáneo, alertas de sobregiro, PDF oficial con membrete y respaldo Excel con fórmulas <code>SUMIFS</code>.</li>
                 </ul>
             </div>
 
             <!-- 5. SEGURIDAD -->
             <div id="seguridad" class="manual-section">
                 <h1>5. Seguridad y Reglas de Firestore</h1>
-                <p>Las directivas en <code>firestore.rules</code> regulan el acceso según el principio de mínimo privilegio y resguardan las consultas públicas de auditoría:</p>
+                <p>Las reglas vigentes en <code>firestore.rules</code> (Rules v2) aplican el patrón validador estricto tanto en creación como en actualización, derivando privilegios de Super Admin exclusivamente del token verificado de Firebase Auth y excluyendo <code>usuarios</code> del wildcard general:</p>
                 <pre>
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Consulta pública de usuarios para búsqueda por username durante login
+    function isAuthenticated() { return request.auth != null; }
+    function isOwner(userId) { return isAuthenticated() && request.auth.uid == userId; }
+
+    // Super Admin verificado únicamente por Firebase Auth (UID o correo autorizado con email_verified)
+    function isSuperAdmin() {
+      return isAuthenticated()
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.uid == 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2'
+          || (('email' in request.auth.token)
+              && request.auth.token.email is string
+              && request.auth.token.email.lower() == 'maygonza.cs@gmail.com')
+        );
+    }
+
+    // /usuarios/{userId}:
+    // - read: público para resolver correo por usuario en login.html y técnicos/custodios
+    // - create: Super Admin verificado O auto-registro estándar sin permisos ni rol privilegiado
+    // - update: Super Admin verificado O heartbeat propio (solo session_id y ultimoAcceso, si activo != false)
+    // - delete: exclusivo de Super Admin verificado
     match /usuarios/{userId} {
       allow read: if true;
-      allow write: if request.auth != null;
-    }
-    
-    // Solicitudes de personal (creación pública, lectura/edición autenticada)
-    match /solicitudes_personal/{solicitudId} {
-      allow create: if true;
-      allow read, update, delete: if request.auth != null;
-
-      match /adjuntos/{adjuntoId} {
-        allow create: if request.resource.data.tipo in ['application/pdf', 'image/jpeg']
-                      && request.resource.data.data.size() < 1000000;
-        allow read, update, delete: if request.auth != null;
-      }
+      allow create: if (isSuperAdmin() && isValidAdminUsuarioCreate(userId))
+                    || isValidSelfRegistration(userId);
+      allow update: if (isSuperAdmin() && isValidAdminUsuarioUpdate(userId))
+                    || isValidSelfSessionUpdate(userId);
+      allow delete: if isSuperAdmin();
     }
 
-    // Consulta pública de comprobantes QR (solo get individual, no list)
-    match /consulta_solicitudes/{solicitudId} {
-      allow get: if true;
-      allow list, update, delete: if request.auth != null;
-    }
-    
-    // Consulta pública de Bienes Nacionales (para escaneo QR in situ)
-    match /bienes_nacionales/{bienId} {
-      allow get: if true;
-      allow list, create, update, delete: if request.auth != null;
-    }
-
-    // Memorándums y Reportes Técnicos: lectura para auditoría y escritura controlada
-    match /memorandums/{memoId} {
-      allow read, write: if true;
-    }
-
-    match /reportes_tecnicos/{reporteId} {
-      allow read, write: if true;
-    }
-    
-    // Mesa de Ayuda TI (Helpdesk): tickets de soporte técnico e incidencias
-    match /tickets_soporte/{ticketId} {
-      allow read: if true;
-      allow create: if request.resource.data.codigo is string
-                    && request.resource.data.solicitante is string
-                    && request.resource.data.departamento is string
-                    && request.resource.data.asunto is string
-                    && request.resource.data.descripcion is string
-                    && request.resource.data.estado == 'Nuevo';
-      allow update, delete: if request.auth != null;
-    }
-    
-    // Colecciones generales (cotizaciones, bitacora_global, etc.)
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    // Wildcard general: excluye 'usuarios' para evitar bypass vía OR
+    match /{collection}/{document=**} {
+      allow read, write: if request.auth != null && collection != 'usuarios';
     }
   }
 }</pre>
+                <div class="callout callout-warning">
+                    <strong>Política de Caché y Rutas en <code>firebase.json</code>:</strong> Se aplican cabeceras <code>Cache-Control: no-cache, no-store, must-revalidate</code> en <code>**/*.html</code> y <code>js/**</code>, CORS en <code>assets/**</code> y <code>js/**</code>, y redirecciones 302 <code>/soporte</code> y <code>/solicitud</code> hacia <code>/views/solicitud_soporte.html</code>.
+                </div>
             </div>
 
-            <!-- 6. CONCURRENCIA -->
+            <!-- 6. CONCURRENCIA, RBAC Y FIREWALL -->
             <div id="concurrencia" class="manual-section">
-                <h1>6. Control de Sesión Única (Concurrencia)</h1>
-                <p>Para garantizar que las credenciales no sean compartidas simultáneamente:</p>
+                <h1>6. Control de Sesión Única, RBAC y Conectividad FortiGate</h1>
                 <ol>
-                    <li>Al autenticarse en <code>views/login.html</code>, el cliente genera un identificador aleatorio de sesión (<code>sessionId = crypto.randomUUID()</code>).</li>
-                    <li>Se almacena en <code>localStorage</code> y se actualiza en el documento <code>/usuarios/{uid}</code> en Firestore.</li>
-                    <li>Un listener <code>onSnapshot</code> monitorea el documento en tiempo real. Si detecta que <code>doc.data().sessionId !== localStorage.getItem('enag_session_id')</code>, bloquea la interfaz de inmediato y ejecuta <code>firebase.auth().signOut()</code>.</li>
+                    <li><strong>Conectividad detrás de Firewall:</strong> <code>js/firebase-config.js</code> configura <code>experimentalAutoDetectLongPolling: true</code> para garantizar estabilidad detrás de firewalls institucionales (FortiGate).</li>
+                    <li><strong>Control de Sesión Única y Suspensión:</strong> Al iniciar sesión en <code>views/login.html</code>, se verifica que <code>activo !== false</code>, se genera <code>session_id = 'sess_...'</code> y se escucha en tiempo real (<code>onSnapshot</code>). Si la cuenta es suspendida (<code>activo: false</code>) o revocada remotamente (<code>session_id</code> con prefijo <code>revoked_</code> / <code>suspended_</code>), el cliente expulsa de inmediato hacia <code>login.html?bloqueado=1</code> o <code>?revocado=1</code>.</li>
+                    <li><strong>Motor RBAC (<code>js/rbac-enag.js</code>):</strong> Centraliza 14 departamentos/talleres y 4 roles (<code>estandar</code>, <code>multiarea</code>, <code>admin_ti</code>, <code>super_admin</code>). Distingue <code>esSuperAdminPrincipal</code> (cuenta maestra inmutable) de cuentas delegadas con rol <code>super_admin</code> para permitir revertir roles desde <code>usuarios_admin.html</code>.</li>
+                    <li><strong>Sincronización en Tiempo Real (<code>index.html</code>):</strong> El portal suscribe <code>/usuarios/{uid}</code> con <code>onSnapshot</code>, actualizando tarjetas visibles, omisión de PIN y acceso a módulos al instante cuando el Super Admin edita privilegios.</li>
                 </ol>
             </div>
 
             <!-- 7. ALGORITMOS -->
             <div id="algoritmos" class="manual-section">
-                <h1>7. Algoritmos y Fórmulas Clave</h1>
+                <h1>7. Algoritmos, Flujos y Fórmulas Clave</h1>
                 
                 <h2>7.1. Cotizaciones y Descuentos Oficiales</h2>
-                <p>Cada ítem calcula su total bruto y descuenta el porcentaje de ley (ej. 25% Adulto Mayor, 60% Municipalidades). Los impuestos (ISV 15%) se aplican sobre el subtotal neto únicamente a ítems gravados (no exentos).</p>
+                <p>Cada ítem calcula su total bruto y descuenta el porcentaje de ley (25% Adulto Mayor, 60% Municipalidades, etc.). El ISV (15%) se aplica sobre el subtotal neto únicamente a ítems gravados.</p>
                 
                 <div class="callout callout-warning">
-                    <strong>⚠️ Regla de Desarrollo:</strong> Cualquier función que use <code>await window.enagConfirm(...)</code> o interacción asíncrona DEBE declararse explícitamente con <code>async function</code> para evitar errores de sintaxis en tiempo de análisis.
+                    <strong>⚠️ Regla de Desarrollo:</strong> Cualquier función que use <code>await window.enagConfirm(...)</code> o interacción asíncrona DEBE declararse explícitamente con <code>async function</code>.
                 </div>
 
                 <h2>7.2. Balanceo de Partidas Contables</h2>
-                <p>La partida doble exige <code>Math.abs(totalDebe - totalHaber) < 0.001</code>. Si existe diferencia, la UI bloquea el guardado y la exportación de PDF, informando el valor exacto del descuadre.</p>
+                <p>La partida doble exige <code>Math.abs(totalDebe - totalHaber) &lt; 0.001</code>. Si existe diferencia, la UI bloquea el guardado y la exportación PDF.</p>
 
-                <h2>7.3. Subsidios IHSS (Metodología ENAG)</h2>
-                <p>Sueldo Diario de Referencia: <code>(Techo IHSS * 3) / Días_3_Meses_Anteriores</code>. El 66% es subsidio IHSS reintegrable a la ENAG; el 34% es aporte patronal complementario.</p>
+                <h2>7.3. Subsidios IHSS y Motor de Interinato</h2>
+                <p>En <code>incapacidades.html</code>, el Sueldo Diario de Referencia es <code>(Techo IHSS * 3) / Días_3_Meses_Anteriores</code> (66% reintegro ENAG, 34% patrono). Adicionalmente, <code>js/interinato-planilla.js</code> centraliza el parseo de planillas de <strong>Interinato</strong> preservando ceros a la izquierda, fechas seriales de Excel y detección automática de columnas de deducciones para <code>vouchers_interinato.html</code>, <code>constancias_interinato.html</code>, <code>constancias_sin_deducciones_interinato.html</code> y <code>reporte_planilla.html</code>.</p>
 
-                <h2>7.4. Estimación Tipográfica de Espacio Tabloide (Detector de Espacio)</h2>
-                <p>Calcula el rendimiento editorial en columnas del formato tabloide de <em>La Gaceta</em>:</p>
-                <pre>
-// Estimación de líneas por columna y fracciones tabloide
-const CARACTERES_POR_LINEA = 38; // Fuente Times New Roman 9pt a 1 columna
-const LINEAS_POR_COLUMNA = 95;   // Altura útil de plana tabloide
-const COLUMNAS_POR_PAGINA = 3;   // Diagramación estándar de 3 columnas
-const totalLineas = Math.ceil(totalCaracteres / CARACTERES_POR_LINEA);
-const fraccionPagina = totalLineas / (LINEAS_POR_COLUMNA * COLUMNAS_POR_PAGINA);
-// Mapeo a escalones oficiales: 1/8, 1/4, 1/3, 1/2, 3/4 o 1 Página</pre>
+                <h2>7.4. Detector Multi-Página de Espacio Tabloide</h2>
+                <p><code>paginarTextoEditorialGaceta()</code> llena por completo cada página tabloide (calibración base <code>580</code> palabras/pág, <code>46</code> chars/línea, <code>2</code> columnas balanceadas, sangría <code>4</code> esp., interlineado <code>1.00x</code>) antes de abrir la página siguiente. Soporta selector de membrete (Sección A, Sección B, sin franja), barra de paginación y transferencia multi-página hacia <code>cotizaciones.html?origen=detector</code> multiplicando <code>cantidadPaginas × L. 3,200.00</code>.</p>
 
-                <h2>7.5. Generación Vectorial de Píldoras y Cajas en jsPDF</h2>
-                <p>Para emular con precisión los campos redondeados del Reporte Técnico y evitar artefactos visuales:</p>
-                <pre>
-// Trazado vectorial de cajas redondeadas y textos centrados en mm
-doc.setDrawColor(70, 70, 70);
-doc.setLineWidth(0.3);
-doc.setFillColor(255, 255, 255);
-doc.roundedRect(x, y, w, h, rx, ry, 'FD'); // Fill and Draw vectorial</pre>
+                <h2>7.5. Generación Vectorial en jsPDF y Anti-CORS</h2>
+                <p>Uso de <code>doc.roundedRect(..., 'FD')</code> en Reportes Técnicos y <code>img.crossOrigin = "Anonymous"</code> respaldado por encabezados CORS en <code>firebase.json</code>.</p>
 
-                <h2>7.6. Conversión Robusta de Imágenes Base64 y Anti-CORS</h2>
-                <p>Para evitar fallos de <em>tainted canvas</em> al cargar fondos membretados pesados (ej. <code>Logo odoo.png</code>):</p>
-                <pre>
-const getBase64FromUrl = (url) => new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = "Anonymous"; // Obligatorio con Access-Control-Allow-Origin: *
-    img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.width; canvas.height = img.height;
-        canvas.getContext("2d").drawImage(img, 0, 0);
-        resolve(canvas.toDataURL("image/png"));
-    };
-    img.onerror = () => resolve(null);
-    img.src = url;
-});</pre>
+                <h2>7.6. Correlativos Base 67, Anti-Saltos y Anulación en Memorándums</h2>
+                <p><code>obtenerBasePrefijo('INFO')</code> fija el piso inicial en <strong>67</strong> (<code>1</code> para otros prefijos), ocultando anulados históricos previos (<code>&lt; 67</code>) como disponibles. Al editar o eliminar, <code>obtenerResumenCorrelativos()</code> conserva el correlativo original y detecta huecos liberados sin provocar incrementos o saltos.</p>
 
-                <h2>7.7. Algoritmo de Correlativos Dinámicos Autoincrementales</h2>
-                <p>Consulta en memoria y Firestore los documentos del año fiscal corriente para determinar la siguiente secuencia consecutiva sin colisiones:</p>
-                <pre>
-// Extracción de secuencia numérica ignorando prefijos variables ('RT ', 'INFO-')
-const clean = str.replace(/^(RT\s*[-]?\s*|[A-Z]+-)/i, '');
-const parts = clean.split('-');
-const sec = parseInt(parts[1] || parts[0], 10);
-const sig = maxSecuencia >= BASE_INICIAL ? (maxSecuencia + 1) : BASE_INICIAL;</pre>
+                <h2>7.7. Flujo <code>Por Validar</code> en Mesa de Ayuda TI</h2>
+                <p>Al terminar la visita técnica, los técnicos registran diagnóstico/solución y pasan el ticket a <code>Por Validar</code>. El solicitante confirma desde el buscador público (<code>solicitud_soporte.html</code>, sin requerir sesión) o desde el botón flotante (<code>js/soporte.js</code>) si quedó resuelto (pasa a <code>Resuelto</code>) o si persiste la falla (reabre atención).</p>
             </div>
 
             <!-- 8. INSTALACION -->
             <div id="instalacion" class="manual-section">
                 <h1>8. Instalación y Entorno de Desarrollo</h1>
                 <pre>
-# 1. Clonar el repositorio
 git clone https://github.com/MayGonza/Enag-Partida-Contable.git
 cd Enag-Partida-Contable
-
-# 2. Instalar dependencias
 npm install
-
-# 3. Configurar variables en .env a partir de .env.example
-
-# 4. Iniciar entorno de desarrollo local
 npm start</pre>
             </div>
 
             <!-- 9. DESPLIEGUE -->
             <div id="despliegue" class="manual-section">
                 <h1>9. Procedimiento de Despliegue en Firebase</h1>
-                <p>El despliegue a producción se realiza mediante Firebase CLI:</p>
+                <p>Antes de publicar cambios a producción en <code>sistemagestionenag</code>:</p>
                 <pre>
-# 1. Iniciar sesión en Firebase (si no se ha hecho previamente)
-npx firebase login
+# 1. Validar compilación de firestore.rules sin desplegar
+firebase deploy --only firestore:rules --dry-run
 
-# 2. Desplegar reglas de Firestore
-npx firebase deploy --only firestore:rules
-
-# 3. Desplegar la aplicación web a Firebase Hosting
-npx firebase deploy --only hosting</pre>
+# 2. Desplegar reglas de Firestore y Hosting conjuntamente
+firebase deploy --only firestore:rules,hosting</pre>
                 <div class="callout callout-success">
                     <strong>URL de Producción:</strong> <a href="https://sistemagestionenag.web.app" target="_blank" style="color: #065f46; font-weight: bold;">https://sistemagestionenag.web.app</a>
                 </div>
@@ -771,19 +718,24 @@ npx firebase deploy --only hosting</pre>
                     </thead>
                     <tbody>
                         <tr>
+                            <td><code>Missing or insufficient permissions</code> en Gestión de Usuarios</td>
+                            <td>La sesión actual no pertenece al Super Admin verificado en <code>firestore.rules</code> o su correo no está verificado.</td>
+                            <td>Iniciar sesión con la cuenta maestra verificada (<code>maygonza.cs@gmail.com</code>).</td>
+                        </tr>
+                        <tr>
+                            <td>Cambios recientes en roles o scripts no aparecen</td>
+                            <td>Caché previo del navegador en pestañas ya abiertas.</td>
+                            <td>Recargar con <code>Ctrl+F5</code>; <code>firebase.json</code> fuerza <code>no-cache</code> en HTML y <code>js/**</code>.</td>
+                        </tr>
+                        <tr>
+                            <td>Fallo de conexión Firestore en red de oficina</td>
+                            <td>Inspección SSL/TLS de firewall (FortiGate) sobre WebSockets.</td>
+                            <td>Verificar <code>experimentalAutoDetectLongPolling: true</code> en <code>js/firebase-config.js</code>.</td>
+                        </tr>
+                        <tr>
                             <td><code>SyntaxError: await is only valid in async functions</code></td>
-                            <td>Uso de <code>await</code> en función declarada de manera síncrona.</td>
-                            <td>Agregar la palabra reservada <code>async</code> a la función.</td>
-                        </tr>
-                        <tr>
-                            <td><code>Uncaught ReferenceError: agregarFila is not defined</code></td>
-                            <td>El script falló en tiempo de parseo por un error previo de sintaxis.</td>
-                            <td>Revisar la consola del navegador y corregir el primer error de sintaxis en el archivo.</td>
-                        </tr>
-                        <tr>
-                            <td><code>Missing or insufficient permissions</code></td>
-                            <td>El usuario no ha verificado su correo electrónico en Firebase Auth.</td>
-                            <td>Abrir el enlace de verificación enviado al correo del usuario.</td>
+                            <td>Uso de <code>await</code> en función síncrona.</td>
+                            <td>Anteponer <code>async</code> a la declaración de la función.</td>
                         </tr>
                     </tbody>
                 </table>

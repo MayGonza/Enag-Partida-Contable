@@ -2,10 +2,164 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model: /usuarios/{userId}
+    // ===============================================================
+    // Fields:
+    //   - uid: string (required on self-create, immutable for user, == userId)
+    //   - nombre: string (required on self-create, 1..150 chars)
+    //   - cargo: string (optional, admin-managed, 0..150 chars)
+    //   - usuario: string (required on self-create, 1..100 chars)
+    //   - correo: string (required on self-create, 1..150 chars)
+    //   - departamento: string (required on self-create, 1..60 chars)
+    //   - rol: string ('estandar' on self-create;
+    //          admin-managed: 'estandar' | 'multiarea' | 'admin_ti' | 'super_admin')
+    //   - activo: bool (true on self-create; admin-managed)
+    //   - permisos: map (admin-only: { areas: list<=30, modulosBloqueados: list<=30, sinPinAreas: bool })
+    //   - session_id: string (1..128 chars; self-heartbeat or admin revocation)
+    //   - ultimoAcceso: timestamp (self-heartbeat)
+    //   - creadoPorAdmin / modificadoPorAdmin: string (admin-only, 1..128 chars)
+    //   - fechaRegistro / fechaActualizacion: timestamp
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Super Admin: autenticado, correo verificado, y UID maestro o correo autorizado
+    function isSuperAdmin() {
+      return isAuthenticated()
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.uid == 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2'
+          || (
+            ('email' in request.auth.token)
+            && request.auth.token.email is string
+            && request.auth.token.email.lower() == 'maygonza.cs@gmail.com'
+          )
+        );
+    }
+
+    function isValidPermisos(permisos) {
+      return permisos is map
+        && permisos.keys().hasOnly(['areas', 'modulosBloqueados', 'sinPinAreas'])
+        && (!('areas' in permisos) || (permisos.areas is list && permisos.areas.size() <= 30))
+        && (!('modulosBloqueados' in permisos) || (permisos.modulosBloqueados is list && permisos.modulosBloqueados.size() <= 30))
+        && (!('sinPinAreas' in permisos) || permisos.sinPinAreas is bool);
+    }
+
+    function hasValidUsuarioFieldTypes(data) {
+      return (!('nombre' in data) || (data.nombre is string && data.nombre.size() <= 150))
+        && (!('cargo' in data) || (data.cargo is string && data.cargo.size() <= 150))
+        && (!('usuario' in data) || (data.usuario is string && data.usuario.size() <= 100))
+        && (!('correo' in data) || (data.correo is string && data.correo.size() <= 150))
+        && (!('departamento' in data) || (data.departamento is string && data.departamento.size() <= 60))
+        && (!('rol' in data) || data.rol in ['estandar', 'multiarea', 'admin_ti', 'super_admin'])
+        && (!('activo' in data) || data.activo is bool)
+        && (!('permisos' in data) || isValidPermisos(data.permisos))
+        && (!('session_id' in data) || (data.session_id is string && data.session_id.size() <= 128))
+        && (!('ultimoAcceso' in data) || data.ultimoAcceso is timestamp)
+        && (!('creadoPorAdmin' in data) || (data.creadoPorAdmin is string && data.creadoPorAdmin.size() > 0 && data.creadoPorAdmin.size() <= 128))
+        && (!('modificadoPorAdmin' in data) || (data.modificadoPorAdmin is string && data.modificadoPorAdmin.size() > 0 && data.modificadoPorAdmin.size() <= 128))
+        && (!('fechaRegistro' in data) || data.fechaRegistro is timestamp)
+        && (!('fechaActualizacion' in data) || data.fechaActualizacion is timestamp);
+    }
+
+    function isValidSelfRegistration(userId) {
+      let data = request.resource.data;
+      return isOwner(userId)
+        && data.keys().hasOnly([
+          'uid', 'nombre', 'usuario', 'correo', 'departamento',
+          'fechaRegistro', 'rol', 'activo'
+        ])
+        && !('permisos' in data)
+        && 'uid' in data
+        && data.uid is string
+        && data.uid == userId
+        && (!('rol' in data) || data.rol == 'estandar')
+        && (!('activo' in data) || data.activo == true)
+        && (!('fechaRegistro' in data) || data.fechaRegistro is timestamp)
+        && 'departamento' in data
+        && data.departamento is string
+        && data.departamento.size() > 0
+        && data.departamento.size() <= 60
+        && 'usuario' in data
+        && data.usuario is string
+        && data.usuario.size() > 0
+        && data.usuario.size() <= 100
+        && 'nombre' in data
+        && data.nombre is string
+        && data.nombre.size() > 0
+        && data.nombre.size() <= 150
+        && 'correo' in data
+        && data.correo is string
+        && data.correo.size() > 0
+        && data.correo.size() <= 150;
+    }
+
+    function isValidSelfSessionUpdate(userId) {
+      let data = request.resource.data;
+      let existing = resource.data;
+      return isOwner(userId)
+        && (!('activo' in existing) || existing.activo != false)
+        && data.diff(existing).affectedKeys().hasOnly(['session_id', 'ultimoAcceso'])
+        && (!('session_id' in existing) || 'session_id' in data)
+        && (!('ultimoAcceso' in existing) || 'ultimoAcceso' in data)
+        && (!('session_id' in data) || (
+          data.session_id is string
+          && data.session_id.size() > 0
+          && data.session_id.size() <= 128
+        ))
+        && (!('ultimoAcceso' in data) || data.ultimoAcceso is timestamp);
+    }
+
+    function isValidAdminUsuarioCreate(userId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'uid', 'nombre', 'cargo', 'usuario', 'correo', 'departamento',
+          'rol', 'activo', 'permisos', 'session_id', 'ultimoAcceso',
+          'creadoPorAdmin', 'modificadoPorAdmin', 'fechaRegistro', 'fechaActualizacion'
+        ])
+        && (!('uid' in data) || (data.uid is string && data.uid == userId))
+        && hasValidUsuarioFieldTypes(data)
+        && (!('nombre' in data) || data.nombre.size() > 0)
+        && (!('usuario' in data) || data.usuario.size() > 0)
+        && (!('correo' in data) || data.correo.size() > 0)
+        && (!('departamento' in data) || data.departamento.size() > 0)
+        && (!('session_id' in data) || data.session_id.size() > 0);
+    }
+
+    function isValidAdminUsuarioUpdate(userId) {
+      let data = request.resource.data;
+      let existing = resource.data;
+      let changed = data.diff(existing).affectedKeys();
+      return changed.hasOnly([
+          'uid', 'nombre', 'cargo', 'usuario', 'correo', 'departamento',
+          'rol', 'activo', 'permisos', 'session_id', 'ultimoAcceso',
+          'creadoPorAdmin', 'modificadoPorAdmin', 'fechaRegistro', 'fechaActualizacion'
+        ])
+        && (!('uid' in changed) || ('uid' in data && data.uid is string && data.uid == userId))
+        && hasValidUsuarioFieldTypes(data)
+        && (!('nombre' in changed) || ('nombre' in data && data.nombre is string && data.nombre.size() > 0))
+        && (!('usuario' in changed) || ('usuario' in data && data.usuario is string && data.usuario.size() > 0))
+        && (!('correo' in changed) || ('correo' in data && data.correo is string && data.correo.size() > 0))
+        && (!('departamento' in changed) || ('departamento' in data && data.departamento is string && data.departamento.size() > 0))
+        && (!('session_id' in changed) || ('session_id' in data && data.session_id is string && data.session_id.size() > 0));
+    }
+
     // Permitir lectura pública a 'usuarios' para buscar el correo por username durante el login
     match /usuarios/{userId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow create: if (isSuperAdmin() && isValidAdminUsuarioCreate(userId))
+                    || isValidSelfRegistration(userId);
+      allow update: if (isSuperAdmin() && isValidAdminUsuarioUpdate(userId))
+                    || isValidSelfSessionUpdate(userId);
+      allow delete: if isSuperAdmin();
     }
     // Permitir a cualquier empleado enviar solicitudes (create público)
     match /solicitudes_personal/{solicitudId} {
@@ -79,8 +233,9 @@ service cloud.firestore {
     }
     
     // Para todas las demás colecciones (cotizaciones, bitacora_global, etc.)
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    // Se excluye 'usuarios' para que el wildcard no anule (vía OR) las reglas endurecidas de /usuarios/{userId}
+    match /{collection}/{document=**} {
+      allow read, write: if request.auth != null && collection != 'usuarios';
     }
   }
 }

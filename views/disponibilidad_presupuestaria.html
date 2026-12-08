@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/logo.ico" type="image/x-icon">
+    <title>Disponibilidad Presupuestaria — Contabilidad ENAG</title>
+    <style>
+        :root {
+            --primary: #002147;
+            --primary-light: #0a3d74;
+            --accent: #0284c7;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg-body: #002147;
+            --card-bg: rgba(255, 255, 255, 0.985);
+            --text-color: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 30px 20px 60px;size: ;
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: url('../assets/logo.jpeg') no-repeat center center;
+            background-size: 40%;
+            filter: blur(10px) opacity(0.15);
+            z-index: -1;
+        }
+
+        .module-tabs {
+            max-width: 1320px;
+            margin: 0 auto 18px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .tab-pill {
+            text-decoration: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            transition: all 0.2s;
+        }
+
+        .tab-pill:hover {
+            background: rgba(255, 255, 255, 0.26);
+            transform: translateY(-1px);
+        }
+
+        .tab-pill.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+            border-top: 8px solid var(--primary);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.55rem;
+        }
+
+        .page-header p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 0.91rem;
+        }
+
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ecfdf5;
+            border: 1.5px solid #10b981;
+            color: #065f46;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        .sync-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+
+        .toolbar-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+        }
+
+        .form-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #ffffff;
+            color: #0f172a;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            padding: 9px 14px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.04);
+        }
+
+        .btn-primary { background: var(--primary); color: #ffffff; }
+        .btn-accent { background: var(--accent); color: #ffffff; }
+        .btn-success { background: var(--success); color: #ffffff; }
+        .btn-warning { background: var(--warning); color: #ffffff; }
+        .btn-secondary { background: #64748b; color: #ffffff; }
+        .btn-danger { background: var(--danger); color: #ffffff; }
+        .btn-outline { background: #ffffff; color: var(--primary); border: 1.5px solid #cbd5e1; }
+        .btn-sm { padding: 5px 9px; font-size: 0.77rem; border-radius: 6px; }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            padding: 12px 14px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .kpi-card.green { border-left-color: #10b981; }
+        .kpi-card.blue { border-left-color: #0284c7; }
+        .kpi-card.red { border-left-color: #ef4444; }
+        .kpi-card.amber { border-left-color: #f59e0b; }
+
+        .kpi-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .kpi-val {
+            font-size: 1.12rem;
+            font-weight: 800;
+            font-family: Consolas, monospace;
+            color: #0f172a;
+            margin-top: 4px;
+        }
+
+        .kpi-sub {
+            font-size: 0.75rem;
+            color: #475569;
+            margin-top: 2px;
+        }
+
+        .alert-banner {
+            border-radius: 10px;
+            padding: 11px 16px;
+            margin-bottom: 16px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 0.87rem;
+        }
+
+        .alert-ok { background: #ecfdf5; border: 1.5px solid #10b981; color: #065f46; }
+        .alert-danger { background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; }
+
+        .diario-form-box {
+            background: #f1f5f9;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+
+        .preview-pill {
+            margin-top: 10px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .work-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .work-tab-btn {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .work-tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .count-pill {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+        }
+
+        .work-tab-btn:not(.active) .count-pill {
+            background: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            max-height: 580px;
+            overflow-y: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        .data-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 9px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 7px 9px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        .inline-num {
+            width: 132px;
+            padding: 4px 7px !important;
+            text-align: right;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+            font-size: 0.82rem !important;
+            border: 1px solid #94a3b8 !important;
+            border-radius: 6px !important;
+            background: #fffbeb !important;
+        }
+
+        .mono { font-family: Consolas, monospace; }
+        .text-right { text-align: right; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .b-ok { background: #dcfce7; color: #166534; }
+        .b-warn { background: #fef3c7; color: #92400e; }
+        .b-danger { background: #fee2e2; color: #991b1b; }
+        .b-fte { background: #dbeafe; color: #1e40af; font-family: Consolas, monospace; }
+        .b-grp { background: #e2e8f0; color: #0f172a; font-family: Consolas, monospace; }
+
+        .prog-track {
+            width: 68px;
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+
+        .prog-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 680px;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-head {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            padding: 18px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 980px) {
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .form-grid-4, .form-grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+    <script src="../js/xlsx.full.min.js"></script>
+    <script src="../js/jspdf.umd.min.js"></script>
+    <script src="../js/jspdf-autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+</head>
+
+<body>
+    <div class="top-navbar">
+        <div class="nav-left-group">
+            <a href="../index.html" class="btn-nav btn-nav-back">
+                <span>←</span> Volver al Portal
+            </a>
+            <span class="portal-badge">📈 Disponibilidad Presupuestaria</span>
+        </div>
+        <div class="nav-right-group">
+            <span id="badgeCurrentUser" class="portal-user-badge">
+                <span class="user-status-dot"></span>
+                <span id="navUserName">👤 Cargando...</span>
+            </span>
+            <span id="badgeCurrentDate" class="portal-date-badge"></span>
+        </div>
+    </div>
+
+    <div class="module-tabs">
+        <a href="disponibilidad_presupuestaria.html" class="tab-pill active">📈 Disponibilidad Presupuestaria</a>
+        <a href="conciliacion_bancaria.html" class="tab-pill">⚖️ Conciliación Bancaria</a>
+        <a href="autorizacion_viaticos.html" class="tab-pill">✈️ Autorización de Viáticos</a>
+        <a href="liquidacion_viaticos.html" class="tab-pill">🧾 Liquidación de Viáticos</a>
+        <a href="comprobante_retencion.html?v=5" class="tab-pill">📄 Retenciones</a>
+        <a href="partidas.html?v=5" class="tab-pill">📊 Partidas</a>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>Disponibilidad Presupuestaria en Tiempo Real</h1>
+                <p>Módulo de Contabilidad ENAG — Catálogo oficial SIAFI (<strong>Gestión 2026: Tesoro Nacional y Recursos Propios</strong>) almacenado y modificable en Cloud Firestore con cálculo automático inmediato por cada movimiento del Libro Diario.</p>
+            </div>
+            <div id="syncBadge" class="sync-pill">
+                <span class="sync-dot"></span>
+                <span id="syncText">Conectando a Firestore...</span>
+            </div>
+        </div>
+
+        <!-- BARRA DE HERRAMIENTAS RÁPIDAS -->
+        <div class="toolbar-top">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                <span style="font-size:0.84rem; font-weight:700; color:var(--primary);">Institución: 0043 ENAG</span>
+                <span style="color:#94a3b8;">|</span>
+                <span id="infoEjercicio" style="font-size:0.84rem; color:#475569;">Ejercicio 2026 (01/01/2026 al 31/12/2026) — DEVENGADO / APROBADO</span>
+            </div>
+            <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalObjeto(null)">➕ Nuevo Objeto del Gasto</button>
+                <button type="button" class="btn btn-accent btn-sm" onclick="generarPDFDisponibilidad()">📄 Reporte PDF Oficial</button>
+                <button type="button" class="btn btn-warning btn-sm" onclick="exportarExcelRespaldo()">📊 Descargar Excel</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modalActualizarPdf').classList.add('open')">⚙️ Actualizar Base SIAFI (PDF)</button>
+            </div>
+        </div>
+
+        <!-- ALERTAS Y KPIS EN VIVO -->
+        <div id="alertBanner" class="alert-banner alert-ok"></div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Presupuesto Vigente (Ref.)</div>
+                <div class="kpi-val" id="kpiVigente">L. 0.00</div>
+                <div class="kpi-sub" id="kpiVigenteSub">0 objetos del gasto</div>
+            </div>
+            <div class="kpi-card blue">
+                <div class="kpi-label">Disponible Inicial (Modificable)</div>
+                <div class="kpi-val" id="kpiInicial">L. 0.00</div>
+                <div class="kpi-sub">Guardado en Firestore</div>
+            </div>
+            <div class="kpi-card red">
+                <div class="kpi-label">Disminuciones / Gastos (−)</div>
+                <div class="kpi-val" id="kpiDisminuciones">L. 0.00</div>
+                <div class="kpi-sub" id="kpiMovCount">0 movimientos en Diario</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-label">Aumentos / Ampliaciones (+)</div>
+                <div class="kpi-val" id="kpiAumentos">L. 0.00</div>
+                <div class="kpi-sub">Reintegros y adiciones</div>
+            </div>
+            <div class="kpi-card green">
+                <div class="kpi-label">Disponibilidad Real Actual</div>
+                <div class="kpi-val" id="kpiActual">L. 0.00</div>
+                <div class="kpi-sub" id="kpiSobregirosSub">Sin sobregiros</div>
+            </div>
+        </div>
+
+        <!-- FORMULARIO DIRECTO DE MOVIMIENTO EN TIEMPO REAL -->
+        <div class="diario-form-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span style="font-weight:700; color:var(--primary); font-size:0.95rem;">⚡ Registrar Movimiento en Tiempo Real (Actualiza automáticamente Catálogo y Firestore)</span>
+                <small style="color:#475569; font-weight:600;">Fórmula: Disponibilidad Actual = Disponible Inicial − Disminución + Aumento</small>
+            </div>
+            <input type="hidden" id="editMovId" value="">
+            <div class="form-grid-4">
+                <div class="form-group">
+                    <label for="movFecha">Fecha</label>
+                    <input type="date" id="movFecha">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="movObjetoKey">Objeto del Gasto (Fuente + Código)</label>
+                    <select id="movObjetoKey" onchange="actualizarPreviewMovimiento()">
+                        <option value="">-- Selecciona un objeto del catálogo --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="movReferencia">Doc. Respaldo / O/P / F01</label>
+                    <input type="text" id="movReferencia" placeholder="Opcional (ej. O/P 124)">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="movConcepto">Concepto / Descripción del Movimiento</label>
+                    <input type="text" id="movConcepto" placeholder="Ej. Pago sueldos permanentes / Requisición papel bond">
+                </div>
+                <div class="form-group">
+                    <label for="movDisminucion">Disminución / Gasto (− L.)</label>
+                    <input type="number" step="0.01" min="0" id="movDisminucion" placeholder="0.00" oninput="actualizarPreviewMovimiento()">
+                </div>
+                <div class="form-group">
+                    <label for="movAumento">Aumento / Reintegro (+ L.)</label>
+                    <input type="number" step="0.01" min="0" id="movAumento" placeholder="0.00" oninput="actualizarPreviewMovimiento()">
+                </div>
+            </div>
+            <div id="previewMovBox" class="preview-pill"></div>
+            <div class="btn-row" style="margin-top:10px;">
+                <button type="button" class="btn btn-success btn-sm" id="btnGuardarMov" onclick="guardarMovimientoFirestore()">💾 Guardar Movimiento y Actualizar Saldos</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnCancelarEditMov" style="display:none;" onclick="cancelarEdicionMovimiento()">Cancelar Edición</button>
+            </div>
+        </div>
+
+        <!-- PESTAÑAS -->
+        <div class="work-tabs">
+            <button type="button" class="work-tab-btn active" onclick="cambiarTab('catalogo', this)">📘 Catálogo Modificable de Objetos <span class="count-pill" id="cntCatalogo">0</span></button>
+            <button type="button" class="work-tab-btn" onclick="cambiarTab('diario', this)">📒 Libro Diario de Movimientos <span class="count-pill" id="cntDiario">0</span></button>
+            <button type="button" class="work-tab-btn" onclick="cambiarTab('resumen', this)">📊 Resumen por Fuente y Grupo</button>
+        </div>
+
+        <!-- TAB 1: CATÁLOGO MODIFICABLE -->
+        <div id="tab-catalogo" class="tab-panel active">
+            <div class="filter-bar">
+                <input type="text" id="filtroCatTexto" style="max-width:290px;" placeholder="🔍 Buscar código o nombre del gasto..." oninput="renderizarCatalogo()">
+                <select id="filtroCatFuente" style="max-width:210px;" onchange="renderizarCatalogo()">
+                    <option value="">Todas las Fuentes</option>
+                    <option value="11">Fuente 11 — Tesoro Nacional</option>
+                    <option value="12">Fuente 12 — Recursos Propios</option>
+                </select>
+                <select id="filtroCatGrupo" style="max-width:220px;" onchange="renderizarCatalogo()">
+                    <option value="">Todos los Grupos</option>
+                    <option value="100">100 — Servicios Personales</option>
+                    <option value="200">200 — Servicios No Personales</option>
+                    <option value="300">300 — Materiales y Suministros</option>
+                    <option value="400">400 — Bienes Capitalizables</option>
+                    <option value="500">500 — Transferencias y Donaciones</option>
+                </select>
+                <select id="filtroCatEstado" style="max-width:190px;" onchange="renderizarCatalogo()">
+                    <option value="">Todos los saldos</option>
+                    <option value="con_mov">Con movimientos registrados</option>
+                    <option value="alerta">Alerta (&gt; 85% usado)</option>
+                    <option value="sobregiro">🚨 En Sobregiro (&lt; 0)</option>
+                    <option value="positivo">Con disponibilidad (&gt; 0)</option>
+                </select>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fte.</th>
+                            <th>Código</th>
+                            <th>Grp.</th>
+                            <th>Nombre del Objeto del Gasto</th>
+                            <th class="text-right">Vigente (Ref.)</th>
+                            <th class="text-right">Disponible Inicial (Modificable)</th>
+                            <th class="text-right">Disminución (−)</th>
+                            <th class="text-right">Aumento (+)</th>
+                            <th class="text-right">Disponibilidad Actual</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyCatalogo"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: LIBRO DIARIO -->
+        <div id="tab-diario" class="tab-panel">
+            <div class="filter-bar">
+                <input type="text" id="filtroMovTexto" style="max-width:300px;" placeholder="🔍 Buscar fecha, código, concepto o doc..." oninput="renderizarDiario()">
+                <select id="filtroMovFuente" style="max-width:200px;" onchange="renderizarDiario()">
+                    <option value="">Todas las Fuentes</option>
+                    <option value="11">Fuente 11 — Tesoro Nacional</option>
+                    <option value="12">Fuente 12 — Recursos Propios</option>
+                </select>
+                <select id="filtroMovGrupo" style="max-width:210px;" onchange="renderizarDiario()">
+                    <option value="">Todos los Grupos</option>
+                    <option value="100">100 — Servicios Personales</option>
+                    <option value="200">200 — Servicios No Personales</option>
+                    <option value="300">300 — Materiales y Suministros</option>
+                    <option value="400">400 — Bienes Capitalizables</option>
+                    <option value="500">500 — Transferencias</option>
+                </select>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Fte.</th>
+                            <th>Código</th>
+                            <th>Objeto del Gasto</th>
+                            <th>Concepto / Descripción</th>
+                            <th>Doc. Ref.</th>
+                            <th class="text-right">Disminución (−)</th>
+                            <th class="text-right">Aumento (+)</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyDiario"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: RESUMEN POR FUENTE Y GRUPO -->
+        <div id="tab-resumen" class="tab-panel">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fuente de Financiamiento</th>
+                            <th>Grupo</th>
+                            <th>Descripción del Grupo Presupuestario</th>
+                            <th class="text-right">Objetos</th>
+                            <th class="text-right">Vigente (Ref.)</th>
+                            <th class="text-right">Disponible Inicial</th>
+                            <th class="text-right">Disminuciones (−)</th>
+                            <th class="text-right">Aumentos (+)</th>
+                            <th class="text-right">Disponibilidad Actual</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyResumenGrupos"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR / EDITAR OBJETO DEL GASTO -->
+    <div class="modal-backdrop" id="modalObjeto">
+        <div class="modal-card">
+            <div class="modal-head">
+                <span id="modalObjTitle">✏️ Modificar Objeto del Gasto</span>
+                <button type="button" class="btn btn-danger btn-sm" onclick="cerrarModal('modalObjeto')">✕</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editObjKey" value="">
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label>Fuente de Financiamiento</label>
+                        <select id="objFuente">
+                            <option value="12">12 — Recursos Propios</option>
+                            <option value="11">11 — Tesoro Nacional</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Código Objeto del Gasto</label>
+                        <input type="text" id="objCodigo" placeholder="Ej. 11100 o 35620">
+                    </div>
+                    <div class="form-group">
+                        <label>Grupo Presupuestario</label>
+                        <select id="objGrupo">
+                            <option value="100">100 — Servicios Personales</option>
+                            <option value="200">200 — Servicios No Personales</option>
+                            <option value="300">300 — Materiales y Suministros</option>
+                            <option value="400">400 — Bienes Capitalizables</option>
+                            <option value="500">500 — Transferencias y Donaciones</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Subgrupo</label>
+                        <input type="text" id="objSubgrupo" placeholder="Ej. 110, 250, 350">
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Nombre Oficial del Objeto del Gasto</label>
+                        <input type="text" id="objNombre" placeholder="Ej. Sueldos Básicos">
+                    </div>
+                    <div class="form-group">
+                        <label>Presupuesto Aprobado (L.)</label>
+                        <input type="number" step="0.01" id="objAprobado" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Presupuesto Vigente (L.)</label>
+                        <input type="number" step="0.01" id="objVigente" value="0">
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Presupuesto Disponible Inicial Modificable (L.)</label>
+                        <input type="number" step="0.01" id="objDisponibleInicial" value="0">
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Nota / Observación (Ej. Ampliación o Traslado Presupuestario)</label>
+                        <input type="text" id="objNota" placeholder="Opcional">
+                    </div>
+                </div>
+                <div class="btn-row" style="margin-top:16px; justify-content:flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalObjeto')">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="guardarModalObjeto()">💾 Guardar en Firebase</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ADMINISTRATIVO PARA ACTUALIZACIÓN FUTURA DESDE PDF SIAFI -->
+    <div class="modal-backdrop" id="modalActualizarPdf">
+        <div class="modal-card" style="max-width:560px;">
+            <div class="modal-head">
+                <span>⚙️ Actualizar Catálogo Base SIAFI en Firebase</span>
+                <button type="button" class="btn btn-danger btn-sm" onclick="cerrarModal('modalActualizarPdf')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:0.86rem; color:#475569; margin-top:0;">
+                    El catálogo oficial <strong>Gestión 2026 (85 Objetos del Gasto)</strong> ya vive en Cloud Firestore (<code>presupuesto_catalogo</code>). Usa estas opciones solo cuando cambie de año fiscal o necesites cargar un nuevo reporte oficial SIAFI (<code>R_EGA_02_INSFTEOBJ.pdf</code>).
+                </p>
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label>Cargar nuevo reporte PDF SIAFI (<code>R_EGA_02_INSFTEOBJ.pdf</code>):</label>
+                    <input type="file" id="filePdfSiafi" accept=".pdf" onchange="actualizarCatalogoDesdeNuevoPdf(event)">
+                </div>
+                <div class="form-group" style="margin-bottom:14px;">
+                    <label>Valor base al importar PDF SIAFI:</label>
+                    <select id="modoSaldoPdfImport">
+                        <option value="disponible" selected>DISPONIBLE SIAFI (Recomendado)</option>
+                        <option value="saldo">SALDO SIAFI (Vigente − Devengado)</option>
+                        <option value="vigente">VIGENTE SIAFI</option>
+                    </select>
+                </div>
+                <div style="border-top:1px solid #e2e8f0; padding-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <button type="button" class="btn btn-warning btn-sm" onclick="restablecerBaseSiafi2026()">🔄 Restablecer Base Oficial SIAFI 2026</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="cerrarModal('modalActualizarPdf')">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js?v=2"></script>
+    <script src="../js/rbac-enag.js?v=2"></script>
+    <script src="../js/portal-header.js?v=2"></script>
+    <script src="../js/soporte.js"></script>
+
+    <script>
+        const FUENTE_LABELS = { '11': 'Tesoro Nacional', '12': 'Recursos Propios' };
+        const GRUPO_LABELS = {
+            '100': 'SERVICIOS PERSONALES',
+            '200': 'SERVICIOS NO PERSONALES',
+            '300': 'MATERIALES Y SUMINISTROS',
+            '400': 'BIENES CAPITALIZABLES',
+            '500': 'TRANSFERENCIAS Y DONACIONES'
+        };
+
+        // Catálogo Oficial Completo extraído de las 7 páginas del reporte SIAFI R_EGA_02_INSFTEOBJ (Gestión 2026)
+        // [fuente, codigo, nombre, aprobado, vigente, disponible, ejecucion, pctEjec, saldo]
+        const SIAFI_BASE_2026 = [
+            ['11', '16200', 'Compensaciones', 15000000, 15000000, 824720, 14175280, 94.5, 824720],
+            ['12', '11100', 'Sueldos Básicos', 72496852, 72496852, 34682227.45, 37814624.55, 52.16, 34682227.45],
+            ['12', '11400', 'Adicionales', 0, 0, 0, 0, 0, 0],
+            ['12', '11510', 'Decimotercer Mes', 6041405, 6041405, 5805866.65, 235538.35, 3.9, 5805866.65],
+            ['12', '11520', 'Decimocuarto Mes', 6041405, 3616065, 76944.45, 3539120.55, 97.87, 76944.45],
+            ['12', '11600', 'Complementos', 4221134, 4221134, 1442498.1, 2778635.9, 65.83, 1442498.1],
+            ['12', '11710', 'Contribuciones al Instituto Nacional de Jubilaciones y Pensiones de los Empleados y Funcionarios del Poder Ejecutivo', 10436759, 10436759, 2346197.92, 8090561.08, 77.52, 2346197.92],
+            ['12', '11750', 'Contribuciones para Seguro Social', 2018114, 2018114, 635351.38, 1382762.62, 68.52, 635351.38],
+            ['12', '11760', 'Contribuciones al Instituto Nacional de Formación Profesional', 1200000, 1200000, 956571.6, 243428.4, 20.29, 956571.6],
+            ['12', '12100', 'Sueldos Básicos (Personal No Permanente)', 0, 3028827, 1714279.94, 1314547.06, 43.4, 1714279.94],
+            ['12', '12410', 'Decimotercer Mes (Personal No Permanente)', 0, 252403, 252403, 0, 0, 252403],
+            ['12', '12420', 'Decimocuarto Mes (Personal No Permanente)', 0, 252403, 130980.55, 121422.45, 48.11, 130980.55],
+            ['12', '12550', 'Contribuciones para Seguro Social (Personal No Permanente)', 811457, 811457, 627872.42, 183584.58, 22.62, 627872.42],
+            ['12', '12560', 'Contribuciones al Instituto Nacional de Formación Profesional (No Permanente)', 91866, 91866, 78477.84, 13388.16, 14.57, 78477.84],
+            ['12', '14100', 'Horas Extraordinarias', 3500000, 2391707, 1116010.07, 1275696.93, 53.34, 1116010.07],
+            ['12', '14300', 'Gastos de Representación en el País', 420000, 420000, 275000, 145000, 34.52, 275000],
+            ['12', '15900', 'Otras Asistencia Social al Personal', 100000, 100000, 76000, 24000, 24, 76000],
+            ['12', '16200', 'Compensaciones', 2500000, 2500000, 397250.03, 2102749.97, 84.11, 397250.03],
+            ['12', '21110', 'Suministro de Energía Eléctrica', 1275366, 1275366, 857725.67, 417640.33, 32.75, 857725.67],
+            ['12', '21200', 'Agua', 216295, 316295, 194489.56, 121805.44, 38.51, 194489.56],
+            ['12', '21420', 'Telefonía Fija', 166469, 166469, 127019.22, 39449.78, 23.7, 127019.22],
+            ['12', '21430', 'Telefonía Celular', 59453, 59453, 59453, 0, 0, 59453],
+            ['12', '22100', 'Alquiler de Edificios, Viviendas y Locales', 47562, 152562, 114974.74, 37587.26, 24.64, 114974.74],
+            ['12', '22900', 'Otros Alquileres', 95124, 360124, 360124, 0, 0, 360124],
+            ['12', '23100', 'Mantenimiento y Reparación de Edificios y Locales', 286876, 286876, 286876, 0, 0, 286876],
+            ['12', '23200', 'Mantenimiento y Reparación de Equipos y Medios de Transporte', 0, 29400, 0, 29400, 100, 0],
+            ['12', '23310', 'Mantenimiento y Reparación de Equipos y Maquinarias de Producción', 284600, 284600, 268900, 15700, 5.52, 268900],
+            ['12', '23320', 'Mantenimiento y Reparación de Equipos de Tracción y Elevación', 227679, 570679, 238361.52, 332317.48, 58.23, 238361.52],
+            ['12', '23350', 'Mantenimiento y Reparación de Equipo para Computación', 0, 25000, 13910, 11090, 44.36, 13910],
+            ['12', '23360', 'Mantenimiento y Reparación de Equipo de Oficina y Muebles', 34152, 34152, 34002, 150, 0.44, 34002],
+            ['12', '23390', 'Mantenimiento y Reparación de Otros Equipos', 85835, 85835, 85835, 0, 0, 85835],
+            ['12', '23500', 'Limpieza, Aseo y Fumigación', 56920, 56920, 55149.99, 1770.01, 3.11, 55149.99],
+            ['12', '24130', 'Servicios Médicos', 56920, 56920, 56920, 0, 0, 56920],
+            ['12', '24300', 'Servicios Jurídicos', 819648, 357848, 278052.77, 79795.23, 22.3, 278052.77],
+            ['12', '24500', 'Servicios de Capacitación', 56920, 56920, 56920, 0, 0, 56920],
+            ['12', '24600', 'Servicios de Informática y Sistemas Computarizados', 0, 992400, 942566.68, 49833.32, 5.02, 942566.68],
+            ['12', '25100', 'Servicio de Transporte', 79687, 79687, 78364, 1323, 1.66, 78364],
+            ['12', '25300', 'Servicio de Imprenta, Publicaciones y Reproducciones', 315000, 315000, 292984.69, 22015.31, 6.99, 292984.69],
+            ['12', '25400', 'Primas y Gastos de Seguro', 273216, 273216, 153216, 120000, 43.92, 153216],
+            ['12', '25600', 'Publicidad y Propaganda', 22774, 302774, 113410.75, 189363.25, 62.54, 113410.75],
+            ['12', '25700', 'Servicio de Internet', 204911, 204911, 5959.05, 198951.95, 97.09, 5959.05],
+            ['12', '25900', 'Otros Servicios Comerciales y Financieros', 9107, 9107, 787, 8320, 91.36, 787],
+            ['12', '26110', 'Pasajes Nacionales', 34152, 34152, 34152, 0, 0, 34152],
+            ['12', '26120', 'Pasajes al Exterior', 189000, 189000, 189000, 0, 0, 189000],
+            ['12', '26210', 'Viáticos Nacionales', 45536, 45536, 9529.61, 36006.39, 79.07, 9529.61],
+            ['12', '26220', 'Viáticos al Exterior', 417900, 74900, 74900, 0, 0, 74900],
+            ['12', '27111', 'Impuesto sobre la Renta de Personas Jurídicas', 455359, 455359, 387024.89, 68334.11, 15.01, 387024.89],
+            ['12', '27114', 'Impuesto Sobre Venta - 15%', 1797050, 11797050, 6923877.82, 4873172.18, 41.31, 6923877.82],
+            ['12', '27210', 'Tasas', 11384, 11384, 11384, 0, 0, 11384],
+            ['12', '27300', 'Multas y Recargos', 367500, 2297500, 1248345.93, 1049154.07, 45.67, 1248345.93],
+            ['12', '27500', 'Gastos Judiciales', 0, 1550000, 1098271, 0, 0, 1550000],
+            ['12', '29100', 'Ceremonial y Protocolo', 682500, 1017500, 836695.56, 180804.44, 17.77, 836695.56],
+            ['12', '29300', 'Actuaciones Deportivas', 21000, 21000, 21000, 0, 0, 21000],
+            ['12', '31110', 'Productos Alimenticios y Bebidas', 656250, 656250, 450236.34, 206013.66, 31.39, 450236.34],
+            ['12', '32100', 'Hilados y Telas', 20625, 20625, 19353.01, 1271.99, 6.17, 19353.01],
+            ['12', '32200', 'Confecciones Textiles', 0, 50000, 26343.29, 23656.71, 47.31, 26343.29],
+            ['12', '32310', 'Prendas de Vestir', 3750, 3750, 3750, 0, 0, 3750],
+            ['12', '33100', 'Productos de Papel y Cartón', 26800386, 10350386, 7565404.67, 2784981.33, 26.91, 7565404.67],
+            ['12', '33300', 'Productos de Artes Gráficas', 135525, 135525, 135525, 0, 0, 135525],
+            ['12', '34400', 'Llantas y Cámaras de Aire', 135525, 135525, 135525, 0, 0, 135525],
+            ['12', '35100', 'Productos Químicos', 12500, 1012500, 910916.27, 101583.73, 10.03, 910916.27],
+            ['12', '35210', 'Productos Farmacéuticos y Medicinales Varios', 27500, 27500, 27500, 0, 0, 27500],
+            ['12', '35400', 'Insecticidas, Fumigantes y Otros', 3750, 3750, 3750, 0, 0, 3750],
+            ['12', '35500', 'Tintas, Pinturas y Colorantes', 10000000, 10000000, 9125328.7, 874671.3, 8.75, 9125328.7],
+            ['12', '35610', 'Gasolina', 243942, 243942, 225677.77, 18264.23, 7.49, 225677.77],
+            ['12', '35620', 'Diesel', 505000, 505000, 151276.88, 353723.12, 70.04, 151276.88],
+            ['12', '35650', 'Aceites y Grasas Lubricantes', 125000, 125000, 113588, 11412, 9.13, 113588],
+            ['12', '35800', 'Productos de Material Plástico', 406250, 406250, 283096, 123154, 30.31, 283096],
+            ['12', '35920', 'Productos Fotoquímicos', 3125000, 3125000, 2736025.52, 388974.48, 12.45, 2736025.52],
+            ['12', '36100', 'Productos Ferrosos', 7500, 7500, 7500, 0, 0, 7500],
+            ['12', '36930', 'Elementos de Ferretería', 135525, 135525, 123280.52, 12244.48, 9.03, 123280.52],
+            ['12', '37400', 'Productos Abrasivos', 54250, 54250, 54250, 0, 0, 54250],
+            ['12', '37500', 'Minerales Metalíferos', 67762, 67762, 67762, 0, 0, 67762],
+            ['12', '39100', 'Elementos de Limpieza y Aseo Personal', 250000, 500000, 476811.7, 23188.3, 4.64, 476811.7],
+            ['12', '39200', 'Útiles de Escritorio, Oficina y Enseñanza', 625000, 625000, 593593.87, 31406.13, 5.02, 593593.87],
+            ['12', '39300', 'Útiles y Materiales Eléctricos', 13552, 13552, 5680.84, 7871.16, 58.08, 5680.84],
+            ['12', '39400', 'Utensilios de Cocina y Comedor', 3750, 3750, 302.3, 3447.7, 91.94, 302.3],
+            ['12', '39600', 'Repuestos y Accesorios', 5000000, 5000000, 4337897.07, 662102.93, 13.24, 4337897.07],
+            ['12', '42110', 'Muebles Varios de Oficina', 180000, 180000, 180000, 0, 0, 180000],
+            ['12', '42120', 'Equipos Varios de Oficina', 180000, 180000, 145150.03, 34849.97, 19.36, 145150.03],
+            ['12', '42140', 'Electrodomésticos', 0, 1400, 1, 1399, 99.93, 1],
+            ['12', '42250', 'Maquinaria y Equipo de Imprenta', 0, 150000, 150000, 0, 0, 150000],
+            ['12', '42510', 'Equipo de Comunicación', 0, 52500, 9143.48, 43356.52, 82.58, 9143.48],
+            ['12', '42600', 'Equipos para Computación', 480000, 276100, 276100, 0, 0, 276100],
+            ['12', '51240', 'Beneficios Especiales', 2800000, 2800000, 2716000, 84000, 3, 2716000]
+        ];
+
+        let state = {
+            catalogo: [],
+            movimientos: []
+        };
+
+        let unsubCat = null;
+        let unsubMov = null;
+        let currentUser = null;
+        let userNombre = 'Usuario';
+
+        function round2(n) {
+            return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+        }
+
+        function formatMoney(n) {
+            return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function escapeHTML(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function pdfSafe(val) {
+            return String(val == null ? '' : val)
+                .replace(/[\u2212\u2013\u2014]/g, '-')
+                .replace(/[\u201C\u201D]/g, '"')
+                .replace(/[\u2018\u2019]/g, "'")
+                .replace(/\u2026/g, '...')
+                .replace(/\u00A0/g, ' ')
+                .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function parseNumber(val) {
+            if (typeof val === 'number') return Number.isFinite(val) ? round2(val) : 0;
+            if (val == null) return 0;
+            let s = String(val).trim();
+            if (!s || s === '-' || s === '—') return 0;
+            s = s.replace(/[L$\s]/gi, '');
+            if (s.includes(',') && s.includes('.')) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+                else s = s.replace(/,/g, '');
+            } else if (s.includes(',')) {
+                const parts = s.split(',');
+                if (parts[parts.length - 1].length === 2) s = s.replace(',', '.');
+                else s = s.replace(/,/g, '');
+            }
+            const n = parseFloat(s);
+            return Number.isFinite(n) ? round2(n) : 0;
+        }
+
+        function inferirGrupoYSubgrupo(codigo, grupoExpl) {
+            const c = String(codigo || '').trim();
+            let grp = String(grupoExpl || '').trim();
+            let sub = '';
+            if (/^\d{5}$/.test(c)) {
+                if (!grp) grp = c[0] + '00';
+                sub = c.slice(0, 2) + '0';
+            } else if (/^\d{3}$/.test(c)) {
+                grp = grp || (c[0] + '00');
+                sub = c;
+            }
+            return { grupo: grp || '100', subgrupo: sub || grp || '100' };
+        }
+
+        function construirObjetosBaseSiafi() {
+            return SIAFI_BASE_2026.map(([fte, cod, nom, apr, vig, disp, ejec, pct, sld]) => {
+                const gs = inferirGrupoYSubgrupo(cod);
+                return {
+                    key: `${fte}_${cod}`,
+                    fuente: fte,
+                    fuenteNombre: FUENTE_LABELS[fte] || `Fuente ${fte}`,
+                    codigo: cod,
+                    grupo: gs.grupo,
+                    subgrupo: gs.subgrupo,
+                    nombre: nom,
+                    aprobado: apr,
+                    vigente: vig,
+                    disponiblePdf: disp,
+                    ejecucionPdf: ejec,
+                    pctEjecPdf: pct,
+                    saldoPdf: sld,
+                    saldoInicial: disp,
+                    totalDisminuciones: 0,
+                    totalAumentos: 0,
+                    disponibleActual: disp,
+                    nota: '',
+                    gestion: '2026'
+                };
+            });
+        }
+
+        // Inicialización automática de la colección 'presupuesto_catalogo' en Firebase si está vacía
+        async function inicializarCatalogoSiVacio() {
+            const cfgRef = dbFirestore.collection('presupuesto_config').doc('gestion_2026');
+            const [cfgSnap, catSnap] = await Promise.all([
+                cfgRef.get(),
+                dbFirestore.collection('presupuesto_catalogo').limit(1).get()
+            ]);
+
+            if (catSnap.empty && !cfgSnap.exists) {
+                document.getElementById('syncText').textContent = 'Subiendo 85 Objetos del Gasto SIAFI 2026 a Firestore...';
+                await escribirCatalogoEnLoteFirestore(construirObjetosBaseSiafi(), 'Carga inicial catálogo SIAFI 2026');
+                await cfgRef.set({
+                    inicializado: true,
+                    gestion: '2026',
+                    fechaDesde: '01/01/2026',
+                    fechaHasta: '31/12/2026',
+                    etapa: 'DEVENGADO',
+                    estado: 'APROBADO',
+                    institucion: '0043 Empresa Nacional de Artes Gráficas',
+                    actualizadoPor: currentUser ? (currentUser.email || currentUser.uid) : 'sistema',
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                if (window.registrarBitacora) {
+                    window.registrarBitacora('Contabilidad', 'Inicialización Catálogo Presupuesto SIAFI', '85 objetos del gasto (Gestión 2026) subidos a Firestore');
+                }
+            }
+        }
+
+        async function escribirCatalogoEnLoteFirestore(lista, motivo) {
+            const batch = dbFirestore.batch();
+            const ts = firebase.firestore.FieldValue.serverTimestamp();
+            const actor = currentUser ? (currentUser.email || currentUser.uid) : 'sistema';
+            lista.forEach(item => {
+                const ref = dbFirestore.collection('presupuesto_catalogo').doc(item.key);
+                batch.set(ref, {
+                    key: item.key,
+                    fuente: item.fuente,
+                    fuenteNombre: item.fuenteNombre,
+                    codigo: item.codigo,
+                    grupo: item.grupo,
+                    subgrupo: item.subgrupo,
+                    nombre: item.nombre,
+                    aprobado: round2(item.aprobado),
+                    vigente: round2(item.vigente),
+                    disponiblePdf: round2(item.disponiblePdf),
+                    ejecucionPdf: round2(item.ejecucionPdf || 0),
+                    pctEjecPdf: round2(item.pctEjecPdf || 0),
+                    saldoPdf: round2(item.saldoPdf || item.disponiblePdf),
+                    saldoInicial: round2(item.saldoInicial),
+                    totalDisminuciones: round2(item.totalDisminuciones || 0),
+                    totalAumentos: round2(item.totalAumentos || 0),
+                    disponibleActual: round2(item.disponibleActual != null ? item.disponibleActual : item.saldoInicial),
+                    nota: item.nota || '',
+                    gestion: item.gestion || '2026',
+                    motivoUltimaMod: motivo || '',
+                    actualizadoPor: actor,
+                    fechaActualizacion: ts
+                }, { merge: true });
+            });
+            await batch.commit();
+        }
+
+        function suscribirFirestoreTiempoReal() {
+            if (unsubCat) unsubCat();
+            if (unsubMov) unsubMov();
+
+            unsubCat = dbFirestore.collection('presupuesto_catalogo')
+                .onSnapshot(snap => {
+                    const arr = [];
+                    snap.forEach(doc => arr.push({ key: doc.id, ...doc.data() }));
+                    arr.sort((a, b) => String(a.fuente).localeCompare(String(b.fuente)) || String(a.codigo).localeCompare(String(b.codigo)));
+                    state.catalogo = arr;
+                    document.getElementById('syncText').textContent = `Firestore en vivo (${arr.length} objetos / ${state.movimientos.length} movs)`;
+                    recalcularTodo();
+                }, err => {
+                    console.error('Error escuchando presupuesto_catalogo:', err);
+                    document.getElementById('syncText').textContent = 'Error de conexión Firestore';
+                });
+
+            unsubMov = dbFirestore.collection('presupuesto_movimientos')
+                .orderBy('fecha', 'desc')
+                .onSnapshot(snap => {
+                    const arr = [];
+                    snap.forEach(doc => arr.push({ id: doc.id, ...doc.data() }));
+                    state.movimientos = arr;
+                    document.getElementById('syncText').textContent = `Firestore en vivo (${state.catalogo.length} objetos / ${arr.length} movs)`;
+                    recalcularTodo();
+                }, err => {
+                    console.error('Error escuchando presupuesto_movimientos:', err);
+                });
+        }
+
+        function calcularCatalogoConSaldos(catInput, movInput) {
+            const cat = catInput || state.catalogo;
+            const movs = movInput || state.movimientos;
+            const sums = new Map();
+
+            for (const m of movs) {
+                const k = m.objetoKey || `${m.fuente || '12'}_${m.objetoCodigo}`;
+                if (!sums.has(k)) sums.set(k, { dis: 0, aum: 0, cnt: 0 });
+                const s = sums.get(k);
+                s.dis = round2(s.dis + Number(m.disminucion || 0));
+                s.aum = round2(s.aum + Number(m.aumento || 0));
+                s.cnt++;
+            }
+
+            return cat.map(c => {
+                const s = sums.get(c.key) || { dis: 0, aum: 0, cnt: 0 };
+                const saldoIni = Number(c.saldoInicial || 0);
+                const disponibleActual = round2(saldoIni - s.dis + s.aum);
+                const pctConsumo = saldoIni > 0 ? round2(((saldoIni - disponibleActual) / saldoIni) * 100) : (s.dis > 0 ? 100 : 0);
+                return {
+                    ...c,
+                    totalDisminucion: s.dis,
+                    totalAumento: s.aum,
+                    movCount: s.cnt,
+                    disponibleActual,
+                    pctConsumo
+                };
+            });
+        }
+
+        // Recalcula y sincroniza en Firestore el saldo acumulado del documento en 'presupuesto_catalogo'
+        async function sincronizarSaldoObjetoEnFirestore(objetoKey, extraMovsList) {
+            const cat = state.catalogo.find(c => c.key === objetoKey);
+            if (!cat) return;
+            const movsFuente = (extraMovsList || state.movimientos).filter(m => (m.objetoKey || `${m.fuente || '12'}_${m.objetoCodigo}`) === objetoKey);
+            const totDis = round2(movsFuente.reduce((s, m) => s + Number(m.disminucion || 0), 0));
+            const totAum = round2(movsFuente.reduce((s, m) => s + Number(m.aumento || 0), 0));
+            const dispAct = round2(Number(cat.saldoInicial || 0) - totDis + totAum);
+            await dbFirestore.collection('presupuesto_catalogo').doc(objetoKey).update({
+                totalDisminuciones: totDis,
+                totalAumentos: totAum,
+                disponibleActual: dispAct,
+                actualizadoPor: currentUser ? (currentUser.email || currentUser.uid) : 'sistema',
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        }
+
+        function recalcularTodo() {
+            const rows = calcularCatalogoConSaldos();
+            let vig = 0, ini = 0, dis = 0, aum = 0, act = 0, sobregiros = 0;
+
+            rows.forEach(r => {
+                vig = round2(vig + Number(r.vigente || 0));
+                ini = round2(ini + Number(r.saldoInicial || 0));
+                dis = round2(dis + r.totalDisminucion);
+                aum = round2(aum + r.totalAumento);
+                act = round2(act + r.disponibleActual);
+                if (r.disponibleActual < -0.009) sobregiros++;
+            });
+
+            document.getElementById('kpiVigente').textContent = `L. ${formatMoney(vig)}`;
+            document.getElementById('kpiVigenteSub').textContent = `${rows.length} objetos en Firestore`;
+            document.getElementById('kpiInicial').textContent = `L. ${formatMoney(ini)}`;
+            document.getElementById('kpiDisminuciones').textContent = `L. ${formatMoney(dis)}`;
+            document.getElementById('kpiMovCount').textContent = `${state.movimientos.length} movimientos en Diario`;
+            document.getElementById('kpiAumentos').textContent = `L. ${formatMoney(aum)}`;
+            document.getElementById('kpiActual').textContent = `L. ${formatMoney(act)}`;
+            document.getElementById('kpiSobregirosSub').textContent = sobregiros > 0 ? `🚨 ${sobregiros} objeto(s) en sobregiro` : 'Sin sobregiros';
+
+            document.getElementById('cntCatalogo').textContent = rows.length;
+            document.getElementById('cntDiario').textContent = state.movimientos.length;
+
+            const banner = document.getElementById('alertBanner');
+            if (rows.length > 0) {
+                banner.style.display = 'flex';
+                if (sobregiros > 0) {
+                    banner.className = 'alert-banner alert-danger';
+                    banner.innerHTML = `<div>🚨 ALERTA PRESUPUESTARIA: Existen <strong>${sobregiros}</strong> objeto(s) del gasto con disponibilidad negativa (sobregiro).</div><div>Disponibilidad Total Neta: L. ${formatMoney(act)}</div>`;
+                } else {
+                    banner.className = 'alert-banner alert-ok';
+                    banner.innerHTML = `<div>✅ PRESUPUESTO EN ORDEN: Todos los objetos del gasto en Firestore mantienen disponibilidad positiva o en cero.</div><div>Disponibilidad Total Neta: L. ${formatMoney(act)}</div>`;
+                }
+            } else {
+                banner.style.display = 'none';
+            }
+
+            poblarSelectorObjetosDiario(rows);
+            renderizarCatalogo(rows);
+            renderizarDiario();
+            renderizarResumenGrupos(rows);
+        }
+
+        function poblarSelectorObjetosDiario(rows) {
+            const sel = document.getElementById('movObjetoKey');
+            const prev = sel.value;
+            sel.innerHTML = '<option value="">-- Selecciona un objeto del gasto (Fuente / Código) --</option>';
+            rows.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.key;
+                opt.textContent = `[Fte ${r.fuente}] ${r.codigo} — ${r.nombre} (Disp: L. ${formatMoney(r.disponibleActual)})`;
+                sel.appendChild(opt);
+            });
+            if (prev && rows.some(x => x.key === prev)) sel.value = prev;
+        }
+
+        function renderizarCatalogo(precomputed) {
+            const rows = precomputed || calcularCatalogoConSaldos();
+            const q = (document.getElementById('filtroCatTexto').value || '').toLowerCase().trim();
+            const fteF = document.getElementById('filtroCatFuente').value;
+            const grpF = document.getElementById('filtroCatGrupo').value;
+            const estF = document.getElementById('filtroCatEstado').value;
+
+            const filtered = rows.filter(r => {
+                if (fteF && r.fuente !== fteF) return false;
+                if (grpF && r.grupo !== grpF) return false;
+                if (estF === 'con_mov' && r.movCount === 0) return false;
+                if (estF === 'alerta' && r.pctConsumo < 85) return false;
+                if (estF === 'sobregiro' && r.disponibleActual >= -0.009) return false;
+                if (estF === 'positivo' && r.disponibleActual <= 0) return false;
+                if (q && !`${r.codigo} ${r.nombre} ${r.grupo} ${r.fuente}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            const tbody = document.getElementById('tbodyCatalogo');
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:24px; color:#64748b;">No hay objetos que coincidan con el filtro seleccionado.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                let estadoBadge = '<span class="badge b-ok">Disponible</span>';
+                let barColor = '#10b981';
+                if (r.disponibleActual < -0.009) {
+                    estadoBadge = '<span class="badge b-danger">🚨 Sobregiro</span>';
+                    barColor = '#ef4444';
+                } else if (r.pctConsumo >= 85 && r.saldoInicial > 0) {
+                    estadoBadge = '<span class="badge b-warn">⚠️ Crítico</span>';
+                    barColor = '#f59e0b';
+                }
+                const wPct = Math.max(0, Math.min(100, r.pctConsumo));
+                return `<tr>
+                    <td><span class="badge b-fte">${escapeHTML(r.fuente)}</span></td>
+                    <td class="mono"><strong>${escapeHTML(r.codigo)}</strong></td>
+                    <td><span class="badge b-grp">${escapeHTML(r.grupo)}</span></td>
+                    <td style="min-width:210px;">
+                        <strong>${escapeHTML(r.nombre)}</strong>
+                        ${r.nota ? `<br><small style="color:#0369a1;">📝 ${escapeHTML(r.nota)}</small>` : ''}
+                    </td>
+                    <td class="mono text-right">L. ${formatMoney(r.vigente)}</td>
+                    <td class="text-right">
+                        <input type="number" step="0.01" class="inline-num" value="${Number(r.saldoInicial || 0).toFixed(2)}"
+                            title="Modificar Disponible Inicial en Firebase" onchange="actualizarSaldoInicialInline('${escapeHTML(r.key)}', this.value)">
+                    </td>
+                    <td class="mono text-right" style="color:${r.totalDisminucion > 0 ? '#b91c1c' : '#64748b'}; font-weight:700;">L. ${formatMoney(r.totalDisminucion)}</td>
+                    <td class="mono text-right" style="color:${r.totalAumento > 0 ? '#047857' : '#64748b'}; font-weight:700;">L. ${formatMoney(r.totalAumento)}</td>
+                    <td class="mono text-right" style="font-weight:800; color:${r.disponibleActual < -0.009 ? '#b91c1c' : '#0f172a'};">L. ${formatMoney(r.disponibleActual)}</td>
+                    <td>
+                        <div class="prog-track"><div class="prog-fill" style="width:${wPct}%; background:${barColor};"></div></div>
+                        ${estadoBadge}
+                    </td>
+                    <td>
+                        <div style="display:flex; gap:4px;">
+                            <button type="button" class="btn btn-outline btn-sm" title="Registrar movimiento rápido" onclick="registrarGastoRapido('${escapeHTML(r.key)}')">➖</button>
+                            <button type="button" class="btn btn-primary btn-sm" title="Editar Objeto en Firestore" onclick="abrirModalObjeto('${escapeHTML(r.key)}')">✏️</button>
+                            <button type="button" class="btn btn-danger btn-sm" title="Eliminar Objeto" onclick="eliminarObjetoFirestore('${escapeHTML(r.key)}','${escapeHTML(r.codigo)}')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // Edita Disponible Inicial directamente en Firebase y recalcula disponibleActual
+        async function actualizarSaldoInicialInline(key, val) {
+            const obj = calcularCatalogoConSaldos().find(c => c.key === key);
+            if (!obj) return;
+            const nuevoIni = parseNumber(val);
+            const nuevoAct = round2(nuevoIni - obj.totalDisminucion + obj.totalAumento);
+            try {
+                await dbFirestore.collection('presupuesto_catalogo').doc(key).update({
+                    saldoInicial: nuevoIni,
+                    disponibleActual: nuevoAct,
+                    actualizadoPor: currentUser ? (currentUser.email || currentUser.uid) : 'sistema',
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                if (window.registrarBitacora) {
+                    window.registrarBitacora('Contabilidad', 'Modificación Disponible Presupuestario', `${obj.codigo} (Fte ${obj.fuente}): Nuevo Saldo Inicial L. ${formatMoney(nuevoIni)}`);
+                }
+            } catch (err) {
+                console.error('Error actualizando saldo inicial:', err);
+                alert('Error actualizando en Firestore: ' + err.message);
+            }
+        }
+
+        function registrarGastoRapido(key) {
+            document.getElementById('movObjetoKey').value = key;
+            actualizarPreviewMovimiento();
+            document.getElementById('movConcepto').focus();
+            window.scrollTo({ top: document.querySelector('.diario-form-box').offsetTop - 70, behavior: 'smooth' });
+        }
+
+        function actualizarPreviewMovimiento() {
+            const key = document.getElementById('movObjetoKey').value;
+            const dis = Math.abs(parseNumber(document.getElementById('movDisminucion').value));
+            const aum = Math.abs(parseNumber(document.getElementById('movAumento').value));
+            const box = document.getElementById('previewMovBox');
+            if (!key) { box.style.display = 'none'; return; }
+
+            const obj = calcularCatalogoConSaldos().find(c => c.key === key);
+            if (!obj) { box.style.display = 'none'; return; }
+
+            const editId = document.getElementById('editMovId').value;
+            let baseDisp = obj.disponibleActual;
+            if (editId) {
+                const prev = state.movimientos.find(m => m.id === editId);
+                if (prev && prev.objetoKey === key) baseDisp = round2(baseDisp + Number(prev.disminucion || 0) - Number(prev.aumento || 0));
+            }
+            const nuevoDisp = round2(baseDisp - dis + aum);
+            const sobregiro = nuevoDisp < -0.009;
+            box.style.display = 'block';
+            box.style.background = sobregiro ? '#fee2e2' : '#e0f2fe';
+            box.style.color = sobregiro ? '#991b1b' : '#075985';
+            box.innerHTML = sobregiro
+                ? `🚨 ATENCIÓN SOBREGIRO: <strong>${escapeHTML(obj.codigo)} ${escapeHTML(obj.nombre)}</strong> — Disponible previo: L. ${formatMoney(baseDisp)} → Quedaría en: <strong>L. ${formatMoney(nuevoDisp)}</strong>`
+                : `💡 ${escapeHTML(obj.codigo)} (${escapeHTML(obj.nombre)}) — Disponible previo: <strong>L. ${formatMoney(baseDisp)}</strong> → Nuevo Disponible: <strong>L. ${formatMoney(nuevoDisp)}</strong>`;
+        }
+
+        async function guardarMovimientoFirestore() {
+            const key = document.getElementById('movObjetoKey').value;
+            const fecha = document.getElementById('movFecha').value || new Date().toISOString().slice(0, 10);
+            const concepto = document.getElementById('movConcepto').value.trim();
+            const referencia = document.getElementById('movReferencia').value.trim();
+            const dis = Math.abs(parseNumber(document.getElementById('movDisminucion').value));
+            const aum = Math.abs(parseNumber(document.getElementById('movAumento').value));
+
+            if (!key) { alert('Selecciona el Objeto del Gasto.'); return; }
+            if (!concepto) { alert('Ingresa el concepto o descripción del movimiento.'); return; }
+            if (dis === 0 && aum === 0) { alert('Ingresa un valor en Disminución o Aumento.'); return; }
+
+            const obj = calcularCatalogoConSaldos().find(c => c.key === key);
+            const editId = document.getElementById('editMovId').value;
+            let baseDisp = obj ? obj.disponibleActual : 0;
+            if (editId) {
+                const prev = state.movimientos.find(m => m.id === editId);
+                if (prev && prev.objetoKey === key) baseDisp = round2(baseDisp + Number(prev.disminucion || 0) - Number(prev.aumento || 0));
+            }
+            const nuevoDisp = round2(baseDisp - dis + aum);
+            if (nuevoDisp < -0.009) {
+                const ok = window.enagConfirm
+                    ? await window.enagConfirm(`Este movimiento genera un SOBREGIRO de L. ${formatMoney(nuevoDisp)} en el objeto ${obj?.codigo}. ¿Deseas registrarlo de todos modos?`)
+                    : confirm(`Sobregiro de L. ${formatMoney(nuevoDisp)}. ¿Continuar?`);
+                if (!ok) return;
+            }
+
+            try {
+                const docPayload = {
+                    fecha,
+                    fuente: obj ? obj.fuente : '12',
+                    objetoCodigo: obj ? obj.codigo : '',
+                    objetoKey: key,
+                    objetoNombre: obj ? obj.nombre : '',
+                    concepto,
+                    referencia,
+                    disminucion: dis,
+                    aumento: aum,
+                    actualizadoPor: currentUser ? (currentUser.email || currentUser.uid) : 'sistema',
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                let simulatedMovs = [...state.movimientos];
+                if (editId) {
+                    const prevMov = state.movimientos.find(m => m.id === editId);
+                    await dbFirestore.collection('presupuesto_movimientos').doc(editId).update(docPayload);
+                    simulatedMovs = simulatedMovs.map(m => m.id === editId ? { ...m, ...docPayload } : m);
+                    if (prevMov && prevMov.objetoKey && prevMov.objetoKey !== key) {
+                        await sincronizarSaldoObjetoEnFirestore(prevMov.objetoKey, simulatedMovs);
+                    }
+                    if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Edición Movimiento Presupuestario', `${obj?.codigo} - ${concepto}`);
+                } else {
+                    docPayload.creadoPor = docPayload.actualizadoPor;
+                    docPayload.fechaCreacion = firebase.firestore.FieldValue.serverTimestamp();
+                    const ref = await dbFirestore.collection('presupuesto_movimientos').add(docPayload);
+                    simulatedMovs.push({ id: ref.id, ...docPayload });
+                    if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Registro Movimiento Presupuestario', `${obj?.codigo}: -L.${dis} / +L.${aum} (${concepto})`);
+                }
+
+                await sincronizarSaldoObjetoEnFirestore(key, simulatedMovs);
+                cancelarEdicionMovimiento();
+            } catch (err) {
+                console.error('Error guardando movimiento:', err);
+                alert('Error guardando en Firestore: ' + err.message);
+            }
+        }
+
+        function editarMovimiento(id) {
+            const m = state.movimientos.find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('editMovId').value = m.id;
+            document.getElementById('movFecha').value = m.fecha;
+            document.getElementById('movObjetoKey').value = m.objetoKey;
+            document.getElementById('movConcepto').value = m.concepto;
+            document.getElementById('movReferencia').value = m.referencia || '';
+            document.getElementById('movDisminucion').value = m.disminucion || '';
+            document.getElementById('movAumento').value = m.aumento || '';
+            document.getElementById('btnGuardarMov').textContent = '💾 Actualizar Movimiento en Firebase';
+            document.getElementById('btnCancelarEditMov').style.display = 'inline-flex';
+            actualizarPreviewMovimiento();
+            window.scrollTo({ top: document.querySelector('.diario-form-box').offsetTop - 70, behavior: 'smooth' });
+        }
+
+        function cancelarEdicionMovimiento() {
+            document.getElementById('editMovId').value = '';
+            document.getElementById('movConcepto').value = '';
+            document.getElementById('movReferencia').value = '';
+            document.getElementById('movDisminucion').value = '';
+            document.getElementById('movAumento').value = '';
+            document.getElementById('btnGuardarMov').textContent = '💾 Guardar Movimiento y Actualizar Saldos';
+            document.getElementById('btnCancelarEditMov').style.display = 'none';
+            document.getElementById('previewMovBox').style.display = 'none';
+        }
+
+        async function eliminarMovimientoFirestore(id) {
+            const m = state.movimientos.find(x => x.id === id);
+            if (!m) return;
+            const ok = window.enagConfirm ? await window.enagConfirm(`¿Eliminar movimiento "${m.concepto}" del Libro Diario en Firebase?`) : confirm('¿Eliminar movimiento?');
+            if (!ok) return;
+            try {
+                await dbFirestore.collection('presupuesto_movimientos').doc(id).delete();
+                const remaining = state.movimientos.filter(x => x.id !== id);
+                if (m.objetoKey) await sincronizarSaldoObjetoEnFirestore(m.objetoKey, remaining);
+                if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Eliminación Movimiento Presupuestario', `${m.objetoCodigo} - ${m.concepto}`);
+            } catch (err) {
+                alert('Error eliminando movimiento: ' + err.message);
+            }
+        }
+
+        function renderizarDiario() {
+            const q = (document.getElementById('filtroMovTexto').value || '').toLowerCase().trim();
+            const fteF = document.getElementById('filtroMovFuente').value;
+            const grpF = document.getElementById('filtroMovGrupo').value;
+            const catMap = new Map(state.catalogo.map(c => [c.key, c]));
+
+            const filtered = state.movimientos.filter(m => {
+                const cat = catMap.get(m.objetoKey);
+                const fte = cat ? cat.fuente : (m.fuente || '');
+                const grp = cat ? cat.grupo : inferirGrupoYSubgrupo(m.objetoCodigo).grupo;
+                const nom = cat ? cat.nombre : (m.objetoNombre || '');
+                if (fteF && fte !== fteF) return false;
+                if (grpF && grp !== grpF) return false;
+                if (q && !`${m.fecha} ${m.objetoCodigo} ${nom} ${m.concepto} ${m.referencia || ''}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            const tbody = document.getElementById('tbodyDiario');
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:22px; color:#64748b;">Aún no hay movimientos registrados en el Libro Diario. Usa el formulario superior para registrar una Disminución o Aumento.</td></tr>';
+                return;
+            }
+            let totD = 0, totA = 0;
+            const html = filtered.map(m => {
+                const cat = catMap.get(m.objetoKey);
+                totD = round2(totD + Number(m.disminucion || 0));
+                totA = round2(totA + Number(m.aumento || 0));
+                return `<tr>
+                    <td class="mono">${escapeHTML(m.fecha)}</td>
+                    <td><span class="badge b-fte">${escapeHTML(cat ? cat.fuente : (m.fuente || '12'))}</span></td>
+                    <td class="mono"><strong>${escapeHTML(m.objetoCodigo)}</strong></td>
+                    <td>${escapeHTML(cat ? cat.nombre : (m.objetoNombre || 'Objeto no catalogado'))}</td>
+                    <td>${escapeHTML(m.concepto)}</td>
+                    <td class="mono">${escapeHTML(m.referencia || '-')}</td>
+                    <td class="mono text-right" style="color:${m.disminucion > 0 ? '#b91c1c' : '#64748b'}; font-weight:700;">${m.disminucion ? `L. ${formatMoney(m.disminucion)}` : '—'}</td>
+                    <td class="mono text-right" style="color:${m.aumento > 0 ? '#047857' : '#64748b'}; font-weight:700;">${m.aumento ? `L. ${formatMoney(m.aumento)}` : '—'}</td>
+                    <td>
+                        <div style="display:flex; gap:5px;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="editarMovimiento('${escapeHTML(m.id)}')">✏️</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarMovimientoFirestore('${escapeHTML(m.id)}')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+            tbody.innerHTML = html + `<tr style="background:#e2e8f0; font-weight:800;">
+                <td colspan="6">TOTALES (${filtered.length} movimientos)</td>
+                <td class="mono text-right" style="color:#991b1b;">L. ${formatMoney(totD)}</td>
+                <td class="mono text-right" style="color:#065f46;">L. ${formatMoney(totA)}</td>
+                <td></td>
+            </tr>`;
+        }
+
+        function calcularResumenPorFuenteYGrupo(precomputed) {
+            const rows = precomputed || calcularCatalogoConSaldos();
+            const map = new Map();
+            rows.forEach(r => {
+                const k = `${r.fuente}::${r.grupo}`;
+                if (!map.has(k)) {
+                    map.set(k, {
+                        fuente: r.fuente,
+                        fuenteNombre: r.fuenteNombre || FUENTE_LABELS[r.fuente] || `Fuente ${r.fuente}`,
+                        grupo: r.grupo,
+                        grupoNombre: GRUPO_LABELS[r.grupo] || `Grupo ${r.grupo}`,
+                        count: 0, vigente: 0, inicial: 0, dis: 0, aum: 0, actual: 0
+                    });
+                }
+                const g = map.get(k);
+                g.count++;
+                g.vigente = round2(g.vigente + Number(r.vigente || 0));
+                g.inicial = round2(g.inicial + Number(r.saldoInicial || 0));
+                g.dis = round2(g.dis + r.totalDisminucion);
+                g.aum = round2(g.aum + r.totalAumento);
+                g.actual = round2(g.actual + r.disponibleActual);
+            });
+            return Array.from(map.values()).sort((a, b) => a.fuente.localeCompare(b.fuente) || a.grupo.localeCompare(b.grupo));
+        }
+
+        function renderizarResumenGrupos(precomputed) {
+            const list = calcularResumenPorFuenteYGrupo(precomputed);
+            const tbody = document.getElementById('tbodyResumenGrupos');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:22px; color:#64748b;">Cargando catálogo...</td></tr>';
+                return;
+            }
+            let cT = 0, vT = 0, iT = 0, dT = 0, aT = 0, actT = 0;
+            const html = list.map(g => {
+                cT += g.count; vT = round2(vT + g.vigente); iT = round2(iT + g.inicial);
+                dT = round2(dT + g.dis); aT = round2(aT + g.aum); actT = round2(actT + g.actual);
+                return `<tr>
+                    <td><span class="badge b-fte">${escapeHTML(g.fuente)} — ${escapeHTML(g.fuenteNombre)}</span></td>
+                    <td><span class="badge b-grp">${escapeHTML(g.grupo)}</span></td>
+                    <td><strong>${escapeHTML(g.grupoNombre)}</strong></td>
+                    <td class="mono text-right">${g.count}</td>
+                    <td class="mono text-right">L. ${formatMoney(g.vigente)}</td>
+                    <td class="mono text-right">L. ${formatMoney(g.inicial)}</td>
+                    <td class="mono text-right" style="color:#b91c1c;">L. ${formatMoney(g.dis)}</td>
+                    <td class="mono text-right" style="color:#047857;">L. ${formatMoney(g.aum)}</td>
+                    <td class="mono text-right" style="font-weight:800;">L. ${formatMoney(g.actual)}</td>
+                </tr>`;
+            }).join('');
+            tbody.innerHTML = html + `<tr style="background:#e2e8f0; font-weight:800;">
+                <td colspan="3">TOTAL CONSOLIDADO ENAG (TODAS LAS FUENTES)</td>
+                <td class="mono text-right">${cT}</td>
+                <td class="mono text-right">L. ${formatMoney(vT)}</td>
+                <td class="mono text-right">L. ${formatMoney(iT)}</td>
+                <td class="mono text-right" style="color:#991b1b;">L. ${formatMoney(dT)}</td>
+                <td class="mono text-right" style="color:#065f46;">L. ${formatMoney(aT)}</td>
+                <td class="mono text-right">L. ${formatMoney(actT)}</td>
+            </tr>`;
+        }
+
+        // Modal Modificar / Crear Objeto directo en Firestore
+        function abrirModalObjeto(key) {
+            if (key) {
+                const c = state.catalogo.find(x => x.key === key);
+                if (!c) return;
+                document.getElementById('modalObjTitle').textContent = `✏️ Modificar Objeto ${c.codigo}`;
+                document.getElementById('editObjKey').value = c.key;
+                document.getElementById('objFuente').value = c.fuente;
+                document.getElementById('objCodigo').value = c.codigo;
+                document.getElementById('objGrupo').value = c.grupo;
+                document.getElementById('objSubgrupo').value = c.subgrupo || '';
+                document.getElementById('objNombre').value = c.nombre;
+                document.getElementById('objAprobado').value = Number(c.aprobado || 0).toFixed(2);
+                document.getElementById('objVigente').value = Number(c.vigente || 0).toFixed(2);
+                document.getElementById('objDisponibleInicial').value = Number(c.saldoInicial || 0).toFixed(2);
+                document.getElementById('objNota').value = c.nota || '';
+            } else {
+                document.getElementById('modalObjTitle').textContent = '➕ Nuevo Objeto del Gasto';
+                document.getElementById('editObjKey').value = '';
+                document.getElementById('objFuente').value = '12';
+                document.getElementById('objCodigo').value = '';
+                document.getElementById('objGrupo').value = '100';
+                document.getElementById('objSubgrupo').value = '';
+                document.getElementById('objNombre').value = '';
+                document.getElementById('objAprobado').value = '0.00';
+                document.getElementById('objVigente').value = '0.00';
+                document.getElementById('objDisponibleInicial').value = '0.00';
+                document.getElementById('objNota').value = '';
+            }
+            document.getElementById('modalObjeto').classList.add('open');
+        }
+
+        async function guardarModalObjeto() {
+            const oldKey = document.getElementById('editObjKey').value;
+            const fuente = document.getElementById('objFuente').value;
+            const codigo = document.getElementById('objCodigo').value.trim();
+            const nombre = document.getElementById('objNombre').value.trim();
+            if (!codigo || !nombre) { alert('Código y nombre obligatorios.'); return; }
+            const newKey = `${fuente}_${codigo}`;
+            const gs = inferirGrupoYSubgrupo(codigo, document.getElementById('objGrupo').value);
+            const saldoIni = parseNumber(document.getElementById('objDisponibleInicial').value);
+
+            const movsObj = state.movimientos.filter(m => m.objetoKey === (oldKey || newKey));
+            const totDis = round2(movsObj.reduce((s, m) => s + Number(m.disminucion || 0), 0));
+            const totAum = round2(movsObj.reduce((s, m) => s + Number(m.aumento || 0), 0));
+
+            const data = {
+                key: newKey,
+                fuente,
+                fuenteNombre: FUENTE_LABELS[fuente] || `Fuente ${fuente}`,
+                codigo,
+                grupo: document.getElementById('objGrupo').value || gs.grupo,
+                subgrupo: document.getElementById('objSubgrupo').value.trim() || gs.subgrupo,
+                nombre,
+                aprobado: parseNumber(document.getElementById('objAprobado').value),
+                vigente: parseNumber(document.getElementById('objVigente').value),
+                saldoInicial: saldoIni,
+                totalDisminuciones: totDis,
+                totalAumentos: totAum,
+                disponibleActual: round2(saldoIni - totDis + totAum),
+                nota: document.getElementById('objNota').value.trim(),
+                gestion: '2026',
+                actualizadoPor: currentUser ? (currentUser.email || currentUser.uid) : 'sistema',
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                if (oldKey && oldKey !== newKey) {
+                    const batch = dbFirestore.batch();
+                    batch.set(dbFirestore.collection('presupuesto_catalogo').doc(newKey), data, { merge: true });
+                    batch.delete(dbFirestore.collection('presupuesto_catalogo').doc(oldKey));
+                    movsObj.forEach(m => {
+                        batch.update(dbFirestore.collection('presupuesto_movimientos').doc(m.id), { objetoKey: newKey, fuente, objetoCodigo: codigo, objetoNombre: nombre });
+                    });
+                    await batch.commit();
+                } else {
+                    await dbFirestore.collection('presupuesto_catalogo').doc(newKey).set(data, { merge: true });
+                }
+                if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Edición Objeto Presupuestario', `${newKey} — ${nombre}`);
+                cerrarModal('modalObjeto');
+            } catch (err) {
+                alert('Error guardando objeto en Firestore: ' + err.message);
+            }
+        }
+
+        async function eliminarObjetoFirestore(key, codigo) {
+            const ok = window.enagConfirm ? await window.enagConfirm(`¿Eliminar el Objeto del Gasto ${codigo} de Cloud Firestore?`) : confirm(`¿Eliminar ${codigo}?`);
+            if (!ok) return;
+            await dbFirestore.collection('presupuesto_catalogo').doc(key).delete();
+            if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Eliminación Objeto Presupuestario', `${key}`);
+        }
+
+        // Actualización opcional futura desde nuevo PDF SIAFI (solo cuando el usuario lo solicite en el modal administrativo)
+        function agruparItemsPorFila(items, yTol = 4.2) {
+            const cleaned = items.filter(it => it.str && it.str.trim() !== '').map(it => ({ str: it.str.trim(), x: it.transform[4], y: it.transform[5] }));
+            cleaned.sort((a, b) => b.y - a.y || a.x - b.x);
+            const rows = [];
+            for (const it of cleaned) {
+                let target = rows.find(r => Math.abs(r.y - it.y) <= yTol);
+                if (!target) { target = { y: it.y, items: [] }; rows.push(target); }
+                target.items.push(it);
+            }
+            rows.forEach(r => r.items.sort((a, b) => a.x - b.x));
+            return rows;
+        }
+
+        function parsearFilasSiafi(pagesRows) {
+            let fuenteActiva = '12', fuenteNombre = FUENTE_LABELS['12'];
+            const itemsMap = new Map();
+            let lastOpenObj = null;
+
+            for (const pageRows of pagesRows) {
+                lastOpenObj = null;
+                for (const row of pageRows) {
+                    const lineText = row.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+                    if (!lineText) continue;
+                    const mFte = lineText.match(/FUENTE\s+DE\s+FINANCIAMIENTO\s*:\s*(\d{2})\s+(.+)/i);
+                    if (mFte) { fuenteActiva = mFte[1]; fuenteNombre = mFte[2].trim(); lastOpenObj = null; continue; }
+                    if (/^(TOTAL|OBJETO DE|GASTO|PRESUPUESTO|EJECUCION|EJECUCI[OÓ]N|TODAS LAS FUENTES|Empresa Nacional|Rep[uú]blica|R_EGA|P[aá]gina|FECHA\s+DESDE|ETAPA\s*:|INSTITUCION\s*:)/i.test(lineText)) {
+                        lastOpenObj = null; continue;
+                    }
+                    const firstTok = row.items[0];
+                    const isCode = firstTok && /^(\d{3}|\d{5})$/.test(firstTok.str) && firstTok.x < 140;
+                    const numTokens = row.items.filter(it => /^\(?-?[\d,]+\.\d{2}\)?$/.test(it.str));
+                    if (isCode && numTokens.length >= 5) {
+                        const codigo = firstTok.str;
+                        const minNumX = Math.min(...numTokens.map(n => n.x));
+                        const nombre = row.items.filter(it => it !== firstTok && it.x > firstTok.x && it.x < minNumX - 5 && !/^\(?-?[\d,]+\.\d{2}\)?$/.test(it.str)).map(t => t.str).join(' ').trim();
+                        const vals = numTokens.map(n => parseNumber(n.str));
+                        if (codigo.length === 5) {
+                            const key = `${fuenteActiva}_${codigo}`;
+                            if (!itemsMap.has(key)) {
+                                const gs = inferirGrupoYSubgrupo(codigo);
+                                const obj = {
+                                    key, fuente: fuenteActiva, fuenteNombre, codigo, grupo: gs.grupo, subgrupo: gs.subgrupo,
+                                    nombre, aprobado: vals[0] || 0, vigente: vals[1] || 0, disponiblePdf: vals[2] || 0,
+                                    ejecucionPdf: vals[3] || 0, pctEjecPdf: vals.length >= 6 ? (vals[4] || 0) : 0,
+                                    saldoPdf: vals.length >= 6 ? (vals[5] || 0) : (vals[4] || vals[2] || 0),
+                                    saldoInicial: vals[2] || 0, nota: '', gestion: '2026'
+                                };
+                                itemsMap.set(key, obj);
+                                lastOpenObj = obj;
+                            } else lastOpenObj = itemsMap.get(key);
+                        } else lastOpenObj = null;
+                    } else if (!isCode && numTokens.length === 0 && lastOpenObj) {
+                        const textCols = row.items.filter(it => it.x >= 60 && it.x <= 380);
+                        if (textCols.length > 0 && textCols.length === row.items.length) {
+                            const extra = textCols.map(t => t.str).join(' ').trim();
+                            if (extra && !lastOpenObj.nombre.includes(extra)) lastOpenObj.nombre = (lastOpenObj.nombre + ' ' + extra).replace(/\s+/g, ' ').trim();
+                        }
+                    }
+                }
+            }
+            return Array.from(itemsMap.values());
+        }
+
+        async function actualizarCatalogoDesdeNuevoPdf(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            try {
+                const buf = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+                const pagesRows = [];
+                for (let p = 1; p <= pdf.numPages; p++) {
+                    const page = await pdf.getPage(p);
+                    pagesRows.push(agruparItemsPorFila((await page.getTextContent()).items));
+                }
+                const list = parsearFilasSiafi(pagesRows);
+                if (!list.length) { alert('No se detectaron objetos de 5 dígitos en ese PDF SIAFI.'); return; }
+                const modo = document.getElementById('modoSaldoPdfImport').value;
+                list.forEach(x => {
+                    x.saldoInicial = modo === 'vigente' ? x.vigente : (modo === 'saldo' ? x.saldoPdf : x.disponiblePdf);
+                });
+                await escribirCatalogoEnLoteFirestore(list, `Actualización desde PDF ${file.name}`);
+                cerrarModal('modalActualizarPdf');
+                alert(`✅ Se actualizaron ${list.length} objetos del gasto en Firebase Firestore.`);
+            } catch (err) {
+                alert('Error leyendo PDF SIAFI: ' + err.message);
+            }
+        }
+
+        async function restablecerBaseSiafi2026() {
+            const ok = window.enagConfirm ? await window.enagConfirm('¿Restablecer los 85 objetos oficiales del reporte SIAFI 2026 en Firebase? (Esto sobrescribirá cambios en Saldo Inicial)') : confirm('¿Restablecer base SIAFI 2026?');
+            if (!ok) return;
+            await escribirCatalogoEnLoteFirestore(construirObjetosBaseSiafi(), 'Restablecimiento base SIAFI 2026');
+            cerrarModal('modalActualizarPdf');
+            alert('✅ Catálogo base SIAFI 2026 restablecido en Firebase.');
+        }
+
+        // Exportación Excel con Fórmulas Válidas para Respaldo
+        function exportarExcelRespaldo() {
+            const rowsCalc = calcularCatalogoConSaldos();
+            if (!rowsCalc.length) { alert('Sin catálogo cargado.'); return null; }
+            const wb = XLSX.utils.book_new();
+            const setCell = (ws, r0, c0, cellObj) => { ws[XLSX.utils.encode_cell({ r: r0, c: c0 })] = cellObj; };
+
+            const wsCat = {};
+            setCell(wsCat, 0, 0, { t: 's', v: 'CATÁLOGO DE OBJETOS DEL GASTO Y DISPONIBILIDAD PRESUPUESTARIA (ENAG 2026)' });
+            ['Fuente', 'Código', 'Nombre del Objeto', 'Grupo', 'Vigente', 'Disponible Inicial', 'Disminuciones', 'Aumentos', 'Disponibilidad Actual']
+                .forEach((h, c) => setCell(wsCat, 1, c, { t: 's', v: h }));
+
+            const maxDia = Math.max(300, state.movimientos.length + 50);
+            rowsCalc.forEach((c, idx) => {
+                const r0 = idx + 2, rEx = r0 + 1;
+                setCell(wsCat, r0, 0, { t: 's', v: c.fuente });
+                setCell(wsCat, r0, 1, { t: 's', v: c.codigo });
+                setCell(wsCat, r0, 2, { t: 's', v: c.nombre });
+                setCell(wsCat, r0, 3, { t: 's', v: c.grupo });
+                setCell(wsCat, r0, 4, { t: 'n', v: round2(c.vigente) });
+                setCell(wsCat, r0, 5, { t: 'n', v: round2(c.saldoInicial) });
+                setCell(wsCat, r0, 6, { t: 'n', v: c.totalDisminucion, f: `SUMIFS(Diario!$G$3:$G$${maxDia},Diario!$C$3:$C$${maxDia},B${rEx},Diario!$B$3:$B$${maxDia},A${rEx})` });
+                setCell(wsCat, r0, 7, { t: 'n', v: c.totalAumento, f: `SUMIFS(Diario!$H$3:$H$${maxDia},Diario!$C$3:$C$${maxDia},B${rEx},Diario!$B$3:$B$${maxDia},A${rEx})` });
+                setCell(wsCat, r0, 8, { t: 'n', v: c.disponibleActual, f: `F${rEx}-G${rEx}+H${rEx}` });
+            });
+            const totIdx = rowsCalc.length + 2, lastEx = rowsCalc.length + 2;
+            setCell(wsCat, totIdx, 0, { t: 's', v: 'TOTALES' });
+            [4, 5, 6, 7, 8].forEach(c0 => {
+                const L = XLSX.utils.encode_col(c0);
+                setCell(wsCat, totIdx, c0, { t: 'n', v: 0, f: `SUM(${L}3:${L}${lastEx})` });
+            });
+            wsCat['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: totIdx, c: 8 } });
+            XLSX.utils.book_append_sheet(wb, wsCat, 'Catálogo');
+
+            const wsDia = {};
+            setCell(wsDia, 0, 0, { t: 's', v: 'LIBRO DIARIO DE MOVIMIENTOS PRESUPUESTARIOS (FIREBASE)' });
+            ['Fecha', 'Fuente', 'Código', 'Objeto', 'Concepto', 'Doc. Ref.', 'Disminución', 'Aumento'].forEach((h, c) => setCell(wsDia, 1, c, { t: 's', v: h }));
+            const catMap = new Map(state.catalogo.map(c => [c.key, c]));
+            state.movimientos.forEach((m, idx) => {
+                const r0 = idx + 2, rEx = r0 + 1;
+                setCell(wsDia, r0, 0, { t: 's', v: m.fecha });
+                setCell(wsDia, r0, 1, { t: 's', v: m.fuente || '12' });
+                setCell(wsDia, r0, 2, { t: 's', v: m.objetoCodigo });
+                setCell(wsDia, r0, 3, { t: 's', v: catMap.get(m.objetoKey)?.nombre || m.objetoNombre || '', f: `IFERROR(VLOOKUP(C${rEx},Catálogo!$B$3:$C$${lastEx},2,FALSE),"")` });
+                setCell(wsDia, r0, 4, { t: 's', v: m.concepto });
+                setCell(wsDia, r0, 5, { t: 's', v: m.referencia || '' });
+                setCell(wsDia, r0, 6, { t: 'n', v: round2(m.disminucion) });
+                setCell(wsDia, r0, 7, { t: 'n', v: round2(m.aumento) });
+            });
+            wsDia['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(2, state.movimientos.length + 1), c: 7 } });
+            XLSX.utils.book_append_sheet(wb, wsDia, 'Diario');
+            if (typeof XLSX.writeFile === 'function') XLSX.writeFile(wb, 'Disponibilidad_Presupuestaria_ENAG_2026.xlsx');
+            return wb;
+        }
+
+        // Exportación PDF Oficial (Carta Vertical con Membrete de Fondo Institucional)
+        function cargarMembreteBase64() {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.crossOrigin = 'Anonymous';
+                img.onload = () => {
+                    try {
+                        const c = document.createElement('canvas');
+                        c.width = img.width; c.height = img.height;
+                        c.getContext('2d').drawImage(img, 0, 0);
+                        resolve(c.toDataURL('image/png'));
+                    } catch (e) { resolve(null); }
+                };
+                img.onerror = () => resolve(null);
+                img.src = encodeURI('../assets/Logo odoo.png');
+            });
+        }
+
+        async function generarPDFDisponibilidad() {
+            const rowsCalc = calcularCatalogoConSaldos();
+            if (!rowsCalc.length) { alert('Cargando catálogo...'); return; }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'letter' });
+            const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+            const margin = 14, tableW = 187, topSafeY = 40;
+            const membreteBg = await cargarMembreteBase64();
+
+            const drawBg = () => { if (membreteBg) doc.addImage(membreteBg, 'PNG', 0, 0, pw, ph); };
+            drawBg();
+            const origAddPage = doc.addPage.bind(doc);
+            doc.addPage = function (...args) { origAddPage(...args); drawBg(); return doc; };
+
+            const safeRows = rows => rows.map(r => r.map(c => pdfSafe(c)));
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.setTextColor(51, 65, 85);
+            doc.text(pdfSafe('DEPARTAMENTO DE CONTABILIDAD Y PRESUPUESTO'), pw / 2, topSafeY, { align: 'center' });
+            doc.setFontSize(13.5);
+            doc.setTextColor(0, 33, 71);
+            const titulo = pdfSafe('DISPONIBILIDAD PRESUPUESTARIA POR OBJETO DEL GASTO');
+            doc.text(titulo, pw / 2, topSafeY + 6, { align: 'center' });
+            const tw = doc.getTextWidth(titulo);
+            doc.setDrawColor(0, 33, 71);
+            doc.setLineWidth(0.45);
+            doc.line(pw / 2 - tw / 2, topSafeY + 7.3, pw / 2 + tw / 2, topSafeY + 7.3);
+
+            doc.setDrawColor(148, 163, 184);
+            doc.setLineWidth(0.3);
+            doc.roundedRect(margin, topSafeY + 10, tableW, 11, 1.5, 1.5, 'S');
+            doc.setFontSize(8.2);
+            doc.setTextColor(15, 23, 42);
+            doc.text(pdfSafe(`Gestión 2026 (01/01/2026 al 31/12/2026)   |   Objetos: ${rowsCalc.length}   |   Movimientos Diario: ${state.movimientos.length}`), pw / 2, topSafeY + 17, { align: 'center' });
+
+            const resGrupos = calcularResumenPorFuenteYGrupo(rowsCalc);
+            const bodyGrupos = resGrupos.map(g => [
+                `${g.fuente} ${g.fuenteNombre}`, g.grupo, g.grupoNombre,
+                `L. ${formatMoney(g.inicial)}`, `L. ${formatMoney(g.dis)}`, `L. ${formatMoney(g.aum)}`, `L. ${formatMoney(g.actual)}`
+            ]);
+            const tI = round2(resGrupos.reduce((s, x) => s + x.inicial, 0));
+            const tD = round2(resGrupos.reduce((s, x) => s + x.dis, 0));
+            const tA = round2(resGrupos.reduce((s, x) => s + x.aum, 0));
+            const tAct = round2(resGrupos.reduce((s, x) => s + x.actual, 0));
+            bodyGrupos.push(['TOTAL CONSOLIDADO ENAG', '', '', `L. ${formatMoney(tI)}`, `L. ${formatMoney(tD)}`, `L. ${formatMoney(tA)}`, `L. ${formatMoney(tAct)}`]);
+
+            doc.autoTable({
+                startY: topSafeY + 24,
+                margin: { left: margin, right: margin, top: topSafeY, bottom: 32 },
+                tableWidth: tableW,
+                theme: 'grid',
+                head: safeRows([['Fuente', 'Grp', 'Grupo Presupuestario', 'Disp. Inicial', 'Disminuc. (-)', 'Aumentos (+)', 'Disp. Actual']]),
+                body: safeRows(bodyGrupos),
+                styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 2, overflow: 'linebreak', textColor: [15, 23, 42], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [0, 33, 71], textColor: 255, fontStyle: 'bold' },
+                columnStyles: {
+                    0: { cellWidth: 28 }, 1: { cellWidth: 11 }, 2: { cellWidth: 44 },
+                    3: { cellWidth: 26, halign: 'right' }, 4: { cellWidth: 26, halign: 'right' },
+                    5: { cellWidth: 24, halign: 'right' }, 6: { cellWidth: 28, halign: 'right', fontStyle: 'bold' }
+                },
+                didParseCell: d => {
+                    if (d.section === 'body' && d.row.index === bodyGrupos.length - 1) {
+                        d.cell.styles.fillColor = [226, 232, 240]; d.cell.styles.fontStyle = 'bold';
+                    }
+                }
+            });
+
+            doc.addPage();
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10);
+            doc.setTextColor(0, 33, 71);
+            doc.text(pdfSafe('DETALLE DE DISPONIBILIDAD POR OBJETO DEL GASTO'), margin, topSafeY + 2);
+            doc.autoTable({
+                startY: topSafeY + 6,
+                margin: { left: margin, right: margin, top: topSafeY + 4, bottom: 32 },
+                tableWidth: tableW,
+                theme: 'grid',
+                head: safeRows([['Fte', 'Objeto', 'Nombre del Objeto del Gasto', 'Disp. Inicial', 'Disminuc. (-)', 'Aumento (+)', 'Disp. Actual']]),
+                body: safeRows(rowsCalc.map(c => [c.fuente, c.codigo, c.nombre, `L. ${formatMoney(c.saldoInicial)}`, `L. ${formatMoney(c.totalDisminucion)}`, `L. ${formatMoney(c.totalAumento)}`, `L. ${formatMoney(c.disponibleActual)}`])),
+                styles: { font: 'helvetica', fontSize: 7.2, cellPadding: 1.8, overflow: 'linebreak', textColor: [15, 23, 42], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [0, 33, 71], textColor: 255, fontStyle: 'bold' },
+                columnStyles: {
+                    0: { cellWidth: 10 }, 1: { cellWidth: 16, fontStyle: 'bold' }, 2: { cellWidth: 59 },
+                    3: { cellWidth: 26, halign: 'right' }, 4: { cellWidth: 25, halign: 'right' },
+                    5: { cellWidth: 24, halign: 'right' }, 6: { cellWidth: 27, halign: 'right', fontStyle: 'bold' }
+                }
+            });
+
+            if (state.movimientos.length > 0) {
+                doc.addPage();
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(0, 33, 71);
+                doc.text(pdfSafe('ANEXO - LIBRO DIARIO DE MOVIMIENTOS PRESUPUESTARIOS'), margin, topSafeY + 2);
+                const catMap = new Map(state.catalogo.map(c => [c.key, c]));
+                doc.autoTable({
+                    startY: topSafeY + 6,
+                    margin: { left: margin, right: margin, top: topSafeY + 4, bottom: 32 },
+                    tableWidth: tableW,
+                    theme: 'grid',
+                    head: safeRows([['Fecha', 'Fte', 'Obj.', 'Objeto del Gasto', 'Concepto', 'Disminución', 'Aumento']]),
+                    body: safeRows(state.movimientos.map(m => [
+                        m.fecha, m.fuente || '12', m.objetoCodigo,
+                        catMap.get(m.objetoKey)?.nombre || m.objetoNombre || '', m.concepto,
+                        m.disminucion ? `L. ${formatMoney(m.disminucion)}` : '-',
+                        m.aumento ? `L. ${formatMoney(m.aumento)}` : '-'
+                    ])),
+                    styles: { font: 'helvetica', fontSize: 7.2, cellPadding: 1.8, overflow: 'linebreak', textColor: [15, 23, 42], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                    headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
+                    columnStyles: {
+                        0: { cellWidth: 21 }, 1: { cellWidth: 9 }, 2: { cellWidth: 15, fontStyle: 'bold' },
+                        3: { cellWidth: 42 }, 4: { cellWidth: 52 },
+                        5: { cellWidth: 24, halign: 'right' }, 6: { cellWidth: 24, halign: 'right' }
+                    }
+                });
+            }
+
+            let fy = doc.lastAutoTable ? doc.lastAutoTable.finalY + 22 : 210;
+            if (fy > ph - 40) { doc.addPage(); fy = topSafeY + 34; }
+            doc.setDrawColor(71, 85, 105);
+            doc.setLineWidth(0.35);
+            doc.setFontSize(8);
+            doc.setTextColor(30, 41, 59);
+            const wFirma = 52;
+            [
+                [16, userNombre || 'Contabilidad ENAG', 'Elaborado por - Contabilidad'],
+                [82, 'Jefatura de Contabilidad', 'Revisado por - Presupuesto'],
+                [148, 'Gerencia Administrativa', 'V.B. Autorización']
+            ].forEach(([xf, nom, cargo]) => {
+                doc.line(xf, fy, xf + wFirma, fy);
+                doc.setFont('helvetica', 'bold');
+                doc.text(pdfSafe(nom), xf + wFirma / 2, fy + 4, { align: 'center' });
+                doc.setFont('helvetica', 'normal');
+                doc.text(pdfSafe(cargo), xf + wFirma / 2, fy + 8, { align: 'center' });
+            });
+
+            const totalPags = doc.internal.getNumberOfPages();
+            const fImp = new Date().toLocaleDateString('es-HN');
+            for (let p = 1; p <= totalPags; p++) {
+                doc.setPage(p);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.3);
+                doc.setTextColor(100, 116, 139);
+                doc.text(pdfSafe(`Disponibilidad Presupuestaria ENAG Gestión 2026 - Emitido: ${fImp}`), margin, ph - 30);
+                doc.text(pdfSafe(`Página ${p} de ${totalPags}`), pw - margin, ph - 30, { align: 'right' });
+            }
+
+            doc.save('Disponibilidad_Presupuestaria_ENAG_2026.pdf');
+            if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Exportación PDF Disponibilidad Presupuestaria', 'Gestión 2026');
+        }
+
+        function cambiarTab(id, btn) {
+            document.querySelectorAll('.work-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('tab-' + id).classList.add('active');
+        }
+
+        function cerrarModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('movFecha').value = new Date().toISOString().slice(0, 10);
+        });
+
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (!user || !user.emailVerified) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentUser = user;
+            try {
+                const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                const userData = uDoc.exists ? uDoc.data() : null;
+                if (userData) userNombre = userData.nombre || user.email || 'Usuario';
+                if (typeof ENAG_RBAC !== 'undefined' && userData && !ENAG_RBAC.puedeVerAreaPortal(user, userData, 'contabilidad')) {
+                    alert('Acceso Restringido: No tienes permisos para el área de Contabilidad.');
+                    window.location.href = '../index.html';
+                    return;
+                }
+                await inicializarCatalogoSiVacio();
+                suscribirFirestoreTiempoReal();
+            } catch (e) {
+                console.error('Error iniciando Disponibilidad Presupuestaria:', e);
+                suscribirFirestoreTiempoReal();
+            }
+        });
+    </script>
+</body>
+
+</html>

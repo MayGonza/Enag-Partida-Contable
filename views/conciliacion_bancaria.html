@@ -1,0 +1,3316 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/logo.ico" type="image/x-icon">
+    <title>Conciliación Bancaria — Contabilidad ENAG</title>
+    <style>
+        :root {
+            --primary: #002147;
+            --primary-light: #0a3d74;
+            --accent: #0284c7;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg-body: #002147;
+            --card-bg: rgba(255, 255, 255, 0.985);
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 30px 20px 60px;
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: url('../assets/logo.jpeg') no-repeat center center;
+            background-size: 40%;
+            filter: blur(10px) opacity(0.15);
+            z-index: -1;
+        }
+
+        .module-tabs {
+            max-width: 1280px;
+            margin: 0 auto 18px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .tab-pill {
+            text-decoration: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            transition: all 0.2s;
+        }
+
+        .tab-pill:hover {
+            background: rgba(255, 255, 255, 0.26);
+            transform: translateY(-1px);
+        }
+
+        .tab-pill.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+            border-top: 8px solid var(--primary);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.55rem;
+        }
+
+        .page-header p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 0.92rem;
+        }
+
+        .correlative-box {
+            background: #f1f5f9;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .correlative-box input {
+            width: 175px;
+            padding: 6px 10px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            font-weight: 700;
+            font-family: Consolas, monospace;
+            font-size: 0.92rem;
+            color: var(--primary);
+        }
+
+        .section-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin: 0 0 14px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .form-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #ffffff;
+            color: #0f172a;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+
+        .upload-box {
+            background: #ffffff;
+            border: 2px dashed #94a3b8;
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.2s;
+        }
+
+        .upload-box.loaded {
+            border-color: var(--success);
+            border-style: solid;
+            background: #f0fdf4;
+        }
+
+        .upload-box.dragover {
+            border-color: var(--accent);
+            background: #eff6ff;
+        }
+
+        .upload-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .upload-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--primary);
+        }
+
+        .upload-meta {
+            margin-top: 10px;
+            font-size: 0.83rem;
+            color: #334155;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.04);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #ffffff;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: #ffffff;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            color: var(--primary);
+            border: 1.5px solid #cbd5e1;
+        }
+
+        /* KPI grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            padding: 12px 14px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .kpi-card.green {
+            border-left-color: #10b981;
+        }
+
+        .kpi-card.amber {
+            border-left-color: #f59e0b;
+        }
+
+        .kpi-card.red {
+            border-left-color: #ef4444;
+        }
+
+        .kpi-card.blue {
+            border-left-color: #0284c7;
+        }
+
+        .kpi-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .kpi-val {
+            font-size: 1.15rem;
+            font-weight: 800;
+            font-family: Consolas, monospace;
+            color: #0f172a;
+            margin-top: 4px;
+        }
+
+        .kpi-sub {
+            font-size: 0.76rem;
+            color: #475569;
+            margin-top: 2px;
+        }
+
+        .cuadre-banner {
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-weight: 700;
+        }
+
+        .cuadre-ok {
+            background: #ecfdf5;
+            border: 1.5px solid #10b981;
+            color: #065f46;
+        }
+
+        .cuadre-warn {
+            background: #fef3c7;
+            border: 1.5px solid #f59e0b;
+            color: #92400e;
+        }
+
+        /* Statement cards */
+        .stmt-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .stmt-head {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 14px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .stmt-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+        }
+
+        .stmt-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .stmt-table td.num {
+            text-align: right;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .stmt-table tr.total td {
+            background: #e2e8f0;
+            font-weight: 800;
+            color: var(--primary);
+            border-top: 2px solid #94a3b8;
+        }
+
+        .stmt-table tr.subhead td {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        /* Sub-navigation tabs */
+        .work-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .work-tab-btn {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .work-tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .count-pill {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+        }
+
+        .work-tab-btn:not(.active) .count-pill {
+            background: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            max-height: 560px;
+            overflow-y: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        .data-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 9px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 7px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        .mono {
+            font-family: Consolas, monospace;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .b-ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .b-fuzzy {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .b-diff {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .b-transit {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .b-bank {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .b-prev {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .b-void {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .b-nom {
+            background: #e2e8f0;
+            color: #0f172a;
+            font-family: Consolas, monospace;
+        }
+
+        .history-panel {
+            margin-top: 28px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 20px;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 760px;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-head {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            padding: 18px;
+            overflow-y: auto;
+        }
+
+        .inline-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        @media (max-width: 980px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .form-grid-4,
+            .form-grid-3,
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="../js/xlsx.full.min.js"></script>
+    <script src="../js/jspdf.umd.min.js"></script>
+    <script src="../js/jspdf-autotable.min.js"></script>
+</head>
+
+<body>
+    <div class="top-navbar">
+        <div class="nav-left-group">
+            <a href="../index.html" class="btn-nav btn-nav-back">
+                <span>←</span> Volver al Portal
+            </a>
+            <span class="portal-badge">⚖️ Conciliación Bancaria</span>
+        </div>
+        <div class="nav-right-group">
+            <span id="badgeCurrentUser" class="portal-user-badge">
+                <span class="user-status-dot"></span>
+                <span id="navUserName">👤 Cargando...</span>
+            </span>
+            <span id="badgeCurrentDate" class="portal-date-badge"></span>
+        </div>
+    </div>
+
+    <div class="module-tabs">
+        <a href="disponibilidad_presupuestaria.html" class="tab-pill">📈 Disponibilidad Presupuestaria</a>
+        <a href="conciliacion_bancaria.html" class="tab-pill active">⚖️ Conciliación Bancaria</a>
+        <a href="autorizacion_viaticos.html" class="tab-pill">✈️ Autorización de Viáticos</a>
+        <a href="liquidacion_viaticos.html" class="tab-pill">🧾 Liquidación de Viáticos</a>
+        <a href="comprobante_retencion.html?v=5" class="tab-pill">📄 Retenciones</a>
+        <a href="partidas.html?v=5" class="tab-pill">📊 Partidas</a>
+        <a href="partidas_credito.html?v=5" class="tab-pill">💳 Partidas Crédito</a>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>Conciliación Bancaria ENAG — BCH</h1>
+                <p>Módulo de Contabilidad y Tesorería — Importación directa de <strong>Disponibilidad (Libro
+                        Auxiliar)</strong> y
+                    <strong>Estado de Cuenta BCH</strong>, cruce automático, análisis de diferencias, cuadre contable,
+                    PDF/Excel oficial y respaldo en Firestore.
+                </p>
+            </div>
+            <div class="correlative-box">
+                <span>Código:</span>
+                <input type="text" id="codigoConciliacion" placeholder="CB-2026-01">
+            </div>
+        </div>
+
+        <input type="hidden" id="editingDocId" value="">
+
+        <!-- 1. PARÁMETROS DEL PERÍODO -->
+        <div class="section-card">
+            <div class="section-title">
+                <span>1. Datos de la Cuenta Bancaria y Período a Conciliar</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="descargarPlantillasEjemplo()">📥 Descargar
+                    Plantillas Excel</button>
+            </div>
+            <div class="form-grid-4">
+                <div class="form-group">
+                    <label for="bancoNombre">Institución Bancaria</label>
+                    <input type="text" id="bancoNombre" value="Banco Central de Honduras"
+                        oninput="actualizarCalculos()">
+                </div>
+                <div class="form-group">
+                    <label for="cuentaBancaria">N° Cuenta Bancaria</label>
+                    <input type="text" id="cuentaBancaria" value="1110201000070-0" oninput="actualizarCalculos()">
+                </div>
+                <div class="form-group">
+                    <label for="periodoNombre">Período / Mes</label>
+                    <input type="text" id="periodoNombre" placeholder="Ej. Enero 2026" oninput="actualizarCalculos()">
+                </div>
+                <div class="form-group">
+                    <label for="monedaSimbolo">Moneda</label>
+                    <select id="monedaSimbolo" onchange="actualizarCalculos()">
+                        <option value="L." selected>L. — Lempiras (Moneda Nacional)</option>
+                        <option value="US$">US$ — Dólares</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="saldoInicialBanco">Saldo Inicial Banco</label>
+                    <input type="number" step="0.01" id="saldoInicialBanco" value="0" oninput="actualizarCalculos()">
+                </div>
+                <div class="form-group">
+                    <label for="saldoFinalBanco">Saldo Final Banco (Estado de Cuenta)</label>
+                    <input type="number" step="0.01" id="saldoFinalBanco" value="0" oninput="actualizarCalculos()">
+                </div>
+                <div class="form-group">
+                    <label for="saldoInicialLibro">Saldo Inicial Libros (Disponibilidad)</label>
+                    <input type="number" step="0.01" id="saldoInicialLibro" value="0" oninput="actualizarCalculos()">
+                </div>
+                <div class="form-group">
+                    <label for="saldoFinalLibro">Saldo Final Libros (Disponibilidad)</label>
+                    <input type="number" step="0.01" id="saldoFinalLibro" value="0" oninput="actualizarCalculos()">
+                </div>
+                <div class="form-group">
+                    <label for="elaboradoPor">Elaborado por (Contabilidad)</label>
+                    <input type="text" id="elaboradoPor" placeholder="Nombre del contador(a)">
+                </div>
+                <div class="form-group">
+                    <label for="revisadoPor">Revisado por (Jefe Tesorería / Contabilidad)</label>
+                    <input type="text" id="revisadoPor" value="DENNIS ALEXIS MARTINEZ ARDON">
+                </div>
+                <div class="form-group">
+                    <label for="fechaInicio">Fecha Del</label>
+                    <input type="text" id="fechaInicio" placeholder="DD/MM/YYYY">
+                </div>
+                <div class="form-group">
+                    <label for="fechaFin">Fecha Al</label>
+                    <input type="text" id="fechaFin" placeholder="DD/MM/YYYY">
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. CARGA DE ARCHIVOS EXCEL / CSV -->
+        <div class="section-card">
+            <div class="section-title">
+                <span>2. Carga de Archivos Oficiales (.xlsx, .xls, .csv)</span>
+                <label class="inline-check">
+                    <input type="checkbox" id="chkFuzzyDoc" checked onchange="ejecutarConciliacion()">
+                    Auto-cruzar errores de dedo en N° Documento (1–2 dígitos con monto exacto)
+                </label>
+            </div>
+
+            <div class="form-grid-2">
+                <!-- ARCHIVO A: LIBRO AUXILIAR -->
+                <div class="upload-box" id="dropLibro">
+                    <div class="upload-header">
+                        <h3>📘 A. Libro Auxiliar / Disponibilidad ENAG</h3>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalManual('libro')">➕
+                            Agregar fila manual</button>
+                    </div>
+                    <input type="file" id="fileLibro" accept=".xlsx,.xls,.csv"
+                        onchange="manejarArchivoSeleccionado(event, 'libro')">
+                    <div id="libroSheetWrap" style="margin-top:10px; display:none;">
+                        <label for="selectHojaLibro">Hoja del libro Excel a conciliar:</label>
+                        <select id="selectHojaLibro" onchange="seleccionarHojaLibro()"></select>
+                    </div>
+                    <div class="upload-meta" id="metaLibroInfo">
+                        Sube el archivo <strong>Disponibilidad (.xlsx / .csv)</strong>. Detecta automáticamente ingresos
+                        (<strong>CREDITO</strong>), egresos (<strong>DEBITO</strong>), nomenclatura (<strong>IN, TR,
+                            100–500, AF, AJ</strong>), cheques <strong>ANULADOS</strong> y registros de meses
+                        anteriores.
+                    </div>
+                </div>
+
+                <!-- ARCHIVO B: ESTADO DE CUENTA BANCO -->
+                <div class="upload-box" id="dropBanco">
+                    <div class="upload-header">
+                        <h3>🏦 B. Estado de Cuenta Bancario (BCH)</h3>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalManual('banco')">➕
+                            Agregar fila manual</button>
+                    </div>
+                    <input type="file" id="fileBanco" accept=".xlsx,.xls,.csv"
+                        onchange="manejarArchivoSeleccionado(event, 'banco')">
+                    <div id="bancoSheetWrap" style="margin-top:10px; display:none;">
+                        <label for="selectHojaBanco">Hoja del estado de cuenta:</label>
+                        <select id="selectHojaBanco" onchange="seleccionarHojaBanco()"></select>
+                    </div>
+                    <div class="upload-meta" id="metaBancoInfo">
+                        Sube el <strong>Estado de Cuenta Mensual en Moneda Nacional</strong> del BCH (.xlsx / .csv).
+                        Extrae automáticamente cuenta, período, saldo inicial, saldo final, débitos, créditos y
+                        sinopsis.
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-row" style="margin-top: 16px;">
+                <button type="button" class="btn btn-primary" onclick="ejecutarConciliacion()">⚖️ Ejecutar / Recalcular
+                    Conciliación</button>
+                <button type="button" class="btn btn-success" onclick="guardarConciliacionFirestore()">💾 Guardar en
+                    Firestore</button>
+                <button type="button" class="btn btn-accent" onclick="generarPDFConciliacion()">📄 Descargar PDF
+                    Oficial</button>
+                <button type="button" class="btn btn-warning" onclick="exportarExcelConciliacion()">📊 Exportar Excel
+                    Conciliado</button>
+                <button type="button" class="btn btn-secondary" onclick="reiniciarConciliacion()">🔄 Limpiar
+                    Todo</button>
+            </div>
+        </div>
+
+        <!-- 3. KPIs & INDICADOR DE CUADRE -->
+        <div id="cuadreBanner" class="cuadre-banner cuadre-ok" style="display:none;"></div>
+
+        <div class="kpi-grid" id="kpiGrid" style="display:none;">
+            <div class="kpi-card green">
+                <div class="kpi-label">Conciliados Exactos</div>
+                <div class="kpi-val" id="kpiExactos">0</div>
+                <div class="kpi-sub" id="kpiExactosSub">L. 0.00</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-label">Con Diferencia de Monto</div>
+                <div class="kpi-val" id="kpiDiffs">0</div>
+                <div class="kpi-sub" id="kpiDiffsSub">Neto L. 0.00</div>
+            </div>
+            <div class="kpi-card blue">
+                <div class="kpi-label">Depósitos en Tránsito</div>
+                <div class="kpi-val" id="kpiDepTransito">0</div>
+                <div class="kpi-sub" id="kpiDepTransitoSub">L. 0.00</div>
+            </div>
+            <div class="kpi-card red">
+                <div class="kpi-label">Cheques en Circulación</div>
+                <div class="kpi-val" id="kpiChqCirc">0</div>
+                <div class="kpi-sub" id="kpiChqCircSub">L. 0.00</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Sin Registro / Mes Ant. BCH</div>
+                <div class="kpi-val" id="kpiSoloBanco">0</div>
+                <div class="kpi-sub" id="kpiSoloBancoSub">L. 0.00</div>
+            </div>
+        </div>
+
+        <!-- 4. ÁREA DE TRABAJO DE CONCILIACIÓN -->
+        <div id="workSection" style="display:none;">
+            <div class="work-tabs">
+                <button type="button" class="work-tab-btn active" onclick="cambiarTab('resumen', this)">📊 Estado de
+                    Conciliación</button>
+                <button type="button" class="work-tab-btn" onclick="cambiarTab('todos', this)">📋 Cruce Completo <span
+                        class="count-pill" id="cntTodos">0</span></button>
+                <button type="button" class="work-tab-btn" onclick="cambiarTab('diferencias', this)">⚠️ Diferencias
+                    <span class="count-pill" id="cntDiffs">0</span></button>
+                <button type="button" class="work-tab-btn" onclick="cambiarTab('transito', this)">⏳ En Tránsito (Libros)
+                    <span class="count-pill" id="cntTransito">0</span></button>
+                <button type="button" class="work-tab-btn" onclick="cambiarTab('banco', this)">🏦 Solo en Banco <span
+                        class="count-pill" id="cntSoloBanco">0</span></button>
+                <button type="button" class="work-tab-btn" onclick="cambiarTab('nomenclatura', this)">💰 Flujo por
+                    Nomenclatura</button>
+            </div>
+
+            <!-- TAB 1: ESTADO FORMAL -->
+            <div id="tab-resumen" class="tab-panel active">
+                <div class="form-grid-2">
+                    <div class="stmt-card">
+                        <div class="stmt-head">A. LADO BANCO — Estado de Cuenta Bancario (BCH)</div>
+                        <table class="stmt-table" id="tblLadoBanco"></table>
+                    </div>
+                    <div class="stmt-card">
+                        <div class="stmt-head">B. LADO LIBROS — Disponibilidad / Auxiliar Contable ENAG</div>
+                        <table class="stmt-table" id="tblLadoLibros"></table>
+                    </div>
+                </div>
+
+                <!-- Arrastre opcional de meses anteriores aún pendientes -->
+                <div class="section-card" style="margin-top: 16px; margin-bottom: 0;">
+                    <div class="section-title">
+                        <span>Arrastre de Partidas de Meses Anteriores Aún Pendientes al Cierre (Opcional)</span>
+                        <small style="font-weight:600; color:#64748b; text-transform:none;">Si al cierre aún existen
+                            cheques o depósitos de meses previos pendientes de compensar</small>
+                    </div>
+                    <div class="form-grid-3">
+                        <div class="form-group">
+                            <label for="arrastreDepAnterior">(+) Depósitos en Tránsito Meses Anteriores Aún
+                                Pendientes</label>
+                            <input type="number" step="0.01" id="arrastreDepAnterior" value="0"
+                                oninput="actualizarCalculos()">
+                        </div>
+                        <div class="form-group">
+                            <label for="arrastreChqAnterior">(−) Cheques en Circulación Meses Anteriores Aún
+                                Pendientes</label>
+                            <input type="number" step="0.01" id="arrastreChqAnterior" value="0"
+                                oninput="actualizarCalculos()">
+                        </div>
+                        <div class="form-group">
+                            <label for="notaArrastre">Observación / Detalle de Arrastre</label>
+                            <input type="text" id="notaArrastre" placeholder="Ej. Chq #23879 Dic pendiente de cobro">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: CRUCE COMPLETO -->
+            <div id="tab-todos" class="tab-panel">
+                <div class="filter-bar">
+                    <input type="text" id="filtroCruceTexto" style="max-width:290px;"
+                        placeholder="🔍 Buscar documento, descripción, monto..." oninput="renderizarTablaTodos()">
+                    <select id="filtroCruceEstado" style="max-width:240px;" onchange="renderizarTablaTodos()">
+                        <option value="">Todos los estados</option>
+                        <option value="conciliado_exacto">✅ Conciliado Exacto</option>
+                        <option value="conciliado_fuzzy">🔵 Doc. Similar (Error de dedo)</option>
+                        <option value="conciliado_manual">🔗 Conciliado Manual</option>
+                        <option value="conciliado_diferencia">⚠️ Diferencia de Monto</option>
+                        <option value="deposito_transito">⏳ Depósito en Tránsito</option>
+                        <option value="cheque_circulacion">⏳ Cheque en Circulación</option>
+                        <option value="credito_no_registrado">🏦 Crédito Sin Registro Libros</option>
+                        <option value="debito_no_registrado">🏦 Débito Sin Registro Libros</option>
+                        <option value="cheque_mes_anterior_pagado">📅 Cheque Mes Ant. Cobrado</option>
+                        <option value="ingreso_mes_anterior_banco">📅 Ingreso Ya en Banco Mes Ant.</option>
+                        <option value="anulado">🚫 Anulado</option>
+                        <option value="reportado_anterior">📄 Reportado Mes Anterior (L.0)</option>
+                    </select>
+                    <select id="filtroCruceDir" style="max-width:165px;" onchange="renderizarTablaTodos()">
+                        <option value="">Ingresos y Egresos</option>
+                        <option value="I">Solo Ingresos (+)</option>
+                        <option value="E">Solo Egresos (−)</option>
+                    </select>
+                    <select id="filtroCruceNom" style="max-width:165px;" onchange="renderizarTablaTodos()">
+                        <option value="">Toda Nomenclatura</option>
+                        <option value="IN">IN — Ingresos</option>
+                        <option value="TR">TR — Transferencias</option>
+                        <option value="100">100 — Grupo 1</option>
+                        <option value="200">200 — Grupo 2</option>
+                        <option value="300">300 — Grupo 3</option>
+                        <option value="400">400 — Grupo 4</option>
+                        <option value="500">500 — Grupo 5</option>
+                        <option value="AF">AF — Asignaciones</option>
+                        <option value="AJ">AJ — Ajustes</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Estado</th>
+                                <th>Doc.</th>
+                                <th>Tipo</th>
+                                <th>Nom.</th>
+                                <th>Fecha Libros</th>
+                                <th>Descripción Libros / Sinopsis Banco</th>
+                                <th class="text-right">Monto Libros</th>
+                                <th class="text-right">Monto Banco</th>
+                                <th class="text-right">Dif. (B − L)</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyTodos"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 3: DIFERENCIAS -->
+            <div id="tab-diferencias" class="tab-panel">
+                <p style="margin:0 0 10px; font-size:0.86rem; color:#475569;">
+                    Movimientos con igual número de documento pero distinto valor entre Disponibilidad (Libros) y Estado
+                    de Cuenta BCH. Asigna si la diferencia corresponde a ajuste en <strong>Libros</strong> o error del
+                    <strong>Banco</strong>.
+                </p>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Documento</th>
+                                <th>Tipo</th>
+                                <th>Fecha</th>
+                                <th>Descripción Libros / Sinopsis BCH</th>
+                                <th class="text-right">Monto Libros</th>
+                                <th class="text-right">Monto Banco</th>
+                                <th class="text-right">Comprobación (B − L)</th>
+                                <th>Atribuir a</th>
+                                <th>Observación</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyDiffs"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 4: EN TRANSITO -->
+            <div id="tab-transito" class="tab-panel">
+                <p style="margin:0 0 10px; font-size:0.86rem; color:#475569;">
+                    Operaciones registradas en el Libro de Disponibilidad ENAG que aún no aparecen compensadas en el
+                    Estado de Cuenta del BCH (Cheques en circulación y Depósitos en tránsito). Si alguna ya figuró en el
+                    banco el mes anterior, cambia su clasificación aquí.
+                </p>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Clasificación</th>
+                                <th>Documento</th>
+                                <th>Nom.</th>
+                                <th>Fecha Libros</th>
+                                <th>Descripción / Comentario</th>
+                                <th class="text-right">Monto</th>
+                                <th>Acción / Reclasificar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyTransito"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 5: SOLO BANCO -->
+            <div id="tab-banco" class="tab-panel">
+                <p style="margin:0 0 10px; font-size:0.86rem; color:#475569;">
+                    Movimientos que aparecen en el Estado de Cuenta BCH pero no cruzaron automáticamente con el período
+                    actual del Libro de Disponibilidad (depósitos sin registrar, comisiones bancarias o cheques emitidos
+                    en meses anteriores pagados este mes).
+                </p>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tipo / Clasificación</th>
+                                <th>Doc. BCH</th>
+                                <th>Fecha Banco</th>
+                                <th>Sinopsis BCH</th>
+                                <th class="text-right">Crédito (Ingreso)</th>
+                                <th class="text-right">Débito (Egreso)</th>
+                                <th>Vincular / Clasificar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodySoloBanco"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 6: NOMENCLATURA -->
+            <div id="tab-nomenclatura" class="tab-panel">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Rubro / Grupo Presupuestario</th>
+                                <th class="text-right">Movimientos</th>
+                                <th class="text-right">Ingresos (Crédito Libros)</th>
+                                <th class="text-right">Egresos (Débito Libros)</th>
+                                <th class="text-right">Conciliados BCH</th>
+                                <th class="text-right">En Tránsito</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyNomenclatura"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. HISTORIAL DE CONCILIACIONES EN FIRESTORE -->
+        <div class="history-panel">
+            <div class="section-title">
+                <span>📚 Historial de Conciliaciones Bancarias Guardadas</span>
+                <input type="text" id="filtroHistorial" style="max-width:300px;"
+                    placeholder="🔍 Buscar por código, período o cuenta..." oninput="renderizarHistorial()">
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Período / Cuenta</th>
+                            <th class="text-right">Saldo Banco</th>
+                            <th class="text-right">Saldo Libros</th>
+                            <th class="text-right">Saldo Conciliado</th>
+                            <th>Estado Cuadre</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyHistorial">
+                        <tr>
+                            <td colspan="7" style="text-align:center; padding:18px; color:#64748b;">Cargando registros
+                                desde Cloud Firestore...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VINCULACIÓN MANUAL -->
+    <div class="modal-backdrop" id="modalVincular">
+        <div class="modal-card">
+            <div class="modal-head">
+                <span>🔗 Vincular Movimiento Manualmente</span>
+                <button type="button" class="btn btn-danger btn-sm" onclick="cerrarModal('modalVincular')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="vincularOrigenInfo"
+                    style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:0.86rem;">
+                </div>
+                <input type="text" id="buscarCandidatoVinculo"
+                    placeholder="🔍 Filtrar candidatos disponibles por documento, descripción o monto..."
+                    oninput="renderizarCandidatosVinculo()" style="margin-bottom:10px;">
+                <div class="table-wrap" style="max-height:320px;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Doc.</th>
+                                <th>Fecha</th>
+                                <th>Descripción / Sinopsis</th>
+                                <th class="text-right">Monto</th>
+                                <th>Elegir</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyCandidatosVinculo"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR MOVIMIENTO MANUAL -->
+    <div class="modal-backdrop" id="modalManualRow">
+        <div class="modal-card" style="max-width:520px;">
+            <div class="modal-head">
+                <span id="modalManualTitle">➕ Agregar Movimiento</span>
+                <button type="button" class="btn btn-danger btn-sm" onclick="cerrarModal('modalManualRow')">✕</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="manualTargetSide" value="libro">
+                <div class="form-grid-2" style="gap:10px;">
+                    <div class="form-group">
+                        <label>Dirección</label>
+                        <select id="manualDir">
+                            <option value="I">Ingreso / Crédito (+)</option>
+                            <option value="E">Egreso / Cheque / Débito (−)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>N° Documento / Cheque / Depósito</label>
+                        <input type="text" id="manualDoc" placeholder="Ej. 23936 o 1269900">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha (DD/MM/YYYY)</label>
+                        <input type="text" id="manualFecha" placeholder="31/01/2026">
+                    </div>
+                    <div class="form-group">
+                        <label>Nomenclatura (Solo Libros)</label>
+                        <select id="manualNom">
+                            <option value="IN">IN — Ingresos</option>
+                            <option value="TR">TR — Transferencias</option>
+                            <option value="100">100 — Grupo 1</option>
+                            <option value="200" selected>200 — Grupo 2</option>
+                            <option value="300">300 — Grupo 3</option>
+                            <option value="400">400 — Grupo 4</option>
+                            <option value="500">500 — Grupo 5</option>
+                            <option value="AF">AF — Asignaciones</option>
+                            <option value="AJ">AJ — Ajustes</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Descripción / Beneficiario / Sinopsis</label>
+                        <input type="text" id="manualDesc" placeholder="Detalle del movimiento">
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Monto</label>
+                        <input type="number" step="0.01" id="manualMonto" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="btn-row" style="margin-top:16px; justify-content:flex-end;">
+                    <button type="button" class="btn btn-secondary"
+                        onclick="cerrarModal('modalManualRow')">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="guardarMovimientoManual()">Agregar y
+                        Reconciliar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js?v=2"></script>
+    <script src="../js/rbac-enag.js?v=2"></script>
+    <script src="../js/portal-header.js?v=2"></script>
+    <script src="../js/soporte.js"></script>
+
+    <script>
+        const NOMENCLATURA_LABELS = {
+            IN: 'Ingresos / Depósitos Bancarios',
+            TR: 'Transferencias Recibidas (TGR / Clientes)',
+            AP: 'Asignaciones Presupuestarias',
+            RE: 'Reintegros y Reversiones',
+            '100': 'Grupo 1 — Sueldos, Salarios y Colaterales',
+            '200': 'Grupo 2 — Servicios No Personales',
+            '300': 'Grupo 3 — Materiales y Suministros',
+            '400': 'Grupo 4 — Bienes Capitalizables',
+            '500': 'Grupo 5 — Transferencias / Donaciones',
+            AF: 'Asignaciones y Fondos por Liquidar',
+            AJ: 'Ajustes Contables y Otros',
+            SIN: 'Sin Clasificar'
+        };
+
+        const MESES_ES = [
+            'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+            'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+        ];
+
+        const ESTADO_CONFIG = {
+            conciliado_exacto: { label: '✅ Conciliado', cls: 'b-ok' },
+            conciliado_fuzzy: { label: '🔵 Doc. Similar', cls: 'b-fuzzy' },
+            conciliado_manual: { label: '🔗 Manual', cls: 'b-ok' },
+            conciliado_diferencia: { label: '⚠️ Diferencia', cls: 'b-diff' },
+            deposito_transito: { label: '⏳ Dep. Tránsito', cls: 'b-transit' },
+            cheque_circulacion: { label: '⏳ Chq. Circulación', cls: 'b-transit' },
+            credito_no_registrado: { label: '🏦 Crédito Sin Reg.', cls: 'b-bank' },
+            debito_no_registrado: { label: '🏦 Débito Sin Reg.', cls: 'b-bank' },
+            cheque_mes_anterior_pagado: { label: '📅 Chq. Mes Ant.', cls: 'b-prev' },
+            ingreso_mes_anterior_banco: { label: '📅 En Banco Mes Ant.', cls: 'b-prev' },
+            egreso_mes_anterior_banco: { label: '📅 Débito Mes Ant.', cls: 'b-prev' },
+            credito_mes_anterior_libro: { label: '📅 En Libros Mes Ant.', cls: 'b-prev' },
+            anulado: { label: '🚫 Anulado', cls: 'b-void' },
+            reportado_anterior: { label: '📄 Rep. Mes Ant.', cls: 'b-void' }
+        };
+
+        const ESTADO_PDF_LABELS = {
+            conciliado_exacto: 'Conciliado',
+            conciliado_fuzzy: 'Doc. Similar',
+            conciliado_manual: 'Conciliado Manual',
+            conciliado_diferencia: 'Diferencia Monto',
+            deposito_transito: 'Deposito en Transito',
+            cheque_circulacion: 'Cheque en Circulacion',
+            credito_no_registrado: 'Credito Sin Reg.',
+            debito_no_registrado: 'Debito Sin Reg.',
+            cheque_mes_anterior_pagado: 'Cheque Mes Ant.',
+            ingreso_mes_anterior_banco: 'En Banco Mes Ant.',
+            egreso_mes_anterior_banco: 'Debito Mes Ant.',
+            credito_mes_anterior_libro: 'En Libros Mes Ant.',
+            anulado: 'Anulado',
+            reportado_anterior: 'Rep. Mes Ant.'
+        };
+
+        function pdfSafe(val) {
+            return String(val == null ? '' : val)
+                .replace(/[\u2212\u2013\u2014]/g, '-')
+                .replace(/[\u201C\u201D]/g, '"')
+                .replace(/[\u2018\u2019]/g, "'")
+                .replace(/\u2026/g, '...')
+                .replace(/\u00A0/g, ' ')
+                .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Estado global de la conciliación
+        let state = {
+            wbLibro: null,
+            wbBanco: null,
+            nombreArchivoLibro: '',
+            nombreArchivoBanco: '',
+            hojaLibro: '',
+            hojaBanco: '',
+            libroMovs: [],
+            bancoMovs: [],
+            manualLinks: [], // [{ libroId, bancoId }]
+            manualUnlinks: {}, // { 'libroId::bancoId': true }
+            diffAttrs: {}, // { matchKey: { quien: 'libro'|'banco'|'ignorar', nota: '' } }
+            unmatchedLibroClass: {}, // { libroId: 'default'|'mes_anterior_banco' }
+            unmatchedBancoClass: {}, // { bancoId: 'default'|'cheque_mes_anterior_pagado'|'credito_mes_anterior_libro' }
+            resultado: null,
+            vinculandoOrigen: null // { side: 'libro'|'banco', item }
+        };
+
+        let historialConciliaciones = [];
+        let unsubscribeHistorial = null;
+        let currentUser = null;
+
+        function round2(n) {
+            return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+        }
+
+        function formatMoney(n) {
+            return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function escapeHTML(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function sym() {
+            const el = document.getElementById('monedaSimbolo');
+            return el ? el.value : 'L.';
+        }
+
+        function stripAccents(str) {
+            return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function normDoc(d) {
+            let s = String(d == null ? '' : d).trim();
+            if (!s) return '';
+            // Evitar notación científica accidental en floats
+            if (/^\d+(\.0+)?$/.test(s)) s = s.replace(/\.0+$/, '');
+            s = s.replace(/^0+(?=\d)/, '');
+            return s.toUpperCase();
+        }
+
+        function parseNumber(val) {
+            if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+            if (val == null) return 0;
+            let s = String(val).trim();
+            if (!s || s === '-' || s === '—' || /^N\/A$/i.test(s)) return 0;
+            // Limpiar símbolos L., $, espacios
+            s = s.replace(/[L$\s]/gi, '');
+            if (s.startsWith('(') && s.endsWith(')')) s = '-' + s.slice(1, -1);
+            // Comas como separador de miles si hay punto decimal o grupos de 3
+            if (s.includes(',') && s.includes('.')) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                    s = s.replace(/\./g, '').replace(',', '.');
+                } else {
+                    s = s.replace(/,/g, '');
+                }
+            } else if (s.includes(',')) {
+                const parts = s.split(',');
+                if (parts[parts.length - 1].length === 2) s = s.replace(',', '.');
+                else s = s.replace(/,/g, '');
+            }
+            const n = parseFloat(s);
+            return Number.isFinite(n) ? round2(n) : 0;
+        }
+
+        function excelSerialToStr(serial) {
+            if (typeof serial !== 'number' || serial < 20000 || serial > 75000) return null;
+            try {
+                if (typeof XLSX !== 'undefined' && XLSX.SSF && XLSX.SSF.parse_date_code) {
+                    const p = XLSX.SSF.parse_date_code(serial);
+                    if (p && p.y >= 1990 && p.y <= 2100) {
+                        return `${String(p.d).padStart(2, '0')}/${String(p.m).padStart(2, '0')}/${p.y}`;
+                    }
+                }
+            } catch (e) { }
+            const epoch = new Date(Date.UTC(1899, 11, 30));
+            const dt = new Date(epoch.getTime() + Math.round(serial) * 86400000);
+            if (isNaN(dt.getTime())) return null;
+            return `${String(dt.getUTCDate()).padStart(2, '0')}/${String(dt.getUTCMonth() + 1).padStart(2, '0')}/${dt.getUTCFullYear()}`;
+        }
+
+        function sanitizarFecha(val, fallbackDesc) {
+            if (typeof val === 'number') {
+                const s = excelSerialToStr(val);
+                if (s) return s;
+            }
+            let raw = String(val == null ? '' : val).trim();
+            if (raw && /^\d+(\.\d+)?$/.test(raw)) {
+                const num = parseFloat(raw);
+                const s = excelSerialToStr(num);
+                if (s) return s;
+                raw = '';
+            }
+            // DD/MM/YYYY o MM/DD/YYYY o YY
+            const mIso = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+            if (mIso) {
+                const y = +mIso[1], m = +mIso[2], d = +mIso[3];
+                if (y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                    return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+                }
+            }
+            const mSlash = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+            if (mSlash) {
+                let p1 = +mSlash[1], p2 = +mSlash[2], y = +mSlash[3];
+                if (y === 0) y = 1900;
+                else if (y > 200 && y < 300) y = 2026; // typographic guard
+                else if (y < 100) y += 2000;
+                if (y >= 2000 && y <= 2100) {
+                    // Detectar MM/DD vs DD/MM
+                    let d = p1, m = p2;
+                    if (p2 > 12 && p1 <= 12) { m = p1; d = p2; }
+                    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                        return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+                    }
+                }
+            }
+            // Buscar fecha en descripción si la celda vino corrupta (ej. "Ingresos 07/01/2026")
+            if (fallbackDesc) {
+                const mDesc = String(fallbackDesc).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+                if (mDesc) {
+                    const d = +mDesc[1], m = +mDesc[2], y = +mDesc[3];
+                    if (y >= 2000 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                        return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+                    }
+                }
+            }
+            return '';
+        }
+
+        function fechaToTimestamp(ddmmyyyy) {
+            const m = String(ddmmyyyy || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (!m) return null;
+            return new Date(+m[3], +m[2] - 1, +m[1]).getTime();
+        }
+
+        function levenshtein(a, b) {
+            a = String(a || ''); b = String(b || '');
+            const m = a.length, n = b.length;
+            if (!m) return n;
+            if (!n) return m;
+            const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+            for (let i = 0; i <= m; i++) dp[i][0] = i;
+            for (let j = 0; j <= n; j++) dp[0][j] = j;
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                }
+            }
+            return dp[m][n];
+        }
+
+        function detectarMesDesdeFecha(fechaStr) {
+            const m = String(fechaStr || '').match(/^\d{2}\/(\d{2})\/(\d{4})$/);
+            if (!m) return null;
+            const idx = parseInt(m[1], 10) - 1;
+            return { mesIdx: idx, mesNombre: MESES_ES[idx] || '', anio: m[2] };
+        }
+
+        // Lectura robusta de Buffer para CSV (UTF-8 vs Windows-1252) y Excel (.xlsx/.xls)
+        async function leerWorkbookDesdeFile(file) {
+            const buf = await file.arrayBuffer();
+            const lower = (file.name || '').toLowerCase();
+            if (lower.endsWith('.csv') || lower.endsWith('.txt')) {
+                let text = '';
+                try {
+                    text = new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(buf));
+                } catch (e) {
+                    text = new TextDecoder('windows-1252').decode(new Uint8Array(buf));
+                }
+                return XLSX.read(text, { type: 'string', raw: true });
+            }
+            return XLSX.read(new Uint8Array(buf), { type: 'array', raw: true });
+        }
+
+        function sheetToRowsHybrid(ws) {
+            const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+            const fmtRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+            return { rawRows, fmtRows };
+        }
+
+        function manejarArchivoSeleccionado(ev, lado) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            cargarArchivo(file, lado);
+        }
+
+        async function cargarArchivo(file, lado) {
+            try {
+                const wb = await leerWorkbookDesdeFile(file);
+                if (!wb || !wb.SheetNames || wb.SheetNames.length === 0) {
+                    alert('El archivo no contiene hojas legibles.');
+                    return;
+                }
+                if (lado === 'libro') {
+                    state.wbLibro = wb;
+                    state.nombreArchivoLibro = file.name;
+                    poblarSelectorHojas('libro', wb.SheetNames);
+                    const autoSheet = elegirMejorHojaLibro(wb.SheetNames);
+                    document.getElementById('selectHojaLibro').value = autoSheet;
+                    seleccionarHojaLibro();
+                } else {
+                    state.wbBanco = wb;
+                    state.nombreArchivoBanco = file.name;
+                    poblarSelectorHojas('banco', wb.SheetNames);
+                    const autoSheet = wb.SheetNames[0];
+                    document.getElementById('selectHojaBanco').value = autoSheet;
+                    seleccionarHojaBanco();
+                }
+            } catch (err) {
+                console.error('Error leyendo archivo:', err);
+                alert('No se pudo procesar el archivo seleccionado: ' + err.message);
+            }
+        }
+
+        function poblarSelectorHojas(lado, sheetNames) {
+            const wrap = document.getElementById(lado === 'libro' ? 'libroSheetWrap' : 'bancoSheetWrap');
+            const sel = document.getElementById(lado === 'libro' ? 'selectHojaLibro' : 'selectHojaBanco');
+            sel.innerHTML = '';
+            sheetNames.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                sel.appendChild(opt);
+            });
+            wrap.style.display = sheetNames.length > 1 ? 'block' : 'none';
+        }
+
+        function elegirMejorHojaLibro(sheetNames) {
+            // 1. Si ya se cargó el estado de cuenta y conocemos el mes (ej. enero), priorizar esa hoja
+            const fIni = document.getElementById('fechaInicio').value || document.getElementById('periodoNombre').value || '';
+            const infoMes = detectarMesDesdeFecha(fIni);
+            const mesTarget = infoMes ? infoMes.mesNombre : '';
+            if (mesTarget) {
+                const found = sheetNames.find(n => stripAccents(n).trim().toLowerCase() === mesTarget);
+                if (found) return found;
+            }
+            // 2. Revisar período escrito o nombre del archivo Excel (ej. Disponibilidad_Enero__2026.xlsx)
+            const pistas = stripAccents(
+                (document.getElementById('periodoNombre').value || '') + ' ' + (state.nombreArchivoLibro || '')
+            ).toLowerCase();
+            for (const mes of MESES_ES) {
+                if (pistas.includes(mes)) {
+                    const found = sheetNames.find(n => stripAccents(n).trim().toLowerCase() === mes);
+                    if (found) return found;
+                }
+            }
+            // 3. Buscar primera hoja mensual que sí tenga movimientos cargados
+            if (state.wbLibro) {
+                for (const name of sheetNames) {
+                    if (!MESES_ES.includes(stripAccents(name).trim().toLowerCase())) continue;
+                    try {
+                        const testParsed = parsearLibroDisponibilidad(state.wbLibro.Sheets[name], name);
+                        if (testParsed.movs.length > 0) return name;
+                    } catch (e) { }
+                }
+            }
+            const mensual = sheetNames.find(n => MESES_ES.includes(stripAccents(n).trim().toLowerCase()));
+            if (mensual) return mensual;
+            const noAux = sheetNames.find(n => !/DATOS|FLUJO/i.test(n));
+            return noAux || sheetNames[0];
+        }
+
+        function seleccionarHojaLibro() {
+            if (!state.wbLibro) return;
+            const sheetName = document.getElementById('selectHojaLibro').value;
+            state.hojaLibro = sheetName;
+            const ws = state.wbLibro.Sheets[sheetName];
+            const parsed = parsearLibroDisponibilidad(ws, sheetName);
+            state.libroMovs = parsed.movs;
+            // Limpiar clasificaciones manuales previas al recargar fuente
+            state.manualLinks = [];
+            state.manualUnlinks = {};
+            state.unmatchedLibroClass = {};
+
+            if (parsed.saldoInicial !== null) {
+                document.getElementById('saldoInicialLibro').value = parsed.saldoInicial.toFixed(2);
+            }
+            if (parsed.saldoFinal !== null) {
+                document.getElementById('saldoFinalLibro').value = parsed.saldoFinal.toFixed(2);
+            }
+            if (!document.getElementById('periodoNombre').value && MESES_ES.includes(stripAccents(sheetName).trim().toLowerCase())) {
+                const yr = parsed.anioDetectado || new Date().getFullYear();
+                const mesCap = sheetName.trim().charAt(0).toUpperCase() + sheetName.trim().slice(1).toLowerCase();
+                document.getElementById('periodoNombre').value = `${mesCap} ${yr}`;
+            }
+
+            document.getElementById('dropLibro').classList.add('loaded');
+            document.getElementById('metaLibroInfo').innerHTML =
+                `<strong>📄 ${escapeHTML(state.nombreArchivoLibro)}</strong> — Hoja: <strong>${escapeHTML(sheetName)}</strong> (${escapeHTML(parsed.formato)})<br>` +
+                `Movimientos: <strong>${parsed.movs.length}</strong> | Ingresos: <strong>${sym()} ${formatMoney(parsed.totalIngresos)}</strong> | Egresos: <strong>${sym()} ${formatMoney(parsed.totalEgresos)}</strong>` +
+                (parsed.saldoInicial !== null ? ` | Saldo Ini: <strong>${sym()} ${formatMoney(parsed.saldoInicial)}</strong>` : '');
+
+            if (state.bancoMovs.length > 0 || state.libroMovs.length > 0) {
+                ejecutarConciliacion();
+            }
+        }
+
+        function seleccionarHojaBanco() {
+            if (!state.wbBanco) return;
+            const sheetName = document.getElementById('selectHojaBanco').value;
+            state.hojaBanco = sheetName;
+            const ws = state.wbBanco.Sheets[sheetName];
+            const parsed = parsearEstadoCuentaBanco(ws, sheetName);
+            state.bancoMovs = parsed.movs;
+            state.manualLinks = [];
+            state.manualUnlinks = {};
+            state.unmatchedBancoClass = {};
+
+            if (parsed.banco) document.getElementById('bancoNombre').value = parsed.banco;
+            if (parsed.cuenta) document.getElementById('cuentaBancaria').value = parsed.cuenta;
+            if (parsed.fechaInicio) document.getElementById('fechaInicio').value = parsed.fechaInicio;
+            if (parsed.fechaFin) document.getElementById('fechaFin').value = parsed.fechaFin;
+            if (parsed.saldoInicial !== null) document.getElementById('saldoInicialBanco').value = parsed.saldoInicial.toFixed(2);
+            if (parsed.saldoFinal !== null) document.getElementById('saldoFinalBanco').value = parsed.saldoFinal.toFixed(2);
+
+            if (parsed.fechaInicio) {
+                const mi = detectarMesDesdeFecha(parsed.fechaInicio);
+                if (mi && mi.mesNombre) {
+                    const mesCap = mi.mesNombre.charAt(0).toUpperCase() + mi.mesNombre.slice(1);
+                    document.getElementById('periodoNombre').value = `${mesCap} ${mi.anio}`;
+                    document.getElementById('codigoConciliacion').value = `CB-${mi.anio}-${String(mi.mesIdx + 1).padStart(2, '0')}`;
+                    // Si el libro ya está cargado y tiene otra hoja, intentar sincronizar al mismo mes si no fue elegido
+                    if (state.wbLibro && state.wbLibro.SheetNames.length > 1) {
+                        const mejor = state.wbLibro.SheetNames.find(n => stripAccents(n).trim().toLowerCase() === mi.mesNombre);
+                        if (mejor && mejor !== state.hojaLibro) {
+                            document.getElementById('selectHojaLibro').value = mejor;
+                            seleccionarHojaLibro();
+                        }
+                    }
+                }
+            }
+
+            document.getElementById('dropBanco').classList.add('loaded');
+            document.getElementById('metaBancoInfo').innerHTML =
+                `<strong>🏦 ${escapeHTML(state.nombreArchivoBanco)}</strong> — Cuenta: <strong>${escapeHTML(parsed.cuenta || sheetName)}</strong><br>` +
+                `Período: <strong>${escapeHTML(parsed.fechaInicio || '-')} al ${escapeHTML(parsed.fechaFin || '-')}</strong> | Movimientos: <strong>${parsed.movs.length}</strong><br>` +
+                `Créditos BCH: <strong>${sym()} ${formatMoney(parsed.totalCreditos)}</strong> | Débitos BCH: <strong>${sym()} ${formatMoney(parsed.totalDebitos)}</strong>`;
+
+            if (state.libroMovs.length > 0 || state.bancoMovs.length > 0) {
+                ejecutarConciliacion();
+            }
+        }
+
+        function inferirTipoOperacionBCH(sinopsis) {
+            const s = stripAccents(sinopsis || '').toUpperCase();
+            if (s.includes('CHEQUE')) return 'Cheque';
+            if (s.includes('COBRO POR SERVICIO') || s.includes('COMISION') || s.includes('CARGO')) return 'Comisión / Débito';
+            if (s.includes('DEPOSITO') || s.includes('COMPENSAR')) return 'Depósito';
+            if (s.includes('ACH') || s.includes('TRANSFER') || s.includes('CRT TF') || s.includes('TF AF') || s.includes('O/P')) return 'Transferencia';
+            if (s.includes('GACETA') || s.includes('SUSCRIPCION') || s.includes('PUBLICACION') || s.includes('PGINAS')) return 'Pago Servicios / Gaceta';
+            return 'Movimiento BCH';
+        }
+
+        function parsearEstadoCuentaBanco(ws, sheetName) {
+            const { rawRows, fmtRows } = sheetToRowsHybrid(ws);
+            let banco = 'Banco Central de Honduras';
+            let cuenta = '';
+            let fechaInicio = '';
+            let fechaFin = '';
+            let saldoInicial = null;
+            let saldoFinal = null;
+            let headerIdx = -1;
+
+            const col = { nro: 0, proc: 5, ref: 9, doc: 11, fecha: 13, deb: 15, cred: 16, saldo: 17, sinopsis: 18 };
+
+            for (let r = 0; r < Math.min(30, rawRows.length); r++) {
+                const joined = fmtRows[r].filter(Boolean).join(' ');
+                if (/Banco Central/i.test(joined)) banco = 'Banco Central de Honduras';
+                const mCuenta = joined.match(/MONEDA NACIONAL\s*:\s*([0-9-]+)/i);
+                if (mCuenta) cuenta = mCuenta[1].trim();
+                const mRango = joined.match(/Del\s+(\d{2}\/\d{2}\/\d{4})\s+al\s+(\d{2}\/\d{2}\/\d{4})/i);
+                if (mRango) {
+                    fechaInicio = mRango[1];
+                    fechaFin = mRango[2];
+                }
+                const mSaldos = joined.match(/Saldo\s+Inicial\s*:\s*([\d,.-]+)\s*-\s*Saldo\s+Final\s*:\s*([\d,.-]+)/i);
+                if (mSaldos) {
+                    saldoInicial = parseNumber(mSaldos[1]);
+                    saldoFinal = parseNumber(mSaldos[2]);
+                }
+
+                // Buscar encabezado de tabla
+                const rowUpper = rawRows[r].map(c => stripAccents(c).toUpperCase().trim());
+                if (rowUpper.some(x => x.includes('DOCUMENTO')) && (rowUpper.some(x => x.includes('DEBITO')) || rowUpper.some(x => x.includes('CREDITO')))) {
+                    headerIdx = r;
+                    rowUpper.forEach((h, idx) => {
+                        if (!h) return;
+                        if (h.includes('AFECTACION')) col.nro = idx;
+                        else if (h.includes('PROCEDENCIA')) col.proc = idx;
+                        else if (h.includes('REFERENCIA')) col.ref = idx;
+                        else if (h === 'DOCUMENTO') col.doc = idx;
+                        else if (h.includes('FECHA NEGOCIO') || h === 'FECHA') col.fecha = idx;
+                        else if (h.startsWith('DEBITO')) col.deb = idx;
+                        else if (h.startsWith('CREDITO')) col.cred = idx;
+                        else if (h === 'SALDO') col.saldo = idx;
+                        else if (h.includes('SINOPSIS') || h.includes('DESCRIPCION')) col.sinopsis = idx;
+                    });
+                    break;
+                }
+            }
+
+            if (headerIdx < 0) headerIdx = 11;
+            const movs = [];
+            let totalDebitos = 0;
+            let totalCreditos = 0;
+
+            for (let r = headerIdx + 1; r < rawRows.length; r++) {
+                const raw = rawRows[r];
+                const fmt = fmtRows[r] || [];
+                const docRaw = String(fmt[col.doc] != null && fmt[col.doc] !== '' ? fmt[col.doc] : (raw[col.doc] || '')).trim();
+                const nro = String(raw[col.nro] || '').trim();
+                const sinopsis = String(raw[col.sinopsis] || '').trim();
+                const deb = Math.abs(parseNumber(raw[col.deb]));
+                const cred = Math.abs(parseNumber(raw[col.cred]));
+                const sld = parseNumber(raw[col.saldo]);
+
+                // Fila de saldo inicial justo debajo del header
+                if (!docRaw && !nro && !sinopsis && deb === 0 && cred === 0 && sld !== 0 && movs.length === 0) {
+                    if (saldoInicial === null) saldoInicial = sld;
+                    continue;
+                }
+                // Fila de totales al final
+                if (!docRaw && !nro && !sinopsis && (deb > 0 || cred > 0)) {
+                    if (sld !== 0 && saldoFinal === null) saldoFinal = sld;
+                    break;
+                }
+                if (!docRaw && !sinopsis && deb === 0 && cred === 0) continue;
+
+                const dir = cred > 0 ? 'I' : (deb > 0 ? 'E' : '');
+                if (!dir) continue;
+                const monto = dir === 'I' ? cred : deb;
+                const fecha = sanitizarFecha(raw[col.fecha] || fmt[col.fecha], sinopsis);
+                const docN = normDoc(docRaw);
+
+                totalDebitos = round2(totalDebitos + deb);
+                totalCreditos = round2(totalCreditos + cred);
+
+                movs.push({
+                    id: `bch_${r}_${movs.length}`,
+                    rowNum: r + 1,
+                    nroAfectacion: nro,
+                    procedencia: String(raw[col.proc] || '').trim(),
+                    referencia: String(raw[col.ref] || '').trim(),
+                    docRaw: docRaw || docN,
+                    docNorm: docN,
+                    fecha,
+                    fechaTs: fechaToTimestamp(fecha),
+                    debito: deb,
+                    credito: cred,
+                    saldo: sld,
+                    sinopsis,
+                    direccion: dir,
+                    monto,
+                    tipoOp: inferirTipoOperacionBCH(sinopsis),
+                    origen: 'excel'
+                });
+            }
+
+            if (saldoFinal === null && saldoInicial !== null) {
+                saldoFinal = round2(saldoInicial + totalCreditos - totalDebitos);
+            }
+
+            return {
+                banco,
+                cuenta: cuenta || sheetName,
+                fechaInicio,
+                fechaFin,
+                saldoInicial,
+                saldoFinal,
+                totalDebitos,
+                totalCreditos,
+                movs
+            };
+        }
+
+        function parsearLibroDisponibilidad(ws, sheetName) {
+            const { rawRows, fmtRows } = sheetToRowsHybrid(ws);
+            let headerIdx = -1;
+            let formato = 'Disponibilidad ENAG';
+            let esFormatoEstadoCuenta = false;
+
+            const col = {
+                fechaEj: 0,
+                fechaEm: 4,
+                desc: 5,
+                doc: 6,
+                codInt: 7,
+                nom: 8,
+                credito: 9,
+                pendientePago: 10,
+                debito: 11,
+                saldo: 12,
+                comentario: 13,
+                op: 14,
+                descargado: 21
+            };
+
+            for (let r = 0; r < Math.min(12, rawRows.length); r++) {
+                const rowUpper = rawRows[r].map(c => stripAccents(c).toUpperCase().trim());
+                if (rowUpper.some(x => x.includes('NO.CHEQUE') || x.includes('DESCRIPCION') || x.includes('NOMENCLATURA') || x.includes('FECHA EJECUCION'))) {
+                    headerIdx = r;
+                    rowUpper.forEach((h, idx) => {
+                        if (!h) return;
+                        if (h.includes('FECHA EJECUCION')) col.fechaEj = idx;
+                        else if (h.includes('FECHA EMITIDO')) col.fechaEm = idx;
+                        else if (h === 'DESCRIPCION' && idx <= 8) col.desc = idx;
+                        else if (h.includes('CHEQUE') || h.includes('DEPOSITO') || h === 'DOCUMENTO') col.doc = idx;
+                        else if (h.includes('CODIGO INTERNO')) col.codInt = idx;
+                        else if (h.includes('NOMENCLATURA')) col.nom = idx;
+                        else if (h === 'CREDITO' || h === 'CREDITOS') col.credito = idx;
+                        else if (h.includes('PENDIENTE PAGO')) col.pendientePago = idx;
+                        else if (h === 'DEBITO' || h === 'DEBITOS') col.debito = idx;
+                        else if (h === 'SALDO') col.saldo = idx;
+                        else if (h.includes('COMENTARIO')) col.comentario = idx;
+                        else if (h === 'O/P') col.op = idx;
+                        else if (h.includes('DESCARGADO')) col.descargado = idx;
+                    });
+                    if (rowUpper.includes('SINOPSIS') && !rowUpper.includes('NOMENCLATURA')) {
+                        esFormatoEstadoCuenta = true;
+                        formato = 'Auxiliar Formato Estado de Cuenta';
+                        const iFecha = rowUpper.findIndex(h => h.includes('FECHA NEGOCIO'));
+                        if (iFecha >= 0) col.fechaEj = iFecha;
+                        const iSin = rowUpper.findIndex(h => h === 'SINOPSIS');
+                        if (iSin >= 0) col.desc = iSin;
+                    }
+                    break;
+                }
+            }
+
+            if (headerIdx < 0) headerIdx = 0;
+            let saldoInicial = null;
+            let saldoFinal = null;
+            let totalIngresos = 0;
+            let totalEgresos = 0;
+            let anioDetectado = null;
+            let currentSectionDir = 'I';
+            const movs = [];
+
+            for (let r = headerIdx + 1; r < rawRows.length; r++) {
+                const raw = rawRows[r];
+                const fmt = fmtRows[r] || [];
+                const c0 = String(raw[col.fechaEj] || '').trim();
+                const desc = String(raw[col.desc] || '').trim();
+                const codInt = String(raw[col.codInt] || '').trim();
+                const docRaw = String(fmt[col.doc] != null && fmt[col.doc] !== '' ? fmt[col.doc] : (raw[col.doc] || '')).trim();
+                const nom = String(raw[col.nom] || '').trim().toUpperCase();
+                const credVal = Math.abs(parseNumber(raw[col.credito]));
+                const debVal = Math.abs(parseNumber(raw[col.debito]));
+                const sldVal = parseNumber(raw[col.saldo]);
+                const comentario = String(raw[col.comentario] || '').trim();
+                const descargado = String(raw[col.descargado] || '').trim();
+
+                // Saldo inicial
+                if (/^Saldo\s+(al|inicial)/i.test(desc) && credVal === 0 && debVal === 0 && movs.length === 0) {
+                    saldoInicial = sldVal;
+                    continue;
+                }
+                // Fila de cierre Disponibilidad
+                if (/^Disponibilidad\s+al/i.test(desc)) {
+                    if (sldVal !== 0) saldoFinal = sldVal;
+                    break;
+                }
+                // Detectar cambio de sección INGRESOS / EGRESOS
+                if (!docRaw && credVal === 0 && debVal === 0 && /^(INGRESOS|EGRESOS)$/i.test(desc)) {
+                    currentSectionDir = /^EGRESOS$/i.test(desc) ? 'E' : 'I';
+                    continue;
+                }
+                if (/^(INGRESOS|EGRESOS)$/i.test(c0) && !docRaw && credVal === 0 && debVal === 0) {
+                    currentSectionDir = /^EGRESOS$/i.test(c0) ? 'E' : 'I';
+                    continue;
+                }
+                // Saltar filas plantilla vacías (ej. codigo interno 0001aa sin datos)
+                if (!desc && !docRaw && credVal === 0 && debVal === 0) continue;
+                if (codInt === '0001aa' && !desc && credVal === 0 && debVal === 0) continue;
+
+                // En Disponibilidad ENAG: CREDITO = Ingreso, DEBITO = Egreso.
+                if (debVal > 0 || /^(100|200|300|400|500|AF)$/.test(nom)) currentSectionDir = 'E';
+                else if (credVal > 0 || nom === 'IN' || nom === 'TR') currentSectionDir = 'I';
+                const ingreso = credVal;
+                const egreso = debVal;
+                const dir = ingreso > 0 ? 'I' : (egreso > 0 ? 'E' : (nom === 'IN' || nom === 'TR' ? 'I' : currentSectionDir));
+                const monto = ingreso > 0 ? ingreso : (egreso > 0 ? egreso : 0);
+
+                // Detectar anulados o reportados mes anterior con monto 0
+                let preStatus = '';
+                if (/ANULADO/i.test(desc) && monto === 0) {
+                    preStatus = 'anulado';
+                } else if (/REPORTAD[OA]S?\s+(?:EN\s+)?DISPONIBILIDAD/i.test(comentario) && monto === 0) {
+                    preStatus = 'reportado_anterior';
+                } else if (monto === 0 && !docRaw) {
+                    continue;
+                }
+
+                // Detectar comentario de mes anterior ya operado en Banco
+                let flagBancoMesAnterior = false;
+                if (monto > 0 && /ESTADO\s+DE\s+CUENTA.*(ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)|MES\s+ANTERIOR/i.test(comentario)) {
+                    const mesHoja = stripAccents(sheetName).trim().toLowerCase();
+                    if (!mesHoja || !stripAccents(comentario).toLowerCase().includes(mesHoja)) {
+                        flagBancoMesAnterior = true;
+                    }
+                }
+
+                const fechaEj = sanitizarFecha(raw[col.fechaEj] || fmt[col.fechaEj], desc);
+                const fechaEm = sanitizarFecha(raw[col.fechaEm] || fmt[col.fechaEm], desc);
+                const fechaPrincipal = fechaEj || fechaEm;
+                if (!anioDetectado && fechaPrincipal) {
+                    const mY = fechaPrincipal.match(/\/(\d{4})$/);
+                    if (mY) anioDetectado = mY[1];
+                }
+
+                const docN = normDoc(docRaw);
+                totalIngresos = round2(totalIngresos + ingreso);
+                totalEgresos = round2(totalEgresos + egreso);
+
+                movs.push({
+                    id: `lib_${r}_${movs.length}`,
+                    rowNum: r + 1,
+                    fechaEjecucion: fechaEj,
+                    fechaEmitido: fechaEm,
+                    fecha: fechaPrincipal,
+                    fechaTs: fechaToTimestamp(fechaPrincipal),
+                    desc,
+                    docRaw: docRaw || docN,
+                    docNorm: docN,
+                    nomenclatura: nom || (dir === 'I' ? 'IN' : 'SIN'),
+                    credito: ingreso,
+                    debito: egreso,
+                    saldo: sldVal,
+                    comentario,
+                    op: String(raw[col.op] || '').trim(),
+                    descargado,
+                    direccion: dir,
+                    monto,
+                    preStatus,
+                    flagBancoMesAnterior,
+                    origen: 'excel'
+                });
+            }
+
+            if (saldoFinal === null && saldoInicial !== null) {
+                saldoFinal = round2(saldoInicial + totalIngresos - totalEgresos);
+            }
+
+            return {
+                formato,
+                saldoInicial,
+                saldoFinal,
+                totalIngresos,
+                totalEgresos,
+                anioDetectado,
+                movs
+            };
+        }
+
+        function ejecutarConciliacion() {
+            const libMovs = state.libroMovs || [];
+            const bchMovs = state.bancoMovs || [];
+            const usarFuzzy = document.getElementById('chkFuzzyDoc').checked;
+
+            const lUsed = new Set();
+            const bUsed = new Set();
+            const matched = [];
+
+            const esDesvinculado = (lId, bId) => Boolean(state.manualUnlinks[`${lId}::${bId}`]);
+
+            // Mapa rápido por ID
+            const lById = new Map(libMovs.map(x => [x.id, x]));
+            const bById = new Map(bchMovs.map(x => [x.id, x]));
+
+            // Paso 0: Vínculos manuales primero
+            state.manualLinks = state.manualLinks.filter(link => lById.has(link.libroId) && bById.has(link.bancoId));
+            for (const link of state.manualLinks) {
+                if (lUsed.has(link.libroId) || bUsed.has(link.bancoId)) continue;
+                const l = lById.get(link.libroId);
+                const b = bById.get(link.bancoId);
+                lUsed.add(l.id);
+                bUsed.add(b.id);
+                const diff = round2(b.monto - l.monto);
+                const status = Math.abs(diff) > 0.01 ? 'conciliado_diferencia' : 'conciliado_manual';
+                matched.push(crearRegistroMatch(l, b, status, diff));
+            }
+
+            function scoreCandidate(l, b) {
+                let s = Math.abs(b.monto - l.monto) * 1000;
+                if (l.fechaTs && b.fechaTs) {
+                    s += Math.abs(b.fechaTs - l.fechaTs) / 86400000;
+                }
+                return s;
+            }
+
+            // Paso 1: Coincidencia exacta (docNorm + misma dirección + monto <= 0.01)
+            for (const l of libMovs) {
+                if (lUsed.has(l.id) || l.preStatus || !l.docNorm || l.monto <= 0) continue;
+                const cands = bchMovs.filter(b =>
+                    !bUsed.has(b.id) &&
+                    !esDesvinculado(l.id, b.id) &&
+                    b.docNorm === l.docNorm &&
+                    b.direccion === l.direccion &&
+                    Math.abs(b.monto - l.monto) <= 0.01
+                );
+                if (cands.length) {
+                    cands.sort((a, b) => scoreCandidate(l, a) - scoreCandidate(l, b));
+                    const b = cands[0];
+                    lUsed.add(l.id);
+                    bUsed.add(b.id);
+                    matched.push(crearRegistroMatch(l, b, 'conciliado_exacto', round2(b.monto - l.monto)));
+                }
+            }
+
+            // Paso 2: Igual documento + misma dirección con diferencia de monto (> 0.01)
+            for (const l of libMovs) {
+                if (lUsed.has(l.id) || l.preStatus || !l.docNorm || l.monto <= 0) continue;
+                const cands = bchMovs.filter(b =>
+                    !bUsed.has(b.id) &&
+                    !esDesvinculado(l.id, b.id) &&
+                    b.docNorm === l.docNorm &&
+                    b.direccion === l.direccion
+                );
+                if (cands.length) {
+                    cands.sort((a, b) => scoreCandidate(l, a) - scoreCandidate(l, b));
+                    const b = cands[0];
+                    lUsed.add(l.id);
+                    bUsed.add(b.id);
+                    matched.push(crearRegistroMatch(l, b, 'conciliado_diferencia', round2(b.monto - l.monto)));
+                }
+            }
+
+            // Paso 3: Coincidencia inteligente por error tipográfico en Documento (Levenshtein <= 2 + monto exacto + fecha cercana <= 7 días)
+            if (usarFuzzy) {
+                for (const l of libMovs) {
+                    if (lUsed.has(l.id) || l.preStatus || !l.docNorm || l.monto <= 0) continue;
+                    const cands = bchMovs.filter(b => {
+                        if (bUsed.has(b.id) || esDesvinculado(l.id, b.id)) return false;
+                        if (b.direccion !== l.direccion || Math.abs(b.monto - l.monto) > 0.01) return false;
+                        if (!b.docNorm) return false;
+                        if (Math.min(l.docNorm.length, b.docNorm.length) < 4) return false;
+                        const dist = levenshtein(l.docNorm, b.docNorm);
+                        if (dist > 2) return false;
+                        if (l.fechaTs && b.fechaTs) {
+                            const days = Math.abs(b.fechaTs - l.fechaTs) / 86400000;
+                            if (days > 7) return false;
+                        }
+                        return true;
+                    });
+                    if (cands.length) {
+                        cands.sort((a, b) => {
+                            const da = levenshtein(l.docNorm, a.docNorm);
+                            const db = levenshtein(l.docNorm, b.docNorm);
+                            return da !== db ? da - db : scoreCandidate(l, a) - scoreCandidate(l, b);
+                        });
+                        const b = cands[0];
+                        lUsed.add(l.id);
+                        bUsed.add(b.id);
+                        matched.push(crearRegistroMatch(l, b, 'conciliado_fuzzy', round2(b.monto - l.monto)));
+                    }
+                }
+            }
+
+            // Paso 4: Clasificar no conciliados
+            // Indexar filas marcadas "Reportado en Disponibilidad mes anterior" (monto = 0)
+            const repAnteriorMap = new Map();
+            const repAnteriorByDoc = new Map();
+            libMovs.forEach(l => {
+                if (l.preStatus === 'reportado_anterior' && l.docNorm) {
+                    repAnteriorMap.set(`${l.direccion}::${l.docNorm}`, l);
+                    if (!repAnteriorByDoc.has(l.docNorm)) repAnteriorByDoc.set(l.docNorm, l);
+                }
+            });
+
+            // Calcular menor número de cheque del período (excluyendo transferencias/comisiones cortas)
+            const checkNumsLibro = libMovs
+                .filter(l => l.direccion === 'E' && l.monto > 0 && /^(100|200|300|400|500|AF)$/.test(l.nomenclatura) && /^\d+$/.test(l.docNorm))
+                .map(l => parseInt(l.docNorm, 10))
+                .filter(n => n >= 1000);
+            const minCheckNumLibro = checkNumsLibro.length ? Math.min(...checkNumsLibro) : null;
+            const hayDifInicial = Math.abs(parseNumber(document.getElementById('saldoInicialBanco').value) - parseNumber(document.getElementById('saldoInicialLibro').value)) > 0.01;
+
+            const soloLibro = [];
+            for (const l of libMovs) {
+                if (lUsed.has(l.id)) continue;
+                let status = '';
+                if (l.preStatus === 'anulado' || l.monto <= 0) {
+                    status = l.preStatus || 'anulado';
+                } else {
+                    const override = state.unmatchedLibroClass[l.id];
+                    if (override === 'mes_anterior_banco') {
+                        status = l.direccion === 'I' ? 'ingreso_mes_anterior_banco' : 'egreso_mes_anterior_banco';
+                    } else if (override === 'transito') {
+                        status = l.direccion === 'I' ? 'deposito_transito' : 'cheque_circulacion';
+                    } else if (l.flagBancoMesAnterior) {
+                        status = l.direccion === 'I' ? 'ingreso_mes_anterior_banco' : 'egreso_mes_anterior_banco';
+                    } else {
+                        status = l.direccion === 'I' ? 'deposito_transito' : 'cheque_circulacion';
+                    }
+                }
+                soloLibro.push({ side: 'libro', status, libro: l, banco: null, diff: 0 });
+            }
+
+            const soloBanco = [];
+            for (const b of bchMovs) {
+                if (bUsed.has(b.id)) continue;
+                const repMemo = repAnteriorMap.get(`${b.direccion}::${b.docNorm}`) || repAnteriorByDoc.get(b.docNorm) || null;
+                const override = state.unmatchedBancoClass[b.id];
+                let status = '';
+                if (override && override !== 'default') {
+                    status = override;
+                } else if (repMemo) {
+                    status = b.direccion === 'E' ? 'cheque_mes_anterior_pagado' : 'credito_mes_anterior_libro';
+                } else {
+                    const numDoc = /^\d+$/.test(b.docNorm) ? parseInt(b.docNorm, 10) : null;
+                    const esChequeBch = b.direccion === 'E' && /CHEQUE/i.test(b.sinopsis || '') && minCheckNumLibro && numDoc && numDoc < minCheckNumLibro;
+                    if (hayDifInicial && esChequeBch) {
+                        status = 'cheque_mes_anterior_pagado';
+                    } else {
+                        status = b.direccion === 'I' ? 'credito_no_registrado' : 'debito_no_registrado';
+                    }
+                }
+                soloBanco.push({ side: 'banco', status, libro: repMemo, banco: b, diff: 0 });
+            }
+
+            state.resultado = { matched, soloLibro, soloBanco };
+            actualizarCalculos();
+        }
+
+        function crearRegistroMatch(l, b, status, diff) {
+            const matchKey = `${l.id}::${b.id}`;
+            if (!state.diffAttrs[matchKey]) {
+                state.diffAttrs[matchKey] = { quien: 'libro', nota: '' };
+            }
+            return {
+                side: 'ambos',
+                matchKey,
+                status,
+                libro: l,
+                banco: b,
+                diff // BCH - Libro
+            };
+        }
+
+        function calcularResumenContable() {
+            const res = state.resultado || { matched: [], soloLibro: [], soloBanco: [] };
+            const sIniBanco = parseNumber(document.getElementById('saldoInicialBanco').value);
+            const sFinBanco = parseNumber(document.getElementById('saldoFinalBanco').value);
+            const sIniLibro = parseNumber(document.getElementById('saldoInicialLibro').value);
+            const sFinLibro = parseNumber(document.getElementById('saldoFinalLibro').value);
+            const arrastreDepAnt = parseNumber(document.getElementById('arrastreDepAnterior').value);
+            const arrastreChqAnt = parseNumber(document.getElementById('arrastreChqAnterior').value);
+
+            let countExactos = 0, sumExactos = 0;
+            let countDiffs = 0, sumAdjErroresLibro = 0, sumAdjErroresBanco = 0;
+
+            for (const m of res.matched) {
+                if (m.status === 'conciliado_diferencia') {
+                    countDiffs++;
+                    const attr = (state.diffAttrs[m.matchKey] && state.diffAttrs[m.matchKey].quien) || 'libro';
+                    // Impacto efectivo sobre saldo final (Banco - Libro):
+                    // En ingreso: BCH - Lib ; En egreso: Lib - BCH (= -(BCH - Lib))
+                    const impactoCash = m.libro.direccion === 'I' ? (m.banco.monto - m.libro.monto) : (m.libro.monto - m.banco.monto);
+                    if (attr === 'libro') {
+                        sumAdjErroresLibro = round2(sumAdjErroresLibro + impactoCash);
+                    } else if (attr === 'banco') {
+                        sumAdjErroresBanco = round2(sumAdjErroresBanco - impactoCash);
+                    }
+                } else {
+                    countExactos++;
+                    sumExactos = round2(sumExactos + m.banco.monto);
+                }
+            }
+
+            let depTransito = 0, cntDepTransito = 0;
+            let chqCirc = 0, cntChqCirc = 0;
+            let ingMesAntEnBanco = 0;
+            let egrMesAntEnBanco = 0;
+
+            for (const item of res.soloLibro) {
+                if (item.status === 'deposito_transito') {
+                    cntDepTransito++;
+                    depTransito = round2(depTransito + item.libro.monto);
+                } else if (item.status === 'cheque_circulacion') {
+                    cntChqCirc++;
+                    chqCirc = round2(chqCirc + item.libro.monto);
+                } else if (item.status === 'ingreso_mes_anterior_banco') {
+                    ingMesAntEnBanco = round2(ingMesAntEnBanco + item.libro.monto);
+                } else if (item.status === 'egreso_mes_anterior_banco') {
+                    egrMesAntEnBanco = round2(egrMesAntEnBanco + item.libro.monto);
+                }
+            }
+
+            let credSinReg = 0, debSinReg = 0, chqMesAntPagado = 0, credMesAntEnLibro = 0;
+            let cntSoloBanco = res.soloBanco.length, sumSoloBancoAbs = 0;
+
+            for (const item of res.soloBanco) {
+                sumSoloBancoAbs = round2(sumSoloBancoAbs + item.banco.monto);
+                if (item.status === 'credito_no_registrado') {
+                    credSinReg = round2(credSinReg + item.banco.monto);
+                } else if (item.status === 'debito_no_registrado') {
+                    debSinReg = round2(debSinReg + item.banco.monto);
+                } else if (item.status === 'cheque_mes_anterior_pagado') {
+                    chqMesAntPagado = round2(chqMesAntPagado + item.banco.monto);
+                } else if (item.status === 'credito_mes_anterior_libro') {
+                    credMesAntEnLibro = round2(credMesAntEnLibro + item.banco.monto);
+                }
+            }
+
+            // Diferencia de Saldos Iniciales y Remanente Mes Anterior
+            const difSaldoInicial = round2(sIniBanco - sIniLibro);
+            const netoMesesAnterioresLibros = round2(
+                difSaldoInicial - chqMesAntPagado - ingMesAntEnBanco + egrMesAntEnBanco + credMesAntEnLibro + arrastreDepAnt - arrastreChqAnt
+            );
+
+            // Saldos Conciliados
+            const saldoConciliadoBanco = round2(sFinBanco + depTransito - chqCirc + arrastreDepAnt - arrastreChqAnt + sumAdjErroresBanco);
+            const saldoConciliadoLibros = round2(sFinLibro + credSinReg - debSinReg + sumAdjErroresLibro + netoMesesAnterioresLibros);
+            const diferenciaCuadre = round2(saldoConciliadoBanco - saldoConciliadoLibros);
+
+            return {
+                sIniBanco, sFinBanco, sIniLibro, sFinLibro,
+                arrastreDepAnt, arrastreChqAnt,
+                countExactos, sumExactos, countDiffs,
+                sumAdjErroresLibro, sumAdjErroresBanco,
+                depTransito, cntDepTransito,
+                chqCirc, cntChqCirc,
+                ingMesAntEnBanco, egrMesAntEnBanco,
+                credSinReg, debSinReg, chqMesAntPagado, credMesAntEnLibro,
+                cntSoloBanco, sumSoloBancoAbs,
+                difSaldoInicial, netoMesesAnterioresLibros,
+                saldoConciliadoBanco, saldoConciliadoLibros, diferenciaCuadre
+            };
+        }
+
+        function actualizarCalculos() {
+            if (!state.resultado) return;
+            const r = calcularResumenContable();
+            const s = sym();
+
+            document.getElementById('kpiGrid').style.display = 'grid';
+            document.getElementById('workSection').style.display = 'block';
+            document.getElementById('cuadreBanner').style.display = 'flex';
+
+            document.getElementById('kpiExactos').textContent = r.countExactos;
+            document.getElementById('kpiExactosSub').textContent = `${s} ${formatMoney(r.sumExactos)}`;
+            document.getElementById('kpiDiffs').textContent = r.countDiffs;
+            document.getElementById('kpiDiffsSub').textContent = `Ajuste ${s} ${formatMoney(r.sumAdjErroresLibro)}`;
+            document.getElementById('kpiDepTransito').textContent = r.cntDepTransito;
+            document.getElementById('kpiDepTransitoSub').textContent = `${s} ${formatMoney(r.depTransito)}`;
+            document.getElementById('kpiChqCirc').textContent = r.cntChqCirc;
+            document.getElementById('kpiChqCircSub').textContent = `${s} ${formatMoney(r.chqCirc)}`;
+            document.getElementById('kpiSoloBanco').textContent = r.cntSoloBanco;
+            document.getElementById('kpiSoloBancoSub').textContent = `${s} ${formatMoney(r.sumSoloBancoAbs)}`;
+
+            const banner = document.getElementById('cuadreBanner');
+            const esCuadrado = Math.abs(r.diferenciaCuadre) <= 0.05;
+            banner.className = 'cuadre-banner ' + (esCuadrado ? 'cuadre-ok' : 'cuadre-warn');
+            banner.innerHTML = esCuadrado
+                ? `<div>✅ CONCILIACIÓN CUADRADA — Saldo Conciliado Oficial: <span class="mono">${s} ${formatMoney(r.saldoConciliadoBanco)}</span></div><div class="mono">Diferencia de Cuadre: ${s} 0.00</div>`
+                : `<div>⚠️ EXISTE DIFERENCIA POR CONCILIAR (<span class="mono">${s} ${formatMoney(r.diferenciaCuadre)}</span>) — Verifica saldos iniciales/finales o clasificaciones de diferencias.</div><div class="mono">Banco: ${s} ${formatMoney(r.saldoConciliadoBanco)} vs Libros: ${s} ${formatMoney(r.saldoConciliadoLibros)}</div>`;
+
+            // Contadores de tabs
+            const res = state.resultado;
+            document.getElementById('cntTodos').textContent = res.matched.length + res.soloLibro.length + res.soloBanco.length;
+            document.getElementById('cntDiffs').textContent = r.countDiffs;
+            document.getElementById('cntTransito').textContent = res.soloLibro.filter(x => x.status !== 'anulado' && x.status !== 'reportado_anterior').length;
+            document.getElementById('cntSoloBanco').textContent = res.soloBanco.length;
+
+            renderizarEstadoConciliacion(r);
+            renderizarTablaTodos();
+            renderizarTablaDiffs();
+            renderizarTablaTransito();
+            renderizarTablaSoloBanco();
+            renderizarTablaNomenclatura();
+        }
+
+        function renderizarEstadoConciliacion(r) {
+            const s = sym();
+            const fmtRow = (lbl, val, cls = '') => `<tr class="${cls}"><td>${lbl}</td><td class="num">${s} ${formatMoney(val)}</td></tr>`;
+
+            document.getElementById('tblLadoBanco').innerHTML =
+                fmtRow('<strong>Saldo Final según Estado de Cuenta Bancario (BCH)</strong>', r.sFinBanco) +
+                fmtRow(`(+) Depósitos en Tránsito del Período (${r.cntDepTransito})`, r.depTransito) +
+                fmtRow(`(−) Cheques en Circulación del Período (${r.cntChqCirc})`, -r.chqCirc) +
+                (r.arrastreDepAnt ? fmtRow('(+) Depósitos en Tránsito Meses Anteriores', r.arrastreDepAnt) : '') +
+                (r.arrastreChqAnt ? fmtRow('(−) Cheques en Circulación Meses Anteriores', -r.arrastreChqAnt) : '') +
+                (r.sumAdjErroresBanco ? fmtRow('(±) Errores u Omisiones Atribuibles al Banco', r.sumAdjErroresBanco) : '') +
+                fmtRow('SALDO CONCILIADO SEGÚN BANCO', r.saldoConciliadoBanco, 'total');
+
+            let libHtml =
+                fmtRow('<strong>Saldo Final según Libros (Disponibilidad ENAG)</strong>', r.sFinLibro) +
+                fmtRow('(+) Depósitos / Créditos BCH No Registrados en Libros', r.credSinReg) +
+                fmtRow('(−) Cargos / Débitos BCH No Registrados en Libros', -r.debSinReg) +
+                fmtRow('(±) Diferencias y Ajustes en Libros (BCH − Libros)', r.sumAdjErroresLibro);
+
+            if (Math.abs(r.difSaldoInicial) > 0.01 || Math.abs(r.netoMesesAnterioresLibros) > 0.01) {
+                libHtml += `<tr class="subhead"><td colspan="2">Conciliación de Saldo Inicial y Partidas de Meses Anteriores</td></tr>`;
+                libHtml += fmtRow('(±) Diferencia de Saldo Inicial (Banco Ini − Libros Ini)', r.difSaldoInicial);
+                if (r.chqMesAntPagado) libHtml += fmtRow('(−) Cheques de Meses Anteriores Cobrados en BCH este Mes', -r.chqMesAntPagado);
+                if (r.ingMesAntEnBanco) libHtml += fmtRow('(−) Ingresos en Libros ya Acreditados en BCH Mes Anterior', -r.ingMesAntEnBanco);
+                if (r.egrMesAntEnBanco) libHtml += fmtRow('(+) Egresos en Libros ya Debitados en BCH Mes Anterior', r.egrMesAntEnBanco);
+                if (r.credMesAntEnLibro) libHtml += fmtRow('(+) Créditos BCH ya Registrados en Libros Mes Anterior', r.credMesAntEnLibro);
+                if (r.arrastreDepAnt) libHtml += fmtRow('(+) Depósitos Mes Anterior Aún Pendientes (Arrastre)', r.arrastreDepAnt);
+                if (r.arrastreChqAnt) libHtml += fmtRow('(−) Cheques Mes Anterior Aún Pendientes (Arrastre)', -r.arrastreChqAnt);
+            }
+
+            libHtml += fmtRow('SALDO CONCILIADO SEGÚN LIBROS', r.saldoConciliadoLibros, 'total');
+            document.getElementById('tblLadoLibros').innerHTML = libHtml;
+        }
+
+        function cambiarTab(tabId, btn) {
+            document.querySelectorAll('.work-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        function renderizarTablaTodos() {
+            const res = state.resultado;
+            if (!res) return;
+            const q = (document.getElementById('filtroCruceTexto').value || '').toLowerCase().trim();
+            const estF = document.getElementById('filtroCruceEstado').value;
+            const dirF = document.getElementById('filtroCruceDir').value;
+            const nomF = document.getElementById('filtroCruceNom').value;
+
+            const rows = [
+                ...res.matched.map(m => ({
+                    status: m.status,
+                    doc: m.libro.docRaw + (m.libro.docNorm !== m.banco.docNorm ? ` ↔ ${m.banco.docRaw}` : ''),
+                    dir: m.libro.direccion,
+                    nom: m.libro.nomenclatura,
+                    fecha: m.libro.fecha || m.banco.fecha || '-',
+                    desc: `${m.libro.desc || ''} ${m.banco.sinopsis ? ' | BCH: ' + m.banco.sinopsis : ''}`,
+                    mLib: m.libro.monto,
+                    mBch: m.banco.monto,
+                    diff: m.diff,
+                    ref: m
+                })),
+                ...res.soloLibro.map(x => ({
+                    status: x.status,
+                    doc: x.libro.docRaw || '-',
+                    dir: x.libro.direccion,
+                    nom: x.libro.nomenclatura,
+                    fecha: x.libro.fecha || '-',
+                    desc: `${x.libro.desc || ''}${x.libro.comentario ? ' [' + x.libro.comentario + ']' : ''}`,
+                    mLib: x.libro.monto,
+                    mBch: 0,
+                    diff: -x.libro.monto,
+                    ref: x
+                })),
+                ...res.soloBanco.map(x => ({
+                    status: x.status,
+                    doc: x.banco.docRaw || '-',
+                    dir: x.banco.direccion,
+                    nom: '-',
+                    fecha: x.banco.fecha || '-',
+                    desc: x.banco.sinopsis || x.banco.tipoOp || '',
+                    mLib: 0,
+                    mBch: x.banco.monto,
+                    diff: x.banco.monto,
+                    ref: x
+                }))
+            ];
+
+            const filtered = rows.filter(r => {
+                if (estF && r.status !== estF) return false;
+                if (dirF && r.dir !== dirF) return false;
+                if (nomF && r.nom !== nomF) return false;
+                if (q) {
+                    const hay = `${r.doc} ${r.desc} ${r.fecha} ${r.nom} ${r.mLib} ${r.mBch}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const tbody = document.getElementById('tbodyTodos');
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Sin movimientos que coincidan con el filtro.</td></tr>';
+                return;
+            }
+            const s = sym();
+            tbody.innerHTML = filtered.slice(0, 500).map(r => {
+                const cfg = ESTADO_CONFIG[r.status] || { label: r.status, cls: 'b-void' };
+                let btnAccion = '';
+                if (r.ref.side === 'ambos') {
+                    btnAccion = `<button type="button" class="btn btn-outline btn-sm" onclick="desvincularPar('${escapeHTML(r.ref.libro.id)}','${escapeHTML(r.ref.banco.id)}')">✂️ Separar</button>`;
+                } else if (r.ref.side === 'libro' && r.status !== 'anulado' && r.status !== 'reportado_anterior') {
+                    btnAccion = `<button type="button" class="btn btn-outline btn-sm" onclick="abrirModalVincular('libro','${escapeHTML(r.ref.libro.id)}')">🔗 Vincular</button>`;
+                } else if (r.ref.side === 'banco') {
+                    btnAccion = `<button type="button" class="btn btn-outline btn-sm" onclick="abrirModalVincular('banco','${escapeHTML(r.ref.banco.id)}')">🔗 Vincular</button>`;
+                }
+                return `<tr>
+                    <td><span class="badge ${cfg.cls}">${cfg.label}</span></td>
+                    <td class="mono"><strong>${escapeHTML(r.doc)}</strong></td>
+                    <td>${r.dir === 'I' ? 'Ingreso' : 'Egreso'}</td>
+                    <td><span class="badge b-nom">${escapeHTML(r.nom)}</span></td>
+                    <td class="mono">${escapeHTML(r.fecha)}</td>
+                    <td style="max-width:340px;">${escapeHTML(r.desc)}</td>
+                    <td class="mono text-right">${r.mLib ? `${s} ${formatMoney(r.mLib)}` : '—'}</td>
+                    <td class="mono text-right">${r.mBch ? `${s} ${formatMoney(r.mBch)}` : '—'}</td>
+                    <td class="mono text-right" style="font-weight:700; color:${Math.abs(r.diff) > 0.01 ? '#b45309' : '#64748b'};">${Math.abs(r.diff) > 0.009 ? `${s} ${formatMoney(r.diff)}` : '0.00'}</td>
+                    <td>${btnAccion}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderizarTablaDiffs() {
+            const diffs = (state.resultado?.matched || []).filter(m => m.status === 'conciliado_diferencia');
+            const tbody = document.getElementById('tbodyDiffs');
+            if (!diffs.length) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">✅ No hay diferencias de monto entre Libros y BCH.</td></tr>';
+                return;
+            }
+            const s = sym();
+            tbody.innerHTML = diffs.map(m => {
+                const attr = state.diffAttrs[m.matchKey] || { quien: 'libro', nota: '' };
+                const comp = round2(m.banco.monto - m.libro.monto);
+                return `<tr>
+                    <td class="mono"><strong>${escapeHTML(m.libro.docRaw)}</strong></td>
+                    <td>${m.libro.direccion === 'I' ? 'Ingreso' : 'Egreso'}</td>
+                    <td class="mono">${escapeHTML(m.libro.fecha || m.banco.fecha || '-')}</td>
+                    <td><strong>${escapeHTML(m.libro.desc)}</strong><br><small style="color:#64748b;">BCH: ${escapeHTML(m.banco.sinopsis)}</small></td>
+                    <td class="mono text-right">${s} ${formatMoney(m.libro.monto)}</td>
+                    <td class="mono text-right">${s} ${formatMoney(m.banco.monto)}</td>
+                    <td class="mono text-right" style="font-weight:800; color:#b45309;">${s} ${formatMoney(comp)}</td>
+                    <td>
+                        <select onchange="cambiarAtribucionDiff('${escapeHTML(m.matchKey)}', this.value)">
+                            <option value="libro" ${attr.quien === 'libro' ? 'selected' : ''}>Ajustar en Libros</option>
+                            <option value="banco" ${attr.quien === 'banco' ? 'selected' : ''}>Error del Banco</option>
+                            <option value="ignorar" ${attr.quien === 'ignorar' ? 'selected' : ''}>Sin Ajuste</option>
+                        </select>
+                    </td>
+                    <td><input type="text" value="${escapeHTML(attr.nota || '')}" placeholder="Motivo..." onchange="cambiarNotaDiff('${escapeHTML(m.matchKey)}', this.value)"></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderizarTablaTransito() {
+            const list = (state.resultado?.soloLibro || []).filter(x => x.status !== 'anulado' && x.status !== 'reportado_anterior');
+            const tbody = document.getElementById('tbodyTransito');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">No hay partidas en tránsito ni pendientes en Libros.</td></tr>';
+                return;
+            }
+            const s = sym();
+            tbody.innerHTML = list.map(x => {
+                const cfg = ESTADO_CONFIG[x.status] || { label: x.status, cls: 'b-transit' };
+                const selVal = state.unmatchedLibroClass[x.libro.id] || (x.status.includes('mes_anterior') ? 'mes_anterior_banco' : 'transito');
+                return `<tr>
+                    <td><span class="badge ${cfg.cls}">${cfg.label}</span></td>
+                    <td class="mono"><strong>${escapeHTML(x.libro.docRaw || '-')}</strong></td>
+                    <td><span class="badge b-nom">${escapeHTML(x.libro.nomenclatura)}</span></td>
+                    <td class="mono">${escapeHTML(x.libro.fecha || '-')}</td>
+                    <td>${escapeHTML(x.libro.desc)}${x.libro.comentario ? `<br><small style="color:#0369a1;">${escapeHTML(x.libro.comentario)}</small>` : ''}</td>
+                    <td class="mono text-right"><strong>${s} ${formatMoney(x.libro.monto)}</strong></td>
+                    <td>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <select style="max-width:210px;" onchange="reclasificarLibro('${escapeHTML(x.libro.id)}', this.value)">
+                                <option value="transito" ${selVal === 'transito' ? 'selected' : ''}>${x.libro.direccion === 'I' ? 'Depósito en Tránsito' : 'Cheque en Circulación'}</option>
+                                <option value="mes_anterior_banco" ${selVal === 'mes_anterior_banco' ? 'selected' : ''}>Ya en Banco Mes Anterior</option>
+                            </select>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalVincular('libro','${escapeHTML(x.libro.id)}')">🔗</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderizarTablaSoloBanco() {
+            const list = state.resultado?.soloBanco || [];
+            const tbody = document.getElementById('tbodySoloBanco');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">✅ Todos los movimientos del Estado de Cuenta BCH fueron cruzados.</td></tr>';
+                return;
+            }
+            const s = sym();
+            tbody.innerHTML = list.map(x => {
+                const cfg = ESTADO_CONFIG[x.status] || { label: x.status, cls: 'b-bank' };
+                const cur = state.unmatchedBancoClass[x.banco.id] || x.status;
+                const opts = x.banco.direccion === 'I'
+                    ? `<option value="credito_no_registrado" ${cur === 'credito_no_registrado' ? 'selected' : ''}>Depósito Sin Registro Libros</option>
+                       <option value="credito_mes_anterior_libro" ${cur === 'credito_mes_anterior_libro' ? 'selected' : ''}>Ya Registrado Libros Mes Ant.</option>`
+                    : `<option value="debito_no_registrado" ${cur === 'debito_no_registrado' ? 'selected' : ''}>Cargo / Débito Sin Registro</option>
+                       <option value="cheque_mes_anterior_pagado" ${cur === 'cheque_mes_anterior_pagado' ? 'selected' : ''}>Cheque Mes Ant. Cobrado</option>`;
+                return `<tr>
+                    <td><span class="badge ${cfg.cls}">${cfg.label}</span></td>
+                    <td class="mono"><strong>${escapeHTML(x.banco.docRaw || '-')}</strong></td>
+                    <td class="mono">${escapeHTML(x.banco.fecha || '-')}</td>
+                    <td>${escapeHTML(x.banco.sinopsis)}${x.libro ? `<br><small style="color:#0369a1;">Ref. Libros: ${escapeHTML(x.libro.desc)} — ${escapeHTML(x.libro.comentario || '')}</small>` : ''}</td>
+                    <td class="mono text-right">${x.banco.credito ? `${s} ${formatMoney(x.banco.credito)}` : '—'}</td>
+                    <td class="mono text-right">${x.banco.debito ? `${s} ${formatMoney(x.banco.debito)}` : '—'}</td>
+                    <td>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <select style="max-width:210px;" onchange="reclasificarBanco('${escapeHTML(x.banco.id)}', this.value)">${opts}</select>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalVincular('banco','${escapeHTML(x.banco.id)}')">🔗 Vincular</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function calcularPorNomenclatura() {
+            const res = state.resultado;
+            const grupos = new Map();
+            const addRow = (nom, ing, egr, conc, trans) => {
+                const k = nom || 'SIN';
+                if (!grupos.has(k)) grupos.set(k, { codigo: k, desc: NOMENCLATURA_LABELS[k] || `Rubro ${k}`, count: 0, ing: 0, egr: 0, conc: 0, trans: 0 });
+                const g = grupos.get(k);
+                g.count++;
+                g.ing = round2(g.ing + ing);
+                g.egr = round2(g.egr + egr);
+                g.conc = round2(g.conc + conc);
+                g.trans = round2(g.trans + trans);
+            };
+            if (res) {
+                res.matched.forEach(m => addRow(m.libro.nomenclatura, m.libro.credito, m.libro.debito, m.libro.monto, 0));
+                res.soloLibro.forEach(x => {
+                    if (x.status === 'anulado' || x.status === 'reportado_anterior') return;
+                    const tr = (x.status === 'deposito_transito' || x.status === 'cheque_circulacion') ? x.libro.monto : 0;
+                    addRow(x.libro.nomenclatura, x.libro.credito, x.libro.debito, 0, tr);
+                });
+            }
+            const orden = ['IN', 'TR', 'AP', 'RE', '100', '200', '300', '400', '500', 'AF', 'AJ', 'SIN'];
+            return Array.from(grupos.values()).sort((a, b) => {
+                const ia = orden.indexOf(a.codigo), ib = orden.indexOf(b.codigo);
+                return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+            });
+        }
+
+        function renderizarTablaNomenclatura() {
+            const list = calcularPorNomenclatura();
+            const s = sym();
+            const tbody = document.getElementById('tbodyNomenclatura');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">Sin movimientos en Libros.</td></tr>';
+                return;
+            }
+            let totC = 0, totI = 0, totE = 0, totCon = 0, totTr = 0;
+            const rowsHtml = list.map(g => {
+                totC += g.count;
+                totI = round2(totI + g.ing);
+                totE = round2(totE + g.egr);
+                totCon = round2(totCon + g.conc);
+                totTr = round2(totTr + g.trans);
+                return `<tr>
+                    <td><span class="badge b-nom">${escapeHTML(g.codigo)}</span></td>
+                    <td>${escapeHTML(g.desc)}</td>
+                    <td class="mono text-right">${g.count}</td>
+                    <td class="mono text-right">${s} ${formatMoney(g.ing)}</td>
+                    <td class="mono text-right">${s} ${formatMoney(g.egr)}</td>
+                    <td class="mono text-right">${s} ${formatMoney(g.conc)}</td>
+                    <td class="mono text-right">${s} ${formatMoney(g.trans)}</td>
+                </tr>`;
+            }).join('');
+            tbody.innerHTML = rowsHtml + `<tr style="background:#e2e8f0; font-weight:800;">
+                <td colspan="2">TOTAL GENERAL LIBRO AUXILIAR</td>
+                <td class="mono text-right">${totC}</td>
+                <td class="mono text-right">${s} ${formatMoney(totI)}</td>
+                <td class="mono text-right">${s} ${formatMoney(totE)}</td>
+                <td class="mono text-right">${s} ${formatMoney(totCon)}</td>
+                <td class="mono text-right">${s} ${formatMoney(totTr)}</td>
+            </tr>`;
+        }
+
+        // Acciones interactivas
+        function cambiarAtribucionDiff(key, quien) {
+            if (!state.diffAttrs[key]) state.diffAttrs[key] = { quien: 'libro', nota: '' };
+            state.diffAttrs[key].quien = quien;
+            actualizarCalculos();
+        }
+
+        function cambiarNotaDiff(key, nota) {
+            if (!state.diffAttrs[key]) state.diffAttrs[key] = { quien: 'libro', nota: '' };
+            state.diffAttrs[key].nota = nota;
+        }
+
+        function reclasificarLibro(libroId, val) {
+            state.unmatchedLibroClass[libroId] = val;
+            ejecutarConciliacion();
+        }
+
+        function reclasificarBanco(bancoId, val) {
+            state.unmatchedBancoClass[bancoId] = val;
+            ejecutarConciliacion();
+        }
+
+        function desvincularPar(libroId, bancoId) {
+            state.manualLinks = state.manualLinks.filter(x => !(x.libroId === libroId && x.bancoId === bancoId));
+            state.manualUnlinks[`${libroId}::${bancoId}`] = true;
+            ejecutarConciliacion();
+        }
+
+        function abrirModalVincular(side, id) {
+            const res = state.resultado;
+            if (!res) return;
+            const item = side === 'libro'
+                ? res.soloLibro.find(x => x.libro.id === id)?.libro
+                : res.soloBanco.find(x => x.banco.id === id)?.banco;
+            if (!item) return;
+            state.vinculandoOrigen = { side, item };
+            const s = sym();
+            document.getElementById('vincularOrigenInfo').innerHTML =
+                `<strong>${side === 'libro' ? '📘 Movimiento en Libros' : '🏦 Movimiento en BCH'}</strong> | Doc: <span class="mono">${escapeHTML(item.docRaw)}</span> | Fecha: <span class="mono">${escapeHTML(item.fecha || '-')}</span> | Monto: <strong class="mono">${s} ${formatMoney(item.monto)}</strong> (${item.direccion === 'I' ? 'Ingreso' : 'Egreso'})<br><small>${escapeHTML(side === 'libro' ? item.desc : item.sinopsis)}</small>`;
+            document.getElementById('buscarCandidatoVinculo').value = '';
+            renderizarCandidatosVinculo();
+            document.getElementById('modalVincular').classList.add('open');
+        }
+
+        function renderizarCandidatosVinculo() {
+            const orig = state.vinculandoOrigen;
+            if (!orig || !state.resultado) return;
+            const q = (document.getElementById('buscarCandidatoVinculo').value || '').toLowerCase().trim();
+            const targetList = orig.side === 'libro'
+                ? state.resultado.soloBanco.map(x => x.banco)
+                : state.resultado.soloLibro.filter(x => x.status !== 'anulado' && x.status !== 'reportado_anterior').map(x => x.libro);
+
+            const sorted = [...targetList].sort((a, b) => {
+                const da = (a.direccion === orig.item.direccion ? 0 : 1000000) + Math.abs(a.monto - orig.item.monto);
+                const db = (b.direccion === orig.item.direccion ? 0 : 1000000) + Math.abs(b.monto - orig.item.monto);
+                return da - db;
+            }).filter(cand => {
+                if (!q) return true;
+                const desc = orig.side === 'libro' ? cand.sinopsis : cand.desc;
+                return `${cand.docRaw} ${desc} ${cand.fecha} ${cand.monto}`.toLowerCase().includes(q);
+            });
+
+            const s = sym();
+            const tbody = document.getElementById('tbodyCandidatosVinculo');
+            if (!sorted.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:16px;">No hay candidatos libres para vincular.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = sorted.slice(0, 80).map(c => {
+                const desc = orig.side === 'libro' ? c.sinopsis : c.desc;
+                const exactAmt = Math.abs(c.monto - orig.item.monto) <= 0.01 && c.direccion === orig.item.direccion;
+                return `<tr style="${exactAmt ? 'background:#ecfdf5;' : ''}">
+                    <td class="mono"><strong>${escapeHTML(c.docRaw || '-')}</strong></td>
+                    <td class="mono">${escapeHTML(c.fecha || '-')}</td>
+                    <td>${escapeHTML(desc)}${exactAmt ? ' <span class="badge b-ok">Monto exacto</span>' : ''}</td>
+                    <td class="mono text-right">${s} ${formatMoney(c.monto)}</td>
+                    <td><button type="button" class="btn btn-primary btn-sm" onclick="confirmarVinculoManual('${escapeHTML(c.id)}')">Elegir</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function confirmarVinculoManual(targetId) {
+            const orig = state.vinculandoOrigen;
+            if (!orig) return;
+            const libroId = orig.side === 'libro' ? orig.item.id : targetId;
+            const bancoId = orig.side === 'banco' ? orig.item.id : targetId;
+            delete state.manualUnlinks[`${libroId}::${bancoId}`];
+            state.manualLinks.push({ libroId, bancoId });
+            cerrarModal('modalVincular');
+            ejecutarConciliacion();
+        }
+
+        function abrirModalManual(side) {
+            document.getElementById('manualTargetSide').value = side;
+            document.getElementById('modalManualTitle').textContent = side === 'libro'
+                ? '➕ Agregar Movimiento al Libro de Disponibilidad'
+                : '➕ Agregar Movimiento al Estado de Cuenta Bancario';
+            document.getElementById('manualDoc').value = '';
+            document.getElementById('manualDesc').value = '';
+            document.getElementById('manualMonto').value = '';
+            document.getElementById('modalManualRow').classList.add('open');
+        }
+
+        function guardarMovimientoManual() {
+            const side = document.getElementById('manualTargetSide').value;
+            const dir = document.getElementById('manualDir').value;
+            const docRaw = document.getElementById('manualDoc').value.trim();
+            const fecha = sanitizarFecha(document.getElementById('manualFecha').value);
+            const nom = document.getElementById('manualNom').value;
+            const desc = document.getElementById('manualDesc').value.trim() || 'Registro manual';
+            const monto = Math.abs(parseNumber(document.getElementById('manualMonto').value));
+            if (monto <= 0) {
+                alert('Ingresa un monto mayor a cero.');
+                return;
+            }
+            const uid = 'man_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            if (side === 'libro') {
+                state.libroMovs.push({
+                    id: uid, rowNum: state.libroMovs.length + 1,
+                    fechaEjecucion: fecha, fechaEmitido: fecha, fecha, fechaTs: fechaToTimestamp(fecha),
+                    desc, docRaw, docNorm: normDoc(docRaw), nomenclatura: nom,
+                    credito: dir === 'I' ? monto : 0, debito: dir === 'E' ? monto : 0,
+                    saldo: 0, comentario: 'Manual', op: '', descargado: '', direccion: dir, monto,
+                    preStatus: '', flagBancoMesAnterior: false, origen: 'manual'
+                });
+            } else {
+                state.bancoMovs.push({
+                    id: uid, rowNum: state.bancoMovs.length + 1,
+                    nroAfectacion: '', procedencia: '', referencia: '',
+                    docRaw, docNorm: normDoc(docRaw), fecha, fechaTs: fechaToTimestamp(fecha),
+                    debito: dir === 'E' ? monto : 0, credito: dir === 'I' ? monto : 0,
+                    saldo: 0, sinopsis: desc, direccion: dir, monto,
+                    tipoOp: 'Manual', origen: 'manual'
+                });
+            }
+            cerrarModal('modalManualRow');
+            ejecutarConciliacion();
+        }
+
+        function cerrarModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        async function reiniciarConciliacion() {
+            const ok = window.enagConfirm ? await window.enagConfirm('¿Deseas limpiar la conciliación actual e iniciar una nueva?') : confirm('¿Limpiar la conciliación actual?');
+            if (!ok) return;
+            state.wbLibro = null; state.wbBanco = null;
+            state.nombreArchivoLibro = ''; state.nombreArchivoBanco = '';
+            state.hojaLibro = ''; state.hojaBanco = '';
+            state.libroMovs = []; state.bancoMovs = [];
+            state.manualLinks = []; state.manualUnlinks = {};
+            state.diffAttrs = {}; state.unmatchedLibroClass = {}; state.unmatchedBancoClass = {};
+            state.resultado = null;
+            document.getElementById('editingDocId').value = '';
+            document.getElementById('fileLibro').value = '';
+            document.getElementById('fileBanco').value = '';
+            document.getElementById('libroSheetWrap').style.display = 'none';
+            document.getElementById('bancoSheetWrap').style.display = 'none';
+            document.getElementById('dropLibro').classList.remove('loaded');
+            document.getElementById('dropBanco').classList.remove('loaded');
+            document.getElementById('kpiGrid').style.display = 'none';
+            document.getElementById('workSection').style.display = 'none';
+            document.getElementById('cuadreBanner').style.display = 'none';
+            document.getElementById('saldoInicialBanco').value = '0';
+            document.getElementById('saldoFinalBanco').value = '0';
+            document.getElementById('saldoInicialLibro').value = '0';
+            document.getElementById('saldoFinalLibro').value = '0';
+            document.getElementById('arrastreDepAnterior').value = '0';
+            document.getElementById('arrastreChqAnterior').value = '0';
+            document.getElementById('notaArrastre').value = '';
+        }
+
+        // Persistencia Firestore
+        async function guardarConciliacionFirestore() {
+            if (!state.resultado) {
+                alert('Primero carga los archivos y ejecuta la conciliación.');
+                return;
+            }
+            const resumen = calcularResumenContable();
+            const codigo = (document.getElementById('codigoConciliacion').value || 'CB-SIN-COD').trim();
+            const periodo = (document.getElementById('periodoNombre').value || state.hojaLibro || 'Sin Período').trim();
+
+            const payload = {
+                codigo,
+                banco: document.getElementById('bancoNombre').value.trim(),
+                cuentaBancaria: document.getElementById('cuentaBancaria').value.trim(),
+                periodo,
+                moneda: sym(),
+                fechaInicio: document.getElementById('fechaInicio').value.trim(),
+                fechaFin: document.getElementById('fechaFin').value.trim(),
+                elaboradoPor: document.getElementById('elaboradoPor').value.trim(),
+                revisadoPor: document.getElementById('revisadoPor').value.trim(),
+                notaArrastre: document.getElementById('notaArrastre').value.trim(),
+                nombreArchivoLibro: state.nombreArchivoLibro,
+                hojaLibro: state.hojaLibro,
+                nombreArchivoBanco: state.nombreArchivoBanco,
+                hojaBanco: state.hojaBanco,
+                resumen,
+                manualLinks: state.manualLinks,
+                manualUnlinks: state.manualUnlinks,
+                diffAttrs: state.diffAttrs,
+                unmatchedLibroClass: state.unmatchedLibroClass,
+                unmatchedBancoClass: state.unmatchedBancoClass,
+                libroMovs: state.libroMovs.map(m => ({
+                    id: m.id, docRaw: m.docRaw, docNorm: m.docNorm, fecha: m.fecha, fechaTs: m.fechaTs,
+                    desc: m.desc, nomenclatura: m.nomenclatura, credito: m.credito, debito: m.debito,
+                    comentario: m.comentario, direccion: m.direccion, monto: m.monto,
+                    preStatus: m.preStatus, flagBancoMesAnterior: m.flagBancoMesAnterior, origen: m.origen
+                })),
+                bancoMovs: state.bancoMovs.map(m => ({
+                    id: m.id, docRaw: m.docRaw, docNorm: m.docNorm, fecha: m.fecha, fechaTs: m.fechaTs,
+                    sinopsis: m.sinopsis, tipoOp: m.tipoOp, credito: m.credito, debito: m.debito,
+                    direccion: m.direccion, monto: m.monto, nroAfectacion: m.nroAfectacion, origen: m.origen
+                })),
+                actualizadoPor: currentUser ? (currentUser.email || currentUser.uid) : 'sistema',
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            const sizeBytes = new Blob([JSON.stringify(payload)]).size;
+            if (sizeBytes > 920000) {
+                alert(`El tamaño de los datos (${Math.round(sizeBytes / 1024)} KB) se acerca al límite de 1 MB de Cloud Firestore.`);
+                return;
+            }
+
+            try {
+                const editId = document.getElementById('editingDocId').value;
+                if (editId) {
+                    await dbFirestore.collection('conciliaciones_bancarias').doc(editId).update(payload);
+                    if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Actualización Conciliación Bancaria', `${codigo} — ${periodo}`);
+                    alert(`✅ Conciliación "${codigo}" actualizada en Cloud Firestore.`);
+                } else {
+                    payload.fechaCreacion = firebase.firestore.FieldValue.serverTimestamp();
+                    const ref = await dbFirestore.collection('conciliaciones_bancarias').add(payload);
+                    document.getElementById('editingDocId').value = ref.id;
+                    if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Registro Conciliación Bancaria', `${codigo} — ${periodo}`);
+                    alert(`✅ Conciliación "${codigo}" guardada exitosamente.`);
+                }
+            } catch (err) {
+                console.error('Error guardando conciliación:', err);
+                alert('Error al guardar en Cloud Firestore: ' + err.message);
+            }
+        }
+
+        function suscribirHistorial() {
+            if (unsubscribeHistorial) unsubscribeHistorial();
+            unsubscribeHistorial = dbFirestore.collection('conciliaciones_bancarias')
+                .orderBy('fechaActualizacion', 'desc')
+                .onSnapshot(snap => {
+                    const arr = [];
+                    snap.forEach(doc => arr.push({ id: doc.id, ...doc.data() }));
+                    historialConciliaciones = arr;
+                    renderizarHistorial();
+                }, err => console.error('Error leyendo historial:', err));
+        }
+
+        function renderizarHistorial() {
+            const tbody = document.getElementById('tbodyHistorial');
+            const q = (document.getElementById('filtroHistorial').value || '').toLowerCase().trim();
+            const list = historialConciliaciones.filter(it => {
+                if (!q) return true;
+                return `${it.codigo || ''} ${it.periodo || ''} ${it.cuentaBancaria || ''} ${it.banco || ''}`.toLowerCase().includes(q);
+            });
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:#64748b;">No hay conciliaciones guardadas todavía.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(it => {
+                const r = it.resumen || {};
+                const ms = it.moneda || 'L.';
+                const ok = Math.abs(Number(r.diferenciaCuadre || 0)) <= 0.05;
+                return `<tr>
+                    <td class="mono"><strong>${escapeHTML(it.codigo || it.id)}</strong></td>
+                    <td><strong>${escapeHTML(it.periodo || '-')}</strong><br><small style="color:#64748b;">${escapeHTML(it.cuentaBancaria || '')}</small></td>
+                    <td class="mono text-right">${ms} ${formatMoney(r.sFinBanco)}</td>
+                    <td class="mono text-right">${ms} ${formatMoney(r.sFinLibro)}</td>
+                    <td class="mono text-right"><strong>${ms} ${formatMoney(r.saldoConciliadoBanco)}</strong></td>
+                    <td><span class="badge ${ok ? 'b-ok' : 'b-diff'}">${ok ? '✅ Cuadrada' : `⚠️ Dif. ${ms} ${formatMoney(r.diferenciaCuadre)}`}</span></td>
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="cargarConciliacionGuardada('${escapeHTML(it.id)}')">📂 Abrir</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarConciliacion('${escapeHTML(it.id)}','${escapeHTML(it.codigo || it.id)}')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function cargarConciliacionGuardada(id) {
+            const it = historialConciliaciones.find(x => x.id === id);
+            if (!it) return;
+            const r = it.resumen || {};
+            document.getElementById('editingDocId').value = it.id;
+            document.getElementById('codigoConciliacion').value = it.codigo || '';
+            document.getElementById('bancoNombre').value = it.banco || 'Banco Central de Honduras';
+            document.getElementById('cuentaBancaria').value = it.cuentaBancaria || '';
+            document.getElementById('periodoNombre').value = it.periodo || '';
+            document.getElementById('monedaSimbolo').value = it.moneda || 'L.';
+            document.getElementById('fechaInicio').value = it.fechaInicio || '';
+            document.getElementById('fechaFin').value = it.fechaFin || '';
+            document.getElementById('elaboradoPor').value = it.elaboradoPor || '';
+            document.getElementById('revisadoPor').value = it.revisadoPor || '';
+            document.getElementById('notaArrastre').value = it.notaArrastre || '';
+
+            document.getElementById('saldoInicialBanco').value = Number(r.sIniBanco || 0).toFixed(2);
+            document.getElementById('saldoFinalBanco').value = Number(r.sFinBanco || 0).toFixed(2);
+            document.getElementById('saldoInicialLibro').value = Number(r.sIniLibro || 0).toFixed(2);
+            document.getElementById('saldoFinalLibro').value = Number(r.sFinLibro || 0).toFixed(2);
+            document.getElementById('arrastreDepAnterior').value = Number(r.arrastreDepAnt || 0).toFixed(2);
+            document.getElementById('arrastreChqAnterior').value = Number(r.arrastreChqAnt || 0).toFixed(2);
+
+            state.nombreArchivoLibro = it.nombreArchivoLibro || 'Historial Firestore';
+            state.hojaLibro = it.hojaLibro || '';
+            state.nombreArchivoBanco = it.nombreArchivoBanco || 'Historial Firestore';
+            state.hojaBanco = it.hojaBanco || '';
+            state.libroMovs = it.libroMovs || [];
+            state.bancoMovs = it.bancoMovs || [];
+            state.manualLinks = it.manualLinks || [];
+            state.manualUnlinks = it.manualUnlinks || {};
+            state.diffAttrs = it.diffAttrs || {};
+            state.unmatchedLibroClass = it.unmatchedLibroClass || {};
+            state.unmatchedBancoClass = it.unmatchedBancoClass || {};
+
+            document.getElementById('dropLibro').classList.add('loaded');
+            document.getElementById('dropBanco').classList.add('loaded');
+            document.getElementById('metaLibroInfo').innerHTML = `<strong>📂 Cargado de Firestore:</strong> ${escapeHTML(state.nombreArchivoLibro)} (${state.libroMovs.length} movs)`;
+            document.getElementById('metaBancoInfo').innerHTML = `<strong>📂 Cargado de Firestore:</strong> ${escapeHTML(state.nombreArchivoBanco)} (${state.bancoMovs.length} movs)`;
+
+            ejecutarConciliacion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function eliminarConciliacion(id, codigo) {
+            const ok = window.enagConfirm ? await window.enagConfirm(`¿Eliminar la conciliación "${codigo}" de Firestore?`) : confirm(`¿Eliminar "${codigo}"?`);
+            if (!ok) return;
+            try {
+                await dbFirestore.collection('conciliaciones_bancarias').doc(id).delete();
+                if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Eliminación Conciliación Bancaria', codigo);
+            } catch (err) {
+                alert('Error eliminando registro: ' + err.message);
+            }
+        }
+
+        // Exportación PDF Oficial (Carta Vertical con Membrete de Fondo Institucional)
+        function cargarLogoBase64() {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.crossOrigin = 'Anonymous';
+                img.onload = () => {
+                    try {
+                        const c = document.createElement('canvas');
+                        c.width = img.width; c.height = img.height;
+                        c.getContext('2d').drawImage(img, 0, 0);
+                        resolve(c.toDataURL('image/png'));
+                    } catch (e) { resolve(null); }
+                };
+                img.onerror = () => resolve(null);
+                img.src = encodeURI('../assets/Logo odoo.png');
+            });
+        }
+
+        async function generarPDFConciliacion() {
+            if (!state.resultado) {
+                alert('Primero carga los archivos y ejecuta la conciliación.');
+                return;
+            }
+            if ((state.libroMovs || []).length === 0 || (state.bancoMovs || []).length === 0) {
+                const ladoFaltante = (state.libroMovs || []).length === 0
+                    ? 'el Libro Auxiliar de Disponibilidad ENAG (A)'
+                    : 'el Estado de Cuenta Bancario BCH (B)';
+                const seguir = window.enagConfirm
+                    ? await window.enagConfirm(`Todavía no has cargado ${ladoFaltante}. ¿Deseas generar el PDF parcial de todas formas?`)
+                    : confirm(`Falta cargar ${ladoFaltante}. ¿Deseas generar el PDF de todas formas?`);
+                if (!seguir) return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            // Carta Vertical (215.9 x 279.4 mm) coincidiendo exactamente con las proporciones del membrete oficial ENAG
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'letter' });
+            const r = calcularResumenContable();
+            const s = pdfSafe(sym());
+            const pw = doc.internal.pageSize.getWidth();
+            const ph = doc.internal.pageSize.getHeight();
+            const margin = 14;
+            const tableW = 187;
+            const topSafeY = 40;
+            const membreteBg = await cargarLogoBase64();
+
+            const dibujarMembreteFondo = () => {
+                if (membreteBg) {
+                    doc.addImage(membreteBg, 'PNG', 0, 0, pw, ph);
+                }
+            };
+
+            // Dibujar membrete detrás de la página 1 y automáticamente detrás de cada página nueva (incluyendo saltos de autoTable)
+            dibujarMembreteFondo();
+            const origAddPage = doc.addPage.bind(doc);
+            doc.addPage = function (...args) {
+                origAddPage(...args);
+                dibujarMembreteFondo();
+                return doc;
+            };
+
+            const banco = pdfSafe(document.getElementById('bancoNombre').value.trim() || 'Banco Central de Honduras');
+            const cuenta = pdfSafe(document.getElementById('cuentaBancaria').value.trim() || '-');
+            const periodo = pdfSafe(document.getElementById('periodoNombre').value.trim() || state.hojaLibro || '-');
+            const fIni = pdfSafe(document.getElementById('fechaInicio').value.trim());
+            const fFin = pdfSafe(document.getElementById('fechaFin').value.trim());
+            const cod = pdfSafe(document.getElementById('codigoConciliacion').value.trim() || 'CB-ENAG');
+            const esCuadrado = Math.abs(r.diferenciaCuadre) <= 0.05;
+
+            const safeRows = (rows) => rows.map(row => row.map(cell => pdfSafe(cell)));
+            const fmtSigned = (val) => val < 0 ? `-${s} ${formatMoney(Math.abs(val))}` : `${s} ${formatMoney(val)}`;
+
+            // Título y metadatos debajo del encabezado del membrete (topSafeY)
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.setTextColor(51, 65, 85);
+            doc.text(pdfSafe('DEPARTAMENTO DE CONTABILIDAD Y TESORERÍA'), pw / 2, topSafeY, { align: 'center' });
+
+            doc.setFontSize(13.5);
+            doc.setTextColor(0, 33, 71);
+            const tituloPrincipal = pdfSafe('CONCILIACIÓN BANCARIA OFICIAL');
+            doc.text(tituloPrincipal, pw / 2, topSafeY + 6, { align: 'center' });
+            const tW = doc.getTextWidth(tituloPrincipal);
+            doc.setDrawColor(0, 33, 71);
+            doc.setLineWidth(0.45);
+            doc.line(pw / 2 - tW / 2, topSafeY + 7.3, pw / 2 + tW / 2, topSafeY + 7.3);
+
+            // Caja de datos de la cuenta
+            doc.setDrawColor(148, 163, 184);
+            doc.setLineWidth(0.3);
+            doc.roundedRect(margin, topSafeY + 10, tableW, 13, 1.5, 1.5, 'S');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.2);
+            doc.setTextColor(15, 23, 42);
+            doc.text(pdfSafe(`Código: ${cod}   |   Banco: ${banco}   |   Cuenta N°: ${cuenta}`), pw / 2, topSafeY + 15, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.text(pdfSafe(`Período: ${periodo}${fIni && fFin ? ` (${fIni} al ${fFin})` : ''}   |   Exactas: ${r.countExactos} | Diferencias: ${r.countDiffs}   |   Estado: ${esCuadrado ? 'CUADRADA' : 'CON DIFERENCIA'}`), pw / 2, topSafeY + 20, { align: 'center' });
+
+            // Tabla formal única sobre el membrete (con relleno transparente en filas de detalle)
+            const bodyEstado = [
+                [{ content: 'SECCIÓN A: CONCILIACIÓN SEGÚN ESTADO DE CUENTA BANCARIO (BCH)', colSpan: 3, styles: { fillColor: [0, 33, 71], textColor: 255, fontStyle: 'bold' } }],
+                ['Saldo Inicial según Banco (referencia del período)', '', fmtSigned(r.sIniBanco)],
+                ['Saldo Final según Estado de Cuenta Bancario (BCH)', '', fmtSigned(r.sFinBanco)],
+                [`(+) Depósitos en Tránsito registrados en Libros (${r.cntDepTransito})`, fmtSigned(r.depTransito), ''],
+                [`(-) Cheques y Pagos en Circulación pendientes en Banco (${r.cntChqCirc})`, fmtSigned(-r.chqCirc), ''],
+                ...(r.arrastreDepAnt ? [['(+) Depósitos en Tránsito de Meses Anteriores', fmtSigned(r.arrastreDepAnt), '']] : []),
+                ...(r.arrastreChqAnt ? [['(-) Cheques en Circulación de Meses Anteriores', fmtSigned(-r.arrastreChqAnt), '']] : []),
+                ...(r.sumAdjErroresBanco ? [['(+/-) Errores u Omisiones atribuibles al Banco', fmtSigned(r.sumAdjErroresBanco), '']] : []),
+                [{ content: 'SALDO CONCILIADO SEGÚN BANCO', styles: { fontStyle: 'bold', fillColor: [226, 232, 240], textColor: [0, 33, 71] } },
+                { content: '', styles: { fillColor: [226, 232, 240] } },
+                { content: fmtSigned(r.saldoConciliadoBanco), styles: { fontStyle: 'bold', fillColor: [226, 232, 240], textColor: [0, 33, 71], halign: 'right' } }],
+
+                [{ content: 'SECCIÓN B: CONCILIACIÓN SEGÚN LIBRO AUXILIAR / DISPONIBILIDAD (ENAG)', colSpan: 3, styles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' } }],
+                ['Saldo Inicial según Libros / Disponibilidad ENAG (referencia)', '', fmtSigned(r.sIniLibro)],
+                ['Saldo Final según Libro de Disponibilidad ENAG', '', fmtSigned(r.sFinLibro)],
+                ['(+) Depósitos y Créditos BCH no registrados en Libros', fmtSigned(r.credSinReg), ''],
+                ['(-) Débitos y Comisiones BCH no registrados en Libros', fmtSigned(-r.debSinReg), ''],
+                ['(+/-) Ajustes por Diferencias de Monto (BCH - Libros)', fmtSigned(r.sumAdjErroresLibro), ''],
+                ...(Math.abs(r.difSaldoInicial) > 0.01 || Math.abs(r.netoMesesAnterioresLibros) > 0.01 ? [
+                    [{ content: 'Conciliación de Diferencia Inicial y Partidas de Meses Anteriores:', colSpan: 3, styles: { fontStyle: 'bold', textColor: [51, 65, 85] } }],
+                    ['    (+/-) Diferencia de Saldos Iniciales (Banco Ini - Libros Ini)', fmtSigned(r.difSaldoInicial), ''],
+                    ...(r.chqMesAntPagado ? [['    (-) Cheques Meses Anteriores cobrados en BCH este mes', fmtSigned(-r.chqMesAntPagado), '']] : []),
+                    ...(r.ingMesAntEnBanco ? [['    (-) Ingresos en Libros ya acreditados en BCH mes anterior', fmtSigned(-r.ingMesAntEnBanco), '']] : []),
+                    ...(r.egrMesAntEnBanco ? [['    (+) Egresos en Libros ya debitados en BCH mes anterior', fmtSigned(r.egrMesAntEnBanco), '']] : []),
+                    ...(r.credMesAntEnLibro ? [['    (+) Créditos BCH ya contabilizados en Libros mes anterior', fmtSigned(r.credMesAntEnLibro), '']] : []),
+                    ...(r.arrastreDepAnt || r.arrastreChqAnt ? [['    (+/-) Arrastre neto pendiente de meses anteriores', fmtSigned(r.arrastreDepAnt - r.arrastreChqAnt), '']] : [])
+                ] : []),
+                [{ content: 'SALDO CONCILIADO SEGÚN LIBROS', styles: { fontStyle: 'bold', fillColor: [226, 232, 240], textColor: [0, 33, 71] } },
+                { content: '', styles: { fillColor: [226, 232, 240] } },
+                { content: fmtSigned(r.saldoConciliadoLibros), styles: { fontStyle: 'bold', fillColor: [226, 232, 240], textColor: [0, 33, 71], halign: 'right' } }],
+
+                [{
+                    content: `VERIFICACIÓN DE CUADRE (SALDO BANCO - SALDO LIBROS): ${esCuadrado ? 'CUADRADA' : 'CON DIFERENCIA'}`,
+                    colSpan: 2,
+                    styles: { fontStyle: 'bold', fillColor: esCuadrado ? [220, 252, 231] : [254, 243, 199], textColor: esCuadrado ? [6, 95, 70] : [146, 64, 14] }
+                },
+                {
+                    content: fmtSigned(r.diferenciaCuadre),
+                    styles: { fontStyle: 'bold', halign: 'right', fillColor: esCuadrado ? [220, 252, 231] : [254, 243, 199], textColor: esCuadrado ? [6, 95, 70] : [146, 64, 14] }
+                }]
+            ].map(row => row.map(c => typeof c === 'string' ? pdfSafe(c) : ({ ...c, content: pdfSafe(c.content) })));
+
+            doc.autoTable({
+                startY: topSafeY + 26,
+                margin: { left: margin, right: margin, top: topSafeY, bottom: 32 },
+                tableWidth: tableW,
+                theme: 'grid',
+                head: [safeRows([['Concepto / Partida Conciliatoria', 'Ajuste Parcial', 'Saldo / Total']])[0]],
+                body: bodyEstado,
+                styles: { font: 'helvetica', fontSize: 8.3, cellPadding: 2.2, overflow: 'linebreak', textColor: [15, 23, 42], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [51, 65, 85], textColor: 255, fontStyle: 'bold' },
+                columnStyles: {
+                    0: { cellWidth: 113 },
+                    1: { cellWidth: 37, halign: 'right' },
+                    2: { cellWidth: 37, halign: 'right', fontStyle: 'bold' }
+                }
+            });
+
+            // Helper para Anexos (respetando cabecera y pie del membrete en todas las páginas)
+            const agregarAnexo = (titulo, headers, bodyRows, colWidths) => {
+                if (!bodyRows.length) return;
+                doc.addPage();
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(0, 33, 71);
+                doc.text(pdfSafe(titulo), margin, topSafeY + 2);
+
+                const colStyles = {};
+                colWidths.forEach((cfg, idx) => { colStyles[idx] = cfg; });
+
+                doc.autoTable({
+                    startY: topSafeY + 6,
+                    margin: { left: margin, right: margin, top: topSafeY + 4, bottom: 32 },
+                    tableWidth: tableW,
+                    theme: 'grid',
+                    head: safeRows([headers]),
+                    body: safeRows(bodyRows),
+                    styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 2, overflow: 'linebreak', textColor: [15, 23, 42], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                    headStyles: { fillColor: [0, 33, 71], textColor: 255, fontStyle: 'bold' },
+                    columnStyles: colStyles
+                });
+            };
+
+            const res = state.resultado;
+            const depRows = res.soloLibro.filter(x => x.status === 'deposito_transito')
+                .map(x => [x.libro.docRaw || '-', x.libro.fecha || '-', x.libro.desc || '-', `${s} ${formatMoney(x.libro.monto)}`]);
+            const chqRows = res.soloLibro.filter(x => x.status === 'cheque_circulacion')
+                .map(x => [x.libro.docRaw || '-', x.libro.nomenclatura || '-', x.libro.fecha || '-', x.libro.desc || '-', `${s} ${formatMoney(x.libro.monto)}`]);
+            const difRows = res.matched.filter(m => m.status === 'conciliado_diferencia')
+                .map(m => [
+                    m.libro.docRaw || '-',
+                    m.libro.direccion === 'I' ? 'Ingreso' : 'Egreso',
+                    m.libro.fecha || m.banco.fecha || '-',
+                    m.libro.desc || m.banco.sinopsis || '-',
+                    `${s} ${formatMoney(m.libro.monto)}`,
+                    `${s} ${formatMoney(m.banco.monto)}`,
+                    fmtSigned(m.diff),
+                    (state.diffAttrs[m.matchKey]?.quien || 'libro').toUpperCase()
+                ]);
+            const bchRows = res.soloBanco.map(x => [
+                ESTADO_PDF_LABELS[x.status] || x.status,
+                x.banco.docRaw || '-',
+                x.banco.fecha || '-',
+                x.banco.sinopsis + (x.libro ? ` | Ref: ${x.libro.desc}` : ''),
+                x.banco.credito ? `${s} ${formatMoney(x.banco.credito)}` : '-',
+                x.banco.debito ? `${s} ${formatMoney(x.banco.debito)}` : '-'
+            ]);
+            const nomRows = calcularPorNomenclatura().map(g => [
+                g.codigo, g.desc, String(g.count),
+                `${s} ${formatMoney(g.ing)}`, `${s} ${formatMoney(g.egr)}`,
+                `${s} ${formatMoney(g.conc)}`, `${s} ${formatMoney(g.trans)}`
+            ]);
+
+            agregarAnexo(
+                'ANEXO 1 - DEPÓSITOS EN TRÁNSITO (EN LIBROS, PENDIENTES EN BCH)',
+                ['Doc.', 'Fecha', 'Descripción', 'Monto'],
+                depRows,
+                [{ cellWidth: 24 }, { cellWidth: 22 }, { cellWidth: 111 }, { cellWidth: 30, halign: 'right', fontStyle: 'bold' }]
+            );
+            agregarAnexo(
+                'ANEXO 2 - CHEQUES Y PAGOS EN CIRCULACIÓN (PENDIENTES EN BCH)',
+                ['Cheque', 'Nom.', 'Fecha', 'Beneficiario / Descripción', 'Monto'],
+                chqRows,
+                [{ cellWidth: 22 }, { cellWidth: 14 }, { cellWidth: 22 }, { cellWidth: 99 }, { cellWidth: 30, halign: 'right', fontStyle: 'bold' }]
+            );
+            agregarAnexo(
+                'ANEXO 3 - PARTIDAS CON DIFERENCIA DE MONTO (BCH vs LIBROS)',
+                ['Doc.', 'Tipo', 'Fecha', 'Descripción', 'Libros', 'BCH', 'Dif. (B-L)', 'Atrib.'],
+                difRows,
+                [{ cellWidth: 19 }, { cellWidth: 16 }, { cellWidth: 20 }, { cellWidth: 50 }, { cellWidth: 22, halign: 'right' }, { cellWidth: 22, halign: 'right' }, { cellWidth: 22, halign: 'right', fontStyle: 'bold' }, { cellWidth: 16 }]
+            );
+            agregarAnexo(
+                'ANEXO 4 - MOVIMIENTOS EN ESTADO DE CUENTA BCH NO CRUZADOS',
+                ['Clasificación', 'Doc.', 'Fecha', 'Sinopsis BCH / Referencia', 'Crédito', 'Débito'],
+                bchRows,
+                [{ cellWidth: 28 }, { cellWidth: 19 }, { cellWidth: 20 }, { cellWidth: 72 }, { cellWidth: 24, halign: 'right' }, { cellWidth: 24, halign: 'right' }]
+            );
+            agregarAnexo(
+                'ANEXO 5 - RESUMEN PRESUPUESTARIO POR NOMENCLATURA (ENAG)',
+                ['Cód.', 'Rubro / Grupo Presupuestario', 'Movs', 'Ingresos', 'Egresos', 'Conciliado', 'Tránsito'],
+                nomRows,
+                [{ cellWidth: 14 }, { cellWidth: 59 }, { cellWidth: 14, halign: 'right' }, { cellWidth: 25, halign: 'right' }, { cellWidth: 25, halign: 'right' }, { cellWidth: 25, halign: 'right' }, { cellWidth: 25, halign: 'right' }]
+            );
+
+            // Firmas al pie de la última página respetando la franja inferior del membrete (252..279mm)
+            let fy = doc.lastAutoTable ? doc.lastAutoTable.finalY + 22 : 210;
+            if (fy > ph - 40) { doc.addPage(); fy = topSafeY + 34; }
+            doc.setDrawColor(71, 85, 105);
+            doc.setLineWidth(0.35);
+            doc.setFontSize(8);
+            doc.setTextColor(30, 41, 59);
+            const wFirma = 52;
+            const x1 = 16, x2 = 82, x3 = 148;
+            [
+                [x1, document.getElementById('elaboradoPor').value.trim() || 'Contabilidad ENAG', 'Elaborado por - Contabilidad'],
+                [x2, document.getElementById('revisadoPor').value.trim() || 'Jefatura de Tesorería', 'Revisado por - Tesorería'],
+                [x3, 'Gerencia Administrativa', 'V.B. Autorización']
+            ].forEach(([xf, nom, cargo]) => {
+                doc.line(xf, fy, xf + wFirma, fy);
+                doc.setFont('helvetica', 'bold');
+                doc.text(pdfSafe(nom), xf + wFirma / 2, fy + 4, { align: 'center' });
+                doc.setFont('helvetica', 'normal');
+                doc.text(pdfSafe(cargo), xf + wFirma / 2, fy + 8, { align: 'center' });
+            });
+
+            // Pie discreto sobre la línea del membrete institucional en todas las páginas
+            const totalPags = doc.internal.getNumberOfPages();
+            const fechaImp = new Date().toLocaleDateString('es-HN');
+            for (let p = 1; p <= totalPags; p++) {
+                doc.setPage(p);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.3);
+                doc.setTextColor(100, 116, 139);
+                doc.text(pdfSafe(`Conciliación Bancaria ${cod} (${periodo}) - Emitido: ${fechaImp}`), margin, ph - 30);
+                doc.text(pdfSafe(`Página ${p} de ${totalPags}`), pw - margin, ph - 30, { align: 'right' });
+            }
+
+            doc.save(`Conciliacion_Bancaria_${(cod || periodo).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`);
+            if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Exportación PDF Conciliación', `${cod} - ${periodo}`);
+        }
+
+        function exportarExcelConciliacion() {
+            if (!state.resultado) {
+                alert('Primero carga los archivos y ejecuta la conciliación.');
+                return;
+            }
+            const r = calcularResumenContable();
+            const wb = XLSX.utils.book_new();
+            const cod = document.getElementById('codigoConciliacion').value.trim() || 'Conciliacion';
+            const periodo = document.getElementById('periodoNombre').value.trim();
+
+            const resumenData = [
+                ['EMPRESA NACIONAL DE ARTES GRÁFICAS (ENAG)'],
+                ['CONCILIACIÓN BANCARIA OFICIAL — ' + periodo],
+                ['Cuenta:', document.getElementById('cuentaBancaria').value, 'Banco:', document.getElementById('bancoNombre').value],
+                [],
+                ['LADO BANCO (BCH)', 'MONTO', '', 'LADO LIBROS (DISPONIBILIDAD)', 'MONTO'],
+                ['Saldo Inicial Banco', r.sIniBanco, '', 'Saldo Inicial Libros', r.sIniLibro],
+                ['Saldo Final según Banco', r.sFinBanco, '', 'Saldo Final según Libros', r.sFinLibro],
+                ['(+) Depósitos en Tránsito', r.depTransito, '', '(+) Créditos BCH Sin Registro Libros', r.credSinReg],
+                ['(−) Cheques en Circulación', -r.chqCirc, '', '(−) Débitos BCH Sin Registro Libros', -r.debSinReg],
+                ['(+) Depósitos Mes Anterior Pend.', r.arrastreDepAnt, '', '(±) Ajustes por Diferencias en Libros', r.sumAdjErroresLibro],
+                ['(−) Cheques Mes Anterior Pend.', -r.arrastreChqAnt, '', '(±) Dif. Inicial / Partidas Meses Anteriores', r.netoMesesAnterioresLibros],
+                ['(±) Errores del Banco', r.sumAdjErroresBanco, '', '', ''],
+                ['SALDO CONCILIADO BANCO', r.saldoConciliadoBanco, '', 'SALDO CONCILIADO LIBROS', r.saldoConciliadoLibros],
+                ['DIFERENCIA DE CUADRE', r.diferenciaCuadre]
+            ];
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resumenData), 'Resumen Conciliacion');
+
+            const res = state.resultado;
+            const cruceRows = [
+                ['Estado', 'Doc Libros', 'Doc BCH', 'Dirección', 'Nomenclatura', 'Fecha', 'Descripción Libros', 'Sinopsis BCH', 'Monto Libros', 'Monto BCH', 'Diferencia (B-L)'],
+                ...res.matched.map(m => [
+                    ESTADO_CONFIG[m.status]?.label || m.status, m.libro.docRaw, m.banco.docRaw, m.libro.direccion === 'I' ? 'Ingreso' : 'Egreso',
+                    m.libro.nomenclatura, m.libro.fecha || m.banco.fecha, m.libro.desc, m.banco.sinopsis, m.libro.monto, m.banco.monto, m.diff
+                ]),
+                ...res.soloLibro.map(x => [
+                    ESTADO_CONFIG[x.status]?.label || x.status, x.libro.docRaw, '', x.libro.direccion === 'I' ? 'Ingreso' : 'Egreso',
+                    x.libro.nomenclatura, x.libro.fecha, x.libro.desc, x.libro.comentario, x.libro.monto, 0, -x.libro.monto
+                ]),
+                ...res.soloBanco.map(x => [
+                    ESTADO_CONFIG[x.status]?.label || x.status, '', x.banco.docRaw, x.banco.direccion === 'I' ? 'Ingreso' : 'Egreso',
+                    '', x.banco.fecha, '', x.banco.sinopsis, 0, x.banco.monto, x.banco.monto
+                ])
+            ];
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cruceRows), 'Cruce Completo');
+
+            const diffRows = [
+                ['Documento', 'Tipo', 'Fecha', 'Descripción Libros', 'Sinopsis BCH', 'Libros', 'BCH', 'Dif. (B-L)', 'Atribuido A', 'Observación'],
+                ...res.matched.filter(m => m.status === 'conciliado_diferencia').map(m => [
+                    m.libro.docRaw, m.libro.direccion === 'I' ? 'Ingreso' : 'Egreso', m.libro.fecha || m.banco.fecha,
+                    m.libro.desc, m.banco.sinopsis, m.libro.monto, m.banco.monto, m.diff,
+                    state.diffAttrs[m.matchKey]?.quien || 'libro', state.diffAttrs[m.matchKey]?.nota || ''
+                ])
+            ];
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(diffRows), 'Diferencias');
+
+            const nomRows = [
+                ['Código', 'Descripción', 'Movimientos', 'Ingresos Libros', 'Egresos Libros', 'Conciliado BCH', 'En Tránsito'],
+                ...calcularPorNomenclatura().map(g => [g.codigo, g.desc, g.count, g.ing, g.egr, g.conc, g.trans])
+            ];
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(nomRows), 'Resumen Nomenclatura');
+
+            XLSX.writeFile(wb, `Conciliacion_${cod.replace(/[^a-zA-Z0-9_-]/g, '_')}.xlsx`);
+        }
+
+        function descargarPlantillasEjemplo() {
+            const wb = XLSX.utils.book_new();
+            const wsLib = XLSX.utils.aoa_to_sheet([
+                ['FECHA EJECUCION', '', '', '', 'FECHA EMITIDO', 'DESCRIPCION', 'No.CHEQUE / DEPOSITO', 'codigo interno', 'NOMENCLATURA', 'CREDITO', 'PENDIENTE PAGO', 'DEBITO', 'SALDO', 'COMENTARIO'],
+                ['', '', '', '', '', 'Saldo al 31 de Diciembre, 2025', '', '', '', '', '', '', 2204898.36, ''],
+                ['08/01/2026', '', '', '', '08/01/2026', 'Ingresos 08/01/2026', '1264863', '', 'IN', 86664.20, '', 0, 2291562.56, ''],
+                ['26/01/2026', '', '', '', '26/01/2026', 'PROVEEDOR EJEMPLO S.A.', '23916', '', '200', 0, '', 19250.00, 2272312.56, '']
+            ]);
+            const wsBch = XLSX.utils.aoa_to_sheet([
+                ['Banco Central de Honduras'],
+                ['ESTADO DE CUENTA MONEDA NACIONAL: 1110201000070-0 EMPRESA NACIONAL DE ARTES GRAFICAS Del 01/01/2026 al 31/01/2026 Saldo Inicial: 2,329,801.62 - Saldo Final: 1,430,722.40'],
+                ['NRO AFECTACIÓN', 'PROCEDENCIA', 'REFERENCIA', 'DOCUMENTO', 'FECHA NEGOCIO', 'DÉBITOS', 'CRÉDITOS', 'SALDO', 'SINOPSIS'],
+                ['3032', '406', '14', '01264863', '08/01/2026', 0, 86664.20, 2416465.82, 'Déposito en m/n a favor de Instit. Gubernamentales']
+            ]);
+            XLSX.utils.book_append_sheet(wb, wsLib, 'Plantilla_Disponibilidad');
+            XLSX.utils.book_append_sheet(wb, wsBch, 'Plantilla_BCH');
+            XLSX.writeFile(wb, 'Plantillas_Conciliacion_ENAG.xlsx');
+        }
+
+        // Drag & drop en cajas de carga
+        document.addEventListener('DOMContentLoaded', () => {
+            [['dropLibro', 'libro'], ['dropBanco', 'banco']].forEach(([id, lado]) => {
+                const el = document.getElementById(id);
+                el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('dragover'); });
+                el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+                el.addEventListener('drop', e => {
+                    e.preventDefault();
+                    el.classList.remove('dragover');
+                    const f = e.dataTransfer?.files?.[0];
+                    if (f) cargarArchivo(f, lado);
+                });
+            });
+        });
+
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (!user || !user.emailVerified) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentUser = user;
+            try {
+                const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                const userData = uDoc.exists ? uDoc.data() : null;
+                if (userData && !document.getElementById('elaboradoPor').value) {
+                    document.getElementById('elaboradoPor').value = userData.nombre || user.email || '';
+                }
+                if (typeof ENAG_RBAC !== 'undefined' && userData && !ENAG_RBAC.puedeVerAreaPortal(user, userData, 'contabilidad')) {
+                    alert('Acceso Restringido: No tienes permisos para el área de Contabilidad.');
+                    window.location.href = '../index.html';
+                    return;
+                }
+                suscribirHistorial();
+            } catch (e) {
+                console.error('Error validando acceso:', e);
+                suscribirHistorial();
+            }
+        });
+    </script>
+</body>
+
+</html>

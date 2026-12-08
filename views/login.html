@@ -460,13 +460,42 @@
             }
         }
 
+        // Mostrar aviso si fue redirigido por suspensión o cierre remoto
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            const banner = document.getElementById('errorBanner');
+            const errorMessage = document.getElementById('errorMessage');
+            if (banner && errorMessage) {
+                if (params.get('bloqueado') === '1') {
+                    banner.style.display = 'flex';
+                    errorMessage.innerText = 'Tu cuenta se encuentra suspendida por el Administrador de TI. Comunícate con Informática.';
+                } else if (params.get('revocado') === '1') {
+                    banner.style.display = 'flex';
+                    errorMessage.innerText = 'Tu sesión fue cerrada remotamente por el Administrador de TI.';
+                }
+            }
+        })();
+
         // Verificar si ya hay sesión activa
         let isLoggingIn = false;
-        firebase.auth().onAuthStateChanged((user) => {
+        firebase.auth().onAuthStateChanged(async (user) => {
             if (user && user.emailVerified && !isLoggingIn) {
-                // Si ya está logueado, redirigir al index
+                try {
+                    const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                    if (uDoc.exists && uDoc.data().activo === false) {
+                        await firebase.auth().signOut();
+                        const banner = document.getElementById('errorBanner');
+                        const errorMessage = document.getElementById('errorMessage');
+                        if (banner && errorMessage) {
+                            banner.style.display = 'flex';
+                            errorMessage.innerText = 'Tu cuenta se encuentra suspendida por el Administrador de TI.';
+                        }
+                        return;
+                    }
+                } catch (e) { }
+                // Si ya está logueado y activo, redirigir al index
                 if (window.registrarBitacora) window.registrarBitacora('Autenticación', 'Inicio de sesión', 'El usuario ingresó exitosamente al sistema.');
-                        window.location.href = '../index.html';
+                window.location.href = '../index.html';
             }
         });
 
@@ -517,11 +546,17 @@
                 const sessionId = 'sess_' + new Date().getTime() + '_' + Math.random().toString(36).substr(2, 9);
                 localStorage.setItem('enag_session_id', sessionId);
 
-                // Guardar usuario en localStorage para los PDFs y actualizar sesión
+                // Guardar usuario en localStorage para los PDFs y verificar si la cuenta está activa antes de actualizar sesión
                 try {
                     const userRef = dbFirestore.collection('usuarios').doc(userCred.user.uid);
                     const uDoc = await userRef.get();
-                    
+
+                    if (uDoc.exists && uDoc.data().activo === false) {
+                        await firebase.auth().signOut();
+                        localStorage.removeItem('enag_session_id');
+                        throw { code: 'auth/account-suspended' };
+                    }
+
                     // Actualizar el session_id en la base de datos para control de sesión única
                     await userRef.set({
                         session_id: sessionId,
@@ -537,6 +572,7 @@
                         localStorage.setItem('enag_username', email);
                     }
                 } catch(e) {
+                    if (e && e.code === 'auth/account-suspended') throw e;
                     console.error("Error al actualizar sesión en Firestore:", e);
                     localStorage.setItem('enag_username', email);
                 }
@@ -551,7 +587,9 @@
                 btn.querySelector('span').innerText = 'Ingresar al Sistema';
                 banner.style.display = 'flex';
                 
-                if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential' || error.code === 'auth/invalid-login-credentials') {
+                if (error.code === 'auth/account-suspended') {
+                    errorMessage.innerText = 'Tu cuenta ha sido suspendida por el Administrador de TI. Comunícate con Informática.';
+                } else if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential' || error.code === 'auth/invalid-login-credentials') {
                     errorMessage.innerText = 'El correo o la contraseña son incorrectos. Verifique sus datos e intente de nuevo.';
                 } else if (error.code === 'auth/unverified-email') {
                     errorMessage.innerText = 'Debes verificar tu correo electrónico antes de iniciar sesión. Revisa tu bandeja de entrada.';

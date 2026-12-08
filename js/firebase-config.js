@@ -122,82 +122,75 @@ let sessionUnsubscribe = null;
     }
 })();
 
+function cerrarYRedirigirLogin(query) {
+    const suffix = query ? '?' + query : '';
+    firebase.auth().signOut().then(() => {
+        window.enag_session_prompt_active = false;
+        localStorage.removeItem('enag_session_id');
+        const path = window.location.pathname;
+        window.location.href = (path.includes('/views/') ? 'login.html' : 'views/login.html') + suffix;
+    });
+}
+
 // Sincronizar nombre de usuario globalmente y controlar sesión única
 if (typeof firebase !== 'undefined' && firebase.auth) {
     window.ENAG_PARAMETROS = window.ENAG_PARAMETROS || {};
     firebase.auth().onAuthStateChanged(async (user) => {
         if (user && dbFirestore) {
-            // Control de Sesión Única
+            // Control de Sesión Única y Estado Activo
             if (sessionUnsubscribe) sessionUnsubscribe();
-            
+
             sessionUnsubscribe = dbFirestore.collection('usuarios').doc(user.uid)
                 .onSnapshot((doc) => {
-                    if (doc.exists) {
-                        const dbSessionId = doc.data().session_id;
-                        const currentLocalSessionId = localStorage.getItem('enag_session_id');
-                        // Si hay un session_id en Firestore y no coincide con el local
-                        if (dbSessionId && currentLocalSessionId && dbSessionId !== currentLocalSessionId) {
-                            if (window.ENAG_PARAMETROS.permitirSesionMultiple) return; // Permitir múltiple
-                            if (window.enag_session_prompt_active) return;
-                            window.enag_session_prompt_active = true;
-                            
-                            if (window.enagConfirm) {
-                                window.enagConfirm("Se ha iniciado sesión con tu cuenta en otro lugar.\n\n¿Deseas mantener tu sesión iniciada en ESTE dispositivo?\n\n- [Aceptar]: Mantener sesión aquí (cerrará la del otro lado).\n- [Cancelar]: Cerrar sesión en este dispositivo.", false).then(mantener => {
-                                    if (mantener) {
-                                        // Recuperar la sesión para este dispositivo
-                                        dbFirestore.collection('usuarios').doc(user.uid).set({
-                                            session_id: localSessionId,
-                                            ultimoAcceso: firebase.firestore.FieldValue.serverTimestamp()
-                                        }, { merge: true }).then(() => {
-                                            window.enag_session_prompt_active = false;
-                                        }).catch(() => {
-                                            window.enag_session_prompt_active = false;
-                                        });
-                                    } else {
-                                        // Ceder la sesión al otro dispositivo
-                                        firebase.auth().signOut().then(() => {
-                                            window.enag_session_prompt_active = false;
-                                            localStorage.removeItem('enag_session_id');
-                                            const path = window.location.pathname;
-                                            if (path.includes('/views/')) {
-                                                window.location.href = 'login.html';
-                                            } else {
-                                                window.location.href = 'views/login.html';
-                                            }
-                                        });
-                                    }
+                    if (!doc.exists) return;
+                    const userData = doc.data();
+
+                    // Si el administrador suspendió la cuenta en tiempo real, expulsar de inmediato
+                    if (userData.activo === false) {
+                        if (!window.location.pathname.includes('login.html')) {
+                            cerrarYRedirigirLogin('bloqueado=1');
+                        }
+                        return;
+                    }
+
+                    const dbSessionId = userData.session_id;
+                    const currentLocalSessionId = localStorage.getItem('enag_session_id');
+                    const esRevocadaPorAdmin = dbSessionId && (String(dbSessionId).startsWith('revoked_') || String(dbSessionId).startsWith('suspended_'));
+
+                    if (dbSessionId && currentLocalSessionId && dbSessionId !== currentLocalSessionId) {
+                        if (esRevocadaPorAdmin) {
+                            if (!window.location.pathname.includes('login.html')) {
+                                cerrarYRedirigirLogin(String(dbSessionId).startsWith('suspended_') ? 'bloqueado=1' : 'revocado=1');
+                            }
+                            return;
+                        }
+                        if (window.ENAG_PARAMETROS.permitirSesionMultiple) return; // Permitir múltiple
+                        if (window.enag_session_prompt_active) return;
+                        window.enag_session_prompt_active = true;
+
+                        const textoPrompt = "Se ha iniciado sesión con tu cuenta en otro lugar.\n\n¿Deseas mantener tu sesión iniciada en ESTE dispositivo?\n\n- [Aceptar]: Mantener sesión aquí (cerrará la del otro lado).\n- [Cancelar]: Cerrar sesión en este dispositivo.";
+                        const manejarEleccion = (mantener) => {
+                            if (mantener) {
+                                dbFirestore.collection('usuarios').doc(user.uid).set({
+                                    session_id: currentLocalSessionId,
+                                    ultimoAcceso: firebase.firestore.FieldValue.serverTimestamp()
+                                }, { merge: true }).finally(() => {
+                                    window.enag_session_prompt_active = false;
                                 });
                             } else {
-                                const mantener = confirm("Se ha iniciado sesión con tu cuenta en otro lugar.\n\n¿Deseas mantener tu sesión iniciada en ESTE dispositivo?");
-                                if (mantener) {
-                                    // Recuperar la sesión para este dispositivo
-                                    dbFirestore.collection('usuarios').doc(user.uid).set({
-                                        session_id: localSessionId,
-                                        ultimoAcceso: firebase.firestore.FieldValue.serverTimestamp()
-                                    }, { merge: true }).then(() => {
-                                        window.enag_session_prompt_active = false;
-                                    }).catch(() => {
-                                        window.enag_session_prompt_active = false;
-                                    });
-                                } else {
-                                    // Ceder la sesión al otro dispositivo
-                                    firebase.auth().signOut().then(() => {
-                                        window.enag_session_prompt_active = false;
-                                        localStorage.removeItem('enag_session_id');
-                                        const path = window.location.pathname;
-                                        if (path.includes('/views/')) {
-                                            window.location.href = 'login.html';
-                                        } else {
-                                            window.location.href = 'views/login.html';
-                                        }
-                                    });
-                                }
+                                cerrarYRedirigirLogin('');
                             }
+                        };
+
+                        if (window.enagConfirm) {
+                            window.enagConfirm(textoPrompt, false).then(manejarEleccion);
+                        } else {
+                            manejarEleccion(confirm("Se ha iniciado sesión con tu cuenta en otro lugar.\n\n¿Deseas mantener tu sesión iniciada en ESTE dispositivo?"));
                         }
                     }
                 });
 
-            // Guardar nombre de usuario local
+            // Guardar perfil local
             try {
                 const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
                 if (uDoc.exists) {
@@ -205,6 +198,7 @@ if (typeof firebase !== 'undefined' && firebase.auth) {
                     localStorage.setItem('enag_username', uData.usuario || user.email);
                     if (uData.nombre) localStorage.setItem('enag_user_nombre', uData.nombre);
                     if (uData.departamento) localStorage.setItem('enag_user_depto', uData.departamento);
+                    if (uData.rol) localStorage.setItem('enag_user_rol', uData.rol);
                 } else {
                     localStorage.setItem('enag_username', user.email);
                 }
@@ -215,6 +209,7 @@ if (typeof firebase !== 'undefined' && firebase.auth) {
             localStorage.removeItem('enag_username');
             localStorage.removeItem('enag_user_nombre');
             localStorage.removeItem('enag_user_depto');
+            localStorage.removeItem('enag_user_rol');
             localStorage.removeItem('enag_session_id');
             if (sessionUnsubscribe) {
                 sessionUnsubscribe();

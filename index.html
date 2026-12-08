@@ -608,52 +608,58 @@
 
         <!-- VISTA DE ÁREAS PRINCIPALES (Inicial) -->
         <div id="areasContainer" class="grid-container" style="display: none;">
-            <div class="card area-card" onclick="solicitarAcceso('contabilidad')">
+            <div class="card area-card" data-area="contabilidad" onclick="solicitarAcceso('contabilidad')">
                 <div class="icon">💼</div>
                 <h2>Contabilidad</h2>
                 <p>Retenciones de impuestos y registro de partidas contables diarias.</p>
             </div>
-            <div class="card area-card" onclick="solicitarAcceso('rrhh')">
+            <div class="card area-card" data-area="rrhh" onclick="solicitarAcceso('rrhh')">
                 <div class="icon">👥</div>
                 <h2>Recursos Humanos</h2>
                 <p>Planillas, vouchers de pago y generación de constancias laborales (Acuerdo, Contrato e Interinato).</p>
             </div>
-            <div class="card area-card" onclick="solicitarAcceso('produccion')">
+            <div class="card area-card" data-area="produccion" onclick="solicitarAcceso('produccion')">
                 <div class="icon">🏭</div>
                 <h2>Producción</h2>
                 <p>Generación de órdenes de producción y control de talleres gráficos.</p>
             </div>
-            <div class="card area-card" onclick="solicitarAcceso('comercializacion')">
+            <div class="card area-card" data-area="comercializacion" onclick="solicitarAcceso('comercializacion')">
                 <div class="icon">🎯</div>
                 <h2>Comercialización</h2>
                 <p>Gestión de cotizaciones, ventas y relaciones con clientes.</p>
             </div>
 
-            <div class="card area-card" onclick="window.location.href='views/bienes_nacionales.html'">
+            <div class="card area-card" data-area="bienes_nacionales" onclick="window.location.href='views/bienes_nacionales.html'">
                 <div class="icon">🏛️</div>
                 <h2>Bienes Nacionales</h2>
                 <p>Control de inventario estatal, fichas por usuario y emisión de etiquetas con QR y Códigos de Barra.</p>
             </div>
 
-            <div class="card area-card" onclick="window.location.href='views/memorandums.html?v=1'" style="border-top: 4px solid #0284c7;">
+            <div class="card area-card" data-area="memorandums" onclick="window.location.href='views/memorandums.html?v=1'" style="border-top: 4px solid #0284c7;">
                 <div class="icon">📑</div>
                 <h2>Memorándums Oficiales</h2>
                 <p>Generación institucional con correlativo automático por departamento y formato oficial en PDF.</p>
             </div>
 
-            <div class="card area-card" onclick="window.location.href='views/reporte_tecnico.html?v=1'" style="border-top: 4px solid #002147;">
+            <div class="card area-card" data-area="reporte_tecnico" onclick="window.location.href='views/reporte_tecnico.html?v=1'" style="border-top: 4px solid #002147;">
                 <div class="icon">🛠️</div>
                 <h2>Reportes Técnicos</h2>
                 <p>Departamento de Informática: emisión oficial de dictámenes técnicos, diagnóstico y descargo en PDF oficial.</p>
             </div>
 
-            <div class="card area-card" id="cardMesaAyudaMain" onclick="window.location.href='views/mesa_ayuda.html?v=1'" style="border-top: 4px solid #10b981; display: none;">
+            <div class="card area-card" data-area="mesa_ayuda" id="cardMesaAyudaMain" onclick="window.location.href='views/mesa_ayuda.html?v=1'" style="border-top: 4px solid #10b981; display: none;">
                 <div class="icon">🎧</div>
                 <h2>Mesa de Ayuda (Helpdesk)</h2>
                 <p>Gestión de tickets, atención de incidencias, tablero Kanban y seguimiento de soporte técnico institucional.</p>
             </div>
 
-            <div class="card area-card" id="cardTI" onclick="solicitarAcceso('ti')" style="display:none;">
+            <div class="card area-card" data-area="usuarios_admin" id="cardUsuariosAdminMain" onclick="window.location.href='views/usuarios_admin.html?v=1'" style="border-top: 4px solid #7c3aed; display: none;">
+                <div class="icon">🛡️</div>
+                <h2>Gestión de Usuarios</h2>
+                <p>Administración de cuentas, cambio de departamento, privilegios por módulo y envío de restablecimiento de clave.</p>
+            </div>
+
+            <div class="card area-card" data-area="ti" id="cardTI" onclick="solicitarAcceso('ti')" style="display:none;">
                 <div class="icon">💻</div>
                 <h2>Tecnología (TI)</h2>
                 <p>Auditoría, Bitácoras y Administración del sistema.</p>
@@ -676,6 +682,26 @@
                 <div class="icon">💳</div>
                 <h2>Partidas (Facturas al Crédito)</h2>
                 <p>Registro de partidas contables para compras al crédito con RTN, CAI y Factura.</p>
+            </a>
+            <a href="views/autorizacion_viaticos.html?v=1" class="card" style="border-left: 5px solid #0284c7;">
+                <div class="icon">✈️</div>
+                <h2>Autorización de Gastos de Viáticos</h2>
+                <p>Emisión oficial de autorización de viáticos, transportes, combustible y monto en letras.</p>
+            </a>
+            <a href="views/liquidacion_viaticos.html?v=1" class="card" style="border-left: 5px solid #10b981;">
+                <div class="icon">🧾</div>
+                <h2>Liquidación de Gastos de Viaje</h2>
+                <p>Liquidación detallada de viáticos, comprobantes y cálculo de reembolso o reintegro ENAG.</p>
+            </a>
+            <a href="views/conciliacion_bancaria.html?v=1" class="card" style="border-left: 5px solid #0f766e;">
+                <div class="icon">⚖️</div>
+                <h2>Conciliación Bancaria</h2>
+                <p>Cruce automático entre Disponibilidad y Estado de Cuenta BCH, diferencias, PDF/Excel y Firestore.</p>
+            </a>
+            <a href="views/disponibilidad_presupuestaria.html?v=2" class="card" style="border-left: 5px solid #2563eb;">
+                <div class="icon">📈</div>
+                <h2>Disponibilidad Presupuestaria</h2>
+                <p>Catálogo SIAFI 2026 modificable en Firestore y Libro Diario automático en tiempo real.</p>
             </a>
             <a href="views/bienes_nacionales.html" class="card" style="border-left: 5px solid #002147;">
                 <div class="icon">🏛️</div>
@@ -821,27 +847,32 @@
         </div>
 
         <div id="menuTI" class="grid-container sub-menu" style="display: none;">
-            <a href="views/mesa_ayuda.html?v=2" id="cardMesaAyudaTI" class="card" style="border-left: 5px solid #10b981;">
+            <a href="views/mesa_ayuda.html?v=2" data-modulo="mesa_ayuda" id="cardMesaAyudaTI" class="card" style="border-left: 5px solid #10b981;">
                 <div class="icon">🎧</div>
                 <h2>Mesa de Ayuda (Helpdesk)</h2>
                 <p id="descMesaAyudaTI">Gestión de tickets, atención de incidencias, tablero Kanban ITIL y seguimiento de soporte técnico.</p>
             </a>
-            <a href="views/reporte_tecnico.html?v=2" id="cardReporteTecnicoTI" class="card" style="border-left: 5px solid #002147;">
+            <a href="views/reporte_tecnico.html?v=2" data-modulo="reporte_tecnico" id="cardReporteTecnicoTI" class="card" style="border-left: 5px solid #002147;">
                 <div class="icon">🛠️</div>
                 <h2>Reportes Técnicos</h2>
                 <p>Emisión oficial de reportes técnicos de soporte, diagnóstico y descargo de bienes de cómputo.</p>
             </a>
-            <a href="views/memorandums.html?v=2" id="cardMemorandumsTI" class="card" style="border-left: 5px solid #0284c7;">
+            <a href="views/memorandums.html?v=2" data-modulo="memorandums" id="cardMemorandumsTI" class="card" style="border-left: 5px solid #0284c7;">
                 <div class="icon">📑</div>
                 <h2>Emisión de Memorándums</h2>
                 <p>Generación institucional de memorandos con correlativo automático por departamento y PDF oficial.</p>
             </a>
-            <a href="views/bitacora.html?v=5" id="cardBitacoraTI" class="card">
+            <a href="views/usuarios_admin.html?v=1" data-modulo="usuarios_admin" id="cardUsuariosAdminTI" class="card" style="border-left: 5px solid #7c3aed; display: none;">
+                <div class="icon">🛡️</div>
+                <h2>Gestión de Usuarios y Privilegios</h2>
+                <p>Administrar cuentas, departamentos, privilegios por módulo y envío de cambio de contraseña.</p>
+            </a>
+            <a href="views/bitacora.html?v=5" data-modulo="bitacora" id="cardBitacoraTI" class="card">
                 <div class="icon">📝</div>
                 <h2>Bitácora Global del Sistema</h2>
                 <p>Auditoría y registro de todas las acciones del sistema.</p>
             </a>
-            <a href="views/parametros.html?v=1" id="cardParametrosTI" class="card">
+            <a href="views/parametros.html?v=1" data-modulo="parametros" id="cardParametrosTI" class="card">
                 <div class="icon">⚙️</div>
                 <h2>Parámetros del Sistema</h2>
                 <p>Configuración de tiempos de sesión y otras variables del sistema.</p>
@@ -918,6 +949,8 @@
     <script>
         let areaSeleccionada = "";
         let usuarioEsSuperAdminTI = false;
+        let currentFirebaseUserPortal = null;
+        let currentUserDataPortal = null;
 
         const contrasenas = {
             contabilidad: "CONTA@2026",
@@ -928,19 +961,24 @@
         };
 
         function normalizarDepartamentoAcceso(dep) {
-            const raw = (dep || '').toString().toLowerCase().trim();
-            if (raw === 'rh' || raw === 'recursos_humanos' || raw === 'recursos humanos') {
-                return 'rrhh';
-            }
-            return raw;
+            return (typeof ENAG_RBAC !== 'undefined')
+                ? ENAG_RBAC.normalizarDepartamento(dep)
+                : (dep || '').toString().toLowerCase().trim();
         }
 
         function solicitarAcceso(area) {
+            if (typeof ENAG_RBAC !== 'undefined' && currentUserDataPortal) {
+                if (!ENAG_RBAC.puedeVerAreaPortal(currentFirebaseUserPortal, currentUserDataPortal, area)) {
+                    alert("Acceso Restringido: No tienes privilegios habilitados para esta área.");
+                    return;
+                }
+            }
             areaSeleccionada = area;
             const passRequerida = contrasenas[area];
+            const sinPin = usuarioEsSuperAdminTI || (typeof ENAG_RBAC !== 'undefined' && currentUserDataPortal && ENAG_RBAC.debeOmitirPinArea(currentFirebaseUserPortal, currentUserDataPortal));
 
-            if (usuarioEsSuperAdminTI || passRequerida === "") {
-                // Super Admin TI o áreas sin contraseña ingresan directo
+            if (sinPin || passRequerida === "") {
+                // Super Admin TI, usuarios con omisión de PIN o áreas sin contraseña ingresan directo
                 mostrarSubmenu(area);
                 return;
             }
@@ -1000,9 +1038,10 @@
             document.getElementById('areasContainer').style.display = 'none';
 
             // Ocultar todos los submenús primero
-            document.getElementById('menuContabilidad').style.display = 'none';
-            document.getElementById('menuRRHH').style.display = 'none';
-            document.getElementById('menuProduccion').style.display = 'none';
+            ['menuContabilidad', 'menuRRHH', 'menuProduccion', 'menuComercializacion', 'menuTI'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
 
             // Mostrar el submenú seleccionado
             let targetId = "";
@@ -1359,84 +1398,125 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <script src="js/firebase-config.js"></script>
+    <script src="js/firebase-config.js?v=2"></script>
+    <script src="js/rbac-enag.js?v=2"></script>
 
     <script>
-        // Protección de Ruta y Redirección por Departamento
-        firebase.auth().onAuthStateChanged(async (user) => {
+        function aplicarRestriccionesModulosPortal(user, data) {
+            const cardUsuariosMain = document.getElementById('cardUsuariosAdminMain');
+            const cardUsuariosTI = document.getElementById('cardUsuariosAdminTI');
+            const esSuper = ENAG_RBAC.esSuperAdmin(user, data);
+            if (cardUsuariosMain) cardUsuariosMain.style.display = esSuper ? 'flex' : 'none';
+            if (cardUsuariosTI) cardUsuariosTI.style.display = esSuper ? 'flex' : 'none';
+
+            // Filtrar tarjetas principales por privilegios dinámicos
+            document.querySelectorAll('#areasContainer .area-card[data-area]').forEach(card => {
+                const areaKey = card.getAttribute('data-area');
+                if (areaKey === 'usuarios_admin') return;
+                card.style.display = ENAG_RBAC.puedeVerAreaPortal(user, data, areaKey) ? 'flex' : 'none';
+            });
+
+            // Filtrar tarjetas internas del submenú TI según permisos y bloqueos
+            document.querySelectorAll('#menuTI [data-modulo]').forEach(card => {
+                const modKey = card.getAttribute('data-modulo');
+                if (modKey === 'usuarios_admin') return;
+                card.style.display = ENAG_RBAC.tieneAccesoModuloRestringido(user, data, modKey) ? 'flex' : 'none';
+            });
+
+            // Filtrar tarjetas de áreas si un módulo fue bloqueado explícitamente
+            document.querySelectorAll('#menuContabilidad .card, #menuRRHH .card, #menuProduccion .card, #menuComercializacion .card').forEach(card => {
+                const href = card.getAttribute('href') || '';
+                if (href.includes('bienes_nacionales.html') && ENAG_RBAC.tieneModuloBloqueado(user, data, 'bienes_nacionales')) {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        let portalUserUnsubscribe = null;
+        let portalUserInitialized = false;
+
+        // Protección de Ruta y Redirección por Departamento / Privilegios
+        firebase.auth().onAuthStateChanged((user) => {
+            if (portalUserUnsubscribe) {
+                portalUserUnsubscribe();
+                portalUserUnsubscribe = null;
+            }
+            portalUserInitialized = false;
+
             if (!user || !user.emailVerified) {
-                // Si no hay usuario o no está verificado, mandarlo al login
                 window.location.href = 'views/login.html';
-            } else {
-                try {
-                    // Mostrar correo en algún lado si existiera, o configurar sesión
-                    const userDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
-                    if (userDoc.exists) {
-                        const data = userDoc.data();
-                        const dep = normalizarDepartamentoAcceso(data.departamento);
+                return;
+            }
 
-                        const deptosOrden = ['correccion', 'diseno_grafico', 'control_calidad', 'sub_gerencia_produccion', 'ctp', 'almacen', 'offset_guillotina', 'digital'];
-                        
-                        if (deptosOrden.includes(dep)) {
-                            window.location.href = 'views/orden_produccion.html';
-                            return;
-                        }
-                        
-                        const emailLower = (user.email || '').toLowerCase();
-                        const userLower = (data.usuario || '').toLowerCase();
-                        const esSuperAdminTI = (
-                            emailLower === 'maygonza.cs@gmail.com' ||
-                            userLower === 'steven.gonzales' ||
-                            user.uid === 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2'
-                        );
-                        usuarioEsSuperAdminTI = esSuperAdminTI;
+            portalUserUnsubscribe = dbFirestore.collection('usuarios').doc(user.uid).onSnapshot(async (userDoc) => {
+                if (!userDoc.exists) return;
 
-                        if (esSuperAdminTI) {
-                            // Usuario Administrador Principal de TI: Acceso total a todas las funciones y módulos
+                const data = userDoc.data();
+                currentFirebaseUserPortal = user;
+                currentUserDataPortal = data;
+
+                if (!ENAG_RBAC.estaCuentaActiva(data)) {
+                    await firebase.auth().signOut();
+                    window.location.href = 'views/login.html?bloqueado=1';
+                    return;
+                }
+
+                const dep = ENAG_RBAC.normalizarDepartamento(data.departamento);
+                const esSuperAdminTI = ENAG_RBAC.esSuperAdmin(user, data);
+                usuarioEsSuperAdminTI = esSuperAdminTI;
+
+                aplicarRestriccionesModulosPortal(user, data);
+
+                if (!esSuperAdminTI && !ENAG_RBAC.debeMostrarTarjetasAreasPrincipales(user, data) && ENAG_RBAC.DEPTOS_ORDEN_PRODUCCION.includes(dep)) {
+                    window.location.href = 'views/orden_produccion.html';
+                    return;
+                }
+
+                const mostrarAreas = esSuperAdminTI || ENAG_RBAC.debeMostrarTarjetasAreasPrincipales(user, data);
+                const descMesa = document.getElementById('descMesaAyudaTI');
+
+                if (mostrarAreas) {
+                    const esAdminTI = ENAG_RBAC.esAdminMesaAyuda(user, data);
+                    if (descMesa) {
+                        descMesa.textContent = esAdminTI
+                            ? 'Gestión integral de tickets, asignación de técnicos y tablero Kanban TI.'
+                            : 'Atención y seguimiento exclusivo de los tickets de soporte asignados a su usuario.';
+                    }
+                    if (!portalUserInitialized) {
+                        document.getElementById('areasContainer').style.display = 'grid';
+                    } else {
+                        const haySubmenuAbierto = Array.from(document.querySelectorAll('.sub-menu')).some(el => el.style.display && el.style.display !== 'none');
+                        if (!haySubmenuAbierto) {
                             document.getElementById('areasContainer').style.display = 'grid';
-                            const cardTI = document.getElementById('cardTI');
-                            if (cardTI) cardTI.style.display = 'flex';
-                            const cardMesaMain = document.getElementById('cardMesaAyudaMain');
-                            if (cardMesaMain) cardMesaMain.style.display = 'flex';
-                            const cardBitacora = document.getElementById('cardBitacoraTI');
-                            if (cardBitacora) cardBitacora.style.display = 'flex';
-                            const cardParametros = document.getElementById('cardParametrosTI');
-                            if (cardParametros) cardParametros.style.display = 'flex';
-                        } else if (dep === 'ti') {
-                            // Resto de técnicos de TI: Solo acceso a Memorándums, Reportes Técnicos y sus Tickets Asignados en Mesa de Ayuda
-                            const cardBitacora = document.getElementById('cardBitacoraTI');
-                            if (cardBitacora) cardBitacora.style.display = 'none';
-                            const cardParametros = document.getElementById('cardParametrosTI');
-                            if (cardParametros) cardParametros.style.display = 'none';
-                            const descMesa = document.getElementById('descMesaAyudaTI');
-                            if (descMesa) descMesa.textContent = 'Atención y seguimiento exclusivo de los tickets de soporte asignados a su usuario.';
-
-                            mostrarSubmenu('ti');
-
-                            const backBtn = document.getElementById('backButtonContainer');
-                            if (backBtn) {
-                                backBtn.style.display = 'none';
-                            }
-                        } else if (dep === 'direccion') {
-                            // Dirección: acceso a áreas administrativas (Mesa de Ayuda es exclusivo de TI)
-                            document.getElementById('areasContainer').style.display = 'grid';
-                            const cardMesaMain = document.getElementById('cardMesaAyudaMain');
-                            if (cardMesaMain) cardMesaMain.style.display = 'none';
                         } else {
-                            // Mostrar exclusivamente su departamento
-                            mostrarSubmenu(dep);
-
-                            // Ocultar botón de regresar al menú principal
                             const backBtn = document.getElementById('backButtonContainer');
-                            if (backBtn) {
-                                backBtn.style.display = 'none';
-                            }
+                            if (backBtn) backBtn.style.display = 'block';
                         }
                     }
-                } catch (e) {
-                    console.error("Error validando usuario:", e);
+                } else {
+                    if (dep === 'ti' && descMesa) {
+                        descMesa.textContent = 'Atención y seguimiento exclusivo de los tickets de soporte asignados a su usuario.';
+                    }
+                    const targetMenuId = dep === 'ti' ? 'menuTI'
+                        : dep === 'contabilidad' ? 'menuContabilidad'
+                        : dep === 'rrhh' ? 'menuRRHH'
+                        : dep === 'produccion' ? 'menuProduccion'
+                        : dep === 'comercializacion' ? 'menuComercializacion'
+                        : '';
+                    const yaEnSuMenu = targetMenuId && document.getElementById(targetMenuId)?.style.display === 'grid';
+                    if (!portalUserInitialized || !yaEnSuMenu) {
+                        if (targetMenuId) {
+                            mostrarSubmenu(dep);
+                        }
+                        const backBtn = document.getElementById('backButtonContainer');
+                        if (backBtn) backBtn.style.display = 'none';
+                    }
                 }
-            }
+
+                portalUserInitialized = true;
+            }, (e) => {
+                console.error("Error validando usuario:", e);
+            });
         });
 
         async function cerrarSesion() {

@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/logo.ico" type="image/x-icon">
+    <title>Gestión de Usuarios y Privilegios - Super Admin TI</title>
+    <style>
+        :root {
+            --primary: #002147;
+            --primary-light: #0a3d74;
+            --bg-body: #002147;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 30px 20px 50px;
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: url('../assets/logo.jpeg') no-repeat center center;
+            background-size: 40%;
+            filter: blur(10px) opacity(0.15);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1350px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            border-top: 8px solid var(--primary);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.7rem;
+        }
+
+        .page-header p {
+            margin: 4px 0 0;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #002147 0%, #0a3d74 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.92rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 33, 71, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(0, 33, 71, 0.28);
+        }
+
+        .info-banner {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-left: 5px solid #2563eb;
+            color: #1e3a8a;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            margin-bottom: 20px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .kpi-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 18px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .kpi-card.green {
+            border-left-color: #10b981;
+        }
+
+        .kpi-card.red {
+            border-left-color: #ef4444;
+        }
+
+        .kpi-card.amber {
+            border-left-color: #d97706;
+        }
+
+        .kpi-label {
+            font-size: 0.82rem;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        .filters-bar {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .filter-input,
+        .filter-select {
+            padding: 10px 13px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.94rem;
+            font-family: inherit;
+            background: #fff;
+            width: 100%;
+        }
+
+        .filter-input:focus,
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 33, 71, 0.1);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.91rem;
+        }
+
+        th {
+            background: #002147;
+            color: #fff;
+            text-align: left;
+            padding: 12px 14px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: top;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        tr.row-suspended td {
+            background: #fef2f2;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin: 2px 3px 2px 0;
+            white-space: nowrap;
+        }
+
+        .badge-depto {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+
+        .badge-super {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .badge-admin {
+            background: #ede9fe;
+            color: #5b21b6;
+            border: 1px solid #ddd6fe;
+        }
+
+        .badge-multi {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .badge-std {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .badge-extra {
+            background: #ecfeff;
+            color: #0e7490;
+            border: 1px solid #a5f3fc;
+        }
+
+        .badge-block {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .badge-active {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-inactive {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .actions-cell {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .btn-sm {
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #1e293b;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s;
+        }
+
+        .btn-sm:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-sm.edit {
+            background: #002147;
+            color: #fff;
+            border-color: #002147;
+        }
+
+        .btn-sm.edit:hover {
+            background: #0a3d74;
+        }
+
+        .btn-sm.key {
+            background: #fffbeb;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+
+        .btn-sm.key:hover {
+            background: #fef3c7;
+        }
+
+        .btn-sm.logout {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .btn-sm.suspend {
+            background: #fef2f2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        .btn-sm.activate {
+            background: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+
+        .btn-sm:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 33, 71, 0.68);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 16px;
+            max-width: 780px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 26px 28px;
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.35);
+            border-top: 6px solid var(--primary);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .form-field label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.86rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .form-field input,
+        .form-field select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.93rem;
+            font-family: inherit;
+        }
+
+        .form-field input:disabled {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .perm-section {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+
+        .perm-section h3 {
+            margin: 0 0 10px;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        .perm-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            gap: 8px;
+        }
+
+        .perm-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .perm-item input {
+            margin-top: 2px;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .perm-item small {
+            display: block;
+            color: #64748b;
+            font-size: 0.76rem;
+            margin-top: 2px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1.5px solid #e2e8f0;
+            padding-top: 14px;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+
+            .filters-bar,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-navbar">
+        <div class="nav-left-group">
+            <a href="../index.html" class="btn-nav btn-nav-back">
+                <span>←</span> Volver al Portal
+            </a>
+            <span class="portal-badge">👑 Gestión de Usuarios (Super Admin TI)</span>
+        </div>
+        <div class="nav-right-group">
+            <span id="badgeCurrentUser" class="portal-user-badge">
+                <span class="user-status-dot"></span>
+                <span id="navUserName">👤 Cargando...</span>
+            </span>
+            <span id="badgeCurrentDate" class="portal-date-badge"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>👥 Gestión de Usuarios, Departamentos y Privilegios</h1>
+                <p>Control centralizado exclusivo del Super Administrador de TI sobre cuentas, roles, módulos y accesos
+                    del sistema ENAG.</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-primary" onclick="abrirModalCrearUsuario()">
+                    <span>➕</span> Crear Nuevo Usuario
+                </button>
+            </div>
+        </div>
+
+        <div class="info-banner">
+            <strong>ℹ️ Cambio de contraseña en Firebase:</strong> Como el portal opera directamente con Firebase Auth
+            (sin servidor Admin SDK), por seguridad no permite sobrescribir manualmente la clave de terceros desde el
+            navegador; usando el botón <strong>🔑 Clave</strong> envías al instante el enlace oficial de
+            restablecimiento al correo institucional del usuario. Todos los cambios de departamento, privilegios, cierre
+            de sesión y estado quedan protegidos en <code>firestore.rules</code> solo para tu cuenta.
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Usuarios</div>
+                <div class="kpi-value" id="kpiTotalUsuarios">0</div>
+            </div>
+            <div class="kpi-card green">
+                <div class="kpi-label">Cuentas Activas</div>
+                <div class="kpi-value" id="kpiActivos">0</div>
+            </div>
+            <div class="kpi-card red">
+                <div class="kpi-label">Suspendidas</div>
+                <div class="kpi-value" id="kpiSuspendidos">0</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-label">Con Privilegios Extra / Admin</div>
+                <div class="kpi-value" id="kpiPrivilegiados">0</div>
+            </div>
+        </div>
+
+        <div class="filters-bar">
+            <input type="text" id="filtroBusqueda" class="filter-input"
+                placeholder="🔍 Buscar por nombre, usuario, correo o cargo..." oninput="renderizarTabla()">
+            <select id="filtroDepartamento" class="filter-select" onchange="renderizarTabla()">
+                <option value="TODOS">Todos los departamentos</option>
+            </select>
+            <select id="filtroEstado" class="filter-select" onchange="renderizarTabla()">
+                <option value="TODOS">Todos los estados</option>
+                <option value="ACTIVOS">🟢 Solo Activos</option>
+                <option value="SUSPENDIDOS">🔴 Solo Suspendidos</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre / Cargo</th>
+                        <th>Usuario / Correo</th>
+                        <th>Departamento</th>
+                        <th>Rol y Privilegios</th>
+                        <th>Estado / Último Acceso</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyUsuarios">
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:30px; color:#64748b;">Cargando usuarios desde
+                            Firestore...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR USUARIO Y PRIVILEGIOS -->
+    <div id="modalEditarUsuario" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>✏️ Gestionar Usuario y Privilegios</h2>
+                <button type="button" class="modal-close" onclick="cerrarModalEditar()">&times;</button>
+            </div>
+            <form id="formEditarUsuario" onsubmit="guardarCambiosUsuario(event)">
+                <input type="hidden" id="editUid">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="editNombre">Nombre Completo *</label>
+                        <input type="text" id="editNombre" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="editCargo">Cargo</label>
+                        <input type="text" id="editCargo" placeholder="Ej. Encargado de RRHH">
+                    </div>
+                    <div class="form-field">
+                        <label for="editUsuario">Nombre de Usuario *</label>
+                        <input type="text" id="editUsuario" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="editCorreo">Correo Institucional</label>
+                        <input type="email" id="editCorreo" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="editDepartamento">Departamento *</label>
+                        <select id="editDepartamento" required></select>
+                    </div>
+                    <div class="form-field">
+                        <label for="editRol">Nivel de Rol *</label>
+                        <select id="editRol" onchange="actualizarAyudaRol()">
+                            <option value="estandar">Estándar (Solo su departamento)</option>
+                            <option value="multiarea">Multi-área (Permisos personalizados)</option>
+                            <option value="admin_ti">Administrador TI (Delegado)</option>
+                            <option value="super_admin">Super Administrador</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="editActivo">Estado de la Cuenta</label>
+                        <select id="editActivo">
+                            <option value="true">🟢 Activo (Acceso habilitado)</option>
+                            <option value="false">🔴 Suspendido (Bloqueado)</option>
+                        </select>
+                    </div>
+                    <div class="form-field" style="display:flex; align-items:flex-end;">
+                        <label class="perm-item" style="width:100%; margin:0;">
+                            <input type="checkbox" id="editSinPinAreas" onchange="alCambiarPermisoExtra('area')">
+                            <span><strong>Omitir PIN de área</strong><small>Entra directo a Contabilidad / RH sin
+                                    clave</small></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="perm-section">
+                    <h3>🔓 Áreas y Módulos Adicionales Permitidos</h3>
+                    <div id="gridAreasPermitidas" class="perm-grid"></div>
+                </div>
+
+                <div class="perm-section">
+                    <h3>🚫 Módulos Bloqueados Explícitamente (opcional)</h3>
+                    <div id="gridModulosBloqueados" class="perm-grid"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModalEditar()">Cancelar</button>
+                    <button type="submit" class="btn-primary" id="btnGuardarUsuario">💾 Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CREAR NUEVO USUARIO -->
+    <div id="modalCrearUsuario" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>➕ Crear Nuevo Usuario</h2>
+                <button type="button" class="modal-close" onclick="cerrarModalCrear()">&times;</button>
+            </div>
+            <form id="formCrearUsuario" onsubmit="crearNuevoUsuario(event)">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="newNombre">Nombre Completo *</label>
+                        <input type="text" id="newNombre" required placeholder="Ej. Ana María López">
+                    </div>
+                    <div class="form-field">
+                        <label for="newCargo">Cargo</label>
+                        <input type="text" id="newCargo" placeholder="Ej. Auxiliar Contable">
+                    </div>
+                    <div class="form-field">
+                        <label for="newUsuario">Usuario *</label>
+                        <input type="text" id="newUsuario" required placeholder="ej. alopez">
+                    </div>
+                    <div class="form-field">
+                        <label for="newCorreo">Correo Institucional *</label>
+                        <input type="email" id="newCorreo" required placeholder="alopez@enag.hn">
+                    </div>
+                    <div class="form-field">
+                        <label for="newPassword">Contraseña Temporal * (mín. 6 caracteres)</label>
+                        <input type="password" id="newPassword" required minlength="6" placeholder="••••••••">
+                    </div>
+                    <div class="form-field">
+                        <label for="newDepartamento">Departamento *</label>
+                        <select id="newDepartamento" required></select>
+                    </div>
+                    <div class="form-field">
+                        <label for="newRol">Nivel de Rol *</label>
+                        <select id="newRol" onchange="actualizarAyudaRolCrear()">
+                            <option value="estandar">Estándar (Solo su departamento)</option>
+                            <option value="multiarea">Multi-área (Permisos personalizados)</option>
+                            <option value="admin_ti">Administrador TI (Delegado)</option>
+                        </select>
+                    </div>
+                    <div class="form-field" style="display:flex; align-items:flex-end;">
+                        <label class="perm-item" style="width:100%; margin:0;">
+                            <input type="checkbox" id="newEnviarVerificacion" checked>
+                            <span><strong>Enviar correo de verificación</strong><small>Requerido para iniciar sesión en
+                                    login</small></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="perm-section">
+                    <h3>🔓 Áreas / Módulos Adicionales</h3>
+                    <div id="gridNewAreasPermitidas" class="perm-grid"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModalCrear()">Cancelar</button>
+                    <button type="submit" class="btn-primary" id="btnCrearUsuario">✅ Crear Usuario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js?v=2"></script>
+    <script src="../js/rbac-enag.js?v=2"></script>
+    <script src="../js/portal-header.js?v=2"></script>
+
+    <script>
+        let usuariosLista = [];
+        let unsubscribeUsuarios = null;
+        let currentAdminUid = '';
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function inicializarSelectoresYCheckboxes() {
+            const deptoSelects = [
+                document.getElementById('filtroDepartamento'),
+                document.getElementById('editDepartamento'),
+                document.getElementById('newDepartamento')
+            ];
+
+            ENAG_RBAC.DEPARTAMENTOS.forEach(d => {
+                deptoSelects.forEach(sel => {
+                    if (!sel) return;
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.textContent = d.label;
+                    sel.appendChild(opt);
+                });
+            });
+
+            renderCheckboxesModulos('gridAreasPermitidas', 'area');
+            renderCheckboxesModulos('gridModulosBloqueados', 'block');
+            renderCheckboxesModulos('gridNewAreasPermitidas', 'newarea');
+        }
+
+        function renderCheckboxesModulos(containerId, prefix) {
+            const cont = document.getElementById(containerId);
+            if (!cont) return;
+            cont.innerHTML = '';
+            ENAG_RBAC.MODULOS_PERMISOS.forEach(m => {
+                const lbl = document.createElement('label');
+                lbl.className = 'perm-item';
+                const onChangeAttr = (prefix === 'area' || prefix === 'newarea')
+                    ? ` onchange="alCambiarPermisoExtra('${prefix}')"`
+                    : '';
+                lbl.innerHTML = `
+                    <input type="checkbox" id="${prefix}_${m.id}" value="${m.id}"${onChangeAttr}>
+                    <span><strong>${escapeHTML(m.label)}</strong><small>${escapeHTML(m.desc)}</small></span>
+                `;
+                cont.appendChild(lbl);
+            });
+        }
+
+        function formatearFecha(ts) {
+            if (!ts) return 'Sin registro';
+            try {
+                const d = ts.toDate ? ts.toDate() : new Date(ts);
+                if (isNaN(d.getTime())) return 'Sin registro';
+                return d.toLocaleString('es-HN', { dateStyle: 'short', timeStyle: 'short' });
+            } catch (e) {
+                return 'Sin registro';
+            }
+        }
+
+        function suscribirUsuarios() {
+            if (unsubscribeUsuarios) unsubscribeUsuarios();
+            unsubscribeUsuarios = dbFirestore.collection('usuarios').onSnapshot((snapshot) => {
+                const list = [];
+                snapshot.forEach(doc => {
+                    list.push({ uid: doc.id, ...doc.data() });
+                });
+                list.sort((a, b) => (a.nombre || a.usuario || '').localeCompare(b.nombre || b.usuario || '', 'es'));
+                usuariosLista = list;
+                actualizarKPIs();
+                renderizarTabla();
+            }, (err) => {
+                console.error('Error leyendo usuarios:', err);
+                alert('Error al cargar lista de usuarios: ' + err.message);
+            });
+        }
+
+        function actualizarKPIs() {
+            const total = usuariosLista.length;
+            const activos = usuariosLista.filter(u => ENAG_RBAC.estaCuentaActiva(u)).length;
+            const suspendidos = total - activos;
+            const privilegiados = usuariosLista.filter(u => {
+                const p = ENAG_RBAC.obtenerPermisosNormalizados(u);
+                return ENAG_RBAC.esSuperAdmin({ uid: u.uid, email: u.correo }, u) || p.rol !== 'estandar' || p.areas.size > 0 || p.sinPinAreas;
+            }).length;
+
+            document.getElementById('kpiTotalUsuarios').textContent = total;
+            document.getElementById('kpiActivos').textContent = activos;
+            document.getElementById('kpiSuspendidos').textContent = suspendidos;
+            document.getElementById('kpiPrivilegiados').textContent = privilegiados;
+        }
+
+        function renderizarTabla() {
+            const tbody = document.getElementById('tbodyUsuarios');
+            const query = (document.getElementById('filtroBusqueda').value || '').toLowerCase().trim();
+            const depFiltro = document.getElementById('filtroDepartamento').value;
+            const estFiltro = document.getElementById('filtroEstado').value;
+
+            const filtrados = usuariosLista.filter(u => {
+                const depNorm = ENAG_RBAC.normalizarDepartamento(u.departamento);
+                if (depFiltro !== 'TODOS' && depNorm !== depFiltro) return false;
+                const activo = ENAG_RBAC.estaCuentaActiva(u);
+                if (estFiltro === 'ACTIVOS' && !activo) return false;
+                if (estFiltro === 'SUSPENDIDOS' && activo) return false;
+                if (!query) return true;
+                const txt = `${u.nombre || ''} ${u.usuario || ''} ${u.correo || ''} ${u.cargo || ''} ${depNorm}`.toLowerCase();
+                return txt.includes(query);
+            });
+
+            if (filtrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">No se encontraron usuarios con esos filtros.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            filtrados.forEach(u => {
+                const activo = ENAG_RBAC.estaCuentaActiva(u);
+                const esSuperPrincipal = ENAG_RBAC.esSuperAdminPrincipal({ uid: u.uid, email: u.correo }, u);
+                const esSuper = ENAG_RBAC.esSuperAdmin({ uid: u.uid, email: u.correo }, u);
+                const perm = ENAG_RBAC.obtenerPermisosNormalizados(u);
+
+                let rolBadge = '<span class="badge badge-std">Estándar</span>';
+                if (esSuper) rolBadge = '<span class="badge badge-super">👑 Super Admin</span>';
+                else if (perm.rol === 'admin_ti') rolBadge = '<span class="badge badge-admin">🛡️ Admin TI</span>';
+                else if (perm.rol === 'multiarea') rolBadge = '<span class="badge badge-multi">🧩 Multi-área</span>';
+
+                const extrasHtml = Array.from(perm.areas).map(a => `<span class="badge badge-extra">+ ${escapeHTML(a)}</span>`).join('');
+                const blockHtml = Array.from(perm.bloqueados).map(b => `<span class="badge badge-block">- ${escapeHTML(b)}</span>`).join('');
+                const pinBadge = (!esSuper && perm.sinPinAreas) ? '<span class="badge badge-multi">🔓 Sin PIN</span>' : '';
+
+                const tr = document.createElement('tr');
+                if (!activo) tr.className = 'row-suspended';
+                tr.innerHTML = `
+                    <td>
+                        <strong>${escapeHTML(u.nombre || u.usuario || 'Sin nombre')}</strong>
+                        ${u.cargo ? `<br><small style="color:#64748b;">${escapeHTML(u.cargo)}</small>` : ''}
+                    </td>
+                    <td>
+                        <code>${escapeHTML(u.usuario || '-')}</code>
+                        <br><small style="color:#475569;">${escapeHTML(u.correo || 'Sin correo')}</small>
+                    </td>
+                    <td><span class="badge badge-depto">${escapeHTML(ENAG_RBAC.obtenerEtiquetaDepartamento(u.departamento))}</span></td>
+                    <td>${rolBadge}${pinBadge}<br>${extrasHtml}${blockHtml}</td>
+                    <td>
+                        <span class="badge ${activo ? 'badge-active' : 'badge-inactive'}">${activo ? '🟢 Activo' : '🔴 Suspendido'}</span>
+                        <br><small style="color:#64748b;">Último acceso: ${escapeHTML(formatearFecha(u.ultimoAcceso))}</small>
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <button type="button" class="btn-sm edit" onclick="abrirModalEditar('${escapeHTML(u.uid)}')">✏️ Gestionar</button>
+                            <button type="button" class="btn-sm key" onclick="enviarResetContrasena('${escapeHTML(u.uid)}')" title="Enviar enlace oficial de cambio de contraseña al correo">🔑 Clave</button>
+                            <button type="button" class="btn-sm logout" onclick="cerrarSesionRemota('${escapeHTML(u.uid)}')" ${esSuperPrincipal ? 'disabled title="No puedes revocar tu propia sesión principal aquí"' : ''}>🚪 Salir</button>
+                            <button type="button" class="btn-sm ${activo ? 'suspend' : 'activate'}" onclick="alternarEstadoUsuario('${escapeHTML(u.uid)}')" ${esSuperPrincipal ? 'disabled title="La cuenta Super Admin principal no puede suspenderse"' : ''}>${activo ? '⛔ Suspender' : '✅ Reactivar'}</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function abrirModalEditar(uid) {
+            const u = usuariosLista.find(item => item.uid === uid);
+            if (!u) return;
+
+            const esSuperPrincipal = ENAG_RBAC.esSuperAdminPrincipal({ uid: u.uid, email: u.correo }, u);
+            const esSuperObjetivo = ENAG_RBAC.esSuperAdmin({ uid: u.uid, email: u.correo }, u);
+            const perm = ENAG_RBAC.obtenerPermisosNormalizados(u);
+
+            document.getElementById('editUid').value = u.uid;
+            document.getElementById('editNombre').value = u.nombre || '';
+            document.getElementById('editCargo').value = u.cargo || '';
+            document.getElementById('editUsuario').value = u.usuario || '';
+            document.getElementById('editCorreo').value = u.correo || '';
+
+            const depSel = document.getElementById('editDepartamento');
+            const depNorm = ENAG_RBAC.normalizarDepartamento(u.departamento);
+            depSel.value = Array.from(depSel.options).some(o => o.value === depNorm) ? depNorm : 'ti';
+
+            const rolSel = document.getElementById('editRol');
+            rolSel.value = esSuperPrincipal ? 'super_admin' : (perm.rol || (esSuperObjetivo ? 'super_admin' : 'estandar'));
+            rolSel.disabled = esSuperPrincipal;
+
+            const activoSel = document.getElementById('editActivo');
+            activoSel.value = ENAG_RBAC.estaCuentaActiva(u) ? 'true' : 'false';
+            activoSel.disabled = esSuperPrincipal;
+
+            document.getElementById('editSinPinAreas').checked = perm.sinPinAreas;
+
+            ENAG_RBAC.MODULOS_PERMISOS.forEach(m => {
+                const chkA = document.getElementById(`area_${m.id}`);
+                const chkB = document.getElementById(`block_${m.id}`);
+                if (chkA) chkA.checked = perm.areas.has(m.id);
+                if (chkB) chkB.checked = perm.bloqueados.has(m.id);
+            });
+
+            document.getElementById('modalEditarUsuario').classList.add('active');
+        }
+
+        function cerrarModalEditar() {
+            document.getElementById('modalEditarUsuario').classList.remove('active');
+        }
+
+        function actualizarAyudaRol() {
+            const rol = document.getElementById('editRol').value;
+            if (rol === 'estandar') {
+                ENAG_RBAC.MODULOS_PERMISOS.forEach(m => {
+                    const chk = document.getElementById(`area_${m.id}`);
+                    if (chk) chk.checked = false;
+                });
+                const chkSinPin = document.getElementById('editSinPinAreas');
+                if (chkSinPin) chkSinPin.checked = false;
+            } else if (rol === 'admin_ti') {
+                ['ti', 'mesa_ayuda', 'reporte_tecnico', 'bitacora', 'parametros'].forEach(id => {
+                    const chk = document.getElementById(`area_${id}`);
+                    if (chk) chk.checked = true;
+                });
+            }
+        }
+
+        function actualizarAyudaRolCrear() {
+            const rol = document.getElementById('newRol').value;
+            if (rol === 'estandar') {
+                ENAG_RBAC.MODULOS_PERMISOS.forEach(m => {
+                    const chk = document.getElementById(`newarea_${m.id}`);
+                    if (chk) chk.checked = false;
+                });
+            } else if (rol === 'admin_ti') {
+                ['ti', 'mesa_ayuda', 'reporte_tecnico', 'bitacora', 'parametros'].forEach(id => {
+                    const chk = document.getElementById(`newarea_${id}`);
+                    if (chk) chk.checked = true;
+                });
+            }
+        }
+
+        function alCambiarPermisoExtra(prefix) {
+            if (prefix === 'area') {
+                const rolSel = document.getElementById('editRol');
+                if (!rolSel || rolSel.disabled) return;
+                const hayExtras = ENAG_RBAC.MODULOS_PERMISOS.some(m => document.getElementById(`area_${m.id}`)?.checked)
+                    || Boolean(document.getElementById('editSinPinAreas')?.checked);
+                if (hayExtras && rolSel.value === 'estandar') {
+                    rolSel.value = 'multiarea';
+                }
+            } else if (prefix === 'newarea') {
+                const rolSel = document.getElementById('newRol');
+                if (!rolSel) return;
+                const hayExtras = ENAG_RBAC.MODULOS_PERMISOS.some(m => document.getElementById(`newarea_${m.id}`)?.checked);
+                if (hayExtras && rolSel.value === 'estandar') {
+                    rolSel.value = 'multiarea';
+                }
+            }
+        }
+
+        async function guardarCambiosUsuario(event) {
+            event.preventDefault();
+            const uid = document.getElementById('editUid').value;
+            const u = usuariosLista.find(item => item.uid === uid);
+            if (!u) return;
+
+            const esSuperPrincipal = ENAG_RBAC.esSuperAdminPrincipal({ uid: u.uid, email: u.correo }, u);
+            let areasSeleccionadas = [];
+            const bloqueadosSeleccionados = [];
+
+            ENAG_RBAC.MODULOS_PERMISOS.forEach(m => {
+                if (document.getElementById(`area_${m.id}`)?.checked) areasSeleccionadas.push(m.id);
+                if (document.getElementById(`block_${m.id}`)?.checked) bloqueadosSeleccionados.push(m.id);
+            });
+
+            const activoNuevo = esSuperPrincipal ? true : (document.getElementById('editActivo').value === 'true');
+            const rolNuevo = esSuperPrincipal ? 'super_admin' : document.getElementById('editRol').value;
+            let sinPinAreas = Boolean(document.getElementById('editSinPinAreas').checked);
+
+            if (rolNuevo === 'estandar') {
+                areasSeleccionadas = [];
+                sinPinAreas = false;
+            }
+
+            const payload = {
+                nombre: document.getElementById('editNombre').value.trim(),
+                cargo: document.getElementById('editCargo').value.trim(),
+                usuario: document.getElementById('editUsuario').value.trim().toLowerCase(),
+                departamento: document.getElementById('editDepartamento').value,
+                rol: rolNuevo,
+                activo: activoNuevo,
+                permisos: {
+                    areas: areasSeleccionadas,
+                    modulosBloqueados: esSuperPrincipal ? [] : bloqueadosSeleccionados,
+                    sinPinAreas: sinPinAreas
+                },
+                modificadoPorAdmin: currentAdminUid,
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            if (!activoNuevo) {
+                payload.session_id = 'suspended_' + Date.now();
+            }
+
+            const btn = document.getElementById('btnGuardarUsuario');
+            btn.disabled = true;
+            try {
+                await dbFirestore.collection('usuarios').doc(uid).set(payload, { merge: true });
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora(
+                        'Administración de Usuarios',
+                        'Actualizar Privilegios',
+                        `Se actualizó a ${u.correo || u.usuario}: depto=${payload.departamento}, rol=${payload.rol}, activo=${payload.activo}, extras=[${areasSeleccionadas.join(', ')}]`
+                    );
+                }
+                cerrarModalEditar();
+                alert(`✅ Usuario ${payload.nombre} actualizado exitosamente.`);
+            } catch (err) {
+                console.error('Error actualizando usuario:', err);
+                const msg = err && err.code === 'permission-denied'
+                    ? 'Permiso denegado por Firestore: inicia sesión con la cuenta verificada del Super Administrador principal.'
+                    : err.message;
+                alert('Error al guardar cambios: ' + msg);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function enviarResetContrasena(uid) {
+            const u = usuariosLista.find(item => item.uid === uid);
+            if (!u || !u.correo) {
+                alert('Este usuario no tiene correo registrado en Firestore.');
+                return;
+            }
+            const ok = window.enagConfirm
+                ? await window.enagConfirm(`¿Enviar enlace oficial de restablecimiento de contraseña al correo ${u.correo}?`)
+                : confirm(`¿Enviar enlace oficial de restablecimiento de contraseña al correo ${u.correo}?`);
+            if (!ok) return;
+
+            try {
+                firebase.auth().languageCode = 'es';
+                await firebase.auth().sendPasswordResetEmail(u.correo.trim());
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora('Administración de Usuarios', 'Restablecer Contraseña', `Se envió enlace de cambio de contraseña a: ${u.correo}`);
+                }
+                alert(`✅ Se envió el enlace oficial para cambiar contraseña a: ${u.correo}`);
+            } catch (err) {
+                console.error('Error enviando correo de restablecimiento:', err);
+                alert('Error al enviar enlace de recuperación: ' + err.message);
+            }
+        }
+
+        async function cerrarSesionRemota(uid) {
+            const u = usuariosLista.find(item => item.uid === uid);
+            if (!u) return;
+            if (ENAG_RBAC.esSuperAdminPrincipal({ uid: u.uid, email: u.correo }, u)) return;
+
+            const ok = window.enagConfirm
+                ? await window.enagConfirm(`¿Forzar cierre de sesión remoto para ${u.nombre || u.usuario}?`)
+                : confirm(`¿Forzar cierre de sesión remoto para ${u.nombre || u.usuario}?`);
+            if (!ok) return;
+
+            try {
+                await dbFirestore.collection('usuarios').doc(uid).set({
+                    session_id: 'revoked_' + Date.now(),
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora('Administración de Usuarios', 'Cerrar Sesión Remota', `Se revocó la sesión activa de: ${u.correo || u.usuario}`);
+                }
+                alert(`✅ Se cerró la sesión activa de ${u.nombre || u.usuario}.`);
+            } catch (err) {
+                alert('Error al cerrar sesión remota: ' + err.message);
+            }
+        }
+
+        async function alternarEstadoUsuario(uid) {
+            const u = usuariosLista.find(item => item.uid === uid);
+            if (!u) return;
+            if (ENAG_RBAC.esSuperAdminPrincipal({ uid: u.uid, email: u.correo }, u)) return;
+
+            const actualmenteActivo = ENAG_RBAC.estaCuentaActiva(u);
+            const accionTxt = actualmenteActivo ? 'suspender' : 'reactivar';
+            const ok = window.enagConfirm
+                ? await window.enagConfirm(`¿Deseas ${accionTxt} la cuenta de ${u.nombre || u.usuario} (${u.correo})?`)
+                : confirm(`¿Deseas ${accionTxt} la cuenta de ${u.nombre || u.usuario}?`);
+            if (!ok) return;
+
+            const updateData = {
+                activo: !actualmenteActivo,
+                modificadoPorAdmin: currentAdminUid,
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if (actualmenteActivo) {
+                updateData.session_id = 'suspended_' + Date.now();
+            }
+
+            try {
+                await dbFirestore.collection('usuarios').doc(uid).set(updateData, { merge: true });
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora('Administración de Usuarios', actualmenteActivo ? 'Suspender Cuenta' : 'Reactivar Cuenta', `Usuario ${u.correo || u.usuario} -> activo=${!actualmenteActivo}`);
+                }
+                alert(`✅ Cuenta ${actualmenteActivo ? 'suspendida' : 'reactivada'} correctamente.`);
+            } catch (err) {
+                alert('Error al cambiar estado de usuario: ' + err.message);
+            }
+        }
+
+        function abrirModalCrearUsuario() {
+            document.getElementById('formCrearUsuario').reset();
+            document.getElementById('newEnviarVerificacion').checked = true;
+            document.getElementById('modalCrearUsuario').classList.add('active');
+        }
+
+        function cerrarModalCrear() {
+            document.getElementById('modalCrearUsuario').classList.remove('active');
+        }
+
+        async function crearNuevoUsuario(event) {
+            event.preventDefault();
+            const nombre = document.getElementById('newNombre').value.trim();
+            const cargo = document.getElementById('newCargo').value.trim();
+            const usuario = document.getElementById('newUsuario').value.trim().toLowerCase();
+            const correo = document.getElementById('newCorreo').value.trim();
+            const password = document.getElementById('newPassword').value;
+            const departamento = document.getElementById('newDepartamento').value;
+            let rol = document.getElementById('newRol').value;
+            const enviarVerif = document.getElementById('newEnviarVerificacion').checked;
+
+            let areasSeleccionadas = [];
+            ENAG_RBAC.MODULOS_PERMISOS.forEach(m => {
+                if (document.getElementById(`newarea_${m.id}`)?.checked) areasSeleccionadas.push(m.id);
+            });
+            if (rol === 'estandar') areasSeleccionadas = [];
+
+            const btn = document.getElementById('btnCrearUsuario');
+            btn.disabled = true;
+
+            try {
+                const cfg = (typeof firebaseConfig !== 'undefined') ? firebaseConfig : firebase.app().options;
+                const secondaryApp = firebase.apps.find(a => a.name === 'AdminUserProvision') || firebase.initializeApp(cfg, 'AdminUserProvision');
+                const secondaryAuth = secondaryApp.auth();
+
+                const cred = await secondaryAuth.createUserWithEmailAndPassword(correo, password);
+                const newUid = cred.user.uid;
+
+                if (enviarVerif) {
+                    secondaryAuth.languageCode = 'es';
+                    await cred.user.sendEmailVerification();
+                }
+                await secondaryAuth.signOut();
+
+                await dbFirestore.collection('usuarios').doc(newUid).set({
+                    uid: newUid,
+                    nombre,
+                    cargo,
+                    usuario,
+                    correo,
+                    departamento,
+                    rol,
+                    activo: true,
+                    permisos: {
+                        areas: areasSeleccionadas,
+                        modulosBloqueados: [],
+                        sinPinAreas: false
+                    },
+                    creadoPorAdmin: currentAdminUid,
+                    fechaRegistro: firebase.firestore.FieldValue.serverTimestamp(),
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora('Administración de Usuarios', 'Crear Usuario', `Se creó cuenta para ${correo} (${departamento}, rol=${rol})`);
+                }
+
+                cerrarModalCrear();
+                alert(`✅ Usuario ${nombre} (${correo}) creado exitosamente.${enviarVerif ? ' Se envió correo de verificación.' : ''}`);
+            } catch (err) {
+                console.error('Error creando usuario:', err);
+                alert('Error al crear usuario: ' + err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            inicializarSelectoresYCheckboxes();
+        });
+
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (!user || !user.emailVerified) {
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const doc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                const userData = doc.exists ? doc.data() : null;
+                if (!userData || !ENAG_RBAC.esSuperAdmin(user, userData)) {
+                    alert('Acceso Restringido: Solo el Super Administrador de TI puede gestionar usuarios.');
+                    window.location.href = '../index.html';
+                    return;
+                }
+                currentAdminUid = user.uid;
+                suscribirUsuarios();
+            } catch (err) {
+                console.error('Error validando Super Admin:', err);
+                window.location.href = '../index.html';
+            }
+        });
+    </script>
+</body>
+
+</html>

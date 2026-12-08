@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/logo.ico" type="image/x-icon">
+    <title>Autorización de Gastos de Viáticos — Contabilidad ENAG</title>
+    <style>
+        :root {
+            --primary: #002147;
+            --primary-light: #0a3d74;
+            --accent: #0284c7;
+            --bg-body: #002147;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 30px 20px 50px;
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: url('../assets/logo.jpeg') no-repeat center center;
+            background-size: 40%;
+            filter: blur(10px) opacity(0.15);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            border-top: 8px solid var(--primary);
+        }
+
+        .module-tabs {
+            max-width: 1100px;
+            margin: 0 auto 18px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .tab-pill {
+            text-decoration: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            transition: all 0.2s;
+        }
+
+        .tab-pill:hover {
+            background: rgba(255, 255, 255, 0.26);
+            transform: translateY(-1px);
+        }
+
+        .tab-pill.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .page-header p {
+            margin: 4px 0 0;
+            color: #64748b;
+            font-size: 0.92rem;
+        }
+
+        .correlative-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .correlative-box input {
+            width: 120px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .section-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            margin: 0 0 14px 0;
+            color: var(--primary);
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-bottom: 1.5px solid #cbd5e1;
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px 18px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px 18px;
+        }
+
+        .full-span {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .req {
+            color: #dc2626;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.93rem;
+            font-family: inherit;
+            background: #ffffff;
+            color: #0f172a;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 33, 71, 0.12);
+        }
+
+        input[readonly] {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .money-input {
+            text-align: right;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+        }
+
+        .expense-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+        }
+
+        .expense-table th {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            text-align: left;
+        }
+
+        .expense-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        .rubro-label {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .viaticos-formula {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.2fr;
+            gap: 8px;
+        }
+
+        .viaticos-formula small {
+            display: block;
+            color: #64748b;
+            font-size: 0.74rem;
+            margin-bottom: 2px;
+            font-weight: 600;
+        }
+
+        .total-banner {
+            margin-top: 16px;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1.5px solid #93c5fd;
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .total-banner .total-amount {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: Consolas, monospace;
+        }
+
+        .letters-box {
+            margin-top: 14px;
+            background: #ffffff;
+            border: 1.5px dashed #94a3b8;
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 18px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #002147 0%, #0a3d74 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 33, 71, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: #ffffff;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-info {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        .btn-info:hover {
+            background: #0369a1;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .history-panel {
+            margin-top: 32px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 22px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .history-header h2 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.15rem;
+        }
+
+        .history-search {
+            max-width: 340px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        .history-table th {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 12px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .history-table td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .history-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        .inline-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .inline-check input {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+
+            .form-grid,
+            .form-grid-3,
+            .viaticos-formula {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="../js/jspdf.umd.min.js"></script>
+    <script src="../js/jspdf-autotable.min.js"></script>
+</head>
+
+<body>
+    <div class="top-navbar">
+        <div class="nav-left-group">
+            <a href="../index.html" class="btn-nav btn-nav-back">
+                <span>←</span> Volver al Portal
+            </a>
+            <span class="portal-badge">✈️ Autorización de Gastos de Viáticos</span>
+        </div>
+        <div class="nav-right-group">
+            <span id="badgeCurrentUser" class="portal-user-badge">
+                <span class="user-status-dot"></span>
+                <span id="navUserName">👤 Cargando...</span>
+            </span>
+            <span id="badgeCurrentDate" class="portal-date-badge"></span>
+        </div>
+    </div>
+
+    <div class="module-tabs">
+        <a href="disponibilidad_presupuestaria.html" class="tab-pill">📈 Disponibilidad Presupuestaria</a>
+        <a href="conciliacion_bancaria.html" class="tab-pill">⚖️ Conciliación Bancaria</a>
+        <a href="autorizacion_viaticos.html" class="tab-pill active">✈️ Autorización de Gastos de Viáticos</a>
+        <a href="liquidacion_viaticos.html" class="tab-pill">🧾 Liquidación de Gastos de Viaje</a>
+        <a href="comprobante_retencion.html?v=5" class="tab-pill">📄 Retenciones</a>
+        <a href="partidas.html?v=5" class="tab-pill">📊 Partidas</a>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>Autorización de Gastos de Viáticos</h1>
+                <p>Módulo de Contabilidad — Emisión oficial, cálculo automático en moneda nacional o extranjera y
+                    registro en Cloud Firestore.</p>
+            </div>
+            <div class="correlative-box">
+                <span>Folio N°:</span>
+                <input type="text" id="numeroAutorizacion" placeholder="AUT-2026-001">
+            </div>
+        </div>
+
+        <form id="autorizacionForm" onsubmit="event.preventDefault(); generarYGuardarAutorizacion();">
+            <input type="hidden" id="editingDocId" value="">
+
+            <div class="section-card">
+                <div class="section-title">
+                    <span>1. Datos del Solicitante y del Viaje</span>
+                    <small style="font-weight:600; color:#64748b; text-transform:none;">Formato oficial ENAG</small>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fechaAutorizacion">Fecha <span class="req">*</span></label>
+                        <input type="text" id="fechaAutorizacion" placeholder="DD/MM/YYYY" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lugarAutorizacion">Lugar <span class="req">*</span></label>
+                        <input type="text" id="lugarAutorizacion" value="TEGUCIGALPA M.D.C." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nombreSolicitante">Nombre del Solicitante <span class="req">*</span></label>
+                        <input type="text" id="nombreSolicitante" placeholder="Nombre completo del funcionario"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cargoSolicitante">Cargo <span class="req">*</span></label>
+                        <input type="text" id="cargoSolicitante" placeholder="Ej. GERENTE GENERAL" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="destinoViaje">Destino <span class="req">*</span></label>
+                        <input type="text" id="destinoViaje" placeholder="Ej. SANTA ROSA DE COPAN" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="motivoViaje">Motivo del Viaje <span class="req">*</span></label>
+                        <input type="text" id="motivoViaje" placeholder="Ej. FERIA AGOSTINA 2026" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fechaViaje">Fecha del Viaje <span class="req">*</span></label>
+                        <input type="text" id="fechaViaje" placeholder="Ej. 28 AL 31 DE AGOSTO 2026" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="categoriaViatico">Categoría</label>
+                        <input type="text" id="categoriaViatico" placeholder="Ej. II" value="II">
+                    </div>
+                    <div class="form-group full-span">
+                        <label for="medioTransporte">Medio de Transporte a Utilizar <span class="req">*</span></label>
+                        <input type="text" id="medioTransporte" list="mediosTransporteSug"
+                            placeholder="Ej. VEHICULO PROPIO" required>
+                        <datalist id="mediosTransporteSug">
+                            <option value="VEHICULO PROPIO">
+                            <option value="VEHICULO INSTITUCIONAL">
+                            <option value="TRANSPORTE TERRESTRE">
+                            <option value="BOLETO AEREO">
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="voBoJefe">Vo.Bo. Jefe de Unidad (Nombre/Cargo opcional)</label>
+                        <input type="text" id="voBoJefe" placeholder="Dejar vacío para firmar en papel">
+                    </div>
+                    <div class="form-group">
+                        <label for="autorizoNombre">Autorizó (Nombre/Cargo opcional)</label>
+                        <input type="text" id="autorizoNombre" placeholder="Dejar vacío para firmar en papel">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">
+                    <span>2. Detalle de Gastos Autorizados</span>
+                    <div style="display:flex; align-items:center; gap:10px; font-weight:600; text-transform:none;">
+                        <label for="moneda" style="margin:0;">Moneda:</label>
+                        <select id="moneda" style="width:auto; padding:5px 10px;" onchange="recalcularAutorizacion()">
+                            <option value="L">Lempiras (L.)</option>
+                            <option value="US$">Dólares (US$)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table class="expense-table">
+                    <thead>
+                        <tr>
+                            <th style="width:24%;">Concepto</th>
+                            <th style="width:54%;">Detalle / Cálculo</th>
+                            <th style="width:22%; text-align:right;">Monto (Lps / US$)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="rubro-label">VIATICOS</span></td>
+                            <td>
+                                <div class="viaticos-formula">
+                                    <div>
+                                        <small>Tarifa Diaria</small>
+                                        <input type="number" id="viaticosTarifa" step="0.01" min="0" placeholder="0.00"
+                                            class="money-input" oninput="actualizarFormulaViaticos()">
+                                    </div>
+                                    <div>
+                                        <small>Días / Factor</small>
+                                        <input type="number" id="viaticosDias" step="0.01" min="0" placeholder="0"
+                                            class="money-input" oninput="actualizarFormulaViaticos()">
+                                    </div>
+                                    <div>
+                                        <small>Texto en Fórmula</small>
+                                        <input type="text" id="viaticosDetalle" placeholder="Ej. 4,634.83 X 3.25">
+                                    </div>
+                                </div>
+                                <input type="text" id="viaticosNota"
+                                    placeholder="Línea adicional de viáticos (opcional)" style="margin-top:8px;">
+                            </td>
+                            <td>
+                                <input type="number" id="viaticosMonto" step="0.01" min="0" value="0.00"
+                                    class="money-input" oninput="recalcularAutorizacion()">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">TRANSPORTES</span></td>
+                            <td>
+                                <input type="text" id="transportesDesc"
+                                    placeholder="Detalle o ruta (dejar vacío si N/A)">
+                            </td>
+                            <td>
+                                <input type="number" id="transportesMonto" step="0.01" min="0" value="0.00"
+                                    class="money-input" oninput="recalcularAutorizacion()">
+                                <label class="inline-check" style="margin-top:6px; font-size:0.78rem;">
+                                    <input type="checkbox" id="transportesNA" checked
+                                        onchange="toggleNA('transportes')"> Marcar N/A si es 0
+                                </label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">COMBUSTIBLE</span></td>
+                            <td>
+                                <input type="text" id="combustibleDesc" placeholder="Detalle de combustible (opcional)">
+                            </td>
+                            <td>
+                                <input type="number" id="combustibleMonto" step="0.01" min="0" value="0.00"
+                                    class="money-input" oninput="recalcularAutorizacion()">
+                                <label class="inline-check" style="margin-top:6px; font-size:0.78rem;">
+                                    <input type="checkbox" id="combustibleNA" onchange="toggleNA('combustible')"> Marcar
+                                    N/A si es 0
+                                </label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">IMPUESTOS AEROPORTUARIOS</span></td>
+                            <td>
+                                <input type="text" id="impuestosDesc"
+                                    placeholder="Detalle de impuestos (dejar vacío si N/A)">
+                            </td>
+                            <td>
+                                <input type="number" id="impuestosMonto" step="0.01" min="0" value="0.00"
+                                    class="money-input" oninput="recalcularAutorizacion()">
+                                <label class="inline-check" style="margin-top:6px; font-size:0.78rem;">
+                                    <input type="checkbox" id="impuestosNA" checked onchange="toggleNA('impuestos')">
+                                    Marcar N/A si es 0
+                                </label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">OTROS GASTOS</span></td>
+                            <td>
+                                <textarea id="otrosDesc" rows="2" placeholder="Ej. PEAJE"></textarea>
+                            </td>
+                            <td>
+                                <input type="number" id="otrosMonto" step="0.01" min="0" value="0.00"
+                                    class="money-input" oninput="recalcularAutorizacion()">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="total-banner">
+                    <div>
+                        <strong style="color:#002147; font-size:1rem;">TOTAL AUTORIZADO A ENTREGAR POR
+                            TESORERÍA</strong>
+                        <div style="font-size:0.84rem; color:#475569;">Suma automática de Viáticos, Transportes,
+                            Combustible, Impuestos y Otros Gastos</div>
+                    </div>
+                    <div class="total-amount" id="displayTotal">L. 0.00</div>
+                </div>
+
+                <div class="letters-box">
+                    <label for="montoLetras">HE RECIBIDO DE LA TESORERIA DE LA ENAG LA CANTIDAD DE:</label>
+                    <input type="text" id="montoLetras" placeholder="CERO LEMPIRAS CON 00/100"
+                        oninput="letrasEditadasManual = true;">
+                </div>
+            </div>
+
+            <div class="actions-bar">
+                <div class="btn-group">
+                    <label class="inline-check">
+                        <input type="checkbox" id="incluirMembrete"> Incluir membrete de fondo (Logo ENAG)
+                    </label>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="limpiarFormulario()">🧹 Limpiar</button>
+                    <button type="button" class="btn btn-info" onclick="guardarSoloEnNube()">💾 Guardar en Nube</button>
+                    <button type="submit" class="btn btn-primary">📄 Guardar y Descargar PDF Oficial</button>
+                    <button type="button" class="btn btn-success" onclick="irALiquidarActual()">🧾 Liquidar este
+                        Viático</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="history-panel">
+            <div class="history-header">
+                <h2>📚 Historial de Autorizaciones de Viáticos</h2>
+                <input type="text" id="filtroHistorial" class="history-search"
+                    placeholder="🔍 Buscar por folio, nombre o destino..." oninput="renderizarHistorial()">
+            </div>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Fecha</th>
+                            <th>Solicitante / Cargo</th>
+                            <th>Destino / Motivo</th>
+                            <th>Total</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyHistorial">
+                        <tr>
+                            <td colspan="6" style="text-align:center; padding:22px; color:#64748b;">Cargando registros
+                                desde Cloud Firestore...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js?v=2"></script>
+    <script src="../js/rbac-enag.js?v=2"></script>
+    <script src="../js/portal-header.js?v=2"></script>
+    <script src="../js/soporte.js"></script>
+    <script src="../js/honduras-datepicker.js"></script>
+
+    <script>
+        let historialAutorizaciones = [];
+        let unsubscribeHistorial = null;
+        let letrasEditadasManual = false;
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatMoney(n) {
+            return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function round2(n) {
+            return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+        }
+
+        // Conversor oficial de números a letras en español (Lempiras / Dólares)
+        function numeroALetras(num) {
+            const unidades = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
+            const decenas = ['', 'DIEZ', 'VEINTE', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
+            const especiales = {
+                11: 'ONCE', 12: 'DOCE', 13: 'TRECE', 14: 'CATORCE', 15: 'QUINCE',
+                16: 'DIECISEIS', 17: 'DIECISIETE', 18: 'DIECIOCHO', 19: 'DIECINUEVE',
+                21: 'VEINTIUN', 22: 'VEINTIDOS', 23: 'VEINTITRES', 24: 'VEINTICUATRO',
+                25: 'VEINTICINCO', 26: 'VEINTISEIS', 27: 'VEINTISIETE', 28: 'VEINTIOCHO', 29: 'VEINTINUEVE'
+            };
+            const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
+
+            function convertirGrupo(n) {
+                if (n === 0) return '';
+                if (n === 100) return 'CIEN';
+                let res = '';
+                const c = Math.floor(n / 100);
+                const resto = n % 100;
+                if (c > 0) res += centenas[c];
+                if (resto > 0) {
+                    if (res) res += ' ';
+                    if (especiales[resto]) {
+                        res += especiales[resto];
+                    } else if (resto < 10) {
+                        res += unidades[resto];
+                    } else {
+                        const d = Math.floor(resto / 10);
+                        const u = resto % 10;
+                        res += decenas[d];
+                        if (u > 0) res += ' Y ' + unidades[u];
+                    }
+                }
+                return res;
+            }
+
+            const entero = Math.floor(Math.abs(num));
+            if (entero === 0) return 'CERO';
+
+            const millones = Math.floor(entero / 1000000);
+            const miles = Math.floor((entero % 1000000) / 1000);
+            const cientos = entero % 1000;
+
+            let texto = '';
+            if (millones > 0) {
+                texto += (millones === 1 ? 'UN MILLON' : convertirGrupo(millones) + ' MILLONES');
+            }
+            if (miles > 0) {
+                if (texto) texto += ' ';
+                texto += (miles === 1 ? 'MIL' : convertirGrupo(miles) + ' MIL');
+            }
+            if (cientos > 0) {
+                if (texto) texto += ' ';
+                texto += convertirGrupo(cientos);
+            }
+            return texto.trim();
+        }
+
+        function montoALetrasOficial(monto, moneda) {
+            const val = round2(monto);
+            const entero = Math.floor(val);
+            const centavos = Math.round((val - entero) * 100);
+            const centStr = String(centavos).padStart(2, '0');
+            const unidad = moneda === 'US$'
+                ? (entero === 1 ? 'DOLAR' : 'DOLARES')
+                : (entero === 1 ? 'LEMPIRA' : 'LEMPIRAS');
+            return `${numeroALetras(entero)} ${unidad} CON ${centStr}/100`;
+        }
+
+        function actualizarFormulaViaticos() {
+            const tarifa = parseFloat(document.getElementById('viaticosTarifa').value) || 0;
+            const dias = parseFloat(document.getElementById('viaticosDias').value) || 0;
+            if (tarifa > 0 && dias > 0) {
+                const monto = round2(tarifa * dias);
+                document.getElementById('viaticosMonto').value = monto.toFixed(2);
+                document.getElementById('viaticosDetalle').value = `${formatMoney(tarifa)} X ${dias}`;
+            }
+            recalcularAutorizacion();
+        }
+
+        function toggleNA(campo) {
+            const chk = document.getElementById(`${campo}NA`);
+            const input = document.getElementById(`${campo}Monto`);
+            if (chk && chk.checked && parseFloat(input.value || 0) > 0) {
+                chk.checked = false;
+            }
+            recalcularAutorizacion();
+        }
+
+        function recalcularAutorizacion() {
+            const moneda = document.getElementById('moneda').value || 'L';
+            const prefijo = moneda === 'US$' ? 'US$' : 'L.';
+            const mViaticos = parseFloat(document.getElementById('viaticosMonto').value) || 0;
+            const mTransportes = parseFloat(document.getElementById('transportesMonto').value) || 0;
+            const mCombustible = parseFloat(document.getElementById('combustibleMonto').value) || 0;
+            const mImpuestos = parseFloat(document.getElementById('impuestosMonto').value) || 0;
+            const mOtros = parseFloat(document.getElementById('otrosMonto').value) || 0;
+
+            if (mTransportes > 0) document.getElementById('transportesNA').checked = false;
+            if (mCombustible > 0) document.getElementById('combustibleNA').checked = false;
+            if (mImpuestos > 0) document.getElementById('impuestosNA').checked = false;
+
+            const total = round2(mViaticos + mTransportes + mCombustible + mImpuestos + mOtros);
+            document.getElementById('displayTotal').textContent = `${prefijo} ${formatMoney(total)}`;
+
+            if (!letrasEditadasManual || !document.getElementById('montoLetras').value.trim()) {
+                document.getElementById('montoLetras').value = montoALetrasOficial(total, moneda);
+            }
+            return total;
+        }
+
+        function recopilarDatosFormulario() {
+            const moneda = document.getElementById('moneda').value || 'L';
+            const total = recalcularAutorizacion();
+            return {
+                numero: document.getElementById('numeroAutorizacion').value.trim() || generarCodigoSugerido(),
+                fecha: document.getElementById('fechaAutorizacion').value.trim(),
+                lugar: document.getElementById('lugarAutorizacion').value.trim().toUpperCase(),
+                nombre: document.getElementById('nombreSolicitante').value.trim().toUpperCase(),
+                cargo: document.getElementById('cargoSolicitante').value.trim().toUpperCase(),
+                destino: document.getElementById('destinoViaje').value.trim().toUpperCase(),
+                motivo: document.getElementById('motivoViaje').value.trim().toUpperCase(),
+                fechaViaje: document.getElementById('fechaViaje').value.trim().toUpperCase(),
+                categoria: document.getElementById('categoriaViatico').value.trim().toUpperCase(),
+                medioTransporte: document.getElementById('medioTransporte').value.trim().toUpperCase(),
+                voBoJefe: document.getElementById('voBoJefe').value.trim(),
+                autorizoNombre: document.getElementById('autorizoNombre').value.trim(),
+                moneda,
+                viaticosTarifa: parseFloat(document.getElementById('viaticosTarifa').value) || 0,
+                viaticosDias: parseFloat(document.getElementById('viaticosDias').value) || 0,
+                viaticosDetalle: document.getElementById('viaticosDetalle').value.trim(),
+                viaticosNota: document.getElementById('viaticosNota').value.trim(),
+                viaticosMonto: parseFloat(document.getElementById('viaticosMonto').value) || 0,
+                transportesDesc: document.getElementById('transportesDesc').value.trim(),
+                transportesMonto: parseFloat(document.getElementById('transportesMonto').value) || 0,
+                transportesNA: document.getElementById('transportesNA').checked,
+                combustibleDesc: document.getElementById('combustibleDesc').value.trim(),
+                combustibleMonto: parseFloat(document.getElementById('combustibleMonto').value) || 0,
+                combustibleNA: document.getElementById('combustibleNA').checked,
+                impuestosDesc: document.getElementById('impuestosDesc').value.trim(),
+                impuestosMonto: parseFloat(document.getElementById('impuestosMonto').value) || 0,
+                impuestosNA: document.getElementById('impuestosNA').checked,
+                otrosDesc: document.getElementById('otrosDesc').value.trim().toUpperCase(),
+                otrosMonto: parseFloat(document.getElementById('otrosMonto').value) || 0,
+                total,
+                montoLetras: document.getElementById('montoLetras').value.trim().toUpperCase() || montoALetrasOficial(total, moneda)
+            };
+        }
+
+        function generarCodigoSugerido() {
+            const anio = new Date().getFullYear();
+            let maxSec = 0;
+            historialAutorizaciones.forEach(item => {
+                const m = String(item.numero || '').match(/(\d+)$/);
+                if (m) {
+                    const n = parseInt(m[1], 10);
+                    if (n > maxSec) maxSec = n;
+                }
+            });
+            return `AUT-${anio}-${String(maxSec + 1).padStart(3, '0')}`;
+        }
+
+        async function guardarRegistroFirestore(datos) {
+            if (!dbFirestore) return null;
+            const currentUser = firebase.auth().currentUser;
+            const editingId = document.getElementById('editingDocId').value.trim();
+            const docId = editingId || datos.numero.replace(/[^a-zA-Z0-9_-]/g, '_');
+
+            const payload = {
+                ...datos,
+                actualizadoPor: currentUser ? (localStorage.getItem('enag_username') || currentUser.email) : 'Sistema',
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if (!editingId) {
+                payload.fechaCreacion = firebase.firestore.FieldValue.serverTimestamp();
+            }
+
+            await dbFirestore.collection('autorizaciones_viaticos').doc(docId).set(payload, { merge: true });
+            document.getElementById('editingDocId').value = docId;
+
+            if (window.registrarBitacora) {
+                await window.registrarBitacora(
+                    'Contabilidad',
+                    editingId ? 'Actualizar Autorización Viáticos' : 'Crear Autorización Viáticos',
+                    `Folio ${datos.numero} para ${datos.nombre} (${datos.destino}) por ${datos.moneda} ${formatMoney(datos.total)}`
+                );
+            }
+            return docId;
+        }
+
+        const getBase64FromUrl = (url) => new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                canvas.getContext('2d').drawImage(img, 0, 0);
+                resolve(canvas.toDataURL('image/png'));
+            };
+            img.onerror = () => resolve(null);
+            img.src = url;
+        });
+
+        async function generarPDFAutorizacion(datos) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'letter');
+            const pw = doc.internal.pageSize.getWidth();
+            const ph = doc.internal.pageSize.getHeight();
+
+            if (document.getElementById('incluirMembrete').checked) {
+                const bg = await getBase64FromUrl('../assets/Logo odoo.png');
+                if (bg) doc.addImage(bg, 'PNG', 0, 0, pw, ph);
+            }
+
+            // Marco exterior oficial
+            const margin = 12;
+            const topY = document.getElementById('incluirMembrete').checked ? 36 : 12;
+            const boxH = ph - topY - 12;
+            doc.setDrawColor(25, 25, 25);
+            doc.setLineWidth(0.5);
+            doc.rect(margin, topY, pw - margin * 2, boxH);
+
+            // Título principal con doble línea divisoria superior
+            let y = topY + 8;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.setTextColor(15, 15, 15);
+            doc.text('AUTORIZACIÓN DE GASTOS DE VIATICOS', pw / 2, y, { align: 'center' });
+            y += 3;
+            doc.setLineWidth(0.35);
+            doc.line(margin, y, pw - margin, y);
+
+            // Datos de encabezado
+            const lx = margin + 6;
+            const rx = pw / 2 + 4;
+            doc.setFontSize(9.2);
+            y += 8;
+
+            doc.setFont('helvetica', 'bold');
+            doc.text(`LUGAR Y FECHA: ${datos.fecha}  ${datos.lugar}`, lx, y);
+
+            y += 7;
+            doc.text('NOMBRE:', lx, y);
+            doc.setFont('helvetica', 'normal');
+            doc.text(datos.nombre, lx + 18, y);
+
+            doc.setFont('helvetica', 'bold');
+            doc.text('CARGO:', rx - 4, y);
+            doc.setFont('helvetica', 'normal');
+            doc.text(datos.cargo, rx + 11, y);
+
+            y += 7;
+            doc.setFont('helvetica', 'bold');
+            doc.text('DESTINO:', lx, y);
+            doc.setFont('helvetica', 'normal');
+            doc.text(datos.destino, lx + 19, y);
+
+            y += 7;
+            doc.setFont('helvetica', 'bold');
+            doc.text('MOTIVO DEL VIAJE :', lx, y);
+            doc.setFont('helvetica', 'normal');
+            const motivoLines = doc.splitTextToSize(datos.motivo, pw - margin * 2 - 48);
+            doc.text(motivoLines, lx + 37, y);
+            y += (motivoLines.length - 1) * 5;
+
+            y += 8;
+            doc.setFont('helvetica', 'bold');
+            doc.text('FECHA DEL VIAJE:', lx, y);
+            doc.setFont('helvetica', 'normal');
+            doc.text(datos.fechaViaje, lx + 34, y);
+
+            doc.setFont('helvetica', 'bold');
+            doc.text('CATEGORIA:', pw - margin - 42, y);
+            doc.setFont('helvetica', 'normal');
+            doc.text(datos.categoria || '', pw - margin - 20, y);
+
+            y += 8;
+            doc.setFont('helvetica', 'bold');
+            doc.text('MEDIO DE TRANSPORTE A UTILIZAR:', lx, y);
+            doc.setFont('helvetica', 'normal');
+            doc.text(datos.medioTransporte, lx + 62, y);
+
+            y += 12;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.8);
+            doc.text('Vo.Bo. JEFE', lx, y - 3.5);
+            doc.text('DE UNIDAD', lx, y);
+            doc.line(lx + 21, y, lx + 68, y);
+            if (datos.voBoJefe) {
+                doc.setFont('helvetica', 'normal');
+                doc.text(datos.voBoJefe, lx + 22, y - 1.5);
+                doc.setFont('helvetica', 'bold');
+            }
+
+            doc.text('Autorizo:', lx + 74, y);
+            doc.line(lx + 90, y, pw - margin - 10, y);
+            if (datos.autorizoNombre) {
+                doc.setFont('helvetica', 'normal');
+                doc.text(datos.autorizoNombre, lx + 92, y - 1.5);
+                doc.setFont('helvetica', 'bold');
+            }
+
+            // Recuadro interior DETALLE DE GASTOS
+            y += 6;
+            const innerX = margin + 4;
+            const innerW = pw - margin * 2 - 8;
+            const innerTop = y;
+            const innerH = 104;
+            doc.setLineWidth(0.45);
+            doc.rect(innerX, innerTop, innerW, innerH);
+
+            const colAmountX = innerX + innerW - 36;
+            const colRightX = innerX + innerW - 6;
+
+            y += 8;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.2);
+            doc.text('DETALLE DE GASTOS', innerX + 14, y);
+            doc.text('Lps/US$', colRightX, y, { align: 'right' });
+
+            const sym = datos.moneda === 'US$' ? 'US$' : 'L';
+
+            function drawMontoSlot(rowY, monto, isNA) {
+                doc.line(colAmountX, rowY + 1, colRightX, rowY + 1);
+                doc.setFont('helvetica', 'bold');
+                if (monto > 0) {
+                    doc.text(sym, colAmountX + 1, rowY - 1);
+                    doc.text(formatMoney(monto), colRightX, rowY - 1, { align: 'right' });
+                } else if (isNA) {
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('N/A', colAmountX + 1, rowY - 1);
+                }
+            }
+
+            // Viáticos
+            y += 8;
+            doc.setFont('helvetica', 'normal');
+            doc.text('VIATICOS:', innerX + 14, y);
+            const vLineX = innerX + 36;
+            doc.line(vLineX, y + 1, colAmountX - 18, y + 1);
+            if (datos.viaticosDetalle) {
+                doc.text(datos.viaticosDetalle, vLineX + 2, y - 0.5);
+            }
+            drawMontoSlot(y, datos.viaticosMonto, false);
+
+            y += 7;
+            doc.line(vLineX, y + 1, colAmountX - 18, y + 1);
+            if (datos.viaticosNota) doc.text(datos.viaticosNota, vLineX + 2, y - 0.5);
+
+            // Transportes
+            y += 9;
+            doc.text('TRANSPORTES:', innerX + 14, y);
+            doc.line(innerX + 41, y + 1, colAmountX - 18, y + 1);
+            if (datos.transportesDesc) doc.text(datos.transportesDesc, innerX + 43, y - 0.5);
+            drawMontoSlot(y, datos.transportesMonto, datos.transportesNA);
+
+            // Combustible
+            y += 9;
+            doc.text('COMBUSTIBLE:', innerX + 14, y);
+            doc.line(innerX + 41, y + 1, colAmountX - 18, y + 1);
+            if (datos.combustibleDesc) doc.text(datos.combustibleDesc, innerX + 43, y - 0.5);
+            drawMontoSlot(y, datos.combustibleMonto, datos.combustibleNA);
+
+            // Impuestos Aeroportuarios
+            y += 9;
+            doc.text('IMPUESTOS AERO PORTUARIOS:', innerX + 14, y);
+            doc.line(innerX + 67, y + 1, colAmountX - 18, y + 1);
+            if (datos.impuestosDesc) doc.text(datos.impuestosDesc, innerX + 69, y - 0.5);
+            drawMontoSlot(y, datos.impuestosMonto, datos.impuestosNA);
+
+            // Otros Gastos
+            y += 9;
+            doc.text('OTROS GASTOS:', innerX + 14, y);
+            const otrosLines = doc.splitTextToSize(datos.otrosDesc || '', colAmountX - 18 - (innerX + 14));
+            doc.text(otrosLines[0] || '', innerX + 14, y + 5);
+            doc.line(innerX + 14, y + 11, colAmountX - 18, y + 11);
+            if (otrosLines[1]) doc.text(otrosLines[1], innerX + 14, y + 10);
+            drawMontoSlot(y + 10, datos.otrosMonto, false);
+
+            // Total
+            y += 20;
+            doc.setFont('helvetica', 'bold');
+            doc.text('TOTAL:', innerX + 75, y);
+            doc.text(`${sym === 'US$' ? 'US$' : 'L.'} ${formatMoney(datos.total)}`, colRightX, y, { align: 'right' });
+
+            // Recibido en letras
+            y += 9;
+            doc.setFontSize(8.8);
+            const textoLetras = `HE RECIBIDO DE LA TESORERIA DE LA ENAG LA CANTIDAD DE: ${datos.montoLetras}`;
+            const letrasWrap = doc.splitTextToSize(textoLetras, innerW - 12);
+            doc.text(letrasWrap, innerX + innerW / 2, y, { align: 'center' });
+
+            // Firma solicitante al fondo del recuadro exterior
+            const firmaY = topY + boxH - 12;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+            doc.text('Firma del solicitante', pw / 2 - 12, firmaY);
+            doc.line(pw / 2 + 21, firmaY, pw / 2 + 78, firmaY);
+
+            // Folio discreto en pie
+            doc.setFontSize(7.5);
+            doc.setTextColor(110, 110, 110);
+            doc.text(`Folio: ${datos.numero}`, pw - margin - 2, topY + boxH - 3, { align: 'right' });
+
+            doc.save(`Autorizacion_Viaticos_${datos.numero.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`);
+        }
+
+        async function guardarSoloEnNube() {
+            const form = document.getElementById('autorizacionForm');
+            if (!form.reportValidity()) return;
+            const datos = recopilarDatosFormulario();
+            try {
+                await guardarRegistroFirestore(datos);
+                alert(`✅ Autorización ${datos.numero} guardada correctamente en la nube.`);
+            } catch (err) {
+                console.error(err);
+                alert('Error al guardar en Firestore: ' + err.message);
+            }
+        }
+
+        async function generarYGuardarAutorizacion() {
+            const datos = recopilarDatosFormulario();
+            try {
+                await guardarRegistroFirestore(datos);
+                await generarPDFAutorizacion(datos);
+                alert(`✅ Autorización ${datos.numero} guardada y PDF oficial generado.`);
+            } catch (err) {
+                console.error(err);
+                alert('Error procesando la autorización: ' + err.message);
+            }
+        }
+
+        async function irALiquidarActual() {
+            const form = document.getElementById('autorizacionForm');
+            if (!form.reportValidity()) return;
+            const datos = recopilarDatosFormulario();
+            try {
+                const docId = await guardarRegistroFirestore(datos);
+                window.location.href = `liquidacion_viaticos.html?autorizacionId=${encodeURIComponent(docId)}`;
+            } catch (err) {
+                alert('Error al transferir a liquidación: ' + err.message);
+            }
+        }
+
+        function cargarEnFormulario(item) {
+            document.getElementById('editingDocId').value = item.id || '';
+            document.getElementById('numeroAutorizacion').value = item.numero || '';
+            document.getElementById('fechaAutorizacion').value = item.fecha || '';
+            document.getElementById('lugarAutorizacion').value = item.lugar || 'TEGUCIGALPA M.D.C.';
+            document.getElementById('nombreSolicitante').value = item.nombre || '';
+            document.getElementById('cargoSolicitante').value = item.cargo || '';
+            document.getElementById('destinoViaje').value = item.destino || '';
+            document.getElementById('motivoViaje').value = item.motivo || '';
+            document.getElementById('fechaViaje').value = item.fechaViaje || '';
+            document.getElementById('categoriaViatico').value = item.categoria || '';
+            document.getElementById('medioTransporte').value = item.medioTransporte || '';
+            document.getElementById('voBoJefe').value = item.voBoJefe || '';
+            document.getElementById('autorizoNombre').value = item.autorizoNombre || '';
+            document.getElementById('moneda').value = item.moneda || 'L';
+
+            document.getElementById('viaticosTarifa').value = item.viaticosTarifa || '';
+            document.getElementById('viaticosDias').value = item.viaticosDias || '';
+            document.getElementById('viaticosDetalle').value = item.viaticosDetalle || '';
+            document.getElementById('viaticosNota').value = item.viaticosNota || '';
+            document.getElementById('viaticosMonto').value = Number(item.viaticosMonto || 0).toFixed(2);
+
+            document.getElementById('transportesDesc').value = item.transportesDesc || '';
+            document.getElementById('transportesMonto').value = Number(item.transportesMonto || 0).toFixed(2);
+            document.getElementById('transportesNA').checked = Boolean(item.transportesNA);
+
+            document.getElementById('combustibleDesc').value = item.combustibleDesc || '';
+            document.getElementById('combustibleMonto').value = Number(item.combustibleMonto || 0).toFixed(2);
+            document.getElementById('combustibleNA').checked = Boolean(item.combustibleNA);
+
+            document.getElementById('impuestosDesc').value = item.impuestosDesc || '';
+            document.getElementById('impuestosMonto').value = Number(item.impuestosMonto || 0).toFixed(2);
+            document.getElementById('impuestosNA').checked = Boolean(item.impuestosNA);
+
+            document.getElementById('otrosDesc').value = item.otrosDesc || '';
+            document.getElementById('otrosMonto').value = Number(item.otrosMonto || 0).toFixed(2);
+
+            letrasEditadasManual = Boolean(item.montoLetras);
+            document.getElementById('montoLetras').value = item.montoLetras || '';
+            recalcularAutorizacion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function eliminarAutorizacion(id, numero) {
+            const ok = window.enagConfirm
+                ? await window.enagConfirm(`¿Eliminar la autorización ${numero || id}?`)
+                : confirm(`¿Eliminar la autorización ${numero || id}?`);
+            if (!ok) return;
+
+            try {
+                await dbFirestore.collection('autorizaciones_viaticos').doc(id).delete();
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora('Contabilidad', 'Eliminar Autorización Viáticos', `Se eliminó la autorización ${numero || id}`);
+                }
+                if (document.getElementById('editingDocId').value === id) {
+                    await limpiarFormulario(true);
+                }
+            } catch (err) {
+                alert('Error al eliminar: ' + err.message);
+            }
+        }
+
+        function renderizarHistorial() {
+            const tbody = document.getElementById('tbodyHistorial');
+            const q = (document.getElementById('filtroHistorial').value || '').toLowerCase().trim();
+            const filtrados = historialAutorizaciones.filter(item => {
+                if (!q) return true;
+                return `${item.numero || ''} ${item.nombre || ''} ${item.cargo || ''} ${item.destino || ''} ${item.motivo || ''}`
+                    .toLowerCase().includes(q);
+            });
+
+            if (filtrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:22px; color:#64748b;">No hay autorizaciones registradas con ese criterio.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            filtrados.forEach(item => {
+                const sym = item.moneda === 'US$' ? 'US$' : 'L.';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(item.numero || item.id)}</strong></td>
+                    <td>${escapeHTML(item.fecha || '-')}</td>
+                    <td><strong>${escapeHTML(item.nombre || '-')}</strong><br><small style="color:#64748b;">${escapeHTML(item.cargo || '')}</small></td>
+                    <td>${escapeHTML(item.destino || '-')}<br><small style="color:#64748b;">${escapeHTML(item.motivo || '')}</small></td>
+                    <td style="font-family:Consolas,monospace; font-weight:700;">${sym} ${formatMoney(item.total)}</td>
+                    <td>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="cargarPorId('${escapeHTML(item.id)}')">✏️ Cargar</button>
+                            <button type="button" class="btn btn-success btn-sm" onclick="window.location.href='liquidacion_viaticos.html?autorizacionId=${encodeURIComponent(item.id)}'">🧾 Liquidar</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarAutorizacion('${escapeHTML(item.id)}', '${escapeHTML(item.numero || item.id)}')">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function cargarPorId(id) {
+            const item = historialAutorizaciones.find(x => x.id === id);
+            if (item) cargarEnFormulario(item);
+        }
+
+        async function limpiarFormulario(omitirConfirm = false) {
+            if (!omitirConfirm) {
+                const ok = window.enagConfirm
+                    ? await window.enagConfirm('¿Deseas limpiar todos los campos del formulario?')
+                    : confirm('¿Deseas limpiar todos los campos del formulario?');
+                if (!ok) return;
+            }
+            document.getElementById('autorizacionForm').reset();
+            document.getElementById('editingDocId').value = '';
+            document.getElementById('lugarAutorizacion').value = 'TEGUCIGALPA M.D.C.';
+            document.getElementById('categoriaViatico').value = 'II';
+            document.getElementById('transportesNA').checked = true;
+            document.getElementById('impuestosNA').checked = true;
+            letrasEditadasManual = false;
+            establecerFechaHoy();
+            document.getElementById('numeroAutorizacion').value = generarCodigoSugerido();
+            recalcularAutorizacion();
+        }
+
+        function establecerFechaHoy() {
+            const hoy = new Date();
+            const d = String(hoy.getDate()).padStart(2, '0');
+            const m = String(hoy.getMonth() + 1).padStart(2, '0');
+            const y = hoy.getFullYear();
+            document.getElementById('fechaAutorizacion').value = `${d}/${m}/${y}`;
+        }
+
+        function suscribirHistorial() {
+            if (unsubscribeHistorial) unsubscribeHistorial();
+            unsubscribeHistorial = dbFirestore.collection('autorizaciones_viaticos')
+                .orderBy('fechaActualizacion', 'desc')
+                .onSnapshot((snap) => {
+                    const list = [];
+                    snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+                    historialAutorizaciones = list;
+                    if (!document.getElementById('editingDocId').value && !document.getElementById('numeroAutorizacion').value) {
+                        document.getElementById('numeroAutorizacion').value = generarCodigoSugerido();
+                    }
+                    renderizarHistorial();
+                }, (err) => {
+                    console.error('Error cargando autorizaciones:', err);
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            establecerFechaHoy();
+            recalcularAutorizacion();
+        });
+
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (!user || !user.emailVerified) {
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                const userData = uDoc.exists ? uDoc.data() : null;
+                if (typeof ENAG_RBAC !== 'undefined' && userData && !ENAG_RBAC.puedeVerAreaPortal(user, userData, 'contabilidad')) {
+                    alert('Acceso Restringido: No tienes permisos para el área de Contabilidad.');
+                    window.location.href = '../index.html';
+                    return;
+                }
+                suscribirHistorial();
+            } catch (e) {
+                console.error('Error validando acceso:', e);
+                suscribirHistorial();
+            }
+        });
+    </script>
+</body>
+
+</html>

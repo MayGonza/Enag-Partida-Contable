@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/logo.ico" type="image/x-icon">
+    <title>Liquidación de Gastos de Viaje — Contabilidad ENAG</title>
+    <style>
+        :root {
+            --primary: #002147;
+            --primary-light: #0a3d74;
+            --accent: #0284c7;
+            --bg-body: #002147;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 30px 20px 50px;
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: url('../assets/logo.jpeg') no-repeat center center;
+            background-size: 40%;
+            filter: blur(10px) opacity(0.15);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            border-top: 8px solid var(--primary);
+        }
+
+        .module-tabs {
+            max-width: 1120px;
+            margin: 0 auto 18px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .tab-pill {
+            text-decoration: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            transition: all 0.2s;
+        }
+
+        .tab-pill:hover {
+            background: rgba(255, 255, 255, 0.26);
+            transform: translateY(-1px);
+        }
+
+        .tab-pill.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .page-header p {
+            margin: 4px 0 0;
+            color: #64748b;
+            font-size: 0.92rem;
+        }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .correlative-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .correlative-box input {
+            width: 120px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .section-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            margin: 0 0 14px 0;
+            color: var(--primary);
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-bottom: 1.5px solid #cbd5e1;
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px 18px;
+        }
+
+        .form-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px 14px;
+        }
+
+        .full-span {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 700;
+            font-size: 0.84rem;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .req {
+            color: #dc2626;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            background: #ffffff;
+            color: #0f172a;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 33, 71, 0.12);
+        }
+
+        input[readonly] {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .money-input {
+            text-align: right;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+        }
+
+        .comprobantes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .comp-row {
+            display: grid;
+            grid-template-columns: 36px 90px 1fr;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+
+        .comp-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 0 auto;
+            cursor: pointer;
+        }
+
+        .comp-mark {
+            text-align: center;
+            padding: 6px 8px;
+            font-weight: 700;
+            font-size: 0.86rem;
+        }
+
+        .comp-label {
+            font-weight: 700;
+            color: #1e293b;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .expense-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+        }
+
+        .expense-table th {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            text-transform: uppercase;
+            text-align: left;
+        }
+
+        .expense-table td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .rubro-label {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 0.88rem;
+        }
+
+        .perdiem-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .perdiem-grid small {
+            display: block;
+            color: #64748b;
+            font-size: 0.74rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .summary-card {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .summary-card.reembolso {
+            border-left: 5px solid #0284c7;
+            background: #f0f9ff;
+        }
+
+        .summary-card.reintegro {
+            border-left: 5px solid #d97706;
+            background: #fffbeb;
+        }
+
+        .summary-card.total {
+            border-left: 5px solid #10b981;
+            background: #ecfdf5;
+        }
+
+        .summary-card .s-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+        }
+
+        .summary-card .s-value {
+            font-size: 1.45rem;
+            font-weight: 800;
+            font-family: Consolas, monospace;
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        .actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 17px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #002147 0%, #0a3d74 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 33, 71, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-info {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        .btn-info:hover {
+            background: #0369a1;
+        }
+
+        .btn-warning {
+            background: #d97706;
+            color: #ffffff;
+        }
+
+        .btn-warning:hover {
+            background: #b45309;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .inline-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .inline-check input {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+        }
+
+        .history-panel {
+            margin-top: 32px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 22px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .history-header h2 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.15rem;
+        }
+
+        .history-search {
+            max-width: 340px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        .history-table th {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 12px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .history-table td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .history-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        /* Modal selector de autorización */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 33, 71, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 14px;
+            max-width: 780px;
+            width: 100%;
+            max-height: 86vh;
+            overflow-y: auto;
+            padding: 22px 24px;
+            border-top: 6px solid var(--primary);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid,
+            .form-grid-4,
+            .summary-grid,
+            .perdiem-grid {
+                grid-template-columns: 1fr;
+            }
+            .comp-row {
+                grid-template-columns: 32px 70px 1fr;
+            }
+        }
+    </style>
+    <script src="../js/jspdf.umd.min.js"></script>
+    <script src="../js/jspdf-autotable.min.js"></script>
+</head>
+
+<body>
+    <div class="top-navbar">
+        <div class="nav-left-group">
+            <a href="../index.html" class="btn-nav btn-nav-back">
+                <span>←</span> Volver al Portal
+            </a>
+            <span class="portal-badge">🧾 Liquidación de Gastos de Viaje</span>
+        </div>
+        <div class="nav-right-group">
+            <span id="badgeCurrentUser" class="portal-user-badge">
+                <span class="user-status-dot"></span>
+                <span id="navUserName">👤 Cargando...</span>
+            </span>
+            <span id="badgeCurrentDate" class="portal-date-badge"></span>
+        </div>
+    </div>
+
+    <div class="module-tabs">
+        <a href="disponibilidad_presupuestaria.html" class="tab-pill">📈 Disponibilidad Presupuestaria</a>
+        <a href="conciliacion_bancaria.html" class="tab-pill">⚖️ Conciliación Bancaria</a>
+        <a href="autorizacion_viaticos.html" class="tab-pill">✈️ Autorización de Gastos de Viáticos</a>
+        <a href="liquidacion_viaticos.html" class="tab-pill active">🧾 Liquidación de Gastos de Viaje</a>
+        <a href="comprobante_retencion.html?v=5" class="tab-pill">📄 Retenciones</a>
+        <a href="partidas.html?v=5" class="tab-pill">📊 Partidas</a>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>Liquidación de Gastos de Viaje</h1>
+                <p>Módulo de Contabilidad — Liquidación de viáticos, cálculo automático de reembolso o reintegro a la ENAG y emisión oficial en PDF.</p>
+            </div>
+            <div class="header-tools">
+                <button type="button" class="btn btn-warning" onclick="abrirModalAutorizaciones()">🔗 Importar Autorización</button>
+                <div class="correlative-box">
+                    <span>Folio N°:</span>
+                    <input type="text" id="numeroLiquidacion" placeholder="LIQ-2026-001">
+                </div>
+            </div>
+        </div>
+
+        <form id="liquidacionForm" onsubmit="event.preventDefault(); generarYGuardarLiquidacion();">
+            <input type="hidden" id="editingDocId" value="">
+            <input type="hidden" id="autorizacionIdRef" value="">
+
+            <div class="section-card">
+                <div class="section-title">
+                    <span>1. Datos Generales del Viaje</span>
+                    <div style="display:flex; align-items:center; gap:10px; font-weight:600; text-transform:none;">
+                        <label for="moneda" style="margin:0;">Moneda:</label>
+                        <select id="moneda" style="width:auto; padding:5px 10px;" onchange="recalcularLiquidacion()">
+                            <option value="L">Lempiras (L.)</option>
+                            <option value="US$">Dólares (US$)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nombreViajero">Nombre <span class="req">*</span></label>
+                        <input type="text" id="nombreViajero" placeholder="Nombre completo del colaborador" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cargoViajero">Cargo <span class="req">*</span></label>
+                        <input type="text" id="cargoViajero" placeholder="Ej. GERENTE GENERAL" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="unidadViajero">Unidad <span class="req">*</span></label>
+                        <input type="text" id="unidadViajero" placeholder="Ej. GERENCIA GENERAL / CONTABILIDAD" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="viajeA">Viaje a <span class="req">*</span></label>
+                        <input type="text" id="viajeA" placeholder="Ej. SANTA ROSA DE COPAN" required>
+                    </div>
+                </div>
+
+                <div class="form-grid-4" style="margin-top:14px;">
+                    <div class="form-group">
+                        <label for="salidaDia">Salida de Tegucigalpa el día <span class="req">*</span></label>
+                        <input type="text" id="salidaDia" placeholder="DD/MM/YYYY" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="salidaHora">Hora de Salida</label>
+                        <input type="text" id="salidaHora" placeholder="Ej. 06:00 AM">
+                    </div>
+                    <div class="form-group">
+                        <label for="regresoDia">Regreso a Tegucigalpa el día <span class="req">*</span></label>
+                        <input type="text" id="regresoDia" placeholder="DD/MM/YYYY" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regresoHora">Hora de Regreso</label>
+                        <input type="text" id="regresoHora" placeholder="Ej. 05:30 PM">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">
+                    <span>2. Comprobantes que se Acompañan</span>
+                    <small style="font-weight:600; color:#64748b; text-transform:none;">Marque la casilla e indique cantidad o "X" si aplica</small>
+                </div>
+
+                <div class="comprobantes-list">
+                    <div class="comp-row">
+                        <input type="checkbox" id="chkCompAutorizacion" onchange="sincronizarMarca('Autorizacion')">
+                        <input type="text" id="txtCompAutorizacion" class="comp-mark" placeholder="X / Cant." oninput="sincronizarCheck('Autorizacion')">
+                        <div class="comp-label">COPIA DE AUTORIZACION DE GASTOS DE VIAJE</div>
+                    </div>
+                    <div class="comp-row">
+                        <input type="checkbox" id="chkCompFacturas" onchange="sincronizarMarca('Facturas')">
+                        <input type="text" id="txtCompFacturas" class="comp-mark" placeholder="X / Cant." oninput="sincronizarCheck('Facturas')">
+                        <div class="comp-label">FACTURAS</div>
+                    </div>
+                    <div class="comp-row">
+                        <input type="checkbox" id="chkCompReintegro" onchange="sincronizarMarca('Reintegro')">
+                        <input type="text" id="txtCompReintegro" class="comp-mark" placeholder="X / Cant." oninput="sincronizarCheck('Reintegro')">
+                        <div class="comp-label">COMPROBANTE DE REINTEGRO A LA EMPRESA</div>
+                    </div>
+                    <div class="comp-row">
+                        <input type="checkbox" id="chkCompBoleto" onchange="sincronizarMarca('Boleto')">
+                        <input type="text" id="txtCompBoleto" class="comp-mark" placeholder="X / Cant." oninput="sincronizarCheck('Boleto')">
+                        <div class="comp-label">BOLETO AEREO O DE TRANSPORTE</div>
+                    </div>
+                    <div class="comp-row">
+                        <input type="checkbox" id="chkCompOtros" onchange="sincronizarMarca('Otros')">
+                        <input type="text" id="txtCompOtros" class="comp-mark" placeholder="X / Cant." oninput="sincronizarCheck('Otros')">
+                        <div class="comp-label">
+                            <span>OTROS:</span>
+                            <input type="text" id="otrosComprobantesDetalle" placeholder="Especifique otros comprobantes adjuntos" style="flex:1; min-width:220px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid-4" style="margin-top:16px; background:#ffffff; padding:14px; border-radius:10px; border:1px solid #cbd5e1;">
+                    <div class="form-group">
+                        <label for="fondoDia">Fondo Recibido — Día</label>
+                        <input type="text" id="fondoDia" placeholder="Ej. 24">
+                    </div>
+                    <div class="form-group">
+                        <label for="fondoMes">De (Mes)</label>
+                        <input type="text" id="fondoMes" placeholder="Ej. AGOSTO">
+                    </div>
+                    <div class="form-group">
+                        <label for="fondoAnio">Del (Año)</label>
+                        <input type="text" id="fondoAnio" placeholder="Ej. 2026">
+                    </div>
+                    <div class="form-group">
+                        <label for="fondoMonto">Fondo Recibido Por (L / $)</label>
+                        <input type="number" id="fondoMonto" step="0.01" min="0" value="0.00" class="money-input" oninput="recalcularLiquidacion()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">
+                    <span>3. Detalle del Gasto y Liquidación</span>
+                </div>
+
+                <table class="expense-table">
+                    <thead>
+                        <tr>
+                            <th style="width:28%;">Rubro</th>
+                            <th style="width:50%;">Detalle / Tarifa × Días</th>
+                            <th style="width:22%; text-align:right;">Total (L / $)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="rubro-label">VIATICOS HOTEL DIARIOS</span></td>
+                            <td>
+                                <div class="perdiem-grid">
+                                    <div>
+                                        <small>Tarifa Diaria (L / $)</small>
+                                        <input type="number" id="hotelDiario" step="0.01" min="0" placeholder="0.00" class="money-input" oninput="calcularViaticoRubro('hotel')">
+                                    </div>
+                                    <div>
+                                        <small>No. de Días</small>
+                                        <input type="number" id="hotelDias" step="0.01" min="0" placeholder="0" class="money-input" oninput="calcularViaticoRubro('hotel')">
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="number" id="hotelTotal" step="0.01" min="0" value="0.00" class="money-input" oninput="recalcularLiquidacion()">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">VIATICOS ALIMENTO DIARIOS</span></td>
+                            <td>
+                                <div class="perdiem-grid">
+                                    <div>
+                                        <small>Tarifa Diaria (L / $)</small>
+                                        <input type="number" id="alimentoDiario" step="0.01" min="0" placeholder="0.00" class="money-input" oninput="calcularViaticoRubro('alimento')">
+                                    </div>
+                                    <div>
+                                        <small>No. de Días</small>
+                                        <input type="number" id="alimentoDias" step="0.01" min="0" placeholder="0" class="money-input" oninput="calcularViaticoRubro('alimento')">
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="number" id="alimentoTotal" step="0.01" min="0" value="0.00" class="money-input" oninput="recalcularLiquidacion()">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">COMBUSTIBLE GASTADO (1)</span></td>
+                            <td><input type="text" id="combustible1Desc" placeholder="Detalle / N° Factura"></td>
+                            <td><input type="number" id="combustible1Total" step="0.01" min="0" value="0.00" class="money-input" oninput="recalcularLiquidacion()"></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">COMBUSTIBLE GASTADO (2)</span></td>
+                            <td><input type="text" id="combustible2Desc" placeholder="Detalle / N° Factura"></td>
+                            <td><input type="number" id="combustible2Total" step="0.01" min="0" value="0.00" class="money-input" oninput="recalcularLiquidacion()"></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">REPARACIONES MENORES</span></td>
+                            <td><input type="text" id="reparacionesDesc" placeholder="Detalle de reparación menor"></td>
+                            <td><input type="number" id="reparacionesTotal" step="0.01" min="0" value="0.00" class="money-input" oninput="recalcularLiquidacion()"></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">IMPUESTOS AEROPORTUARIOS</span></td>
+                            <td><input type="text" id="impuestosDesc" placeholder="Detalle / Boleto"></td>
+                            <td><input type="number" id="impuestosTotal" step="0.01" min="0" value="0.00" class="money-input" oninput="recalcularLiquidacion()"></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">TAXIS</span></td>
+                            <td><input type="text" id="taxisDesc" placeholder="Detalle de traslados en taxi"></td>
+                            <td><input type="number" id="taxisTotal" step="0.01" min="0" value="0.00" class="money-input" oninput="recalcularLiquidacion()"></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">OTROS DETALLAR</span></td>
+                            <td><input type="text" id="otrosDesc" placeholder="Ej. Peajes, estacionamiento, etc."></td>
+                            <td><input type="number" id="otrosTotal" step="0.01" min="0" value="0.00" class="money-input" oninput="recalcularLiquidacion()"></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rubro-label">ENTRADAS A SEMINARIOS Y CENAS DE GALA</span></td>
+                            <td><input type="text" id="seminariosDesc" placeholder="Detalle de inscripciones o eventos"></td>
+                            <td><input type="number" id="seminariosTotal" step="0.01" min="0" value="0.00" class="money-input" oninput="recalcularLiquidacion()"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="summary-grid">
+                    <div class="summary-card reembolso">
+                        <div class="s-label">REEMBOLSO A MI FAVOR (SUMA)</div>
+                        <div class="s-value" id="displayReembolso">L. 0.00</div>
+                        <small style="color:#0369a1;">Aplica si Gastos &gt; Fondo Recibido</small>
+                    </div>
+                    <div class="summary-card reintegro">
+                        <div class="s-label">REINTEGRO DE EFECTIVO A LA ENAG (RESTO)</div>
+                        <div class="s-value" id="displayReintegro">L. 0.00</div>
+                        <small style="color:#92400e;">Aplica si Fondo Recibido &gt; Gastos</small>
+                    </div>
+                    <div class="summary-card total">
+                        <div class="s-label">TOTAL GASTOS EFECTUADOS Y LIQUIDADOS</div>
+                        <div class="s-value" id="displayTotalGastos">L. 0.00</div>
+                        <small style="color:#065f46;">Suma neta liquidada</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">
+                    <span>4. Lugar, Fecha de Presentación, Firmas y Observaciones</span>
+                </div>
+                <div class="form-grid-4">
+                    <div class="form-group">
+                        <label for="fechaDia">Tegucigalpa M.D.C — Día</label>
+                        <input type="text" id="fechaDia" placeholder="Ej. 01">
+                    </div>
+                    <div class="form-group">
+                        <label for="fechaMes">Mes de</label>
+                        <input type="text" id="fechaMes" placeholder="Ej. DICIEMBRE">
+                    </div>
+                    <div class="form-group">
+                        <label for="fechaAnio">Año</label>
+                        <input type="text" id="fechaAnio" placeholder="Ej. 2026">
+                    </div>
+                    <div class="form-group">
+                        <label for="voBoNombre">Vo.Bo. (opcional)</label>
+                        <input type="text" id="voBoNombre" placeholder="Nombre/Cargo Vo.Bo.">
+                    </div>
+                </div>
+                <div class="form-grid" style="margin-top:12px;">
+                    <div class="form-group">
+                        <label for="firmaFNombre">F) Contabilidad / Revisión (opcional)</label>
+                        <input type="text" id="firmaFNombre" placeholder="Nombre para línea F)">
+                    </div>
+                    <div class="form-group">
+                        <label for="observaciones">Observaciones</label>
+                        <textarea id="observaciones" rows="2" placeholder="Observaciones adicionales sobre la liquidación"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions-bar">
+                <div class="btn-group">
+                    <label class="inline-check">
+                        <input type="checkbox" id="incluirMembrete"> Incluir membrete de fondo (Logo ENAG)
+                    </label>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="limpiarFormulario()">🧹 Limpiar</button>
+                    <button type="button" class="btn btn-info" onclick="guardarSoloEnNube()">💾 Guardar en Nube</button>
+                    <button type="submit" class="btn btn-primary">📄 Guardar y Descargar PDF Oficial</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="history-panel">
+            <div class="history-header">
+                <h2>📚 Historial de Liquidaciones de Gastos de Viaje</h2>
+                <input type="text" id="filtroHistorial" class="history-search" placeholder="🔍 Buscar por folio, nombre o destino..." oninput="renderizarHistorial()">
+            </div>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Viajero / Unidad</th>
+                            <th>Viaje a</th>
+                            <th>Fondo Recibido</th>
+                            <th>Total Liquidado</th>
+                            <th>Resultado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyHistorial">
+                        <tr>
+                            <td colspan="7" style="text-align:center; padding:22px; color:#64748b;">Cargando registros desde Cloud Firestore...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL IMPORTAR AUTORIZACION -->
+    <div id="modalAutorizaciones" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>✈️ Importar Datos desde Autorización de Viáticos</h3>
+                <button type="button" class="modal-close" onclick="cerrarModalAutorizaciones()">&times;</button>
+            </div>
+            <input type="text" id="buscarAutorizacionModal" placeholder="🔍 Filtrar por folio, nombre o destino..." oninput="renderizarAutorizacionesModal()" style="margin-bottom:12px;">
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Fecha</th>
+                            <th>Solicitante</th>
+                            <th>Destino</th>
+                            <th>Total</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyModalAutorizaciones">
+                        <tr><td colspan="6" style="text-align:center; padding:18px; color:#64748b;">Cargando autorizaciones...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js?v=2"></script>
+    <script src="../js/rbac-enag.js?v=2"></script>
+    <script src="../js/portal-header.js?v=2"></script>
+    <script src="../js/soporte.js"></script>
+    <script src="../js/honduras-datepicker.js"></script>
+
+    <script>
+        let historialLiquidaciones = [];
+        let autorizacionesCache = [];
+        let unsubscribeLiquidaciones = null;
+
+        const MESES_ES = [
+            'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+            'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+        ];
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function round2(n) {
+            return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+        }
+
+        function formatMoney(n) {
+            return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function sincronizarMarca(clave) {
+            const chk = document.getElementById(`chkComp${clave}`);
+            const txt = document.getElementById(`txtComp${clave}`);
+            if (!chk || !txt) return;
+            if (chk.checked && !txt.value.trim()) {
+                txt.value = 'X';
+            } else if (!chk.checked && txt.value.trim().toUpperCase() === 'X') {
+                txt.value = '';
+            }
+        }
+
+        function sincronizarCheck(clave) {
+            const chk = document.getElementById(`chkComp${clave}`);
+            const txt = document.getElementById(`txtComp${clave}`);
+            if (!chk || !txt) return;
+            chk.checked = Boolean(txt.value.trim());
+        }
+
+        function calcularViaticoRubro(tipo) {
+            const diario = parseFloat(document.getElementById(`${tipo}Diario`).value) || 0;
+            const dias = parseFloat(document.getElementById(`${tipo}Dias`).value) || 0;
+            if (diario > 0 && dias > 0) {
+                document.getElementById(`${tipo}Total`).value = round2(diario * dias).toFixed(2);
+            }
+            recalcularLiquidacion();
+        }
+
+        function recalcularLiquidacion() {
+            const moneda = document.getElementById('moneda').value || 'L';
+            const sym = moneda === 'US$' ? 'US$' : 'L.';
+
+            const fondoMonto = parseFloat(document.getElementById('fondoMonto').value) || 0;
+            const hotelTotal = parseFloat(document.getElementById('hotelTotal').value) || 0;
+            const alimentoTotal = parseFloat(document.getElementById('alimentoTotal').value) || 0;
+            const combustible1Total = parseFloat(document.getElementById('combustible1Total').value) || 0;
+            const combustible2Total = parseFloat(document.getElementById('combustible2Total').value) || 0;
+            const reparacionesTotal = parseFloat(document.getElementById('reparacionesTotal').value) || 0;
+            const impuestosTotal = parseFloat(document.getElementById('impuestosTotal').value) || 0;
+            const taxisTotal = parseFloat(document.getElementById('taxisTotal').value) || 0;
+            const otrosTotal = parseFloat(document.getElementById('otrosTotal').value) || 0;
+            const seminariosTotal = parseFloat(document.getElementById('seminariosTotal').value) || 0;
+
+            const totalGastos = round2(
+                hotelTotal + alimentoTotal + combustible1Total + combustible2Total +
+                reparacionesTotal + impuestosTotal + taxisTotal + otrosTotal + seminariosTotal
+            );
+
+            const reembolsoFavor = totalGastos > fondoMonto ? round2(totalGastos - fondoMonto) : 0;
+            const reintegroEnag = fondoMonto > totalGastos ? round2(fondoMonto - totalGastos) : 0;
+
+            document.getElementById('displayReembolso').textContent = `${sym} ${formatMoney(reembolsoFavor)}`;
+            document.getElementById('displayReintegro').textContent = `${sym} ${formatMoney(reintegroEnag)}`;
+            document.getElementById('displayTotalGastos').textContent = `${sym} ${formatMoney(totalGastos)}`;
+
+            return { fondoMonto, totalGastos, reembolsoFavor, reintegroEnag };
+        }
+
+        function generarCodigoSugerido() {
+            const anio = new Date().getFullYear();
+            let maxSec = 0;
+            historialLiquidaciones.forEach(item => {
+                const m = String(item.numero || '').match(/(\d+)$/);
+                if (m) {
+                    const n = parseInt(m[1], 10);
+                    if (n > maxSec) maxSec = n;
+                }
+            });
+            return `LIQ-${anio}-${String(maxSec + 1).padStart(3, '0')}`;
+        }
+
+        function recopilarDatosFormulario() {
+            const moneda = document.getElementById('moneda').value || 'L';
+            const calc = recalcularLiquidacion();
+            return {
+                numero: document.getElementById('numeroLiquidacion').value.trim() || generarCodigoSugerido(),
+                autorizacionIdRef: document.getElementById('autorizacionIdRef').value.trim(),
+                moneda,
+                nombre: document.getElementById('nombreViajero').value.trim().toUpperCase(),
+                cargo: document.getElementById('cargoViajero').value.trim().toUpperCase(),
+                unidad: document.getElementById('unidadViajero').value.trim().toUpperCase(),
+                viajeA: document.getElementById('viajeA').value.trim().toUpperCase(),
+                salidaDia: document.getElementById('salidaDia').value.trim(),
+                salidaHora: document.getElementById('salidaHora').value.trim().toUpperCase(),
+                regresoDia: document.getElementById('regresoDia').value.trim(),
+                regresoHora: document.getElementById('regresoHora').value.trim().toUpperCase(),
+                comprobantes: {
+                    autorizacion: document.getElementById('chkCompAutorizacion').checked,
+                    autorizacionMarca: document.getElementById('txtCompAutorizacion').value.trim(),
+                    facturas: document.getElementById('chkCompFacturas').checked,
+                    facturasMarca: document.getElementById('txtCompFacturas').value.trim(),
+                    reintegro: document.getElementById('chkCompReintegro').checked,
+                    reintegroMarca: document.getElementById('txtCompReintegro').value.trim(),
+                    boleto: document.getElementById('chkCompBoleto').checked,
+                    boletoMarca: document.getElementById('txtCompBoleto').value.trim(),
+                    otros: document.getElementById('chkCompOtros').checked,
+                    otrosMarca: document.getElementById('txtCompOtros').value.trim(),
+                    otrosDetalle: document.getElementById('otrosComprobantesDetalle').value.trim()
+                },
+                fondoDia: document.getElementById('fondoDia').value.trim(),
+                fondoMes: document.getElementById('fondoMes').value.trim().toUpperCase(),
+                fondoAnio: document.getElementById('fondoAnio').value.trim(),
+                fondoMonto: calc.fondoMonto,
+                hotelDiario: parseFloat(document.getElementById('hotelDiario').value) || 0,
+                hotelDias: parseFloat(document.getElementById('hotelDias').value) || 0,
+                hotelTotal: parseFloat(document.getElementById('hotelTotal').value) || 0,
+                alimentoDiario: parseFloat(document.getElementById('alimentoDiario').value) || 0,
+                alimentoDias: parseFloat(document.getElementById('alimentoDias').value) || 0,
+                alimentoTotal: parseFloat(document.getElementById('alimentoTotal').value) || 0,
+                combustible1Desc: document.getElementById('combustible1Desc').value.trim(),
+                combustible1Total: parseFloat(document.getElementById('combustible1Total').value) || 0,
+                combustible2Desc: document.getElementById('combustible2Desc').value.trim(),
+                combustible2Total: parseFloat(document.getElementById('combustible2Total').value) || 0,
+                reparacionesDesc: document.getElementById('reparacionesDesc').value.trim(),
+                reparacionesTotal: parseFloat(document.getElementById('reparacionesTotal').value) || 0,
+                impuestosDesc: document.getElementById('impuestosDesc').value.trim(),
+                impuestosTotal: parseFloat(document.getElementById('impuestosTotal').value) || 0,
+                taxisDesc: document.getElementById('taxisDesc').value.trim(),
+                taxisTotal: parseFloat(document.getElementById('taxisTotal').value) || 0,
+                otrosDesc: document.getElementById('otrosDesc').value.trim(),
+                otrosTotal: parseFloat(document.getElementById('otrosTotal').value) || 0,
+                seminariosDesc: document.getElementById('seminariosDesc').value.trim(),
+                seminariosTotal: parseFloat(document.getElementById('seminariosTotal').value) || 0,
+                reembolsoFavor: calc.reembolsoFavor,
+                reintegroEnag: calc.reintegroEnag,
+                totalGastos: calc.totalGastos,
+                fechaDia: document.getElementById('fechaDia').value.trim(),
+                fechaMes: document.getElementById('fechaMes').value.trim().toUpperCase(),
+                fechaAnio: document.getElementById('fechaAnio').value.trim(),
+                voBoNombre: document.getElementById('voBoNombre').value.trim(),
+                firmaFNombre: document.getElementById('firmaFNombre').value.trim(),
+                observaciones: document.getElementById('observaciones').value.trim()
+            };
+        }
+
+        async function guardarRegistroFirestore(datos) {
+            if (!dbFirestore) return null;
+            const currentUser = firebase.auth().currentUser;
+            const editingId = document.getElementById('editingDocId').value.trim();
+            const docId = editingId || datos.numero.replace(/[^a-zA-Z0-9_-]/g, '_');
+
+            const payload = {
+                ...datos,
+                actualizadoPor: currentUser ? (localStorage.getItem('enag_username') || currentUser.email) : 'Sistema',
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if (!editingId) {
+                payload.fechaCreacion = firebase.firestore.FieldValue.serverTimestamp();
+            }
+
+            await dbFirestore.collection('liquidaciones_viaticos').doc(docId).set(payload, { merge: true });
+            document.getElementById('editingDocId').value = docId;
+
+            if (window.registrarBitacora) {
+                await window.registrarBitacora(
+                    'Contabilidad',
+                    editingId ? 'Actualizar Liquidación Viáticos' : 'Crear Liquidación Viáticos',
+                    `Folio ${datos.numero} para ${datos.nombre} (${datos.viajeA}) — Gastos: ${datos.moneda} ${formatMoney(datos.totalGastos)}`
+                );
+            }
+            return docId;
+        }
+
+        const getBase64FromUrl = (url) => new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                canvas.getContext('2d').drawImage(img, 0, 0);
+                resolve(canvas.toDataURL('image/png'));
+            };
+            img.onerror = () => resolve(null);
+            img.src = url;
+        });
+
+        async function generarPDFLiquidacion(datos) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'letter');
+            const pw = doc.internal.pageSize.getWidth();
+            const ph = doc.internal.pageSize.getHeight();
+
+            if (document.getElementById('incluirMembrete').checked) {
+                const bg = await getBase64FromUrl('../assets/Logo odoo.png');
+                if (bg) doc.addImage(bg, 'PNG', 0, 0, pw, ph);
+            }
+
+            const lx = 16;
+            const rx = pw - 16;
+            const sym = datos.moneda === 'US$' ? 'US$' : 'L.';
+            let y = document.getElementById('incluirMembrete').checked ? 38 : 18;
+
+            // Título principal
+            doc.setFont('times', 'bold');
+            doc.setFontSize(13.5);
+            doc.setTextColor(15, 15, 15);
+            doc.text('LIQUIDACION DE GASTOS DE VIAJE', pw / 2, y, { align: 'center' });
+
+            doc.setDrawColor(35, 35, 35);
+            doc.setLineWidth(0.3);
+
+            // Bloque superior datos viajero
+            y += 12;
+            doc.setFontSize(9.5);
+            doc.setFont('times', 'normal');
+
+            doc.text('NOMBRE:', lx, y);
+            doc.line(lx + 18, y + 1, 122, y + 1);
+            doc.text(datos.nombre, lx + 20, y - 0.3);
+
+            doc.text('CARGO:', 125, y);
+            doc.line(140, y + 1, rx, y + 1);
+            doc.text(datos.cargo, 142, y - 0.3);
+
+            y += 6.5;
+            doc.text('UNIDAD:', lx, y);
+            doc.line(lx + 17, y + 1, rx, y + 1);
+            doc.text(datos.unidad, lx + 19, y - 0.3);
+
+            y += 6.5;
+            doc.text('VIAJE A:', lx, y);
+            doc.line(lx + 17, y + 1, rx, y + 1);
+            doc.text(datos.viajeA, lx + 19, y - 0.3);
+
+            y += 6.5;
+            doc.text('SALIDA DE TEGUCIGALPA EL DIA', lx, y);
+            doc.line(lx + 58, y + 1, 142, y + 1);
+            doc.text(datos.salidaDia, lx + 60, y - 0.3);
+            doc.text('HORA', 146, y);
+            doc.line(158, y + 1, rx, y + 1);
+            doc.text(datos.salidaHora, 160, y - 0.3);
+
+            y += 6.5;
+            doc.text('REGRESO A TEGUCIGALPA EL DIA', lx, y);
+            doc.line(lx + 61, y + 1, 142, y + 1);
+            doc.text(datos.regresoDia, lx + 63, y - 0.3);
+            doc.text('HORA', 146, y);
+            doc.line(158, y + 1, rx, y + 1);
+            doc.text(datos.regresoHora, 160, y - 0.3);
+
+            // Comprobantes que se acompañan
+            y += 8.5;
+            const compTitle = 'COMPROBANTES QUE SE ACOMPAÑAN';
+            doc.setFont('times', 'normal');
+            doc.text(compTitle, pw / 2, y, { align: 'center' });
+            const compTw = doc.getTextWidth(compTitle);
+            doc.line((pw - compTw) / 2, y + 0.8, (pw + compTw) / 2, y + 0.8);
+
+            const compItems = [
+                { label: 'COPIA DE AUTORIZACION DE GASTOS DE VIAJE', marca: datos.comprobantes.autorizacion ? (datos.comprobantes.autorizacionMarca || 'X') : '' },
+                { label: 'FACTURAS', marca: datos.comprobantes.facturas ? (datos.comprobantes.facturasMarca || 'X') : '' },
+                { label: 'COMPROBANTE DE REINTEGRO A LA EMPRESA', marca: datos.comprobantes.reintegro ? (datos.comprobantes.reintegroMarca || 'X') : '' },
+                { label: 'BOLETO AEREO O DE TRANSPORTE', marca: datos.comprobantes.boleto ? (datos.comprobantes.boletoMarca || 'X') : '' }
+            ];
+
+            y += 6.5;
+            doc.setFontSize(9);
+            compItems.forEach(ci => {
+                doc.line(lx, y + 0.8, lx + 18, y + 0.8);
+                if (ci.marca) {
+                    doc.setFont('times', 'bold');
+                    doc.text(ci.marca, lx + 9, y - 0.3, { align: 'center' });
+                    doc.setFont('times', 'normal');
+                }
+                doc.text(ci.label, lx + 21, y);
+                y += 5.3;
+            });
+
+            // Otros comprobantes
+            doc.line(lx, y + 0.8, lx + 18, y + 0.8);
+            if (datos.comprobantes.otros) {
+                doc.setFont('times', 'bold');
+                doc.text(datos.comprobantes.otrosMarca || 'X', lx + 9, y - 0.3, { align: 'center' });
+                doc.setFont('times', 'normal');
+            }
+            doc.text('OTROS', lx + 26, y);
+            doc.line(lx + 40, y + 0.8, rx, y + 0.8);
+            if (datos.comprobantes.otrosDetalle) {
+                doc.text(datos.comprobantes.otrosDetalle, lx + 42, y - 0.3);
+            }
+
+            // Fondo recibido
+            y += 8.5;
+            doc.setFontSize(9.3);
+            doc.text('FONDO RECIBIDO EL', lx, y);
+            doc.line(lx + 36, y + 0.8, lx + 50, y + 0.8);
+            doc.text(datos.fondoDia, lx + 43, y - 0.3, { align: 'center' });
+
+            doc.text('DE', lx + 52, y);
+            doc.line(lx + 59, y + 0.8, lx + 94, y + 0.8);
+            doc.text(datos.fondoMes, lx + 76.5, y - 0.3, { align: 'center' });
+
+            doc.text('DEL', lx + 96, y);
+            doc.line(lx + 105, y + 0.8, lx + 123, y + 0.8);
+            doc.text(datos.fondoAnio, lx + 114, y - 0.3, { align: 'center' });
+
+            doc.text(`POR ${datos.moneda === 'US$' ? 'US$' : 'L/$'}`, lx + 125, y);
+            doc.line(lx + 143, y + 0.8, rx, y + 0.8);
+            doc.setFont('times', 'bold');
+            doc.text(formatMoney(datos.fondoMonto), rx - 2, y - 0.3, { align: 'right' });
+            doc.setFont('times', 'normal');
+
+            // DETALLE DEL GASTO
+            y += 7.5;
+            const detTitle = 'DETALLE DEL GASTO';
+            doc.text(detTitle, pw / 2, y, { align: 'center' });
+            const detTw = doc.getTextWidth(detTitle);
+            doc.line((pw - detTw) / 2, y + 0.8, (pw + detTw) / 2, y + 0.8);
+
+            // Viáticos hotel y alimento diarios
+            y += 7.5;
+            doc.setFontSize(9);
+            const perdiemRows = [
+                {
+                    label: `VIATICOS HOTEL DIARIOS ${datos.moneda === 'US$' ? 'US$' : 'L/$'}`,
+                    diario: datos.hotelDiario,
+                    dias: datos.hotelDias,
+                    total: datos.hotelTotal
+                },
+                {
+                    label: `VIATICOS ALIMENTO DIARIOS ${datos.moneda === 'US$' ? 'US$' : 'L/$'}`,
+                    diario: datos.alimentoDiario,
+                    dias: datos.alimentoDias,
+                    total: datos.alimentoTotal
+                }
+            ];
+
+            perdiemRows.forEach(pr => {
+                doc.text(pr.label, lx, y);
+                doc.line(lx + 52, y + 0.8, lx + 82, y + 0.8);
+                if (pr.diario > 0) doc.text(formatMoney(pr.diario), lx + 80, y - 0.3, { align: 'right' });
+
+                doc.text('No. DE DIAS', lx + 85, y);
+                doc.line(lx + 106, y + 0.8, lx + 126, y + 0.8);
+                if (pr.dias > 0) doc.text(String(pr.dias), lx + 116, y - 0.3, { align: 'center' });
+
+                doc.text(`TOTAL ${datos.moneda === 'US$' ? 'US$' : 'L/$'}`, lx + 129, y);
+                doc.line(lx + 149, y + 0.8, rx, y + 0.8);
+                if (pr.total > 0) {
+                    doc.setFont('times', 'bold');
+                    doc.text(formatMoney(pr.total), rx - 2, y - 0.3, { align: 'right' });
+                    doc.setFont('times', 'normal');
+                }
+                y += 6.2;
+            });
+
+            // Rubros de detalle
+            y += 4;
+            const rubros = [
+                { label: 'COMBUSTIBLE GASTADO', desc: datos.combustible1Desc, total: datos.combustible1Total },
+                { label: 'COMBUSTIBLE GASTADO', desc: datos.combustible2Desc, total: datos.combustible2Total },
+                { label: 'REPARACIONES MENORES', desc: datos.reparacionesDesc, total: datos.reparacionesTotal },
+                { label: 'IMPUESTOS AEROPORTUARIOS', desc: datos.impuestosDesc, total: datos.impuestosTotal },
+                { label: 'TAXIS', desc: datos.taxisDesc, total: datos.taxisTotal },
+                { label: 'OTROS DETALLAR', desc: datos.otrosDesc, total: datos.otrosTotal },
+                { label: 'ENTRADAS A SEMINARIOS Y CENAS DE GALA', desc: datos.seminariosDesc, total: datos.seminariosTotal }
+            ];
+
+            const descStartX = lx + 68;
+            const descEndX = lx + 120;
+            const totalLblX = lx + 123;
+            const valStartX = lx + 143;
+
+            rubros.forEach(r => {
+                doc.text(r.label, lx, y);
+                doc.line(descStartX, y + 0.8, descEndX, y + 0.8);
+                if (r.desc) {
+                    const descShort = doc.splitTextToSize(r.desc, descEndX - descStartX - 2)[0];
+                    doc.text(descShort, descStartX + 1, y - 0.3);
+                }
+                doc.text(`TOTAL ${datos.moneda === 'US$' ? 'US$' : 'L/$'}`, totalLblX, y);
+                doc.line(valStartX, y + 0.8, rx, y + 0.8);
+                if (r.total > 0) {
+                    doc.setFont('times', 'bold');
+                    doc.text(formatMoney(r.total), rx - 2, y - 0.3, { align: 'right' });
+                    doc.setFont('times', 'normal');
+                }
+                y += 6;
+            });
+
+            // Totales de liquidación
+            y += 1.5;
+            doc.text('REEMBOLSO A MI FAVOR (SUMA)', lx, y);
+            doc.line(descStartX, y + 0.8, descEndX, y + 0.8);
+            doc.line(rx - 32, y + 0.8, rx, y + 0.8);
+            if (datos.reembolsoFavor > 0) {
+                doc.setFont('times', 'bold');
+                doc.text(`${sym} ${formatMoney(datos.reembolsoFavor)}`, rx - 2, y - 0.3, { align: 'right' });
+                doc.setFont('times', 'normal');
+            }
+
+            y += 6.2;
+            doc.text('REINTEGRO DE EFECTIVO A LA ENAG (RESTO)', lx, y);
+            doc.line(descStartX + 6, y + 0.8, descEndX, y + 0.8);
+            doc.line(rx - 32, y + 0.8, rx, y + 0.8);
+            if (datos.reintegroEnag > 0) {
+                doc.setFont('times', 'bold');
+                doc.text(`${sym} ${formatMoney(datos.reintegroEnag)}`, rx - 2, y - 0.3, { align: 'right' });
+                doc.setFont('times', 'normal');
+            }
+
+            y += 6.5;
+            doc.setFont('times', 'bold');
+            doc.text('TOTAL GASTOS EFECTUADOS Y LIQUIDADOS', lx, y);
+            doc.line(descStartX + 6, y + 0.8, descEndX, y + 0.8);
+            doc.text(`TOTAL ${datos.moneda === 'US$' ? 'US$' : 'L/$'}`, totalLblX, y);
+            doc.setLineWidth(0.5);
+            doc.line(valStartX, y + 0.8, rx, y + 0.8);
+            doc.text(formatMoney(datos.totalGastos), rx - 2, y - 0.3, { align: 'right' });
+            doc.setLineWidth(0.3);
+            doc.setFont('times', 'normal');
+
+            // Tegucigalpa M.D.C fecha
+            y += 9;
+            doc.setFontSize(9.2);
+            doc.text('TEGUCIGALPA M.D.C', lx, y);
+            doc.line(lx + 38, y + 0.8, lx + 56, y + 0.8);
+            doc.text(datos.fechaDia, lx + 47, y - 0.3, { align: 'center' });
+
+            doc.text('MES DE', lx + 59, y);
+            doc.line(lx + 74, y + 0.8, lx + 122, y + 0.8);
+            doc.text(datos.fechaMes, lx + 98, y - 0.3, { align: 'center' });
+
+            doc.text('AÑO', lx + 126, y);
+            doc.line(lx + 136, y + 0.8, lx + 160, y + 0.8);
+            doc.text(datos.fechaAnio, lx + 148, y - 0.3, { align: 'center' });
+
+            // Línea gruesa + FIRMA
+            y += 14;
+            doc.setLineWidth(0.65);
+            doc.line(lx, y, rx, y);
+            doc.setLineWidth(0.3);
+            doc.setFont('times', 'bold');
+            doc.text('FIRMA', pw / 2, y + 4.5, { align: 'center' });
+
+            // Vo.Bo. y F)
+            y += 14;
+            doc.setFont('times', 'normal');
+            doc.text('Vo.Bo.', lx, y);
+            doc.line(lx + 13, y + 0.8, lx + 65, y + 0.8);
+            if (datos.voBoNombre) doc.text(datos.voBoNombre, lx + 15, y - 0.3);
+
+            doc.text('F)', lx + 68, y);
+            doc.line(lx + 73, y + 0.8, lx + 132, y + 0.8);
+            if (datos.firmaFNombre) doc.text(datos.firmaFNombre, lx + 75, y - 0.3);
+
+            // Observaciones
+            y += 8.5;
+            doc.text('OBSERVACIONES', lx, y);
+            const obsLines = doc.splitTextToSize(datos.observaciones || '', rx - (lx + 32));
+            doc.line(lx + 30, y + 0.8, rx, y + 0.8);
+            if (obsLines[0]) doc.text(obsLines[0], lx + 32, y - 0.3);
+            y += 6.5;
+            doc.line(lx, y + 0.8, rx, y + 0.8);
+            if (obsLines[1]) doc.text(obsLines[1], lx + 2, y - 0.3);
+
+            // Folio discreto
+            doc.setFontSize(7.5);
+            doc.setTextColor(110, 110, 110);
+            doc.text(`Folio: ${datos.numero}`, rx, ph - 8, { align: 'right' });
+
+            doc.save(`Liquidacion_Viaje_${datos.numero.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`);
+        }
+
+        async function guardarSoloEnNube() {
+            const form = document.getElementById('liquidacionForm');
+            if (!form.reportValidity()) return;
+            const datos = recopilarDatosFormulario();
+            try {
+                await guardarRegistroFirestore(datos);
+                alert(`✅ Liquidación ${datos.numero} guardada correctamente en la nube.`);
+            } catch (err) {
+                console.error(err);
+                alert('Error al guardar en Firestore: ' + err.message);
+            }
+        }
+
+        async function generarYGuardarLiquidacion() {
+            const datos = recopilarDatosFormulario();
+            try {
+                await guardarRegistroFirestore(datos);
+                await generarPDFLiquidacion(datos);
+                alert(`✅ Liquidación ${datos.numero} guardada y PDF oficial generado.`);
+            } catch (err) {
+                console.error(err);
+                alert('Error procesando la liquidación: ' + err.message);
+            }
+        }
+
+        function cargarEnFormulario(item) {
+            document.getElementById('editingDocId').value = item.id || '';
+            document.getElementById('autorizacionIdRef').value = item.autorizacionIdRef || '';
+            document.getElementById('numeroLiquidacion').value = item.numero || '';
+            document.getElementById('moneda').value = item.moneda || 'L';
+
+            document.getElementById('nombreViajero').value = item.nombre || '';
+            document.getElementById('cargoViajero').value = item.cargo || '';
+            document.getElementById('unidadViajero').value = item.unidad || '';
+            document.getElementById('viajeA').value = item.viajeA || '';
+            document.getElementById('salidaDia').value = item.salidaDia || '';
+            document.getElementById('salidaHora').value = item.salidaHora || '';
+            document.getElementById('regresoDia').value = item.regresoDia || '';
+            document.getElementById('regresoHora').value = item.regresoHora || '';
+
+            const c = item.comprobantes || {};
+            document.getElementById('chkCompAutorizacion').checked = Boolean(c.autorizacion);
+            document.getElementById('txtCompAutorizacion').value = c.autorizacionMarca || '';
+            document.getElementById('chkCompFacturas').checked = Boolean(c.facturas);
+            document.getElementById('txtCompFacturas').value = c.facturasMarca || '';
+            document.getElementById('chkCompReintegro').checked = Boolean(c.reintegro);
+            document.getElementById('txtCompReintegro').value = c.reintegroMarca || '';
+            document.getElementById('chkCompBoleto').checked = Boolean(c.boleto);
+            document.getElementById('txtCompBoleto').value = c.boletoMarca || '';
+            document.getElementById('chkCompOtros').checked = Boolean(c.otros);
+            document.getElementById('txtCompOtros').value = c.otrosMarca || '';
+            document.getElementById('otrosComprobantesDetalle').value = c.otrosDetalle || '';
+
+            document.getElementById('fondoDia').value = item.fondoDia || '';
+            document.getElementById('fondoMes').value = item.fondoMes || '';
+            document.getElementById('fondoAnio').value = item.fondoAnio || '';
+            document.getElementById('fondoMonto').value = Number(item.fondoMonto || 0).toFixed(2);
+
+            document.getElementById('hotelDiario').value = item.hotelDiario || '';
+            document.getElementById('hotelDias').value = item.hotelDias || '';
+            document.getElementById('hotelTotal').value = Number(item.hotelTotal || 0).toFixed(2);
+            document.getElementById('alimentoDiario').value = item.alimentoDiario || '';
+            document.getElementById('alimentoDias').value = item.alimentoDias || '';
+            document.getElementById('alimentoTotal').value = Number(item.alimentoTotal || 0).toFixed(2);
+
+            document.getElementById('combustible1Desc').value = item.combustible1Desc || '';
+            document.getElementById('combustible1Total').value = Number(item.combustible1Total || 0).toFixed(2);
+            document.getElementById('combustible2Desc').value = item.combustible2Desc || '';
+            document.getElementById('combustible2Total').value = Number(item.combustible2Total || 0).toFixed(2);
+            document.getElementById('reparacionesDesc').value = item.reparacionesDesc || '';
+            document.getElementById('reparacionesTotal').value = Number(item.reparacionesTotal || 0).toFixed(2);
+            document.getElementById('impuestosDesc').value = item.impuestosDesc || '';
+            document.getElementById('impuestosTotal').value = Number(item.impuestosTotal || 0).toFixed(2);
+            document.getElementById('taxisDesc').value = item.taxisDesc || '';
+            document.getElementById('taxisTotal').value = Number(item.taxisTotal || 0).toFixed(2);
+            document.getElementById('otrosDesc').value = item.otrosDesc || '';
+            document.getElementById('otrosTotal').value = Number(item.otrosTotal || 0).toFixed(2);
+            document.getElementById('seminariosDesc').value = item.seminariosDesc || '';
+            document.getElementById('seminariosTotal').value = Number(item.seminariosTotal || 0).toFixed(2);
+
+            document.getElementById('fechaDia').value = item.fechaDia || '';
+            document.getElementById('fechaMes').value = item.fechaMes || '';
+            document.getElementById('fechaAnio').value = item.fechaAnio || '';
+            document.getElementById('voBoNombre').value = item.voBoNombre || '';
+            document.getElementById('firmaFNombre').value = item.firmaFNombre || '';
+            document.getElementById('observaciones').value = item.observaciones || '';
+
+            recalcularLiquidacion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function aplicarAutorizacionAFormulario(aut) {
+            if (!aut) return;
+            document.getElementById('autorizacionIdRef').value = aut.id || '';
+            document.getElementById('moneda').value = aut.moneda || 'L';
+            document.getElementById('nombreViajero').value = aut.nombre || '';
+            document.getElementById('cargoViajero').value = aut.cargo || '';
+            document.getElementById('viajeA').value = aut.destino || '';
+            document.getElementById('fondoMonto').value = Number(aut.total || 0).toFixed(2);
+
+            if (aut.fecha && /^\d{2}\/\d{2}\/\d{4}$/.test(aut.fecha)) {
+                const [d, m, y] = aut.fecha.split('/');
+                document.getElementById('fondoDia').value = d;
+                document.getElementById('fondoMes').value = MESES_ES[parseInt(m, 10) - 1] || m;
+                document.getElementById('fondoAnio').value = y;
+            }
+
+            document.getElementById('chkCompAutorizacion').checked = true;
+            document.getElementById('txtCompAutorizacion').value = '1';
+
+            if (Number(aut.combustibleMonto || 0) > 0) {
+                document.getElementById('combustible1Desc').value = aut.combustibleDesc || 'Según autorización ' + (aut.numero || '');
+            }
+            if (Number(aut.impuestosMonto || 0) > 0) {
+                document.getElementById('impuestosDesc').value = aut.impuestosDesc || '';
+            }
+
+            recalcularLiquidacion();
+            cerrarModalAutorizaciones();
+        }
+
+        async function abrirModalAutorizaciones() {
+            document.getElementById('modalAutorizaciones').classList.add('active');
+            try {
+                const snap = await dbFirestore.collection('autorizaciones_viaticos')
+                    .orderBy('fechaActualizacion', 'desc').get();
+                const list = [];
+                snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+                autorizacionesCache = list;
+                renderizarAutorizacionesModal();
+            } catch (err) {
+                console.error('Error cargando autorizaciones:', err);
+                document.getElementById('tbodyModalAutorizaciones').innerHTML =
+                    '<tr><td colspan="6" style="text-align:center; padding:18px; color:#dc2626;">Error al cargar autorizaciones.</td></tr>';
+            }
+        }
+
+        function cerrarModalAutorizaciones() {
+            document.getElementById('modalAutorizaciones').classList.remove('active');
+        }
+
+        function renderizarAutorizacionesModal() {
+            const tbody = document.getElementById('tbodyModalAutorizaciones');
+            const q = (document.getElementById('buscarAutorizacionModal').value || '').toLowerCase().trim();
+            const filtrados = autorizacionesCache.filter(a => {
+                if (!q) return true;
+                return `${a.numero || ''} ${a.nombre || ''} ${a.destino || ''}`.toLowerCase().includes(q);
+            });
+            if (filtrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#64748b;">No hay autorizaciones registradas.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            filtrados.forEach(a => {
+                const sym = a.moneda === 'US$' ? 'US$' : 'L.';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(a.numero || a.id)}</strong></td>
+                    <td>${escapeHTML(a.fecha || '-')}</td>
+                    <td>${escapeHTML(a.nombre || '-')}</td>
+                    <td>${escapeHTML(a.destino || '-')}</td>
+                    <td style="font-family:Consolas,monospace; font-weight:700;">${sym} ${formatMoney(a.total)}</td>
+                    <td><button type="button" class="btn btn-primary btn-sm" onclick="seleccionarAutorizacionModal('${escapeHTML(a.id)}')">Usar</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function seleccionarAutorizacionModal(id) {
+            const aut = autorizacionesCache.find(x => x.id === id);
+            if (aut) aplicarAutorizacionAFormulario(aut);
+        }
+
+        async function eliminarLiquidacion(id, numero) {
+            const ok = window.enagConfirm
+                ? await window.enagConfirm(`¿Eliminar la liquidación ${numero || id}?`)
+                : confirm(`¿Eliminar la liquidación ${numero || id}?`);
+            if (!ok) return;
+
+            try {
+                await dbFirestore.collection('liquidaciones_viaticos').doc(id).delete();
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora('Contabilidad', 'Eliminar Liquidación Viáticos', `Se eliminó la liquidación ${numero || id}`);
+                }
+                if (document.getElementById('editingDocId').value === id) {
+                    await limpiarFormulario(true);
+                }
+            } catch (err) {
+                alert('Error al eliminar: ' + err.message);
+            }
+        }
+
+        function renderizarHistorial() {
+            const tbody = document.getElementById('tbodyHistorial');
+            const q = (document.getElementById('filtroHistorial').value || '').toLowerCase().trim();
+            const filtrados = historialLiquidaciones.filter(item => {
+                if (!q) return true;
+                return `${item.numero || ''} ${item.nombre || ''} ${item.unidad || ''} ${item.viajeA || ''}`
+                    .toLowerCase().includes(q);
+            });
+
+            if (filtrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:22px; color:#64748b;">No hay liquidaciones registradas con ese criterio.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            filtrados.forEach(item => {
+                const sym = item.moneda === 'US$' ? 'US$' : 'L.';
+                let estadoHtml = '<span style="color:#065f46; font-weight:700;">Cuadrado (0.00)</span>';
+                if (Number(item.reembolsoFavor || 0) > 0) {
+                    estadoHtml = `<span style="color:#0369a1; font-weight:700;">Reembolso: ${sym} ${formatMoney(item.reembolsoFavor)}</span>`;
+                } else if (Number(item.reintegroEnag || 0) > 0) {
+                    estadoHtml = `<span style="color:#b45309; font-weight:700;">Reintegro ENAG: ${sym} ${formatMoney(item.reintegroEnag)}</span>`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(item.numero || item.id)}</strong></td>
+                    <td><strong>${escapeHTML(item.nombre || '-')}</strong><br><small style="color:#64748b;">${escapeHTML(item.unidad || '')}</small></td>
+                    <td>${escapeHTML(item.viajeA || '-')}<br><small style="color:#64748b;">${escapeHTML(item.salidaDia || '')} → ${escapeHTML(item.regresoDia || '')}</small></td>
+                    <td style="font-family:Consolas,monospace;">${sym} ${formatMoney(item.fondoMonto)}</td>
+                    <td style="font-family:Consolas,monospace; font-weight:700;">${sym} ${formatMoney(item.totalGastos)}</td>
+                    <td>${estadoHtml}</td>
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="cargarPorId('${escapeHTML(item.id)}')">✏️ Cargar</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarLiquidacion('${escapeHTML(item.id)}', '${escapeHTML(item.numero || item.id)}')">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function cargarPorId(id) {
+            const item = historialLiquidaciones.find(x => x.id === id);
+            if (item) cargarEnFormulario(item);
+        }
+
+        function establecerFechasPorDefecto() {
+            const hoy = new Date();
+            document.getElementById('fechaDia').value = String(hoy.getDate()).padStart(2, '0');
+            document.getElementById('fechaMes').value = MESES_ES[hoy.getMonth()];
+            document.getElementById('fechaAnio').value = String(hoy.getFullYear());
+        }
+
+        async function limpiarFormulario(omitirConfirm = false) {
+            if (!omitirConfirm) {
+                const ok = window.enagConfirm
+                    ? await window.enagConfirm('¿Deseas limpiar todos los campos de la liquidación?')
+                    : confirm('¿Deseas limpiar todos los campos de la liquidación?');
+                if (!ok) return;
+            }
+            document.getElementById('liquidacionForm').reset();
+            document.getElementById('editingDocId').value = '';
+            document.getElementById('autorizacionIdRef').value = '';
+            establecerFechasPorDefecto();
+            document.getElementById('numeroLiquidacion').value = generarCodigoSugerido();
+            recalcularLiquidacion();
+        }
+
+        function suscribirHistorial() {
+            if (unsubscribeLiquidaciones) unsubscribeLiquidaciones();
+            unsubscribeLiquidaciones = dbFirestore.collection('liquidaciones_viaticos')
+                .orderBy('fechaActualizacion', 'desc')
+                .onSnapshot((snap) => {
+                    const list = [];
+                    snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+                    historialLiquidaciones = list;
+                    if (!document.getElementById('editingDocId').value && !document.getElementById('numeroLiquidacion').value) {
+                        document.getElementById('numeroLiquidacion').value = generarCodigoSugerido();
+                    }
+                    renderizarHistorial();
+                }, (err) => {
+                    console.error('Error cargando liquidaciones:', err);
+                });
+        }
+
+        async function verificarAutorizacionQueryParam() {
+            const params = new URLSearchParams(window.location.search);
+            const autId = params.get('autorizacionId');
+            if (!autId || !dbFirestore) return;
+            try {
+                const doc = await dbFirestore.collection('autorizaciones_viaticos').doc(autId).get();
+                if (doc.exists) {
+                    aplicarAutorizacionAFormulario({ id: doc.id, ...doc.data() });
+                }
+            } catch (e) {
+                console.warn('No se pudo precargar la autorización:', e);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            establecerFechasPorDefecto();
+            recalcularLiquidacion();
+        });
+
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (!user || !user.emailVerified) {
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                const userData = uDoc.exists ? uDoc.data() : null;
+                if (typeof ENAG_RBAC !== 'undefined' && userData && !ENAG_RBAC.puedeVerAreaPortal(user, userData, 'contabilidad')) {
+                    alert('Acceso Restringido: No tienes permisos para el área de Contabilidad.');
+                    window.location.href = '../index.html';
+                    return;
+                }
+                suscribirHistorial();
+                await verificarAutorizacionQueryParam();
+            } catch (e) {
+                console.error('Error validando acceso:', e);
+                suscribirHistorial();
+            }
+        });
+    </script>
+</body>
+
+</html>

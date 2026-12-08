@@ -235,6 +235,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js"></script>
+    <script src="../js/rbac-enag.js?v=2"></script>
 
     <script>
         async function cerrarSesion(e) {
@@ -255,18 +256,16 @@
                         const userData = doc.data();
                         const emailLower = (user.email || '').toLowerCase();
                         const userLower = (userData.usuario || '').toLowerCase();
-                        const esSuperAdminTI = (
-                            emailLower === 'maygonza.cs@gmail.com' ||
-                            userLower === 'steven.gonzales' ||
-                            user.uid === 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2'
-                        );
-                        if (!esSuperAdminTI) {
+                        const tieneAcceso = (typeof ENAG_RBAC !== 'undefined')
+                            ? ENAG_RBAC.tieneAccesoModuloRestringido(user, userData, 'parametros')
+                            : (emailLower === 'maygonza.cs@gmail.com' || userLower === 'steven.gonzales' || user.uid === 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2');
+                        if (!tieneAcceso) {
                             if (typeof Swal !== 'undefined') {
-                                Swal.fire({title: 'Acceso Restringido', text: 'Solo el Administrador General de TI puede acceder a los Parámetros del Sistema.', icon: 'error'}).then(() => {
+                                Swal.fire({title: 'Acceso Restringido', text: 'No tienes privilegios para acceder a los Parámetros del Sistema.', icon: 'error'}).then(() => {
                                     window.location.href = '../index.html';
                                 });
                             } else {
-                                alert("Acceso Restringido: Solo el Administrador General de TI puede acceder a los Parámetros del Sistema.");
+                                alert("Acceso Restringido: No tienes privilegios para acceder a los Parámetros del Sistema.");
                                 window.location.href = '../index.html';
                             }
                             return;

@@ -177,8 +177,18 @@
                             const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
                             if (uDoc.exists) {
                                 const data = uDoc.data();
+                                const rbac = (typeof ENAG_RBAC !== 'undefined') ? ENAG_RBAC : null;
+                                if (rbac && !rbac.estaCuentaActiva(data)) {
+                                    if (!window.location.pathname.includes('login.html')) {
+                                        firebase.auth().signOut().then(() => {
+                                            window.location.href = (window.location.pathname.includes('/views/') ? 'login.html' : 'views/login.html') + '?bloqueado=1';
+                                        });
+                                    }
+                                    return;
+                                }
+
                                 displayName = data.nombre || data.usuario || displayName || user.email;
-                                userDepto = (data.departamento || '').toLowerCase().trim();
+                                userDepto = rbac ? rbac.normalizarDepartamento(data.departamento) : (data.departamento || '').toLowerCase().trim();
                                 const uname = (data.usuario || '').toLowerCase().trim();
                                 const email = (user.email || data.correo || '').toLowerCase().trim();
 
@@ -186,25 +196,36 @@
                                 if (data.usuario) localStorage.setItem('enag_username', data.usuario);
                                 if (data.departamento) localStorage.setItem('enag_user_depto', data.departamento);
 
-                                const esSuperAdminTI = (
-                                    email === 'maygonza.cs@gmail.com' ||
-                                    uname === 'steven.gonzales' ||
-                                    user.uid === 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2'
-                                );
-                                const esPersonalTI = esSuperAdminTI || userDepto === 'ti';
+                                const esSuperAdminTI = rbac
+                                    ? rbac.esSuperAdmin(user, data)
+                                    : (email === 'maygonza.cs@gmail.com' || uname === 'steven.gonzales' || user.uid === 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2');
+                                const puedeMesaAyuda = rbac ? rbac.tieneAccesoModuloRestringido(user, data, 'mesa_ayuda') : (esSuperAdminTI || userDepto === 'ti');
+                                const puedeReporteTec = rbac ? rbac.tieneAccesoModuloRestringido(user, data, 'reporte_tecnico') : (esSuperAdminTI || userDepto === 'ti');
+                                const puedeBitacora = rbac ? rbac.tieneAccesoModuloRestringido(user, data, 'bitacora') : esSuperAdminTI;
+                                const puedeParametros = rbac ? rbac.tieneAccesoModuloRestringido(user, data, 'parametros') : esSuperAdminTI;
+                                const puedeBienes = rbac ? rbac.puedeVerAreaPortal(user, data, 'bienes_nacionales') : (esSuperAdminTI || userDepto !== 'ti');
+                                const bloqueadoMemos = rbac ? rbac.tieneModuloBloqueado(user, data, 'memorandums') : false;
 
-                                // Si NO es personal de TI, ocultar enlaces a Mesa de Ayuda y Reportes Técnicos TI
-                                if (!esPersonalTI) {
-                                    document.querySelectorAll('a[href*="mesa_ayuda.html"], a[href*="reporte_tecnico.html"]').forEach(el => {
-                                        el.style.display = 'none';
-                                    });
+                                if (!esSuperAdminTI) {
+                                    document.querySelectorAll('a[href*="usuarios_admin.html"]').forEach(el => { el.style.display = 'none'; });
                                 }
-
-                                // Si es técnico de TI regular (no Super Admin), ocultar enlaces a otros departamentos (ej. Bienes Nacionales, Bitácora, Parámetros)
-                                if (esPersonalTI && !esSuperAdminTI) {
-                                    document.querySelectorAll('a[href*="bienes_nacionales.html"], a[href*="bitacora.html"], a[href*="parametros.html"]').forEach(el => {
-                                        el.style.display = 'none';
-                                    });
+                                if (!puedeMesaAyuda) {
+                                    document.querySelectorAll('a[href*="mesa_ayuda.html"]').forEach(el => { el.style.display = 'none'; });
+                                }
+                                if (!puedeReporteTec) {
+                                    document.querySelectorAll('a[href*="reporte_tecnico.html"]').forEach(el => { el.style.display = 'none'; });
+                                }
+                                if (!puedeBienes) {
+                                    document.querySelectorAll('a[href*="bienes_nacionales.html"]').forEach(el => { el.style.display = 'none'; });
+                                }
+                                if (!puedeBitacora) {
+                                    document.querySelectorAll('a[href*="bitacora.html"]').forEach(el => { el.style.display = 'none'; });
+                                }
+                                if (!puedeParametros) {
+                                    document.querySelectorAll('a[href*="parametros.html"]').forEach(el => { el.style.display = 'none'; });
+                                }
+                                if (bloqueadoMemos) {
+                                    document.querySelectorAll('a[href*="memorandums.html"]').forEach(el => { el.style.display = 'none'; });
                                 }
                             }
                         } catch (e) {

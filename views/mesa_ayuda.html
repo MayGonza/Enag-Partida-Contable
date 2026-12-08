@@ -1461,6 +1461,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js"></script>
+    <script src="../js/rbac-enag.js?v=2"></script>
 
     <!-- jsPDF para impresión de Boletas de Soporte -->
     <script src="../js/jspdf.umd.min.js"></script>
@@ -1516,22 +1517,29 @@
                     }
 
                     const data = doc.data();
-                    const dep = (data.departamento || '').toLowerCase().trim();
+                    const dep = (typeof ENAG_RBAC !== 'undefined')
+                        ? ENAG_RBAC.normalizarDepartamento(data.departamento)
+                        : (data.departamento || '').toLowerCase().trim();
                     const email = (user.email || data.correo || '').toLowerCase().trim();
                     const uname = (data.usuario || '').toLowerCase().trim();
 
-                    // Super Administrador de TI: únicamente Steven Gonzales Castillo
-                    esAdminTI = (
-                        email === 'maygonza.cs@gmail.com' ||
-                        uname === 'steven.gonzales' ||
-                        user.uid === 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2'
-                    );
+                    if (typeof ENAG_RBAC !== 'undefined' && !ENAG_RBAC.estaCuentaActiva(data)) {
+                        denegarAccesoMesaAyuda('Tu cuenta se encuentra suspendida por el Administrador de TI.');
+                        return;
+                    }
 
-                    // Personal de TI: departamento 'ti' o Super Admin TI
-                    const esPersonalTI = esAdminTI || dep === 'ti' || dep === 'informática / ti' || dep === 'informatica / ti';
+                    // Super Administrador de TI o Admin TI Delegado
+                    esAdminTI = (typeof ENAG_RBAC !== 'undefined')
+                        ? ENAG_RBAC.esAdminMesaAyuda(user, data)
+                        : (email === 'maygonza.cs@gmail.com' || uname === 'steven.gonzales' || user.uid === 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2');
+
+                    // Personal habilitado para Mesa de Ayuda (TI, Admin TI o privilegio explícito sin bloqueo)
+                    const esPersonalTI = (typeof ENAG_RBAC !== 'undefined')
+                        ? ENAG_RBAC.tieneAccesoModuloRestringido(user, data, 'mesa_ayuda')
+                        : (esAdminTI || dep === 'ti' || dep === 'informática / ti' || dep === 'informatica / ti');
 
                     if (!esPersonalTI) {
-                        denegarAccesoMesaAyuda('La Mesa de Ayuda es de acceso exclusivo para el personal del Departamento de Informática (TI).');
+                        denegarAccesoMesaAyuda('No tienes privilegios habilitados para ingresar a la Mesa de Ayuda.');
                         return;
                     }
 

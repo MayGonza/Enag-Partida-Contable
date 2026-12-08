@@ -548,7 +548,7 @@
             <ul class="sidebar-menu">
                 <li><a href="#retenciones" class="sidebar-link"><span>2. Retenciones SAR</span> <span class="sidebar-badge">Conta</span></a></li>
                 <li><a href="#partidas-diario" class="sidebar-link"><span>3. Partidas de Diario</span> <span class="sidebar-badge">Conta</span></a></li>
-                <li><a href="#partidas-credito" class="sidebar-link"><span>4. Facturas Crédito (BCH)</span> <span class="sidebar-badge">Conta</span></a></li>
+                <li><a href="#partidas-credito" class="sidebar-link"><span>4. Crédito BCH, Viáticos, Conciliación y Presupuesto</span> <span class="sidebar-badge">Conta</span></a></li>
             </ul>
 
             <div class="sidebar-category">VENTAS Y PUBLICACIONES</div>
@@ -581,6 +581,7 @@
                 <li><a href="#bitacora" class="sidebar-link"><span>18. Auditoría y Bitácora</span> <span class="sidebar-badge">Auditoría</span></a></li>
                 <li><a href="#parametros" class="sidebar-link"><span>19. Parámetros y TI</span> <span class="sidebar-badge">Admin</span></a></li>
                 <li><a href="#mesa-ayuda" class="sidebar-link"><span>20. Mesa de Ayuda TI</span> <span class="sidebar-badge">Helpdesk</span></a></li>
+                <li><a href="#usuarios-admin" class="sidebar-link"><span>21. Usuarios y Roles RBAC</span> <span class="sidebar-badge">Super Admin</span></a></li>
             </ul>
         </div>
 
@@ -588,7 +589,7 @@
         <div class="content-panel">
 
             <button class="btn-download-pdf" onclick="descargarManualPDF()">
-                📥 Descargar Manual Completo Oficial en PDF (Ilustrado - 16 Págs)
+                📥 Descargar Manual Completo Oficial en PDF (Ilustrado - 18 Págs)
             </button>
 
             <!-- 1. INTRODUCCION Y CONTROL DE ACCESO -->
@@ -596,48 +597,57 @@
                 <h1>1. Introducción, Control de Acceso y Seguridad</h1>
                 <p>El <strong>Sistema de Gestión de la Empresa Nacional de Artes Gráficas (ENAG)</strong> es la plataforma corporativa centralizada que automatiza, regula y audita los procesos operativos de Contabilidad, Comercialización, Recursos Humanos, Talleres Gráficos, Bienes Nacionales y Tecnologías de la Información.</p>
 
-                <h2>1.1. Arquitectura de Autenticación</h2>
-                <p>El acceso a la plataforma está protegido mediante <strong>Firebase Authentication</strong> con estándares estrictos de la administración pública:</p>
+                <h2>1.1. Arquitectura de Autenticación y Sesiones</h2>
+                <p>El acceso a la plataforma está protegido mediante <strong>Firebase Authentication</strong> y reglas estrictas de Cloud Firestore:</p>
                 <ul>
-                    <li><strong>Inicio de Sesión (login.html):</strong> Se realiza mediante correo electrónico institucional y contraseña encriptada.</li>
-                    <li><strong>Verificación Obligatoria de Correo:</strong> No se permite la interacción operativa si el correo institucional no ha sido autenticado por enlace de verificación.</li>
-                    <li><strong>Control de Sesión Única Anticoncurrente:</strong> La plataforma impide inicios de sesión simultáneos en equipos distintos con el mismo usuario. Si un funcionario ingresa en otra estación de trabajo, la sesión previa se cierra de inmediato salvaguardando la integridad de los datos.</li>
-                    <li><strong>Restablecimiento Remoto de Contraseña:</strong> El operador puede solicitar un enlace seguro de restablecimiento que llegará a su buzón institucional.</li>
+                    <li><strong>Inicio de Sesión Flexible (<code>login.html</code>):</strong> Permite ingresar usando su <strong>nombre de usuario institucional</strong> (ej. <code>jperez</code>) o su <strong>correo electrónico</strong> y contraseña.</li>
+                    <li><strong>Auto-Registro Controlado (<code>registro.html</code>):</strong> Los nuevos colaboradores crean su cuenta con rol inicial <code>Estándar</code> y estado activo, recibiendo un correo de verificación obligatorio.</li>
+                    <li><strong>Verificación Obligatoria de Correo:</strong> No se permite el acceso operativo si el correo institucional no ha sido confirmado mediante el enlace enviado por Firebase Auth.</li>
+                    <li><strong>Control de Sesión Única y Revocación Remota:</strong> Cada inicio de sesión registra un token único (<code>session_id</code>) y marca de tiempo (<code>ultimoAcceso</code>). Si el usuario ingresa desde otro equipo (salvo que esté habilitada la sesión múltiple en Parámetros) o el Administrador TI revoca/suspende la cuenta, el sistema cierra la sesión activa automáticamente.</li>
+                    <li><strong>Restablecimiento Remoto de Contraseña:</strong> Desde <code>login.html</code> o desde la consola de Super Administrador se puede enviar un enlace oficial de recuperación al buzón institucional.</li>
                 </ul>
 
-                <h2>1.2. Claves de Seguridad Departamental y PINes Rápidos</h2>
-                <p>En el portal principal (<code>index.html</code>), ciertas áreas delicadas cuentan con una doble capa de protección mediante contraseña departamental:</p>
+                <h2>1.2. Claves de Seguridad Departamental y Acceso por Roles (RBAC)</h2>
+                <p>En el portal principal (<code>index.html</code>), el acceso a los módulos se regula dinámicamente en tiempo real según el departamento, rol asignado y privilegios otorgados en <code>usuarios_admin.html</code>:</p>
                 <table class="manual-table">
                     <thead>
                         <tr>
                             <th>Área Funcional</th>
                             <th>Módulos Protegidos</th>
-                            <th>Clave Departamental Oficial</th>
+                            <th>Política de Acceso / Clave Departamental</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td><strong>Contabilidad y Finanzas</strong></td>
                             <td>Retenciones, Partidas de Diario, Partidas al Crédito, Bienes</td>
-                            <td><code>CONTA@2026</code></td>
+                            <td><code>CONTA@2026</code> (acceso directo sin PIN para Super Admin TI o cuentas con <em>Omitir PIN</em>)</td>
                         </tr>
                         <tr>
                             <td><strong>Recursos Humanos</strong></td>
-                            <td>Vouchers, Constancias, Incapacidades, Permisos, Planillas</td>
-                            <td><code>1212</code></td>
+                            <td>Vouchers y Constancias (Acuerdo, Contrato e Interinato), Incapacidades, Permisos, Planillas</td>
+                            <td><code>1212</code> (acceso directo sin PIN para Super Admin TI o cuentas con <em>Omitir PIN</em>)</td>
                         </tr>
                         <tr>
                             <td><strong>Comercialización y Producción</strong></td>
                             <td>Cotizaciones, Detector de Espacio, Órdenes de Producción</td>
-                            <td>Acceso directo a personal autorizado</td>
+                            <td>Acceso según departamento o privilegios multi-área; los 8 talleres de producción ingresan directo a <code>orden_produccion.html</code></td>
                         </tr>
                         <tr>
                             <td><strong>Tecnología (TI)</strong></td>
-                            <td>Bitácora Global, Parámetros del Sistema, Reportes Técnicos</td>
-                            <td>Clave Administrativa asignada a TI</td>
+                            <td>Mesa de Ayuda, Reportes Técnicos, Memorándums, Bitácora Global, Parámetros, Gestión de Usuarios</td>
+                            <td>Técnicos de TI ven Mesa de Ayuda, Reportes y Memorándums; Bitácora, Parámetros y Gestión de Usuarios requieren rol autorizado</td>
                         </tr>
                     </tbody>
                 </table>
+
+                <h3>1.3. Niveles de Rol Institucional (RBAC)</h3>
+                <ul>
+                    <li><strong>Estándar:</strong> Acceso exclusivo a las herramientas de su departamento asignado (soporta alias normalizados como <code>rh</code>/<code>rrhh</code> o talleres gráficos).</li>
+                    <li><strong>Multi-área:</strong> Conserva su departamento base más áreas adicionales habilitadas (ej. Bienes Nacionales, Comercialización) y opción de omitir PIN de área.</li>
+                    <li><strong>Administrador TI (Delegado):</strong> Acceso integral a Mesa de Ayuda (Kanban y asignación), Reportes Técnicos, Memorándums, Bitácora Global y Parámetros.</li>
+                    <li><strong>Super Administrador:</strong> Control total del portal y acceso a <code>usuarios_admin.html</code> (las operaciones de escritura en la base de usuarios están blindadas en Firestore para el Super Administrador principal verificado).</li>
+                </ul>
 
                 <div class="manual-image-container">
                     <img src="../assets/captura_portal.png" alt="Pantalla Principal del Portal Administrativo">
@@ -710,18 +720,54 @@
                 </div>
             </div>
 
-            <!-- 4. CONTABILIDAD - FACTURAS AL CRÉDITO -->
+            <!-- 4. CONTABILIDAD - FACTURAS AL CRÉDITO Y VIÁTICOS -->
             <div id="partidas-credito" class="manual-section">
-                <h1>4. Contabilidad — Facturas al Crédito y Cuentas BCH</h1>
+                <h1>4. Contabilidad — Facturas al Crédito, Autorización y Liquidación de Viáticos</h1>
                 <p>El módulo <strong>partidas_credito.html</strong> está diseñado para documentar las compras a plazos y facturas de proveedores al crédito que se liquidan a través de la cuenta pagadora del <strong>Banco Central de Honduras (BCH)</strong>.</p>
 
-                <h2>4.1. Características del Módulo</h2>
+                <h2>4.1. Características del Módulo de Facturas al Crédito</h2>
                 <ul>
                     <li><strong>Control de Cuentas por Pagar:</strong> Vincula automáticamente el pasivo con la cuenta institucional de proveedores del Estado.</li>
                     <li><strong>Datos de Compra Estatal:</strong> Registra Número de Factura, CAI, Orden de Compra/Servicio y fecha de vencimiento del crédito para control de mora.</li>
                     <li><strong>Retención Integrada:</strong> Aplica simultáneamente la retención del 1% o 12.5% sobre la compra, reflejando el pasivo neto exacto a liquidar en tesorería.</li>
                     <li><strong>Emisión de Partida Especial en PDF:</strong> Incorpora la referencia del cheque o transferencia bancaria del BCH para conciliación contable.</li>
                 </ul>
+
+                <h2>4.2. Autorización de Gastos de Viáticos (<code>autorizacion_viaticos.html</code>)</h2>
+                <p>Permite emitir y registrar en Cloud Firestore la autorización previa de viáticos antes de la salida oficial del funcionario:</p>
+                <ol class="step-list">
+                    <li>Complete <strong>Lugar y Fecha</strong>, <strong>Nombre</strong>, <strong>Cargo</strong>, <strong>Destino</strong>, <strong>Motivo del Viaje</strong>, <strong>Fecha del Viaje</strong>, <strong>Categoría</strong> y <strong>Medio de Transporte</strong>.</li>
+                    <li>Seleccione la moneda (<code>Lempiras L.</code> o <code>Dólares US$</code>) e ingrese tarifa diaria × días de viáticos, además de Transportes, Combustible, Impuestos Aeroportuarios y Otros Gastos (puede marcar <code>N/A</code> en rubros sin monto).</li>
+                    <li>El sistema calcula automáticamente el <strong>TOTAL</strong> y convierte el importe a <strong>letras oficiales</strong> en la declaración <em>"HE RECIBIDO DE LA TESORERIA DE LA ENAG LA CANTIDAD DE..."</em>.</li>
+                    <li>Presione <strong>"📄 Guardar y Descargar PDF Oficial"</strong> para emitir el formato enmarcado listo para firmas (Vo.Bo. Jefe de Unidad, Autorizó y Firma del Solicitante), o <strong>"🧾 Liquidar este Viático"</strong> para trasladarlo directo al módulo de liquidación.</li>
+                </ol>
+
+                <h2>4.3. Liquidación de Gastos de Viaje (<code>liquidacion_viaticos.html</code>)</h2>
+                <p>Documenta la rendición de cuentas posterior al viaje, comparando automáticamente los gastos efectuados contra el fondo recibido:</p>
+                <ol class="step-list">
+                    <li>Use el botón <strong>"🔗 Importar Autorización"</strong> si desea precargar el nombre, cargo, destino y monto del fondo recibido desde una autorización guardada en la nube.</li>
+                    <li>Indique <strong>Unidad</strong>, fechas y horas de <strong>Salida</strong> y <strong>Regreso a Tegucigalpa</strong>, y marque los <strong>Comprobantes que se Acompañan</strong> (Copia de Autorización, Facturas, Comprobante de Reintegro, Boleto Aéreo/Transporte u Otros).</li>
+                    <li>Capture los rubros del gasto (Viáticos Hotel y Alimento diarios × días, Combustible Gastado, Reparaciones Menores, Impuestos Aeroportuarios, Taxis, Otros y Entradas a Seminarios/Cenas de Gala).</li>
+                    <li>El sistema determina al instante si corresponde <strong>REEMBOLSO A MI FAVOR (SUMA)</strong> (cuando el gasto supera el fondo) o <strong>REINTEGRO DE EFECTIVO A LA ENAG (RESTO)</strong> (cuando sobra efectivo del fondo), junto con el <strong>TOTAL GASTOS EFECTUADOS Y LIQUIDADOS</strong> y la exportación al PDF oficial.</li>
+                </ol>
+
+                <h2>4.4. Conciliación Bancaria ENAG — BCH (<code>conciliacion_bancaria.html</code>)</h2>
+                <p>Automatiza la conciliación mensual entre el libro auxiliar de <strong>Disponibilidad (Tesorería ENAG)</strong> y el <strong>Estado de Cuenta Moneda Nacional del Banco Central de Honduras (BCH)</strong>:</p>
+                <ol class="step-list">
+                    <li><strong>Carga directa de archivos:</strong> Importe ambos archivos en formato <code>.xlsx</code>, <code>.xls</code> o <code>.csv</code>. Si el libro de Disponibilidad contiene múltiples hojas mensuales, seleccione la hoja deseada (el sistema detecta automáticamente el mes coincidente con el estado de cuenta) y extrae saldos iniciales, saldos finales, cuenta bancaria y fechas.</li>
+                    <li><strong>Motor inteligente de cruce multi-paso:</strong> Empareja automáticamente depósitos y cheques normalizando ceros a la izquierda (<code>01264863 ↔ 1264863</code>), detecta diferencias de monto (<code>BCH − Libros</code>), sugiere o concilia errores tipográficos en números de documento (1–2 dígitos con monto exacto), identifica cheques <code>ANULADOS</code> e identifica cheques emitidos en meses anteriores cobrados durante el período.</li>
+                    <li><strong>Estado Formal y Cuadre Contable:</strong> Presenta frente a frente el <strong>Lado Banco</strong> (Saldo Final BCH + Depósitos en Tránsito − Cheques en Circulación ± Errores Banco) contra el <strong>Lado Libros</strong> (Saldo Final Disponibilidad + Créditos BCH sin registro − Débitos BCH sin registro ± Diferencias ± Conciliación Saldo Inicial), verificando un <strong>Cuadre exacto de L. 0.00</strong>.</li>
+                    <li><strong>Ajustes, Vínculos Manuales y Exportación:</strong> Permite vincular o separar partidas manualmente, reclasificar diferencias (Libros vs Banco), consultar el resumen presupuestario por Nomenclatura (<code>IN, TR, 100–500, AF, AJ</code>), guardar en Cloud Firestore (<code>conciliaciones_bancarias</code>) y exportar el <strong>PDF Oficial</strong> con anexos y firmas o el libro <strong>Excel conciliado</strong>.</li>
+                </ol>
+
+                <h2>4.5. Disponibilidad Presupuestaria en Tiempo Real (<code>disponibilidad_presupuestaria.html</code>)</h2>
+                <p>Controla en tiempo real la disponibilidad presupuestaria por Fuente de Financiamiento y Objeto del Gasto directamente desde Cloud Firestore sin requerir carga manual de archivos:</p>
+                <ol class="step-list">
+                    <li><strong>Catálogo Oficial SIAFI 2026 precargado en Firebase:</strong> Al abrir el módulo, se sincronizan automáticamente desde Cloud Firestore (<code>presupuesto_catalogo</code>) los <strong>85 Objetos del Gasto</strong> correspondientes a Tesoro Nacional (<code>11</code>) y Recursos Propios (<code>12</code>).</li>
+                    <li><strong>Catálogo completamente modificable:</strong> Puede editar directamente en la tabla el <strong>Disponible Inicial</strong> de cualquier objeto del gasto, agregar nuevos objetos (<code>➕ Nuevo Objeto del Gasto</code>) o modificar montos y notas de traslado; cada cambio se guarda al instante en Firebase.</li>
+                    <li><strong>Libro Diario automático en tiempo real (<code>presupuesto_movimientos</code>):</strong> Registre cada disminución (−) o aumento (+) seleccionando fecha, objeto y concepto. El sistema muestra la vista previa del saldo resultante, alerta ante posibles sobregiros y recalcula automáticamente <code>Disponibilidad Actual = Disponible Inicial − Disminuciones + Aumentos</code>.</li>
+                    <li><strong>Reportes y actualización anual:</strong> Incluye resumen consolidado por Fuente y Grupo (<code>100–500</code>), generación de PDF oficial con membrete institucional, descarga de Excel con fórmulas dinámicas y opción administrativa para actualizar desde un nuevo PDF SIAFI al cambiar de año fiscal.</li>
+                </ol>
             </div>
 
             <!-- 5. COMERCIALIZACIÓN - COTIZACIONES -->
@@ -765,10 +811,11 @@
                 <h1>6. Comercialización — Detector de Espacio y Tarifas (La Gaceta)</h1>
                 <p>El módulo <strong>detector_espacio.html</strong> resuelve de forma computarizada el cálculo del espacio exacto que un documento o aviso legal ocupará en el formato tabloide oficial de <em>La Gaceta</em>, eliminando discrepancias en el cobro a usuarios y dependencias estatales.</p>
 
-                <h2>6.1. Métodos de Análisis</h2>
+                <h2>6.1. Métodos de Análisis y Paginación Editorial</h2>
                 <ul>
-                    <li><strong>Pegado de Texto Directo:</strong> Pegue el texto del aviso legal. El algoritmo analiza el conteo de palabras, caracteres y densidad de párrafos, simulando su diagramación a <strong>3 columnas reglamentarias</strong> con interlineado de imprenta.</li>
-                    <li><strong>Carga de Documento PDF:</strong> El sistema procesa el archivo PDF mediante <code>PDF.js</code> a alta resolución (2.0x DPI) y ejecuta un escaneo por filas de píxeles para detectar márgenes reales y áreas de texto útil.</li>
+                    <li><strong>Pegado de Texto Directo con Paginación Real:</strong> Pegue el texto del aviso legal. El algoritmo <code>paginarTextoEditorialGaceta()</code> llena completamente cada página útil en formato tabloide <strong>11" × 17"</strong> (calibración base: 580 palabras/página, 46 caracteres/línea, 2 columnas balanceadas, sangría de 4 espacios e interlineado <code>1.00x</code>) antes de crear la página siguiente.</li>
+                    <li><strong>Navegación Multi-Página y Membretes:</strong> Cuando el documento supera una página, habilita una barra interactiva por páginas con porcentaje de ocupación por plana. Además permite elegir el membrete de <em>La Gaceta</em> (<strong>Sección A: Decretos y Leyes</strong>, <strong>Sección B: Avisos Legales</strong> o <strong>Sin Franja de Sección</strong>), alternar la fecha oficial o fecha actual dinámica, y seleccionar el tamaño de maqueta (<em>Compacto</em>, <em>Tabloide</em> o <em>Extendido</em>).</li>
+                    <li><strong>Carga de Documento PDF:</strong> Procesa el archivo PDF mediante <code>PDF.js</code> a alta resolución (2.0x DPI) y ejecuta un escaneo por filas de píxeles para detectar márgenes reales y áreas de texto útil.</li>
                 </ul>
 
                 <h2>6.2. Fracciones Normalizadas y Tarifas</h2>
@@ -815,8 +862,8 @@
                 </table>
 
                 <div class="manual-tip">
-                    <strong>💡 Enlace Inmediato con Cotizaciones:</strong>
-                    Al concluir la medición en el detector, presione el botón <em>"📋 Trasladar a Cotizaciones"</em> para que la fracción determinada y su precio se exporten automáticamente al módulo de cotizaciones oficiales.
+                    <strong>💡 Enlace Inmediato y Multi-Página con Cotizaciones:</strong>
+                    Al concluir la medición en el detector, presione el botón <em>"🚀 Transferir a Módulo de Cotizaciones"</em> para exportar automáticamente la fracción determinada (o el total de páginas en avisos <strong>Multi-Página</strong> a razón de <code>L. 3,200.00</code> por página completa), sección, columnas y métricas editoriales hacia <code>cotizaciones.html</code>.
                 </div>
             </div>
 
@@ -827,7 +874,7 @@
 
                 <h2>7.1. Procedimiento de Carga y Generación</h2>
                 <ol class="step-list">
-                    <li>Seleccione el mes y año contable de la nómina.</li>
+                    <li>Seleccione el mes y año contable de la nómina (en <strong>Interinato</strong>, <code>vouchers_interinato.html</code> utiliza el motor compartido <code>js/interinato-planilla.js</code> que preserva ceros a la izquierda en códigos/identidades y convierte fechas seriales de Excel).</li>
                     <li>Cargue el archivo Excel oficial de la planilla (<code>.xlsx</code> o <code>.xls</code>).</li>
                     <li>El sistema extraerá automáticamente a todo el personal: Código, Nombre, Identidad, Sueldo Base, Horas Extras, Bonos, Deducciones de Ley (IHSS, Jubilación), Cooperativas y Salario Neto.</li>
                     <li>Utilice el buscador en pantalla para revisar el recibo preliminar de cualquier funcionario.</li>
@@ -843,7 +890,7 @@
             <!-- 8. RRHH - RESUMEN DE PLANILLA -->
             <div id="rrhh-planilla" class="manual-section">
                 <h1>8. Recursos Humanos — Reporte Resumen de Planilla y Deducciones</h1>
-                <p>El módulo <strong>reporte_planilla.html</strong> genera un informe ejecutivo y financiero consolidado a partir de la planilla procesada, diseñado específicamente para la Gerencia General, Subgerencia Administrativa y Auditoría Interna.</p>
+                <p>El módulo <strong>reporte_planilla.html</strong> genera un informe ejecutivo y financiero consolidado a partir de la planilla procesada (compatible con nóminas de <strong>Acuerdo</strong>, <strong>Contrato</strong> e <strong>Interinato</strong>, con selector explícito de régimen y enlace directo a <code>vouchers_interinato.html</code>), diseñado específicamente para Gerencia General, Subgerencia Administrativa y Auditoría Interna.</p>
 
                 <h2>8.1. Métricas Consolidadas del Reporte</h2>
                 <ul>
@@ -895,7 +942,7 @@
                         <tr>
                             <td><strong>Sin Deducciones (Acuerdo)</strong></td>
                             <td>Empleados permanentes</td>
-                            <td>Trámites consulares (visas), becas de estudio y constancia laboral simple.</td>
+                            <td>Trámites consulares (visas), becas y constancia laboral simple (redacción oficial <em>"por acuerdo"</em> en tipografía <strong>12 pt</strong> justificada).</td>
                         </tr>
                         <tr>
                             <td><strong>Sin Deducciones (Contrato)</strong></td>
@@ -986,6 +1033,9 @@
                         <tr><td>De 16 años en adelante</td><td><strong>20 días laborables</strong></td></tr>
                     </tbody>
                 </table>
+
+                <h2>11.3. Solicitud Pública de Personal y Consulta por QR (<code>solicitud_personal.html</code> y <code>estado_solicitud.html</code>)</h2>
+                <p>Permite a cualquier colaborador enviar solicitudes laborales con documentación de respaldo (<code>PDF</code> o <code>JPEG</code> menores a 1 MB) y obtener un comprobante con <strong>código QR</strong> para consultar en tiempo real el estado y las observaciones de RRHH desde <code>estado_solicitud.html</code> sin exponer archivos adjuntos ni listados privados.</p>
             </div>
 
             <!-- 12. RRHH - AVISOS Y COMUNICADOS -->
@@ -1084,14 +1134,14 @@
                 <p>El sistema administra el correlativo dinámicamente en Cloud Firestore por área de procedencia:</p>
                 <ul>
                     <li><strong>Prefijo Departamental:</strong> <code>INFO</code> (Informática), <code>ADMON</code> (Administración), <code>PROD</code> (Producción), <code>CONT</code> (Contabilidad) u <code>OTRO</code>.</li>
-                    <li><strong>Numeración Secuencial:</strong> El sistema sugiere el siguiente número en secuencia (actualmente en el correlativo <strong>59</strong>: <code>INFO-59-ENAG</code>) y permite edición manual en caso de autorizaciones especiales.</li>
+                    <li><strong>Numeración Secuencial y Base Oficial:</strong> Para el prefijo <code>INFO</code> la base correlativa institucional inicia en el número <strong>67</strong> (<code>INFO-67-ENAG</code>), mientras que otros prefijos inician en <code>1</code>. Al editar un memorándum existente o eliminar registros, el sistema conserva el correlativo original sin provocar saltos ni incrementos indebidos y detecta huecos disponibles dentro de la regla vigente.</li>
                     <li><strong>Sufijo Institucional:</strong> Termina en <code>ENAG</code> garantizando la estandarización ministerial.</li>
                 </ul>
 
-                <h2>15.2. Control de Tipografía y Ajuste en 1 Sola Página</h2>
+                <h2>15.2. Control de Tipografía, Fecha Sincronizada y Ajuste en 1 Sola Página</h2>
                 <p>Para evitar que el memorando se desborde a una segunda página o corte el membrete superior del Gobierno o el pie de página institucional (<code>www.enag.gob.hn</code>), el sistema cuenta con:</p>
                 <ul>
-                    <li><strong>Tipografía Oficial:</strong> <em>Times New Roman</em> con cuerpo y viñetas <strong>justificados</strong> al imprimir o generar PDF oficial.</li>
+                    <li><strong>Tipografía Oficial:</strong> <em>Times New Roman</em> con cuerpo y viñetas <strong>justificados</strong> automáticamente al imprimir o generar PDF oficial, y sincronización automática de fecha institucional.</li>
                     <li><strong>Selector de Tamaño de Letra:</strong>
                         <ul>
                             <li><strong>Normal (12 pt) [Predeterminada]:</strong> Estándar oficial de lectura amplia y clara para la gran mayoría de memorándums.</li>
@@ -1124,7 +1174,7 @@
                 <p>Cuando un memorándum emitido presenta errores o se cancela su trámite, puede anularse sin perder la trazabilidad administrativa:</p>
                 <ul>
                     <li><strong>Anulación con Motivo:</strong> Desde el historial o desde el formulario de edición, el botón <em>"🚫 Anular"</em> registra el motivo, usuario y fecha de anulación, dejando el documento marcado como <strong>Anulado</strong> (con sello visual y marca de agua <code>ANULADO</code> al consultar o exportar PDF).</li>
-                    <li><strong>Liberación Automática del Número:</strong> Al anular un memorándum, su número correlativo queda disponible inmediatamente en el panel de <em>"Números liberados por anulación"</em> y en el historial para reasignarse a un nuevo documento sin sobrescribir el registro histórico anulado.</li>
+                    <li><strong>Liberación Controlada del Número:</strong> Al anular un memorándum cuyo número sea igual o superior a la base vigente del prefijo (<code>&gt;= 67</code> para <code>INFO</code>), su número queda disponible en el panel de <em>"Números liberados por anulación"</em> y en el historial para reasignarse a un nuevo documento sin sobrescribir el registro anulado. Los anulados históricos previos a la base (<code>&lt; 67</code>) permanecen ocultos como disponibles para evitar reasignaciones obsoletas.</li>
                 </ul>
             </div>
 
@@ -1231,42 +1281,71 @@
             <!-- 20. MESA DE AYUDA TI (HELPDESK GLPI ENAG) -->
             <div id="mesa-ayuda" class="manual-section">
                 <h1>20. Mesa de Ayuda TI (Helpdesk GLPI ENAG)</h1>
-                <p>El módulo <strong>mesa_ayuda.html</strong> implementa una plataforma de Service Desk basada en los estándares ITIL y adaptada de las mejores prácticas de GLPI, diseñada para centralizar, gestionar y documentar todas las incidencias y requerimientos de soporte técnico de la ENAG.</p>
+                <p>El módulo <strong>mesa_ayuda.html</strong> junto con el portal público <strong>solicitud_soporte.html</strong> implementan una plataforma de Service Desk basada en estándares ITIL y GLPI para centralizar, gestionar, validar y documentar todas las incidencias técnicas de la ENAG.</p>
 
-                <h2>20.1. Portal del Solicitante</h2>
-                <p>Cualquier empleado de la institución puede reportar una incidencia o requerimiento técnico sin complicaciones:</p>
+                <h2>20.1. Portal Público del Solicitante y Rutas Cortas</h2>
+                <p>Cualquier empleado puede reportar una incidencia o dar seguimiento incluso sin haber iniciado sesión en el portal:</p>
                 <ul>
-                    <li><strong>Correlativo Automático:</strong> El sistema genera de forma transparente un código único bajo el estándar <code>TICK-YYYY-NNN</code> (ej. <code>TICK-2026-001</code>).</li>
-                    <li><strong>Categorización del Requerimiento:</strong> Selección entre Hardware, Conectividad/Red, Impresoras/Tóner, Software/Sistemas, Equipos de Talleres Gráficos, Cuentas/Accesos o Asistencia General.</li>
-                    <li><strong>Nivel de Prioridad:</strong> Clasificación entre Baja, Media, Alta o Urgente según la criticidad operativa del puesto.</li>
-                    <li><strong>Seguimiento en Vivo:</strong> Sección interactiva para consultar el estado del ticket y las respuestas del equipo de informática en tiempo real.</li>
+                    <li><strong>Accesos Directos en Producción:</strong> Disponible mediante las rutas cortas <code>/soporte</code> y <code>/solicitud</code> (ej. <code>https://sistemagestionenag.web.app/soporte</code>), además del botón flotante <em>"🛠️ Soporte Técnico → Mis Tickets"</em> integrado en todas las vistas mediante <code>soporte.js</code>.</li>
+                    <li><strong>Correlativo Automático:</strong> Genera de forma transparente un código único <code>TICK-YYYY-NNN</code> (ej. <code>TICK-2026-001</code>).</li>
+                    <li><strong>Categorización y Prioridad:</strong> Hardware, Conectividad/Red, Impresoras/Tóner, Software/Sistemas, Talleres de Producción, Cuentas/Accesos o Asistencia General; prioridades Baja, Media, Alta o Urgente.</li>
+                    <li><strong>Buscador en Vivo y Confirmación Directa:</strong> El solicitante puede consultar el progreso de su ticket por código o nombre y confirmar la solución directamente desde el portal sin requerir sesión iniciada.</li>
                 </ul>
 
-                <h2>20.2. Ciclo de Vida ITIL del Ticket</h2>
-                <div class="manual-callout callout-info">
-                    <strong>Estados Oficiales de Atención:</strong>
+                <h2>20.2. Ciclo de Vida ITIL con Validación del Usuario (<code>Por Validar</code>)</h2>
+                <div class="manual-note">
+                    <strong>Estados Oficiales de Atención (7 Fases):</strong>
                     <ol style="margin-top: 6px; padding-left: 20px;">
-                        <li><strong>Nuevo:</strong> Ticket registrado recientemente en la cola de atención, pendiente de revisión o asignación.</li>
-                        <li><strong>Asignado:</strong> Asignado formalmente a un técnico de informática (ej. Wilson Tinoco).</li>
-                        <li><strong>En Proceso:</strong> El técnico se encuentra realizando el diagnóstico o intervención física/lógica.</li>
-                        <li><strong>En Espera:</strong> Detenido temporalmente a la espera de repuestos, cotización de suministros o respuesta del usuario.</li>
-                        <li><strong>Resuelto:</strong> Problema solventado y validado técnicamente.</li>
+                        <li><strong>Nuevo:</strong> Ticket registrado en cola de atención, pendiente de asignación.</li>
+                        <li><strong>Asignado:</strong> Asignado a un técnico de TI cargado dinámicamente desde la colección <code>usuarios</code> (departamento <code>ti</code>).</li>
+                        <li><strong>En Proceso:</strong> El técnico ejecuta el diagnóstico o intervención física/lógica.</li>
+                        <li><strong>En Espera:</strong> Detenido por espera de repuestos, cotización o respuesta del usuario.</li>
+                        <li><strong>Por Validar (Visita Realizada):</strong> Al finalizar la intervención, el técnico documenta el diagnóstico/solución y envía el ticket a validación. Los técnicos regulares no pueden marcar directamente <em>Resuelto</em> ni <em>Cerrado</em> sin validación previa del solicitante.</li>
+                        <li><strong>Resuelto:</strong> El solicitante confirma mediante el botón <em>"✅ Confirmar que se Resolvió"</em> (en <code>solicitud_soporte.html</code> o en <em>Mis Tickets</em>) que la falla quedó solucionada. Si el problema persiste, puede rechazar el cierre y reabrir el ticket.</li>
                         <li><strong>Cerrado:</strong> Incidencia completada y archivada formalmente.</li>
                     </ol>
                 </div>
 
-                <h2>20.3. Tablero Kanban y Bandeja de Control TI</h2>
-                <p>Para los técnicos y administradores de Informática, el sistema ofrece una doble vista de supervisión:</p>
+                <h2>20.3. Tablero Kanban, Asignación Exclusiva y Bandeja TI</h2>
+                <p>Los técnicos ven exclusivamente los tickets asignados a su usuario (y sin asignar según permisos), mientras que el Super Admin y Administradores TI supervisan la bandeja global:</p>
                 <ul>
-                    <li><strong>Bandeja en Tabla:</strong> Búsqueda instantánea con filtros combinados por estado, prioridad, técnico y departamento solicitante, con exportación directa a Excel/CSV.</li>
-                    <li><strong>Tablero Kanban:</strong> Columnas dinámicas que permiten visualizar el flujo de trabajo y avanzar el estado de las solicitudes con un solo clic.</li>
-                    <li><strong>Gestión y Bitácora:</strong> Registro de notas técnicas internas y comentarios públicos, junto con el diagnóstico y procedimiento realizado.</li>
+                    <li><strong>Bandeja en Tabla:</strong> Filtros combinados por estado (incluyendo <code>Por Validar</code>), prioridad, técnico y departamento, con exportación a Excel/CSV.</li>
+                    <li><strong>Tablero Kanban:</strong> Columnas dinámicas por estado ITIL, incluyendo la columna dedicada <strong>⏳ POR VALIDAR</strong>.</li>
+                    <li><strong>Gestión y Bitácora:</strong> Registro cronológico de notas técnicas internas, comentarios públicos, diagnóstico y procedimiento aplicado.</li>
                 </ul>
 
                 <h2>20.4. Emisión de Boleta de Soporte y Derivación a Reporte Técnico</h2>
                 <ul>
-                    <li><strong>Boleta de Soporte en PDF:</strong> Generación instantánea de una constancia oficial con membrete ENAG, descripción de la falla, trabajo realizado y casillas de firma del técnico y solicitante conforme.</li>
-                    <li><strong>Pasar a Reporte Técnico (RT):</strong> Si durante la intervención se determina que un equipo sufrió un daño severo o irreparable, el técnico puede presionar un solo botón para transferir todos los datos del ticket a <code>reporte_tecnico.html</code> y emitir el dictamen oficial.</li>
+                    <li><strong>Boleta de Soporte en PDF:</strong> Generación instantánea de constancia oficial con membrete ENAG, falla, trabajo realizado y firmas de técnico y solicitante conforme.</li>
+                    <li><strong>Pasar a Reporte Técnico (RT):</strong> Si el equipo presenta daño severo o irreparable, un botón transfiere todos los datos del ticket directamente hacia <code>reporte_tecnico.html</code> para emitir el dictamen oficial.</li>
+                </ul>
+            </div>
+
+            <!-- 21. GESTIÓN DE USUARIOS Y ROLES RBAC -->
+            <div id="usuarios-admin" class="manual-section">
+                <h1>21. Gestión de Usuarios, Departamentos y Privilegios (Super Admin TI)</h1>
+                <p>El módulo <strong>usuarios_admin.html</strong> proporciona al Super Administrador de TI el control centralizado de cuentas, departamentos, roles RBAC, permisos granulares por módulo y sesiones activas del sistema.</p>
+
+                <h2>21.1. Panel de Indicadores y Búsqueda</h2>
+                <ul>
+                    <li><strong>KPIs en Tiempo Real:</strong> Muestra el total de usuarios registrados, cuentas activas, cuentas suspendidas y usuarios con privilegios especiales o administrativos.</li>
+                    <li><strong>Filtros Combinados:</strong> Búsqueda instantánea por nombre, usuario, correo o cargo, filtro por cualquiera de los 14 departamentos/talleres y filtro por estado (Activos / Suspendidos).</li>
+                </ul>
+
+                <h2>21.2. Creación y Edición de Roles y Permisos</h2>
+                <ol class="step-list">
+                    <li><strong>Crear Nuevo Usuario (<code>➕ Crear Nuevo Usuario</code>):</strong> Provisiona la cuenta directamente en Firebase Auth mediante una instancia secundaria (sin cerrar la sesión del administrador), envía opcionalmente el correo de verificación y crea su ficha en Firestore con departamento, rol y áreas asignadas.</li>
+                    <li><strong>Gestionar Privilegios (<code>✏️ Gestionar</code>):</strong> Permite actualizar nombre, cargo, usuario, departamento y <strong>Nivel de Rol</strong> (<em>Estándar</em>, <em>Multi-área</em>, <em>Administrador TI</em> o <em>Super Administrador</em>).</li>
+                    <li><strong>Sincronización Inteligente Rol ↔ Áreas:</strong> Seleccionar <em>Administrador TI</em> marca automáticamente los 5 módulos de TI; cambiar a <em>Estándar</em> limpia las áreas adicionales y la omisión de PIN; marcar cualquier área extra estando en <em>Estándar</em> promueve automáticamente el selector a <em>Multi-área</em>. Además, los usuarios con rol delegado <code>super_admin</code> pueden reasignarse a otro rol en cualquier momento, protegiendo únicamente la cuenta maestra principal contra bloqueo accidental.</li>
+                    <li><strong>Permisos Granulares:</strong> Permite habilitar <em>Áreas y Módulos Adicionales</em>, definir <em>Módulos Bloqueados Explícitamente</em> (ej. restringir Bienes Nacionales o Memorándums) y activar <em>Omitir PIN de área</em> para acceso directo a Contabilidad o RRHH.</li>
+                </ol>
+
+                <h2>21.3. Acciones de Seguridad Remota y Blindaje Firestore</h2>
+                <ul>
+                    <li><strong>🔑 Clave:</strong> Envía el enlace oficial de restablecimiento de contraseña de Firebase Auth al correo institucional del usuario.</li>
+                    <li><strong>🚪 Salir (Cierre Remoto):</strong> Revoca la sesión activa en Firestore (<code>session_id = 'revoked_...'</code>), expulsando al usuario en tiempo real hacia la pantalla de inicio de sesión.</li>
+                    <li><strong>⛔ Suspender / ✅ Reactivar:</strong> Cambia <code>activo: false</code> y revoca la sesión inmediatamente; las cuentas suspendidas tienen bloqueado tanto el inicio de sesión como la actualización de heartbeat en <code>firestore.rules</code>.</li>
+                    <li><strong>Blindaje en Base de Datos:</strong> Las reglas de <code>firestore.rules</code> impiden que cualquier usuario normal cree o modifique su propio <code>rol</code>, <code>permisos</code>, <code>departamento</code> o <code>activo</code>; únicamente el Super Administrador verificado en Firebase Auth puede crear, modificar privilegios o eliminar registros en <code>/usuarios</code>.</li>
                 </ul>
             </div>
 
@@ -1347,7 +1426,7 @@
             img.src = url;
         });
 
-        // Generar PDF Multipágina del Manual de Usuario Completo (16 Páginas)
+        // Generar PDF Multipágina del Manual de Usuario Completo (18 Páginas)
         async function descargarManualPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('p', 'mm', 'a4');
@@ -1368,7 +1447,7 @@
             const capturaProduccionBgUrl = await getBase64FromUrl('../assets/captura_produccion.png');
 
             let pageNum = 1;
-            const totalPaginasTotal = 16;
+            const totalPaginasTotal = 18;
 
             function drawHeaderFooter(doc, logoBgUrl, numPagina) {
                 if (logoBgUrl) {
@@ -1406,23 +1485,23 @@
 
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(9.5);
-            doc.text("Honduras, C.A. — Versión Oficial 5.0 (Noviembre 2026)", 105, 230, { align: 'center' });
+            doc.text("Honduras, C.A. — Versión Oficial 6.0 (Diciembre 2026)", 105, 230, { align: 'center' });
 
             // PÁGINA 2: INTRODUCCIÓN Y CONTROL DE ACCESO
             doc.addPage(); pageNum++; drawHeaderFooter(doc, logoBgUrl, pageNum);
             doc.setTextColor(0, 33, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
-            doc.text("1. INTRODUCCIÓN Y CONTROL DE ACCESO", marginX, 45);
+            doc.text("1. INTRODUCCIÓN, ACCESO Y ROLES (RBAC)", marginX, 45);
             doc.line(marginX, 47, pw - marginX, 47);
 
             doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(51, 51, 51);
-            let pIntro = "El portal unifica las operaciones de la ENAG mediante un sistema moderno respaldado por Firebase Authentication con verificación obligatoria de correo electrónico institucional, control de sesión única anticoncurrente y claves de seguridad departamentales para resguardo de información clasificada.";
+            let pIntro = "El portal unifica las operaciones de la ENAG mediante Firebase Authentication con ingreso por usuario o correo, verificación obligatoria, control de sesión única (session_id), bloqueo de cuentas suspendidas y matriz de 4 roles RBAC (Estándar, Multi-área, Admin TI y Super Admin) sincronizada en tiempo real.";
             let splitIntro = doc.splitTextToSize(pIntro, maxW);
             doc.text(splitIntro, marginX, 54);
 
             if (capturaPortalBgUrl) {
-                doc.addImage(capturaPortalBgUrl, 'PNG', marginX + 10, 80, maxW - 20, 80);
+                doc.addImage(capturaPortalBgUrl, 'PNG', marginX + 10, 82, maxW - 20, 80);
                 doc.setFontSize(8.5); doc.setTextColor(100, 100, 100);
-                doc.text("Figura 1: Interfaz principal del Portal Administrativo ENAG.", 105, 168, { align: 'center' });
+                doc.text("Figura 1: Interfaz principal del Portal Administrativo ENAG.", 105, 170, { align: 'center' });
             }
 
             // PÁGINA 3: CONTABILIDAD - RETENCIONES
@@ -1444,14 +1523,14 @@
                 doc.text("Figura 2: Formulario de emisión de Retenciones de Impuestos SAR.", 105, y, { align: 'center' });
             }
 
-            // PÁGINA 4: CONTABILIDAD - PARTIDAS DE DIARIO Y CRÉDITO
+            // PÁGINA 4: CONTABILIDAD - PARTIDAS DE DIARIO, CRÉDITO Y VIÁTICOS
             doc.addPage(); pageNum++; drawHeaderFooter(doc, logoBgUrl, pageNum);
             doc.setTextColor(0, 33, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
-            doc.text("3. CONTABILIDAD — PARTIDAS DE DIARIO Y FACTURAS AL CRÉDITO", marginX, 45);
+            doc.text("3. CONTABILIDAD — PARTIDAS, CRÉDITO BCH Y VIÁTICOS", marginX, 45);
             doc.line(marginX, 47, pw - marginX, 47);
             y = 54;
 
-            let pPart = "Permite el registro de asientos contables diarios exigiendo el cuadre estricto de partida doble (Debe = Haber). Asimismo, administra facturas al crédito con retención incorporada y cuentas del Banco Central de Honduras (BCH).";
+            let pPart = "Registra asientos contables diarios (Debe = Haber), facturas al crédito BCH, Conciliación Bancaria (conciliacion_bancaria.html), Disponibilidad Presupuestaria SIAFI modificable y Libro Diario (disponibilidad_presupuestaria.html), Autorizaciones de Viáticos (autorizacion_viaticos.html) y Liquidaciones de Viaje (liquidacion_viaticos.html).";
             let splitPart = doc.splitTextToSize(pPart, maxW);
             doc.text(splitPart, marginX, y);
             y += (splitPart.length * 5) + 8;
@@ -1495,7 +1574,7 @@
             doc.line(marginX, 47, pw - marginX, 47);
             y = 54;
 
-            let pDet = "Módulo de análisis espacial (detector_espacio.html) que procesa avisos legales para su publicación en el formato tabloide de La Gaceta. Utiliza PDF.js a 2.0x DPI y algoritmos de escaneo de densidad de píxeles para calcular fracciones de página (1/8, 1/4, 1/3, 1/2, 3/4 o plana entera) y tarifar según el Acuerdo N° 249-2010.";
+            let pDet = "Módulo de análisis espacial (detector_espacio.html) con paginación multi-página real (llenado completo antes de pasar a la página siguiente), selector de membrete (Sección A, Sección B o sin franja) y fecha dinámica. Calcula fracciones tabloide (1/8 a plana entera o Multi-Página) y traslada el concepto y páginas exactas a Cotizaciones.";
             let splitDet = doc.splitTextToSize(pDet, maxW);
             doc.text(splitDet, marginX, y);
             y += (splitDet.length * 5) + 10;
@@ -1506,10 +1585,10 @@
             doc.text("Beneficios del Detector de Espacio:", marginX + 5, y + 8);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8); doc.setTextColor(51, 51, 51);
             let detPts = [
-                "• Doble Entrada: Carga directa de documentos PDF o pegado de texto íntegro.",
-                "• Diagramación a 3 Columnas: Emula el ancho real de las columnas del diario oficial.",
+                "• Doble Entrada y Paginación: Carga de PDF o texto con navegación página a página.",
+                "• Membretes y Maqueta: Sección A/B, tamaño Tabloide 11\"x17\", 2 columnas balanceadas.",
                 "• Umbralización Adaptativa: Ignora márgenes en blanco e impurezas de escaneo.",
-                "• Traslado Directo: Un clic exporta la fracción y precio calculado al módulo de Cotizaciones."
+                "• Traslado Multi-Página: Exporta cantidad de páginas (L. 3,200 c/u) directo a Cotizaciones."
             ];
             let dy = y + 16; detPts.forEach(p => { doc.text(p, marginX + 6, dy); dy += 8; });
 
@@ -1520,7 +1599,7 @@
             doc.line(marginX, 47, pw - marginX, 47);
             y = 54;
 
-            let pVouch = "Procesamiento masivo de planillas en Excel (.xlsx/.xls) para personal de Acuerdo y Contrato. Desglosa sueldos netos, horas extras, deducciones de ley (IHSS, jubilación) y cooperativas, emitiendo recibos de pago membretados individuales con líneas de firma.";
+            let pVouch = "Procesamiento masivo de planillas en Excel (.xlsx/.xls) para personal de Acuerdo, Contrato e Interinato (vouchers_interinato.html con js/interinato-planilla.js). Desglosa sueldos netos, horas extras, deducciones de ley y emite recibos membretados individuales.";
             let splitVouch = doc.splitTextToSize(pVouch, maxW);
             doc.text(splitVouch, marginX, y);
             y += (splitVouch.length * 5) + 8;
@@ -1533,7 +1612,7 @@
             }
             y += 60;
             doc.setFontSize(8.5); doc.setTextColor(100, 100, 100);
-            doc.text("Figura 4 y 5: Procesador de nóminas salariales para personal de Acuerdo y Contrato.", 105, y, { align: 'center' });
+            doc.text("Figura 4 y 5: Procesador de nóminas salariales para Acuerdo, Contrato e Interinato.", 105, y, { align: 'center' });
 
             // PÁGINA 8: RRHH - RESUMEN DE PLANILLA Y DEDUCCIONES
             doc.addPage(); pageNum++; drawHeaderFooter(doc, logoBgUrl, pageNum);
@@ -1542,7 +1621,7 @@
             doc.line(marginX, 47, pw - marginX, 47);
             y = 54;
 
-            let pPlan = "El módulo reporte_planilla.html genera un reporte ejecutivo integral de los desembolsos de nómina. Consolida el total pagado de sueldos, el total global retenido y el neto transferido a bancos, con un desglose exhaustivo de cada concepto de deducción (IHSS, ISR, Jubilación, Cooperativas, Préstamos y Embargos).";
+            let pPlan = "El módulo reporte_planilla.html genera un informe ejecutivo integral compatible con Acuerdo, Contrato e Interinato. Consolida el total pagado de sueldos, el total retenido y el neto transferido a bancos, con desglose completo por concepto de deducción.";
             let splitPlan = doc.splitTextToSize(pPlan, maxW);
             doc.text(splitPlan, marginX, y);
             y += (splitPlan.length * 5) + 10;
@@ -1553,7 +1632,7 @@
             doc.text("Estructura Ejecutiva del Reporte de Planilla:", marginX + 5, y + 8);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8); doc.setTextColor(51, 51, 51);
             let planPts = [
-                "• Resumen Gerencial: Totales de devengado, deducido y líquido pagado.",
+                "• Regímenes Soportados: Acuerdo, Contrato y Personal por Interinato (con enlace directo).",
                 "• Matriz de Deducciones: Cantidad de empleados y monto recaudado por concepto.",
                 "• Auditoría de Nómina: Comparativa analítica para la Subgerencia y Presupuesto.",
                 "• Exportación Múltiple: Descarga tabular en Excel y compendio oficial en PDF."
@@ -1567,7 +1646,7 @@
             doc.line(marginX, 47, pw - marginX, 47);
             y = 54;
 
-            let pConst = "Genera certificaciones oficiales de empleo en 4 variantes (Con/Sin Deducciones para Acuerdo o Contrato). Incorpora membrete gubernamental, sellos, firmas de la Jefatura de RRHH y Código QR interactivo de validación criptográfica para trámites consulares y bancarios.";
+            let pConst = "Genera certificaciones oficiales de empleo en 6 variantes (Con/Sin Deducciones para Acuerdo, Contrato e Interinato; Acuerdo sin deducciones con redacción 'por acuerdo' en tipografía 12 pt). Incorpora membrete gubernamental, firmas de RRHH y Código QR de validación.";
             let splitConst = doc.splitTextToSize(pConst, maxW);
             doc.text(splitConst, marginX, y);
             y += (splitConst.length * 5) + 8;
@@ -1676,24 +1755,24 @@
             doc.line(marginX, 47, pw - marginX, 47);
             y = 54;
 
-            let pMemo = "Automatiza la redacción protocolaria de comunicaciones oficiales. Incluye encabezado gubernamental, membrete institucional oficial y pie de página azul con el sitio web (www.enag.gob.hn). Posee control tipográfico en Times New Roman y Selector de Tamaño de Letra (Pequeña 8.5pt, Muy Pequeña 7.5pt y Mediana 9.5pt) asegurando el ajuste riguroso en una sola página. Gestiona correlativos secuenciales en Firestore (actualmente en el correlativo 59).";
+            let pMemo = "Automatiza la redacción protocolaria de comunicaciones oficiales con cuerpo justificado al imprimir, fecha sincronizada y ajuste estricto en una sola página (tamaños 10–13 pt, predeterminado 12 pt). Fija la base correlativa INFO en 67 (INFO-67-ENAG), permite anulación con liberación controlada (>=67) y evita saltos al editar o eliminar.";
             let splitMemo = doc.splitTextToSize(pMemo, maxW);
             doc.text(splitMemo, marginX, y);
             y += (splitMemo.length * 5) + 8;
 
             doc.setFillColor(245, 247, 250); doc.setDrawColor(200, 210, 225);
-            doc.roundedRect(marginX, y, maxW, 55, 3, 3, 'FD');
+            doc.roundedRect(marginX, y, maxW, 60, 3, 3, 'FD');
             doc.setTextColor(0, 33, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
             doc.text("Flujo Operativo de Memorándums:", marginX + 5, y + 8);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8); doc.setTextColor(51, 51, 51);
             let mPoints = [
-                "• Correlativo Institucional: Conteo secuencial en la nube (ej. INFO-59-ENAG).",
-                "• Destinatarios y Remitentes: Selección ágil con cargos y departamentos oficiales.",
-                "• Redacción Formal: Asunto, cuerpo del mensaje, líneas de cortesía y firmas autorizadas.",
-                "• Ajuste de Página Garantizado: Selectores para evitar desbordes al pie o cortes de firmas.",
-                "• Exportación en Alta Definición: Generación de PDF vectorial e impresión nativa sin desajustes."
+                "• Correlativo Institucional: Base INFO en 67 (ej. INFO-67-ENAG) y anti-saltos en edición.",
+                "• Anulación y Liberación: Marca de agua ANULADO y reutilización controlada (>= base).",
+                "• Redacción e Importación: Carga desde JSON, PDF (PDF.js) o nube Firestore.",
+                "• Ajuste de Página Garantizado: Cuerpo y viñetas justificados en 1 sola página.",
+                "• Exportación en Alta Definición: Generación de PDF vectorial e impresión nativa."
             ];
-            let my = y + 16; mPoints.forEach(pt => { doc.text(pt, marginX + 6, my); my += 7; });
+            let my = y + 16; mPoints.forEach(pt => { doc.text(pt, marginX + 6, my); my += 8; });
 
             // PÁGINA 15: REPORTES TÉCNICOS DE INFORMÁTICA
             doc.addPage(); pageNum++; drawHeaderFooter(doc, logoBgUrl, pageNum);
@@ -1738,20 +1817,71 @@
             doc.text("Gobernanza y Herramientas del Sistema:", marginX + 5, y + 8);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8); doc.setTextColor(51, 51, 51);
             let govPoints = [
-                "• Estado de Solicitudes (estado_solicitud.html): Consulta en tiempo real del progreso de órdenes,",
-                "  cotizaciones y publicaciones para usuarios internos y ciudadanía.",
-                "• Auditoría y Bitácora Global (bitacora.html): Registro inmutable en la nube de todas las acciones",
-                "  sensibles (quién, cuándo y qué se modificó) con filtros avanzados de búsqueda forense.",
-                "• Parámetros del Sistema (parametros.html): Configuración centralizada de tasas de ISV,",
-                "  tiempos de expiración de sesión por inactividad y políticas de seguridad informática.",
-                "• Soporte Técnico Asistido: Botón flotante para reportar incidencias directas al área de TI."
+                "• Estado de Solicitudes (estado_solicitud.html): Consulta pública por QR del progreso y",
+                "  observaciones de RRHH sin exponer archivos adjuntos ni listados privados.",
+                "• Auditoría y Bitácora Global (bitacora.html): Registro histórico en /bitacora_global de",
+                "  acciones sensibles con filtros forenses por fecha, usuario y módulo.",
+                "• Parámetros del Sistema (parametros.html): Configuración dinámica de inactividad,",
+                "  sesión múltiple e ISV con compatibilidad FortiGate (Long-Polling).",
+                "• Soporte Técnico Asistido: Botón flotante 'Mis Tickets' y rutas /soporte y /solicitud."
             ];
             let gy = y + 16; govPoints.forEach(pt => { doc.text(pt, marginX + 6, gy); gy += 8; });
 
+            // PÁGINA 17: MESA DE AYUDA TI (HELPDESK Y POR VALIDAR)
+            doc.addPage(); pageNum++; drawHeaderFooter(doc, logoBgUrl, pageNum);
+            doc.setTextColor(0, 33, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+            doc.text("16. MESA DE AYUDA TI (HELPDESK Y VALIDACIÓN)", marginX, 45);
+            doc.line(marginX, 47, pw - marginX, 47);
+            y = 54;
+
+            let pMesa = "Centraliza incidencias en mesa_ayuda.html y solicitud_soporte.html (accesible vía /soporte o /solicitud). Los técnicos de TI se cargan dinámicamente desde Firestore, trabajan en tablero Kanban y pasan los tickets visitados a 'Por Validar' para confirmación directa del solicitante.";
+            let splitMesa = doc.splitTextToSize(pMesa, maxW);
+            doc.text(splitMesa, marginX, y);
+            y += (splitMesa.length * 5) + 10;
+
+            doc.setFillColor(245, 247, 250); doc.setDrawColor(200, 210, 225);
+            doc.roundedRect(marginX, y, maxW, 65, 3, 3, 'FD');
+            doc.setTextColor(0, 33, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+            doc.text("Flujo ITIL y Capacidades de Mesa de Ayuda:", marginX + 5, y + 8);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8); doc.setTextColor(51, 51, 51);
+            let mesaPts = [
+                "• 7 Estados ITIL: Nuevo, Asignado, En Proceso, En Espera, Por Validar, Resuelto y Cerrado.",
+                "• Confirmación Directa: El solicitante valida desde /soporte o Mis Tickets sin requerir sesión.",
+                "• Asignación Exclusiva: Cada técnico gestiona su bandeja asignada; Super Admin supervisa todo.",
+                "• Boleta PDF y Reporte Técnico: Exportación oficial y traslado directo a reporte_tecnico.html."
+            ];
+            let msy = y + 16; mesaPts.forEach(pt => { doc.text(pt, marginX + 6, msy); msy += 10; });
+
+            // PÁGINA 18: GESTIÓN DE USUARIOS, ROLES RBAC Y FIRESTORE RULES
+            doc.addPage(); pageNum++; drawHeaderFooter(doc, logoBgUrl, pageNum);
+            doc.setTextColor(0, 33, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+            doc.text("17. GESTIÓN DE USUARIOS, ROLES RBAC Y SEGURIDAD", marginX, 45);
+            doc.line(marginX, 47, pw - marginX, 47);
+            y = 54;
+
+            let pUsr = "La consola usuarios_admin.html permite al Super Administrador TI gestionar cuentas, departamentos, los 4 roles RBAC, áreas adicionales, bloqueos de módulos y omisión de PIN, respaldado por reglas estrictas en firestore.rules.";
+            let splitUsr = doc.splitTextToSize(pUsr, maxW);
+            doc.text(splitUsr, marginX, y);
+            y += (splitUsr.length * 5) + 10;
+
+            doc.setFillColor(245, 247, 250); doc.setDrawColor(200, 210, 225);
+            doc.roundedRect(marginX, y, maxW, 70, 3, 3, 'FD');
+            doc.setTextColor(0, 33, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+            doc.text("Controles Administrativos y Blindaje:", marginX + 5, y + 8);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8); doc.setTextColor(51, 51, 51);
+            let usrPts = [
+                "• 4 Roles RBAC: Estándar, Multi-área, Admin TI y Super Admin (reversibles salvo cuenta maestra).",
+                "• Provisión Segura: Crea usuarios en Auth secundario sin cerrar la sesión del administrador.",
+                "• Acciones Remotas: Envío de enlace de clave, revocación de sesión y suspensión inmediata.",
+                "• Reglas Firestore v2: Impiden auto-escalación de rol/permisos y bloquean heartbeat si suspendido.",
+                "• Sincronización Viva: index.html aplica cambios de rol y módulos al instante vía onSnapshot."
+            ];
+            let uy = y + 16; usrPts.forEach(pt => { doc.text(pt, marginX + 6, uy); uy += 10; });
+
             // Guardar PDF
-            doc.save("Manual_Integral_de_Usuario_ENAG_v5.pdf");
+            doc.save("Manual_Integral_de_Usuario_ENAG_v6.pdf");
             if (window.registrarBitacora) {
-                window.registrarBitacora('TI', 'Generar PDF', 'Se generó el Manual de Usuario Oficial en PDF (16 páginas)');
+                window.registrarBitacora('TI', 'Generar PDF', 'Se generó el Manual de Usuario Oficial en PDF (18 páginas)');
             }
         }
     </script>
