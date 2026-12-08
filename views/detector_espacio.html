@@ -4770,14 +4770,32 @@ Secretaria`
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js"></script>
+    <script src="../js/rbac-enag.js?v=3"></script>
 
     <script>
-        // Verificación de autenticación y bitácora
-        firebase.auth().onAuthStateChanged((user) => {
-            if (user && user.emailVerified) {
-                if (window.registrarBitacora) {
-                    window.registrarBitacora('Comercialización', 'Acceso Módulo', 'El usuario ingresó al Detector de Espacio de Publicaciones');
+        // Verificación de autenticación, RBAC y bitácora
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (!user || !user.emailVerified) {
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                const uData = uDoc.exists ? uDoc.data() : null;
+                if (typeof ENAG_RBAC !== 'undefined' && uData) {
+                    if (!ENAG_RBAC.estaCuentaActiva(uData)) {
+                        window.location.href = 'login.html?bloqueado=1';
+                        return;
+                    }
+                    if (!ENAG_RBAC.puedeVerAreaPortal(user, uData, 'comercializacion')) {
+                        alert('Acceso Restringido: No tienes privilegios asignados para Comercialización.');
+                        window.location.href = '../index.html';
+                        return;
+                    }
                 }
+            } catch (e) { console.error('Error validando acceso a Detector de Espacio:', e); }
+            if (window.registrarBitacora) {
+                window.registrarBitacora('Comercialización', 'Acceso Módulo', 'El usuario ingresó al Detector de Espacio de Publicaciones');
             }
         });
     </script>

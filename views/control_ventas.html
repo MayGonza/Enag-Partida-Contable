@@ -20,7 +20,9 @@
             --danger: #b91c1c;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -94,13 +96,40 @@
             transition: all 0.18s;
         }
 
-        .btn:hover { transform: translateY(-1px); }
-        .btn-primary { background: linear-gradient(135deg, #002147 0%, #0a3d74 100%); color: #fff; }
-        .btn-info { background: #0284c7; color: #fff; }
-        .btn-excel { background: #15803d; color: #fff; }
-        .btn-pdf { background: #b91c1c; color: #fff; }
-        .btn-warn { background: #d97706; color: #fff; }
-        .btn-outline { background: #f8fafc; color: var(--primary); border: 1.5px solid var(--border); }
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #002147 0%, #0a3d74 100%);
+            color: #fff;
+        }
+
+        .btn-info {
+            background: #0284c7;
+            color: #fff;
+        }
+
+        .btn-excel {
+            background: #15803d;
+            color: #fff;
+        }
+
+        .btn-pdf {
+            background: #b91c1c;
+            color: #fff;
+        }
+
+        .btn-warn {
+            background: #d97706;
+            color: #fff;
+        }
+
+        .btn-outline {
+            background: #f8fafc;
+            color: var(--primary);
+            border: 1.5px solid var(--border);
+        }
 
         .kpi-strip {
             display: grid;
@@ -117,10 +146,21 @@
             padding: 12px 15px;
         }
 
-        .kpi-card.green { border-left-color: #16a34a; }
-        .kpi-card.sky { border-left-color: #0284c7; }
-        .kpi-card.amber { border-left-color: #d97706; }
-        .kpi-card.red { border-left-color: #dc2626; }
+        .kpi-card.green {
+            border-left-color: #16a34a;
+        }
+
+        .kpi-card.sky {
+            border-left-color: #0284c7;
+        }
+
+        .kpi-card.amber {
+            border-left-color: #d97706;
+        }
+
+        .kpi-card.red {
+            border-left-color: #dc2626;
+        }
 
         .kpi-lbl {
             font-size: 0.74rem;
@@ -163,7 +203,8 @@
             margin-bottom: 4px;
         }
 
-        .filter-group input, .filter-group select {
+        .filter-group input,
+        .filter-group select {
             width: 100%;
             padding: 8px 10px;
             border: 1px solid var(--border);
@@ -198,8 +239,15 @@
             transition: all 0.15s;
         }
 
-        .tab-btn:hover { background: #e2e8f0; }
-        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .tab-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
 
         .tab-count {
             background: rgba(0, 0, 0, 0.12);
@@ -208,10 +256,17 @@
             font-size: 0.76rem;
         }
 
-        .tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.22); }
+        .tab-btn.active .tab-count {
+            background: rgba(255, 255, 255, 0.22);
+        }
 
-        .tab-pane { display: none; }
-        .tab-pane.active { display: block; }
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
 
         .table-wrap {
             overflow-x: auto;
@@ -245,9 +300,15 @@
             vertical-align: top;
         }
 
-        tbody tr:hover td { background: #f8fafc; }
+        tbody tr:hover td {
+            background: #f8fafc;
+        }
 
-        .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .num {
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
 
         .pill {
             display: inline-flex;
@@ -259,11 +320,30 @@
             white-space: nowrap;
         }
 
-        .pill-ok { background: #dcfce7; color: #166534; }
-        .pill-warn { background: #fef3c7; color: #92400e; }
-        .pill-danger { background: #fee2e2; color: #991b1b; }
-        .pill-info { background: #e0f2fe; color: #075985; }
-        .pill-muted { background: #f1f5f9; color: #475569; }
+        .pill-ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .pill-warn {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .pill-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .pill-info {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .pill-muted {
+            background: #f1f5f9;
+            color: #475569;
+        }
 
         .inline-sel {
             padding: 4px 6px;
@@ -286,9 +366,21 @@
             font-weight: 700;
         }
 
-        .btn-xs:hover { background: #f1f5f9; }
-        .btn-xs.edit { background: var(--primary); color: #fff; border-color: var(--primary); }
-        .btn-xs.del { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+        .btn-xs:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-xs.edit {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .btn-xs.del {
+            color: #b91c1c;
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
 
         .dashboard-grid {
             display: grid;
@@ -304,7 +396,9 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
         }
 
-        .dash-card.full { grid-column: 1 / -1; }
+        .dash-card.full {
+            grid-column: 1 / -1;
+        }
 
         .dash-card h3 {
             margin: 0 0 10px;
@@ -338,7 +432,9 @@
             padding: 14px;
         }
 
-        .modal-overlay.active { display: flex; }
+        .modal-overlay.active {
+            display: flex;
+        }
 
         .modal-card {
             background: #fff;
@@ -361,8 +457,19 @@
             margin-bottom: 14px;
         }
 
-        .modal-header h2 { margin: 0; color: var(--primary); font-size: 1.22rem; }
-        .modal-close { background: none; border: none; font-size: 1.6rem; cursor: pointer; color: #64748b; }
+        .modal-header h2 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.22rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            color: #64748b;
+        }
 
         .modal-subtabs {
             display: flex;
@@ -381,10 +488,19 @@
             font-size: 0.82rem;
         }
 
-        .modal-subtab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .modal-subtab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
 
-        .modal-pane { display: none; }
-        .modal-pane.active { display: block; }
+        .modal-pane {
+            display: none;
+        }
+
+        .modal-pane.active {
+            display: block;
+        }
 
         .form-grid {
             display: grid;
@@ -401,7 +517,9 @@
             margin-bottom: 4px;
         }
 
-        .field input, .field select, .field textarea {
+        .field input,
+        .field select,
+        .field textarea {
             width: 100%;
             padding: 8px 10px;
             border: 1.5px solid #cbd5e1;
@@ -410,8 +528,14 @@
             font-family: inherit;
         }
 
-        .field textarea { min-height: 68px; resize: vertical; }
-        .field.full { grid-column: 1 / -1; }
+        .field textarea {
+            min-height: 68px;
+            resize: vertical;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
 
         .auto-preview-box {
             background: #f0f9ff;
@@ -435,7 +559,9 @@
         }
 
         @media (max-width: 768px) {
-            .dashboard-grid { grid-template-columns: 1fr; }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -446,7 +572,8 @@
             <a href="../index.html" class="btn-nav btn-nav-back"><span>←</span> Volver al Portal</a>
             <span class="portal-badge">📊 Control de Ventas y Cotizaciones</span>
             <a href="cotizaciones.html" class="btn-nav" style="background:#0284c7; color:#fff;">📄 Cotizador PDF</a>
-            <a href="orden_produccion.html" class="btn-nav" style="background:#475569; color:#fff;">🏭 Órdenes Producción</a>
+            <a href="orden_produccion.html" class="btn-nav" style="background:#475569; color:#fff;">🏭 Órdenes
+                Producción</a>
         </div>
         <div class="nav-right-group">
             <span id="badgeCurrentUser" class="portal-user-badge">
@@ -461,17 +588,33 @@
         <div class="page-header">
             <div>
                 <h1>📊 Matriz Automática de Control de Ventas y Cotizaciones</h1>
-                <p>Control integral automático en Cloud Firestore: seguimiento comercial, expediente documental, diseño/VB, OP vinculadas, vencimientos hábiles, incidencias y tablero corporativo.</p>
+                <p>Control integral automático en Cloud Firestore: seguimiento comercial, expediente documental,
+                    diseño/VB, OP vinculadas, vencimientos hábiles, incidencias y tablero corporativo.</p>
             </div>
             <div class="actions-bar">
-                <button type="button" class="btn btn-primary" onclick="abrirModalExpediente()">➕ Nuevo Expediente</button>
-                <button type="button" class="btn btn-info" onclick="abrirModalImportarSistema()">🔗 Desde Cotizador ENAG</button>
-                <button type="button" class="btn btn-warn" onclick="abrirModalIncidencia()">🚨 Nueva Incidencia</button>
-                <button type="button" class="btn btn-outline" onclick="document.getElementById('inputImportExcel').click()">📥 Importar Excel</button>
-                <input type="file" id="inputImportExcel" accept=".xlsx,.xls" style="display:none" onchange="manejarImportacionExcel(event)">
-                <button type="button" class="btn btn-excel" onclick="exportarExcelMatriz()">📤 Exportar Excel</button>
-                <button type="button" class="btn btn-pdf" onclick="exportarPDFEjecutivo()">📄 Reporte PDF</button>
+                <button type="button" class="btn btn-primary" id="btnNuevoExp" onclick="abrirModalExpediente()">➕
+                    Nuevo Expediente</button>
+                <button type="button" class="btn btn-info" id="btnImportarCotiz"
+                    onclick="abrirModalImportarSistema()">🔗 Desde Cotizador ENAG</button>
+                <button type="button" class="btn btn-warn" id="btnNuevaIncidencia"
+                    onclick="abrirModalIncidencia()">🚨 Nueva Incidencia</button>
+                <button type="button" class="btn" id="btnDelegacionVentas"
+                    style="display:none; background:#4338ca; color:#fff;"
+                    onclick="abrirModalDelegacionVentas()">👥 Delegación Asistente</button>
+                <button type="button" class="btn btn-outline" id="btnImportarExcel"
+                    onclick="document.getElementById('inputImportExcel').click()">📥 Importar Excel</button>
+                <input type="file" id="inputImportExcel" accept=".xlsx,.xls" style="display:none"
+                    onchange="manejarImportacionExcel(event)">
+                <button type="button" class="btn btn-excel" id="btnExportarExcel"
+                    onclick="exportarExcelMatriz()">📤 Exportar Excel</button>
+                <button type="button" class="btn btn-pdf" id="btnExportarPDF"
+                    onclick="exportarPDFEjecutivo()">📄 Reporte PDF</button>
             </div>
+        </div>
+
+        <div id="bannerRolVentas" class="section-note"
+            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <span>⏳ Verificando perfil y privilegios de Ventas...</span>
         </div>
 
         <div class="kpi-strip">
@@ -505,7 +648,8 @@
         <div class="filters-panel">
             <div class="filter-group" style="grid-column: span 2;">
                 <label for="fBusqueda">Buscar (ID, Odoo, Cliente, Trabajo, OP, Factura)</label>
-                <input type="text" id="fBusqueda" placeholder="🔍 Escriba cliente, expediente, Odoo, OP..." oninput="renderizarTodo()">
+                <input type="text" id="fBusqueda" placeholder="🔍 Escriba cliente, expediente, Odoo, OP..."
+                    oninput="renderizarTodo()">
             </div>
             <div class="filter-group">
                 <label for="fPeriodo">Período Rápido</label>
@@ -526,38 +670,57 @@
             </div>
             <div class="filter-group">
                 <label for="fEstadoComercial">Estado Comercial</label>
-                <select id="fEstadoComercial" onchange="renderizarTodo()"><option value="TODOS">Todos</option></select>
+                <select id="fEstadoComercial" onchange="renderizarTodo()">
+                    <option value="TODOS">Todos</option>
+                </select>
             </div>
             <div class="filter-group">
                 <label for="fTipoCliente">Tipo de Cliente</label>
-                <select id="fTipoCliente" onchange="renderizarTodo()"><option value="TODOS">Todos</option></select>
+                <select id="fTipoCliente" onchange="renderizarTodo()">
+                    <option value="TODOS">Todos</option>
+                </select>
             </div>
             <div class="filter-group">
                 <label for="fEtapa">Etapa Operativa</label>
-                <select id="fEtapa" onchange="renderizarTodo()"><option value="TODOS">Todas</option></select>
+                <select id="fEtapa" onchange="renderizarTodo()">
+                    <option value="TODOS">Todas</option>
+                </select>
             </div>
             <div class="filter-group">
                 <label for="fAsesor">Asesor Comercial</label>
-                <select id="fAsesor" onchange="renderizarTodo()"><option value="TODOS">Todos</option></select>
+                <select id="fAsesor" onchange="renderizarTodo()">
+                    <option value="TODOS">Todos</option>
+                </select>
             </div>
             <div class="filter-group">
                 <label for="fPrioridad">Prioridad</label>
-                <select id="fPrioridad" onchange="renderizarTodo()"><option value="TODOS">Todas</option></select>
+                <select id="fPrioridad" onchange="renderizarTodo()">
+                    <option value="TODOS">Todas</option>
+                </select>
             </div>
             <div class="filter-group">
-                <button type="button" class="btn btn-outline" style="width:100%" onclick="limpiarFiltros()">🔄 Limpiar Filtros</button>
+                <button type="button" class="btn btn-outline" style="width:100%" onclick="limpiarFiltros()">🔄 Limpiar
+                    Filtros</button>
             </div>
         </div>
 
         <div class="tabs-bar">
-            <button type="button" class="tab-btn active" data-tab="matriz" onclick="cambiarTab('matriz', this)">📋 Matriz General <span class="tab-count" id="cntMatriz">0</span></button>
-            <button type="button" class="tab-btn" data-tab="documental" onclick="cambiarTab('documental', this)">📑 Control Documental <span class="tab-count" id="cntDocumental">0</span></button>
-            <button type="button" class="tab-btn" data-tab="diseno" onclick="cambiarTab('diseno', this)">🎨 Diseño y VB <span class="tab-count" id="cntDiseno">0</span></button>
-            <button type="button" class="tab-btn" data-tab="op" onclick="cambiarTab('op', this)">🏭 Control OP y Subsanar <span class="tab-count" id="cntOP">0</span></button>
-            <button type="button" class="tab-btn" data-tab="contactos" onclick="cambiarTab('contactos', this)">📞 Contactos y Vencimientos <span class="tab-count" id="cntContactos">0</span></button>
-            <button type="button" class="tab-btn" data-tab="incidencias" onclick="cambiarTab('incidencias', this)">🚨 Incidencias <span class="tab-count" id="cntIncidencias">0</span></button>
-            <button type="button" class="tab-btn" data-tab="tablero" onclick="cambiarTab('tablero', this)">📊 Tablero Corporativo y Top 10</button>
-            <button type="button" class="tab-btn" data-tab="jefatura" onclick="cambiarTab('jefatura', this)">👔 Resumen Jefatura</button>
+            <button type="button" class="tab-btn active" data-tab="matriz" onclick="cambiarTab('matriz', this)">📋
+                Matriz General <span class="tab-count" id="cntMatriz">0</span></button>
+            <button type="button" class="tab-btn" data-tab="documental" onclick="cambiarTab('documental', this)">📑
+                Control Documental <span class="tab-count" id="cntDocumental">0</span></button>
+            <button type="button" class="tab-btn" data-tab="diseno" onclick="cambiarTab('diseno', this)">🎨 Diseño y VB
+                <span class="tab-count" id="cntDiseno">0</span></button>
+            <button type="button" class="tab-btn" data-tab="op" onclick="cambiarTab('op', this)">🏭 Control OP y
+                Subsanar <span class="tab-count" id="cntOP">0</span></button>
+            <button type="button" class="tab-btn" data-tab="contactos" onclick="cambiarTab('contactos', this)">📞
+                Contactos y Vencimientos <span class="tab-count" id="cntContactos">0</span></button>
+            <button type="button" class="tab-btn" data-tab="incidencias" onclick="cambiarTab('incidencias', this)">🚨
+                Incidencias <span class="tab-count" id="cntIncidencias">0</span></button>
+            <button type="button" class="tab-btn" data-tab="tablero" onclick="cambiarTab('tablero', this)">📊 Tablero
+                Corporativo y Top 10</button>
+            <button type="button" class="tab-btn" data-tab="jefatura" onclick="cambiarTab('jefatura', this)">👔 Resumen
+                Jefatura</button>
         </div>
 
         <!-- TAB 1: MATRIZ GENERAL -->
@@ -587,8 +750,10 @@
 
         <!-- TAB 2: CONTROL DOCUMENTAL -->
         <div id="tab_documental" class="tab-pane">
-            <div class="section-note">
-                📌 <strong>Criterio automático (antes de emitir OP):</strong> Se enlistan aquí automáticamente todos los expedientes con estado <em>Aceptada</em> o etapa <em>Documentación pendiente</em>. Un expediente pasa a <strong>COMPLETO</strong> únicamente cuando cumple OC/Oficio, F-01, Arte Digital, VB Firmado, Cotización Aceptada y Revisión de Precio.
+            <div class="section-note" id="notaControlDocumental">
+                🛡️ <strong>Responsable único de verificación documental:</strong> El <strong>Asistente de
+                    Ventas</strong> (o el <strong>Jefe de Ventas</strong> con permiso total) verifica OC/Oficio, F-01,
+                Arte Digital, VB Firmado, Cotización Aceptada y Revisión de Precio antes de emitir O.P. (<strong>COMPLETO</strong>).
             </div>
             <div class="table-wrap">
                 <table>
@@ -684,7 +849,9 @@
         <!-- TAB 5: CONTACTOS Y VENCIMIENTOS -->
         <div id="tab_contactos" class="tab-pane">
             <div class="section-note">
-                ⏱️ <strong>Vencimiento automático en días hábiles:</strong> El sistema calcula el vencimiento sumando los <em>Días Hábiles Informados</em> (lunes a viernes, equivalente a <code>WORKDAY</code>) a partir de la fecha de entrega de cotización.
+                ⏱️ <strong>Vencimiento automático en días hábiles:</strong> El sistema calcula el vencimiento sumando
+                los <em>Días Hábiles Informados</em> (lunes a viernes, equivalente a <code>WORKDAY</code>) a partir de
+                la fecha de entrega de cotización.
             </div>
             <div class="table-wrap">
                 <table>
@@ -731,7 +898,9 @@
         <!-- TAB 7: TABLERO CORPORATIVO Y TOP 10 -->
         <div id="tab_tablero" class="tab-pane">
             <div class="section-note">
-                📊 <strong>Nota gerencial:</strong> Cotización aceptada ≠ OP emitida ≠ venta ejecutada. Los indicadores se recalculan automáticamente sobre los filtros activos, normalizando valores monetarios para evitar omisiones por texto.
+                📊 <strong>Nota gerencial:</strong> Cotización aceptada ≠ OP emitida ≠ venta ejecutada. Los indicadores
+                se recalculan automáticamente sobre los filtros activos, normalizando valores monetarios para evitar
+                omisiones por texto.
             </div>
             <div class="dashboard-grid">
                 <div class="dash-card full" id="cardTop10Clientes"></div>
@@ -793,90 +962,144 @@
                 <div class="auto-preview-box" id="autoPreviewModal"></div>
 
                 <div class="modal-subtabs">
-                    <button type="button" class="modal-subtab-btn active" onclick="cambiarModalTab('comercial', this)">1. Matriz Comercial</button>
-                    <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('documental', this)">2. Control Documental</button>
-                    <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('diseno', this)">3. Diseño y VB</button>
-                    <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('op', this)">4. Control OP y Contacto</button>
+                    <button type="button" class="modal-subtab-btn active"
+                        onclick="cambiarModalTab('comercial', this)">1. Matriz Comercial</button>
+                    <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('documental', this)">2.
+                        Control Documental</button>
+                    <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('diseno', this)">3. Diseño y
+                        VB</button>
+                    <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('op', this)">4. Control OP y
+                        Contacto</button>
                 </div>
 
                 <!-- Subtab 1 -->
                 <div id="mpane_comercial" class="modal-pane active">
                     <div class="form-grid">
-                        <div class="field"><label>ID Expediente *</label><input type="text" id="mIdExpediente" required></div>
-                        <div class="field"><label>N.º Cotización Odoo</label><input type="text" id="mOdoo" placeholder="Ej. 32307"></div>
+                        <div class="field"><label>ID Expediente *</label><input type="text" id="mIdExpediente" required>
+                        </div>
+                        <div class="field"><label>N.º Cotización Odoo</label><input type="text" id="mOdoo"
+                                placeholder="Ej. 32307"></div>
                         <div class="field"><label>Fecha Solicitud</label><input type="date" id="mFechaSol"></div>
                         <div class="field"><label>Tipo de Cliente</label><select id="mTipoCliente"></select></div>
-                        <div class="field full"><label>Cliente / Institución *</label><input type="text" id="mCliente" required placeholder="Nombre completo de la institución o empresa"></div>
-                        <div class="field full"><label>Descripción del Trabajo *</label><input type="text" id="mDescripcion" required placeholder="Detalle, cantidades o especificaciones"></div>
-                        <div class="field"><label>Fecha Entrega Cotización</label><input type="date" id="mFechaEntregaCot" oninput="actualizarPreviewModal()"></div>
+                        <div class="field full"><label>Cliente / Institución *</label><input type="text" id="mCliente"
+                                required placeholder="Nombre completo de la institución o empresa"></div>
+                        <div class="field full"><label>Descripción del Trabajo *</label><input type="text"
+                                id="mDescripcion" required placeholder="Detalle, cantidades o especificaciones"></div>
+                        <div class="field"><label>Fecha Entrega Cotización</label><input type="date"
+                                id="mFechaEntregaCot" oninput="actualizarPreviewModal()"></div>
                         <div class="field"><label>Fecha Cotización</label><input type="date" id="mFechaCot"></div>
-                        <div class="field"><label>Asesor Comercial</label><input type="text" id="mAsesor" list="dlAsesores" placeholder="Nombre del asesor"></div>
-                        <div class="field"><label>Cotizador</label><input type="text" id="mCotizador" list="dlCotizadores" placeholder="Nombre del cotizador"></div>
-                        <div class="field"><label>Monto Cotizado (L)</label><input type="number" id="mMontoCot" step="0.01" min="0" value="0"></div>
-                        <div class="field"><label>Monto Facturado (L)</label><input type="number" id="mMontoFac" step="0.01" min="0" value="0"></div>
-                        <div class="field"><label>Estado Comercial</label><select id="mEstadoCom" onchange="actualizarPreviewModal()"></select></div>
-                        <div class="field"><label>N.º Factura</label><input type="text" id="mFactura" placeholder="000-001-01-..."></div>
-                        <div class="field"><label>Etapa Operativa</label><select id="mEtapaOp" onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>Asesor Comercial <small id="lblLockAsesor"
+                                    style="color:#64748b; font-weight:normal;"></small></label><input type="text"
+                                id="mAsesor" list="dlAsesores" placeholder="Nombre del asesor"></div>
+                        <div class="field"><label>Cotizador <small id="lblLockCotizador"
+                                    style="color:#64748b; font-weight:normal;"></small></label><input type="text"
+                                id="mCotizador" list="dlCotizadores" placeholder="Nombre del cotizador"></div>
+                        <div class="field"><label>Monto Cotizado (L) <small id="lblLockMontoCot"
+                                    style="color:#64748b; font-weight:normal;"></small></label><input type="number"
+                                id="mMontoCot" step="0.01" min="0" value="0"></div>
+                        <div class="field"><label>Monto Facturado (L) <small id="lblLockFactura"
+                                    style="color:#64748b; font-weight:normal;"></small></label><input type="number"
+                                id="mMontoFac" step="0.01" min="0" value="0"></div>
+                        <div class="field"><label>Estado Comercial</label><select id="mEstadoCom"
+                                onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>N.º Factura <small id="lblLockNumFactura"
+                                    style="color:#64748b; font-weight:normal;"></small></label><input type="text"
+                                id="mFactura" placeholder="000-001-01-..."></div>
+                        <div class="field"><label>Etapa Operativa</label><select id="mEtapaOp"
+                                onchange="actualizarPreviewModal()"></select></div>
                         <div class="field"><label>Prioridad</label><select id="mPrioridad"></select></div>
-                        <div class="field"><label>Próxima Gestión</label><input type="text" id="mProximaGestion" placeholder="Ej. Contactar al cliente"></div>
-                        <div class="field"><label>Fecha Próxima Gestión</label><input type="date" id="mFechaProxima"></div>
-                        <div class="field"><label>Ruta Expediente Digital</label><input type="text" id="mRutaDigital" placeholder="URL o carpeta compartida"></div>
-                        <div class="field full"><label>Observaciones</label><textarea id="mObservaciones" oninput="actualizarPreviewModal()" placeholder="Notas generales (si escribe 'OP 14325' se vincula automáticamente)"></textarea></div>
+                        <div class="field"><label>Próxima Gestión</label><input type="text" id="mProximaGestion"
+                                placeholder="Ej. Contactar al cliente"></div>
+                        <div class="field"><label>Fecha Próxima Gestión</label><input type="date" id="mFechaProxima">
+                        </div>
+                        <div class="field"><label>Ruta Expediente Digital</label><input type="text" id="mRutaDigital"
+                                placeholder="URL o carpeta compartida"></div>
+                        <div class="field full"><label>Observaciones</label><textarea id="mObservaciones"
+                                oninput="actualizarPreviewModal()"
+                                placeholder="Notas generales (si escribe 'OP 14325' se vincula automáticamente)"></textarea>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Subtab 2 -->
                 <div id="mpane_documental" class="modal-pane">
                     <div class="form-grid">
-                        <div class="field"><label>OC u Oficio</label><select id="dOcOficio" onchange="actualizarPreviewModal()"></select></div>
-                        <div class="field"><label>F-01</label><select id="dF01" onchange="actualizarPreviewModal()"></select></div>
-                        <div class="field"><label>Arte Digital Recibido</label><select id="dArteDigital" onchange="actualizarPreviewModal()"></select></div>
-                        <div class="field"><label>VB por Ítem Firmado / Sellado</label><select id="dVbFirmado" onchange="actualizarPreviewModal()"></select></div>
-                        <div class="field"><label>Cotización Aceptada</label><select id="dCotAceptada" onchange="actualizarPreviewModal()"></select></div>
-                        <div class="field"><label>Cambios de Precio Revisados</label><select id="dCambiosPrecio" onchange="actualizarPreviewModal()"></select></div>
-                        <div class="field"><label>Responsable Verificación</label><input type="text" id="dResponsable"></div>
+                        <div class="field"><label>OC u Oficio</label><select id="dOcOficio"
+                                onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>F-01</label><select id="dF01"
+                                onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>Arte Digital Recibido</label><select id="dArteDigital"
+                                onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>VB por Ítem Firmado / Sellado</label><select id="dVbFirmado"
+                                onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>Cotización Aceptada</label><select id="dCotAceptada"
+                                onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>Cambios de Precio Revisados</label><select id="dCambiosPrecio"
+                                onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>Responsable Verificación</label><input type="text" id="dResponsable">
+                        </div>
                         <div class="field"><label>Fecha Verificación</label><input type="date" id="dFechaVerif"></div>
-                        <div class="field full"><label>Observaciones / Excepción Autorizada</label><textarea id="dObs"></textarea></div>
+                        <div class="field full"><label>Observaciones / Excepción Autorizada</label><textarea
+                                id="dObs"></textarea></div>
                     </div>
                 </div>
 
                 <!-- Subtab 3 -->
                 <div id="mpane_diseno" class="modal-pane">
                     <div class="form-grid">
-                        <div class="field full"><label>Ítems / Artes Solicitados</label><input type="text" id="gItems"></div>
+                        <div class="field full"><label>Ítems / Artes Solicitados</label><input type="text" id="gItems">
+                        </div>
                         <div class="field"><label>Complejidad</label><select id="gComplejidad"></select></div>
                         <div class="field"><label>Fecha Solicitud Diseño</label><input type="date" id="gFechaSol"></div>
-                        <div class="field"><label>Fecha Compromiso Diseño</label><input type="date" id="gFechaComp"></div>
-                        <div class="field"><label>Artes Entregados</label><input type="text" id="gArtesEntregados" placeholder="Ej. ENTREGADO o PENDIENTE 1/16"></div>
-                        <div class="field"><label>Fecha Entrega Completa</label><input type="date" id="gFechaEntregaComp"></div>
-                        <div class="field"><label>Versión Actual</label><input type="text" id="gVersion" placeholder="Ej. 1, 2, 3"></div>
-                        <div class="field"><label>VB Aprobados / Total</label><input type="text" id="gVbTotal" placeholder="Ej. 1/16"></div>
+                        <div class="field"><label>Fecha Compromiso Diseño</label><input type="date" id="gFechaComp">
+                        </div>
+                        <div class="field"><label>Artes Entregados</label><input type="text" id="gArtesEntregados"
+                                placeholder="Ej. ENTREGADO o PENDIENTE 1/16"></div>
+                        <div class="field"><label>Fecha Entrega Completa</label><input type="date"
+                                id="gFechaEntregaComp"></div>
+                        <div class="field"><label>Versión Actual</label><input type="text" id="gVersion"
+                                placeholder="Ej. 1, 2, 3"></div>
+                        <div class="field"><label>VB Aprobados / Total</label><input type="text" id="gVbTotal"
+                                placeholder="Ej. 1/16"></div>
                         <div class="field"><label>Estado VB</label><select id="gEstadoVB"></select></div>
-                        <div class="field"><label>Último Envío Cliente</label><input type="date" id="gUltimoEnvio"></div>
+                        <div class="field"><label>Último Envío Cliente</label><input type="date" id="gUltimoEnvio">
+                        </div>
                         <div class="field"><label>Fecha Aprobación VB</label><input type="date" id="gFechaAprob"></div>
                         <div class="field"><label>Responsable Diseño</label><input type="text" id="gResponsable"></div>
-                        <div class="field full"><label>Incidencia / Corrección de Diseño</label><textarea id="gIncidencia"></textarea></div>
+                        <div class="field full"><label>Incidencia / Corrección de Diseño</label><textarea
+                                id="gIncidencia"></textarea></div>
                     </div>
                 </div>
 
                 <!-- Subtab 4 -->
                 <div id="mpane_op" class="modal-pane">
                     <div class="form-grid">
-                        <div class="field"><label>N.º OP Vinculada</label><input type="text" id="oNumOP" oninput="actualizarPreviewModal()" placeholder="Ej. 14325 o 14350-14351"></div>
-                        <div class="field"><label>Fecha Ingreso Producción</label><input type="date" id="oFechaIngreso"></div>
-                        <div class="field"><label>Fecha Prevista Entrega</label><input type="date" id="oFechaPrevista"></div>
-                        <div class="field"><label>Avance de Producción</label><input type="text" id="oAvance" placeholder="Ej. En Diseño, Recibida Producción, Ejecutada"></div>
-                        <div class="field"><label>Entrega Efectiva</label><input type="date" id="oEntregaEfectiva"></div>
-                        <div class="field"><label>Fuente de Información</label><input type="text" id="oFuente" value="Sistema ENAG"></div>
+                        <div class="field"><label>N.º OP Vinculada</label><input type="text" id="oNumOP"
+                                oninput="actualizarPreviewModal()" placeholder="Ej. 14325 o 14350-14351"></div>
+                        <div class="field"><label>Fecha Ingreso Producción</label><input type="date" id="oFechaIngreso">
+                        </div>
+                        <div class="field"><label>Fecha Prevista Entrega</label><input type="date" id="oFechaPrevista">
+                        </div>
+                        <div class="field"><label>Avance de Producción</label><input type="text" id="oAvance"
+                                placeholder="Ej. En Diseño, Recibida Producción, Ejecutada"></div>
+                        <div class="field"><label>Entrega Efectiva</label><input type="date" id="oEntregaEfectiva">
+                        </div>
+                        <div class="field"><label>Fuente de Información</label><input type="text" id="oFuente"
+                                value="Sistema ENAG"></div>
                         <div class="field full"><label>Observación OP</label><textarea id="oObs"></textarea></div>
-                        <div class="field"><label>Contacto Cliente (Teléfono / Correo)</label><input type="text" id="cContacto" placeholder="Tel / correo"></div>
-                        <div class="field"><label>Fecha Entrega para Cómputo</label><input type="date" id="cFechaEntrega" oninput="actualizarPreviewModal()"></div>
-                        <div class="field"><label>Días Hábiles Informados (WORKDAY)</label><input type="number" id="cDiasHabiles" min="0" step="1" oninput="actualizarPreviewModal()" placeholder="Ej. 5"></div>
+                        <div class="field"><label>Contacto Cliente (Teléfono / Correo)</label><input type="text"
+                                id="cContacto" placeholder="Tel / correo"></div>
+                        <div class="field"><label>Fecha Entrega para Cómputo</label><input type="date"
+                                id="cFechaEntrega" oninput="actualizarPreviewModal()"></div>
+                        <div class="field"><label>Días Hábiles Informados (WORKDAY)</label><input type="number"
+                                id="cDiasHabiles" min="0" step="1" oninput="actualizarPreviewModal()"
+                                placeholder="Ej. 5"></div>
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="cerrarModal('modalExpediente')">Cancelar</button>
+                    <button type="button" class="btn btn-outline"
+                        onclick="cerrarModal('modalExpediente')">Cancelar</button>
                     <button type="submit" class="btn btn-primary" id="btnGuardarExp">💾 Guardar Expediente</button>
                 </div>
             </form>
@@ -895,12 +1118,16 @@
                 <div class="form-grid">
                     <div class="field"><label>Fecha *</label><input type="date" id="iFecha" required></div>
                     <div class="field"><label>Cliente *</label><input type="text" id="iCliente" required></div>
-                    <div class="field"><label>Área Responsable</label><input type="text" id="iArea" value="VENTAS"></div>
-                    <div class="field"><label>Tipo de Incidencia *</label><input type="text" id="iTipo" required placeholder="Ej. CANCELACIÓN DE FACTURA"></div>
+                    <div class="field"><label>Área Responsable</label><input type="text" id="iArea" value="VENTAS">
+                    </div>
+                    <div class="field"><label>Tipo de Incidencia *</label><input type="text" id="iTipo" required
+                            placeholder="Ej. CANCELACIÓN DE FACTURA"></div>
                     <div class="field"><label>Impacto</label><select id="iImpacto"></select></div>
                     <div class="field"><label>Estado</label><select id="iEstado"></select></div>
-                    <div class="field"><label>Responsable</label><input type="text" id="iResponsable" value="VENTAS"></div>
-                    <div class="field"><label>Escalado a</label><input type="text" id="iEscalado" placeholder="Ej. Producción, GERENCIA"></div>
+                    <div class="field"><label>Responsable</label><input type="text" id="iResponsable" value="VENTAS">
+                    </div>
+                    <div class="field"><label>Escalado a</label><input type="text" id="iEscalado"
+                            placeholder="Ej. Producción, GERENCIA"></div>
                     <div class="field"><label>Fecha Compromiso</label><input type="date" id="iFechaComp"></div>
                     <div class="field"><label>Fecha Solución</label><input type="date" id="iFechaSol"></div>
                     <div class="field full"><label>Descripción *</label><textarea id="iDesc" required></textarea></div>
@@ -908,7 +1135,8 @@
                     <div class="field full"><label>Observación</label><textarea id="iObs"></textarea></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="cerrarModal('modalIncidencia')">Cancelar</button>
+                    <button type="button" class="btn btn-outline"
+                        onclick="cerrarModal('modalIncidencia')">Cancelar</button>
                     <button type="submit" class="btn btn-warn">💾 Guardar Incidencia</button>
                 </div>
             </form>
@@ -920,9 +1148,12 @@
         <div class="modal-card" style="max-width:780px;">
             <div class="modal-header">
                 <h2>🔗 Importar desde Cotizador Oficial ENAG</h2>
-                <button type="button" class="modal-close" onclick="cerrarModal('modalImportarCotizaciones')">&times;</button>
+                <button type="button" class="modal-close"
+                    onclick="cerrarModal('modalImportarCotizaciones')">&times;</button>
             </div>
-            <p style="margin:0 0 12px; color:#475569; font-size:0.88rem;">Selecciona las cotizaciones registradas en el módulo <strong>Cotizador PDF</strong> para incorporarlas automáticamente a esta Matriz de Control de Ventas sin volver a digitarlas.</p>
+            <p style="margin:0 0 12px; color:#475569; font-size:0.88rem;">Selecciona las cotizaciones registradas en el
+                módulo <strong>Cotizador PDF</strong> para incorporarlas automáticamente a esta Matriz de Control de
+                Ventas sin volver a digitarlas.</p>
             <div class="table-wrap" style="max-height:360px;">
                 <table>
                     <thead>
@@ -940,7 +1171,44 @@
                 </table>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="cerrarModal('modalImportarCotizaciones')">Cerrar</button>
+                <button type="button" class="btn btn-outline"
+                    onclick="cerrarModal('modalImportarCotizaciones')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DELEGACIÓN ASISTENTE DE VENTAS (SOLO JEFE DE VENTAS / SUPER ADMIN) -->
+    <div id="modalDelegacionVentas" class="modal-overlay">
+        <div class="modal-card" style="max-width:860px;">
+            <div class="modal-header">
+                <h2>👥 Equipo de Ventas y Delegación al Asistente</h2>
+                <button type="button" class="modal-close"
+                    onclick="cerrarModal('modalDelegacionVentas')">&times;</button>
+            </div>
+            <div class="section-note" style="margin-bottom:14px;">
+                👑 <strong>Autorización del Jefe de Ventas:</strong> El <strong>Asistente de Ventas</strong> es el único
+                responsable operativo del Control Documental Pre-OP y Vistos Buenos (V.B.). Únicamente cuando aquí le
+                habilites el permiso explícito podrá ejecutar además tareas del vendedor (crear y gestionar expedientes
+                sin asignar asesor, cotizador ni monto cotizado).
+            </div>
+            <div class="table-wrap" style="max-height:380px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Usuario / Correo</th>
+                            <th>Rol Específico de Ventas</th>
+                            <th>Alcance Actual</th>
+                            <th>Delegación Vendedor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyDelegacionVentas"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer" style="justify-content:space-between;">
+                <span style="font-size:0.8rem; color:#64748b;">Para cambiar el rol base de un usuario, el Super Admin lo
+                    asigna en Gestión de Usuarios.</span>
+                <button type="button" class="btn btn-outline"
+                    onclick="cerrarModal('modalDelegacionVentas')">Cerrar</button>
             </div>
         </div>
     </div>
@@ -955,7 +1223,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js?v=2"></script>
-    <script src="../js/rbac-enag.js?v=2"></script>
+    <script src="../js/rbac-enag.js?v=3"></script>
     <script src="../js/control-ventas-engine.js?v=1"></script>
     <script src="../js/portal-header.js?v=2"></script>
 
@@ -966,6 +1234,18 @@
         let tablerosCache = null;
         let unsubExps = null;
         let unsubIncs = null;
+        let unsubUserDoc = null;
+        let unsubDelegacion = null;
+        let unsubDelegacionesAll = null;
+        let unsubUsuariosVentas = null;
+        let currentFirebaseUser = null;
+        let currentUserData = null;
+        let currentDelegacionData = null;
+        let delegacionesMap = new Map();
+        let usuariosVentasLista = [];
+        let permVentas = (typeof ENAG_RBAC !== 'undefined' && ENAG_RBAC.obtenerPermisosVentas)
+            ? ENAG_RBAC.obtenerPermisosVentas(null, null, null)
+            : {};
 
         function escapeHTML(str) {
             return String(str || '')
@@ -1182,6 +1462,87 @@
             renderResumenJefatura(tab.expedientes);
         }
 
+        function obtenerNombreOperadorVentas() {
+            return (currentUserData && (currentUserData.nombre || currentUserData.usuario))
+                || (currentFirebaseUser && currentFirebaseUser.email)
+                || localStorage.getItem('enag_username')
+                || 'Comercialización';
+        }
+
+        function recalcularPermisosVentas(reRender) {
+            if (typeof ENAG_RBAC !== 'undefined' && ENAG_RBAC.obtenerPermisosVentas) {
+                permVentas = ENAG_RBAC.obtenerPermisosVentas(currentFirebaseUser, currentUserData, currentDelegacionData);
+            }
+            aplicarPermisosVentasUI();
+            if (reRender !== false) renderizarTodo();
+        }
+
+        function aplicarPermisosVentasUI() {
+            const p = permVentas || {};
+            const setBtnVis = (id, visible, titleDisabled) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.style.display = visible ? '' : 'none';
+                btn.disabled = !visible;
+                if (titleDisabled) btn.title = visible ? '' : titleDisabled;
+            };
+
+            setBtnVis('btnNuevoExp', Boolean(p.puedeCrearExpediente));
+            setBtnVis('btnImportarCotiz', Boolean(p.puedeImportarDesdeCotizador));
+            setBtnVis('btnNuevaIncidencia', Boolean(p.puedeRegistrarIncidencias));
+            setBtnVis('btnDelegacionVentas', Boolean(p.puedeDelegarAsistente));
+            setBtnVis('btnImportarExcel', Boolean(p.puedeImportarExcel));
+            setBtnVis('btnExportarExcel', Boolean(p.puedeExportarReportes));
+            setBtnVis('btnExportarPDF', Boolean(p.puedeExportarReportes));
+
+            const banner = document.getElementById('bannerRolVentas');
+            if (!banner) return;
+
+            if (!p.tieneRolAsignado) {
+                banner.style.background = '#fef3c7';
+                banner.style.borderColor = '#fcd34d';
+                banner.style.color = '#92400e';
+                banner.innerHTML = `<span><strong>${escapeHTML(p.etiqueta || 'Sin rol asignado')}</strong> — Solicita al Super Administrador asignarte un rol específico (<em>Jefe de Ventas</em>, <em>Jefe de Cotizaciones</em>, <em>Ejecutivo de Ventas</em> o <em>Asistente de Ventas</em>) en Gestión de Usuarios.</span>`;
+                return;
+            }
+
+            let detalle = '';
+            let bg = '#eff6ff';
+            let border = '#bfdbfe';
+            let color = '#1e3a8a';
+
+            if (p.tienePermisoTotal) {
+                detalle = 'Acceso total: gestión de expedientes, precios, cotizador, facturación, control documental, V.B., eliminación y delegación.';
+                bg = '#ecfdf5';
+                border = '#a7f3d0';
+                color = '#065f46';
+            } else if (p.rolVentas === 'jefe_cotizaciones') {
+                detalle = 'Puede emitir cotizaciones, importar del Cotizador y asignar asesor, cotizador y monto cotizado. Sin verificación documental/V.B. ni facturación.';
+            } else if (p.rolVentas === 'ejecutivo_ventas') {
+                detalle = 'Puede crear y gestionar expedientes, seguimiento, O.P. y contactos. Bloqueado para asignar asesor comercial, cotizador, monto cotizado o verificar documentos.';
+                bg = '#f8fafc';
+                border = '#cbd5e1';
+                color = '#334155';
+            } else if (p.rolVentas === 'asistente_ventas') {
+                if (p.esDelegadoVendedor) {
+                    detalle = 'Único responsable de Control Documental Pre-OP y Diseño/V.B. + Autorizado por Jefe de Ventas para tareas del vendedor (sin asesor, cotizador ni monto cotizado).';
+                    bg = '#ecfdf5';
+                    border = '#a7f3d0';
+                    color = '#065f46';
+                } else {
+                    detalle = 'Único responsable operativo de verificar Control Documental Pre-OP y Diseño/V.B. (Para tareas de vendedor requiere autorización del Jefe de Ventas).';
+                    bg = '#fdf4ff';
+                    border = '#e9d5ff';
+                    color = '#6b21a8';
+                }
+            }
+
+            banner.style.background = bg;
+            banner.style.borderColor = border;
+            banner.style.color = color;
+            banner.innerHTML = `<span><strong>${escapeHTML(p.etiqueta)}</strong> • ${escapeHTML(detalle)}</span>`;
+        }
+
         function optionsHtml(lista, selected) {
             const normSel = CV.normalizarTexto(selected);
             return lista.map(opt => `<option value="${escapeHTML(opt)}" ${CV.normalizarTexto(opt) === normSel ? 'selected' : ''}>${escapeHTML(opt)}</option>`).join('');
@@ -1202,6 +1563,13 @@
                 const opLine = e._calc.opNumero ? `<span class="pill pill-info">OP ${escapeHTML(e._calc.opNumero)}</span>` : '<span class="pill pill-muted">Sin OP</span>';
                 const prioCls = e.prioridad === 'Alta' ? 'pill-danger' : (e.prioridad === 'Media' ? 'pill-warn' : 'pill-muted');
 
+                const inlineDisabledCom = permVentas.puedeEditarGestionComercial ? '' : 'disabled title="Tu rol actual no permite modificar gestión comercial"';
+                const canOpenModal = permVentas.puedeEditarGestionComercial || permVentas.puedeVerificarDocumental || permVentas.puedeEditarDisenoVB;
+                const defaultModalTab = !permVentas.puedeEditarGestionComercial && permVentas.puedeVerificarDocumental ? 'documental' : '';
+                const delBtnHtml = permVentas.puedeEliminarRegistros
+                    ? `<button type="button" class="btn-xs del" onclick="eliminarExpediente('${escapeHTML(e.docId)}')">🗑️</button>`
+                    : '';
+
                 tr.innerHTML = `
                     <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small style="color:#64748b;">Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
                     <td style="white-space:nowrap;">${escapeHTML(CV.formatearFechaCorta(e.fechaSolicitud))}</td>
@@ -1210,13 +1578,13 @@
                     <td>${escapeHTML(e.asesor || 'Por asignar')}<br><small style="color:#64748b;">Cot: ${escapeHTML(e.cotizador || '-')}</small></td>
                     <td class="num"><strong>${escapeHTML(CV.formatLempiras(e.montoCotizado))}</strong></td>
                     <td class="num">${e.montoFacturado > 0 ? `<strong style="color:#15803d;">${escapeHTML(CV.formatLempiras(e.montoFacturado))}</strong>` : '<span style="color:#94a3b8;">L. 0.00</span>'}${e.numeroFactura ? `<br><small>${escapeHTML(e.numeroFactura)}</small>` : ''}</td>
-                    <td><select class="inline-sel" onchange="actualizacionRapida('${escapeHTML(e.docId)}', 'estadoComercial', this.value)">${optionsHtml(CV.ESTADOS_COMERCIALES, e.estadoComercial)}</select></td>
-                    <td><select class="inline-sel" onchange="actualizacionRapida('${escapeHTML(e.docId)}', 'etapaOperativa', this.value)">${optionsHtml(CV.ETAPAS_OPERATIVAS, e.etapaOperativa)}</select></td>
+                    <td><select class="inline-sel" ${inlineDisabledCom} onchange="actualizacionRapida('${escapeHTML(e.docId)}', 'estadoComercial', this.value)">${optionsHtml(CV.ESTADOS_COMERCIALES, e.estadoComercial)}</select></td>
+                    <td><select class="inline-sel" ${inlineDisabledCom} onchange="actualizacionRapida('${escapeHTML(e.docId)}', 'etapaOperativa', this.value)">${optionsHtml(CV.ETAPAS_OPERATIVAS, e.etapaOperativa)}</select></td>
                     <td>${docPill}<br>${opLine}</td>
                     <td><span class="pill ${prioCls}">${escapeHTML(e.prioridad)}</span></td>
                     <td style="white-space:nowrap;">
-                        <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}')">✏️</button>
-                        <button type="button" class="btn-xs del" onclick="eliminarExpediente('${escapeHTML(e.docId)}')">🗑️</button>
+                        <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','${defaultModalTab}')" title="${canOpenModal ? 'Editar / Gestionar según rol' : 'Ver detalle (solo lectura)'}">${canOpenModal ? '✏️' : '👁️'}</button>
+                        ${delBtnHtml}
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1235,16 +1603,17 @@
                 const badgeDoc = e._calc.expedienteCompleto
                     ? '<span class="pill pill-ok">COMPLETO</span>'
                     : '<span class="pill pill-danger">PENDIENTE</span>';
+                const docDisabled = permVentas.puedeVerificarDocumental ? '' : 'disabled title="Solo el Asistente de Ventas (o Jefe de Ventas) puede verificar documentación"';
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small>Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
                     <td><strong>${escapeHTML(e.cliente)}</strong></td>
-                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','ocOficio',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.ocOficio)}</select></td>
-                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','f01',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.f01)}</select></td>
-                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','arteDigital',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.arteDigital)}</select></td>
-                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','vbFirmado',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.vbFirmado)}</select></td>
-                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','cotizacionAceptada',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.cotizacionAceptada)}</select></td>
-                    <td><select class="inline-sel" onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','cambiosPrecioRevisados',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.cambiosPrecioRevisados)}</select></td>
+                    <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','ocOficio',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.ocOficio)}</select></td>
+                    <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','f01',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.f01)}</select></td>
+                    <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','arteDigital',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.arteDigital)}</select></td>
+                    <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','vbFirmado',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.vbFirmado)}</select></td>
+                    <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','cotizacionAceptada',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.cotizacionAceptada)}</select></td>
+                    <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','cambiosPrecioRevisados',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.cambiosPrecioRevisados)}</select></td>
                     <td>${badgeDoc}</td>
                     <td>${escapeHTML(d.responsableVerificacion || '-')}<br><small>${escapeHTML(CV.formatearFechaCorta(d.fechaVerificacion))}</small></td>
                 `;
@@ -1274,7 +1643,7 @@
                     <td>v${escapeHTML(g.versionActual || '-')} • VB: ${escapeHTML(g.vbAprobadosTotal || '-')}</td>
                     <td><span class="pill ${cls}">${escapeHTML(g.estadoVB || 'Sin definir')}</span></td>
                     <td>${escapeHTML(g.responsableDiseno || '-')}<br><small style="color:#64748b;">${escapeHTML(g.incidenciaDiseno || '')}</small></td>
-                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','diseno')">✏️</button></td>
+                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','diseno')" title="${permVentas.puedeEditarDisenoVB ? 'Editar Diseño y V.B.' : 'Ver Diseño y V.B. (solo lectura)'}">${permVentas.puedeEditarDisenoVB ? '✏️' : '👁️'}</button></td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -1323,7 +1692,7 @@
                     <td>${escapeHTML(e._calc.avanceOP)}</td>
                     <td>${escapeHTML(e.numeroFactura || '-')}</td>
                     <td>${escapeHTML(e.proximaGestion || '-')}</td>
-                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')">✏️</button></td>
+                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')" title="${permVentas.puedeEditarGestionComercial ? 'Editar Control O.P.' : 'Ver Control O.P. (solo lectura)'}">${permVentas.puedeEditarGestionComercial ? '✏️' : '👁️'}</button></td>
                 `;
                 tbOp.appendChild(tr);
             });
@@ -1350,7 +1719,7 @@
                     <td><strong>${escapeHTML(CV.formatearFechaCorta(c.fechaVencimiento))}</strong></td>
                     <td><span class="pill ${cls}">${escapeHTML(estV)}</span></td>
                     <td><span class="pill ${badgeEstadoComercial(e.estadoComercial)}">${escapeHTML(e.estadoComercial)}</span></td>
-                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')">✏️</button></td>
+                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')" title="${permVentas.puedeEditarGestionComercial ? 'Editar Contacto / Plazo' : 'Ver Contacto (solo lectura)'}">${permVentas.puedeEditarGestionComercial ? '✏️' : '👁️'}</button></td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -1377,8 +1746,8 @@
                     <td>${escapeHTML(i.responsable || '-')}<br><small>Escala: ${escapeHTML(i.escaladoA || '-')}</small></td>
                     <td><span class="pill ${estCls}">${escapeHTML(i.estado)}</span><br><small>${escapeHTML(CV.formatearFechaCorta(i.fechaSolucion))}</small></td>
                     <td style="white-space:nowrap;">
-                        <button type="button" class="btn-xs edit" onclick="abrirModalIncidencia('${escapeHTML(i.docId)}')">✏️</button>
-                        <button type="button" class="btn-xs del" onclick="eliminarIncidencia('${escapeHTML(i.docId)}')">🗑️</button>
+                        ${permVentas.puedeRegistrarIncidencias ? `<button type="button" class="btn-xs edit" onclick="abrirModalIncidencia('${escapeHTML(i.docId)}')">✏️</button>` : ''}
+                        ${permVentas.puedeEliminarRegistros ? `<button type="button" class="btn-xs del" onclick="eliminarIncidencia('${escapeHTML(i.docId)}')">🗑️</button>` : ''}
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1577,14 +1946,31 @@
             `;
         }
 
+        function setCamposDeshabilitados(ids, disabled, placeholderTxt) {
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.disabled = Boolean(disabled);
+                el.style.backgroundColor = disabled ? '#f1f5f9' : '';
+                if (placeholderTxt !== undefined && el.tagName === 'INPUT') {
+                    if (disabled && !el.value) el.placeholder = placeholderTxt;
+                }
+            });
+        }
+
         function abrirModalExpediente(docId, startTab) {
+            const isEdit = Boolean(docId);
+            if (!isEdit && !permVentas.puedeCrearExpediente) {
+                alert('Acceso Restringido: Tu rol actual no tiene permiso para crear expedientes nuevos.');
+                return;
+            }
+
             const form = document.getElementById('formExpediente');
             form.reset();
-            const isEdit = Boolean(docId);
             const exp = isEdit ? expedientesRaw.find(item => item.docId === docId) : null;
 
             document.getElementById('expDocId').value = exp ? exp.docId : '';
-            document.getElementById('modalExpTitulo').textContent = exp ? `✏️ Editar ${exp.idExpediente}` : '➕ Nuevo Expediente de Control';
+            document.getElementById('modalExpTitulo').textContent = exp ? `✏️ Expediente ${exp.idExpediente}` : '➕ Nuevo Expediente de Control';
 
             const hoy = CV.parseFechaISO(new Date());
             const e = exp ? CV.evaluarExpediente(exp) : CV.evaluarExpediente({
@@ -1654,8 +2040,48 @@
             document.getElementById('cFechaEntrega').value = e.contacto.fechaEntrega || '';
             document.getElementById('cDiasHabiles').value = e.contacto.diasHabiles || '';
 
-            const firstTabBtn = document.querySelectorAll('.modal-subtab-btn')[startTab === 'diseno' ? 2 : (startTab === 'op' ? 3 : 0)];
-            cambiarModalTab(startTab || 'comercial', firstTabBtn);
+            // Aplicar bloqueos por rolVentas y delegación
+            const canCom = Boolean(permVentas.puedeEditarGestionComercial);
+            const canCotMonto = Boolean(permVentas.puedeEditarCotizadorYMontos);
+            const canFact = Boolean(permVentas.puedeEditarFacturacion);
+            const canDoc = Boolean(permVentas.puedeVerificarDocumental);
+            const canDiseno = Boolean(permVentas.puedeEditarDisenoVB);
+
+            setCamposDeshabilitados(['mIdExpediente'], isEdit || !canCom);
+            setCamposDeshabilitados([
+                'mOdoo', 'mFechaSol', 'mTipoCliente', 'mCliente', 'mDescripcion',
+                'mFechaEntregaCot', 'mFechaCot', 'mEstadoCom', 'mEtapaOp', 'mPrioridad',
+                'mProximaGestion', 'mFechaProxima', 'mRutaDigital', 'mObservaciones',
+                'oNumOP', 'oFechaIngreso', 'oFechaPrevista', 'oAvance', 'oEntregaEfectiva',
+                'oFuente', 'oObs', 'cContacto', 'cFechaEntrega', 'cDiasHabiles'
+            ], !canCom);
+            setCamposDeshabilitados(['mAsesor', 'mCotizador', 'mMontoCot'], !canCotMonto, '🔒 Restringido (Jefe / Cotizador)');
+            setCamposDeshabilitados(['mMontoFac', 'mFactura'], !canFact, '🔒 Solo Jefe de Ventas');
+            setCamposDeshabilitados([
+                'dOcOficio', 'dF01', 'dArteDigital', 'dVbFirmado', 'dCotAceptada',
+                'dCambiosPrecio', 'dResponsable', 'dFechaVerif', 'dObs'
+            ], !canDoc);
+            setCamposDeshabilitados([
+                'gItems', 'gComplejidad', 'gFechaSol', 'gFechaComp', 'gArtesEntregados',
+                'gFechaEntregaComp', 'gVersion', 'gVbTotal', 'gEstadoVB', 'gUltimoEnvio',
+                'gFechaAprob', 'gResponsable', 'gIncidencia'
+            ], !canDiseno);
+
+            document.getElementById('lblLockAsesor').textContent = canCotMonto ? '' : '🔒 Restringido';
+            document.getElementById('lblLockCotizador').textContent = canCotMonto ? '' : '🔒 Restringido';
+            document.getElementById('lblLockMontoCot').textContent = canCotMonto ? '' : '🔒 Restringido';
+            document.getElementById('lblLockFactura').textContent = canFact ? '' : '🔒 Solo Jefe';
+            document.getElementById('lblLockNumFactura').textContent = canFact ? '' : '🔒 Solo Jefe';
+
+            const puedeGuardar = canCom || canDoc || canDiseno;
+            const btnGuardar = document.getElementById('btnGuardarExp');
+            btnGuardar.style.display = puedeGuardar ? '' : 'none';
+            btnGuardar.disabled = !puedeGuardar;
+
+            const tabObjetivo = startTab || (!canCom && canDoc ? 'documental' : 'comercial');
+            const tabIdx = tabObjetivo === 'documental' ? 1 : (tabObjetivo === 'diseno' ? 2 : (tabObjetivo === 'op' ? 3 : 0));
+            const firstTabBtn = document.querySelectorAll('.modal-subtab-btn')[tabIdx];
+            cambiarModalTab(tabObjetivo, firstTabBtn);
             actualizarPreviewModal();
             document.getElementById('modalExpediente').classList.add('active');
         }
@@ -1667,42 +2093,98 @@
         async function guardarExpediente(event) {
             event.preventDefault();
             const existingDocId = document.getElementById('expDocId').value.trim();
+            const isEdit = Boolean(existingDocId);
+            if (!isEdit && !permVentas.puedeCrearExpediente) {
+                alert('Acceso Restringido: Tu rol actual no puede crear expedientes nuevos.');
+                return;
+            }
+            const canCom = Boolean(permVentas.puedeEditarGestionComercial);
+            const canCotMonto = Boolean(permVentas.puedeEditarCotizadorYMontos);
+            const canFact = Boolean(permVentas.puedeEditarFacturacion);
+            const canDoc = Boolean(permVentas.puedeVerificarDocumental);
+            const canDiseno = Boolean(permVentas.puedeEditarDisenoVB);
+            if (!canCom && !canDoc && !canDiseno) {
+                alert('Acceso Restringido: Modo solo lectura para tu rol actual.');
+                return;
+            }
+
             const idExpediente = document.getElementById('mIdExpediente').value.trim();
             const docId = existingDocId || idExpediente.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const operadorNombre = obtenerNombreOperadorVentas();
 
             const payload = {
-                idExpediente,
-                cotizacionOdoo: document.getElementById('mOdoo').value.trim(),
-                fechaSolicitud: document.getElementById('mFechaSol').value,
-                tipoCliente: document.getElementById('mTipoCliente').value,
-                cliente: document.getElementById('mCliente').value.trim(),
-                descripcion: document.getElementById('mDescripcion').value.trim(),
-                fechaEntregaCotizacion: document.getElementById('mFechaEntregaCot').value,
-                fechaCotizacion: document.getElementById('mFechaCot').value,
-                asesor: document.getElementById('mAsesor').value.trim(),
-                cotizador: document.getElementById('mCotizador').value.trim(),
-                montoCotizado: CV.parseMonto(document.getElementById('mMontoCot').value),
-                montoFacturado: CV.parseMonto(document.getElementById('mMontoFac').value),
-                estadoComercial: document.getElementById('mEstadoCom').value,
-                numeroFactura: document.getElementById('mFactura').value.trim(),
-                etapaOperativa: document.getElementById('mEtapaOp').value,
-                prioridad: document.getElementById('mPrioridad').value,
-                proximaGestion: document.getElementById('mProximaGestion').value.trim(),
-                fechaProximaGestion: document.getElementById('mFechaProxima').value,
-                rutaExpedienteDigital: document.getElementById('mRutaDigital').value.trim(),
-                observaciones: document.getElementById('mObservaciones').value.trim(),
-                checklistDocumental: {
+                actualizadoPor: operadorNombre,
+                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            if (!isEdit || canCom) {
+                payload.idExpediente = idExpediente;
+            }
+
+            if (canCom) {
+                Object.assign(payload, {
+                    cotizacionOdoo: document.getElementById('mOdoo').value.trim(),
+                    fechaSolicitud: document.getElementById('mFechaSol').value,
+                    tipoCliente: document.getElementById('mTipoCliente').value,
+                    cliente: document.getElementById('mCliente').value.trim(),
+                    descripcion: document.getElementById('mDescripcion').value.trim(),
+                    fechaEntregaCotizacion: document.getElementById('mFechaEntregaCot').value,
+                    fechaCotizacion: document.getElementById('mFechaCot').value,
+                    estadoComercial: document.getElementById('mEstadoCom').value,
+                    etapaOperativa: document.getElementById('mEtapaOp').value,
+                    prioridad: document.getElementById('mPrioridad').value,
+                    proximaGestion: document.getElementById('mProximaGestion').value.trim(),
+                    fechaProximaGestion: document.getElementById('mFechaProxima').value,
+                    rutaExpedienteDigital: document.getElementById('mRutaDigital').value.trim(),
+                    observaciones: document.getElementById('mObservaciones').value.trim(),
+                    controlOP: {
+                        numeroOP: document.getElementById('oNumOP').value.trim(),
+                        fechaIngresoOP: document.getElementById('oFechaIngreso').value,
+                        fechaPrevistaEntrega: document.getElementById('oFechaPrevista').value,
+                        avanceProduccion: document.getElementById('oAvance').value.trim(),
+                        entregaEfectiva: document.getElementById('oEntregaEfectiva').value,
+                        fuenteInfo: document.getElementById('oFuente').value.trim(),
+                        observacionOP: document.getElementById('oObs').value.trim()
+                    },
+                    contacto: {
+                        telefonoCorreo: document.getElementById('cContacto').value.trim(),
+                        fechaEntrega: document.getElementById('cFechaEntrega').value,
+                        diasHabiles: parseInt(document.getElementById('cDiasHabiles').value, 10) || ''
+                    }
+                });
+            }
+
+            if (canCotMonto) {
+                payload.asesor = document.getElementById('mAsesor').value.trim();
+                payload.cotizador = document.getElementById('mCotizador').value.trim();
+                payload.montoCotizado = CV.parseMonto(document.getElementById('mMontoCot').value);
+            }
+
+            if (canFact) {
+                payload.montoFacturado = CV.parseMonto(document.getElementById('mMontoFac').value);
+                payload.numeroFactura = document.getElementById('mFactura').value.trim();
+            }
+
+            if (canDoc) {
+                const hayCheck = ['dOcOficio', 'dF01', 'dArteDigital', 'dVbFirmado', 'dCotAceptada', 'dCambiosPrecio']
+                    .some(id => document.getElementById(id).value !== 'Pendiente');
+                const respDoc = document.getElementById('dResponsable').value.trim() || (hayCheck ? operadorNombre : '');
+                const fechaVerifDoc = document.getElementById('dFechaVerif').value || (hayCheck ? CV.parseFechaISO(new Date()) : '');
+                payload.checklistDocumental = {
                     ocOficio: document.getElementById('dOcOficio').value,
                     f01: document.getElementById('dF01').value,
                     arteDigital: document.getElementById('dArteDigital').value,
                     vbFirmado: document.getElementById('dVbFirmado').value,
                     cotizacionAceptada: document.getElementById('dCotAceptada').value,
                     cambiosPrecioRevisados: document.getElementById('dCambiosPrecio').value,
-                    responsableVerificacion: document.getElementById('dResponsable').value.trim(),
-                    fechaVerificacion: document.getElementById('dFechaVerif').value,
+                    responsableVerificacion: respDoc,
+                    fechaVerificacion: fechaVerifDoc,
                     observacionesDoc: document.getElementById('dObs').value.trim()
-                },
-                disenoVB: {
+                };
+            }
+
+            if (canDiseno) {
+                payload.disenoVB = {
                     itemsArtes: document.getElementById('gItems').value.trim(),
                     complejidad: document.getElementById('gComplejidad').value,
                     fechaSolicitudDiseno: document.getElementById('gFechaSol').value,
@@ -1716,46 +2198,39 @@
                     fechaAprobacion: document.getElementById('gFechaAprob').value,
                     responsableDiseno: document.getElementById('gResponsable').value.trim(),
                     incidenciaDiseno: document.getElementById('gIncidencia').value.trim()
-                },
-                controlOP: {
-                    numeroOP: document.getElementById('oNumOP').value.trim(),
-                    fechaIngresoOP: document.getElementById('oFechaIngreso').value,
-                    fechaPrevistaEntrega: document.getElementById('oFechaPrevista').value,
-                    avanceProduccion: document.getElementById('oAvance').value.trim(),
-                    entregaEfectiva: document.getElementById('oEntregaEfectiva').value,
-                    fuenteInfo: document.getElementById('oFuente').value.trim(),
-                    observacionOP: document.getElementById('oObs').value.trim()
-                },
-                contacto: {
-                    telefonoCorreo: document.getElementById('cContacto').value.trim(),
-                    fechaEntrega: document.getElementById('cFechaEntrega').value,
-                    diasHabiles: parseInt(document.getElementById('cDiasHabiles').value, 10) || ''
-                },
-                actualizadoPor: localStorage.getItem('enag_username') || 'Comercialización',
-                fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
-            };
+                };
+            }
 
             const btn = document.getElementById('btnGuardarExp');
             btn.disabled = true;
             try {
                 await dbFirestore.collection('control_ventas_expedientes').doc(docId).set(payload, { merge: true });
                 if (window.registrarBitacora) {
-                    await window.registrarBitacora('Comercialización', 'Control de Ventas', `${existingDocId ? 'Actualizó' : 'Creó'} expediente ${idExpediente} (${payload.cliente})`);
+                    const cliBitacora = payload.cliente || document.getElementById('mCliente').value.trim() || idExpediente;
+                    await window.registrarBitacora('Comercialización', 'Control de Ventas', `${isEdit ? 'Actualizó' : 'Creó'} expediente ${idExpediente} (${cliBitacora}) [${permVentas.rolVentas || 'super_admin'}]`);
                 }
                 cerrarModal('modalExpediente');
                 alert(`✅ Expediente ${idExpediente} guardado en la nube.`);
             } catch (err) {
-                alert('Error al guardar expediente: ' + err.message);
+                const msg = err && err.code === 'permission-denied'
+                    ? 'Permiso denegado por las reglas de seguridad de Firestore para tu rol actual.'
+                    : err.message;
+                alert('Error al guardar expediente: ' + msg);
             } finally {
                 btn.disabled = false;
             }
         }
 
         async function actualizacionRapida(docId, campo, valor) {
+            if (!permVentas.puedeEditarGestionComercial) {
+                alert('Acceso Restringido: Tu rol actual no puede modificar gestión comercial.');
+                renderizarTodo();
+                return;
+            }
             try {
                 await dbFirestore.collection('control_ventas_expedientes').doc(docId).set({
                     [campo]: valor,
-                    actualizadoPor: localStorage.getItem('enag_username') || 'Comercialización',
+                    actualizadoPor: obtenerNombreOperadorVentas(),
                     fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
                 }, { merge: true });
             } catch (err) {
@@ -1764,13 +2239,19 @@
         }
 
         async function actualizarChecklistCampo(docId, subCampo, valor) {
+            if (!permVentas.puedeVerificarDocumental) {
+                alert('Acceso Restringido: Únicamente el Asistente de Ventas (o el Jefe de Ventas) puede verificar el control documental.');
+                renderizarTodo();
+                return;
+            }
             try {
                 await dbFirestore.collection('control_ventas_expedientes').doc(docId).set({
                     checklistDocumental: {
                         [subCampo]: valor,
-                        responsableVerificacion: localStorage.getItem('enag_username') || 'Comercialización',
+                        responsableVerificacion: obtenerNombreOperadorVentas(),
                         fechaVerificacion: CV.parseFechaISO(new Date())
                     },
+                    actualizadoPor: obtenerNombreOperadorVentas(),
                     fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
                 }, { merge: true });
             } catch (err) {
@@ -1779,6 +2260,10 @@
         }
 
         async function eliminarExpediente(docId) {
+            if (!permVentas.puedeEliminarRegistros) {
+                alert('Acceso Restringido: Solo el Jefe de Ventas o Super Administrador puede eliminar expedientes.');
+                return;
+            }
             const exp = expedientesRaw.find(e => e.docId === docId);
             const ok = window.enagConfirm
                 ? await window.enagConfirm(`¿Eliminar el expediente ${exp ? exp.idExpediente : docId}? Esta acción no se puede deshacer.`)
@@ -1797,6 +2282,10 @@
 
         // ===== INCIDENCIAS =====
         function abrirModalIncidencia(docId) {
+            if (!permVentas.puedeRegistrarIncidencias) {
+                alert('Acceso Restringido: Tu rol actual no tiene permiso para registrar o editar incidencias.');
+                return;
+            }
             document.getElementById('formIncidencia').reset();
             const inc = docId ? incidenciasRaw.find(i => i.docId === docId) : null;
             document.getElementById('incDocId').value = inc ? inc.docId : '';
@@ -1819,6 +2308,10 @@
 
         async function guardarIncidencia(event) {
             event.preventDefault();
+            if (!permVentas.puedeRegistrarIncidencias) {
+                alert('Acceso Restringido: Tu rol actual no puede guardar incidencias.');
+                return;
+            }
             const existingId = document.getElementById('incDocId').value.trim();
             const docId = existingId || ('INC-' + Date.now());
             const payload = {
@@ -1850,6 +2343,10 @@
         }
 
         async function eliminarIncidencia(docId) {
+            if (!permVentas.puedeEliminarRegistros) {
+                alert('Acceso Restringido: Solo el Jefe de Ventas o Super Administrador puede eliminar incidencias.');
+                return;
+            }
             const ok = window.enagConfirm ? await window.enagConfirm('¿Eliminar esta incidencia?') : confirm('¿Eliminar esta incidencia?');
             if (!ok) return;
             try {
@@ -1861,6 +2358,10 @@
 
         // ===== INTEGRACIÓN CON COTIZADOR ENAG Y EXCEL =====
         async function abrirModalImportarSistema() {
+            if (!permVentas.puedeImportarDesdeCotizador) {
+                alert('Acceso Restringido: Solo el Jefe de Ventas o Jefe de Cotizaciones puede importar cotizaciones con montos y cotizador asignado.');
+                return;
+            }
             const tbody = document.getElementById('tbodyCotizacionesSistema');
             tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px;">Cargando cotizaciones del sistema...</td></tr>';
             document.getElementById('modalImportarCotizaciones').classList.add('active');
@@ -1921,6 +2422,10 @@
         }
 
         async function importarCotizacionIndividual(info) {
+            if (!permVentas.puedeImportarDesdeCotizador) {
+                alert('Acceso Restringido: Tu rol actual no permite importar cotizaciones con precios y cotizador.');
+                return;
+            }
             const fechaIso = CV.parseFechaISO(info.fecha) || CV.parseFechaISO(new Date());
             const idExpediente = CV.generarSiguienteIdExpediente(expedientesRaw, fechaIso);
             const estadoMap = info.estado === 'Aprobada' ? 'Aceptada' : (info.estado === 'Rechazada' ? 'Rechazada' : 'Cotizada / seguimiento');
@@ -1942,6 +2447,7 @@
                 etapaOperativa: estadoMap === 'Aceptada' ? 'Documentación pendiente' : 'Sin iniciar',
                 contacto: { telefonoCorreo: info.contacto || '', fechaEntrega: fechaIso, diasHabiles: '' },
                 controlOP: { fuenteInfo: 'Cotizador ENAG' },
+                actualizadoPor: obtenerNombreOperadorVentas(),
                 fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
             };
             await dbFirestore.collection('control_ventas_expedientes').doc(idExpediente).set(payload, { merge: true });
@@ -1952,6 +2458,11 @@
         }
 
         async function manejarImportacionExcel(event) {
+            if (!permVentas.puedeImportarExcel) {
+                event.target.value = '';
+                alert('Acceso Restringido: Solo el Jefe de Ventas o Super Administrador puede importar matrices masivas de Excel.');
+                return;
+            }
             const file = event.target.files[0];
             event.target.value = '';
             if (!file) return;
@@ -2127,6 +2638,167 @@
             doc.save(`Reporte_Control_Ventas_ENAG_${CV.parseFechaISO(new Date())}.pdf`);
         }
 
+        // ===== DELEGACIÓN DE ROLES EN VENTAS (JEFE DE VENTAS / SUPER ADMIN) =====
+        function abrirModalDelegacionVentas() {
+            if (!permVentas.puedeDelegarAsistente) {
+                alert('Acceso Restringido: Solo el Jefe de Ventas o Super Administrador puede autorizar tareas de vendedor al Asistente de Ventas.');
+                return;
+            }
+            renderizarTablaDelegacionVentas();
+            document.getElementById('modalDelegacionVentas').classList.add('active');
+        }
+
+        function renderizarTablaDelegacionVentas() {
+            const tbody = document.getElementById('tbodyDelegacionVentas');
+            if (!tbody) return;
+
+            const equipo = usuariosVentasLista.filter(u => {
+                if (typeof ENAG_RBAC === 'undefined') return false;
+                if (!ENAG_RBAC.estaCuentaActiva(u)) return false;
+                const rv = ENAG_RBAC.obtenerRolVentas(u);
+                const dep = ENAG_RBAC.normalizarDepartamento(u.departamento);
+                const perm = ENAG_RBAC.obtenerPermisosNormalizados(u);
+                return Boolean(rv) || dep === 'comercializacion' || perm.areas.has('comercializacion');
+            }).sort((a, b) => (a.nombre || a.usuario || '').localeCompare(b.nombre || b.usuario || '', 'es'));
+
+            if (!equipo.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px; color:#64748b;">No hay usuarios registrados en Comercialización o con rol de Ventas asignado.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            equipo.forEach(u => {
+                const rv = ENAG_RBAC.obtenerRolVentas(u);
+                const delDoc = delegacionesMap.get(u.uid) || null;
+                const isAsistente = rv === 'asistente_ventas';
+                const delegadoActivo = Boolean(delDoc && delDoc.permitirTareasVendedor === true);
+
+                let alcance = 'Solo lectura en Matriz (sin sub-rol asignado)';
+                if (ENAG_RBAC.esSuperAdmin({ uid: u.uid, email: u.correo }, u) || rv === 'jefe_ventas') {
+                    alcance = 'Acceso total (expedientes, montos, documental, V.B. y delegación)';
+                } else if (rv === 'jefe_cotizaciones') {
+                    alcance = 'Cotizador, asesor, cotizador y monto cotizado (sin documental/V.B. ni facturación)';
+                } else if (rv === 'ejecutivo_ventas') {
+                    alcance = 'Crea/gestiona expedientes sin asignar asesor, cotizador ni monto cotizado';
+                } else if (isAsistente) {
+                    alcance = delegadoActivo
+                        ? 'Documental/V.B. + Autorizado temporalmente para tareas del vendedor'
+                        : 'Único responsable de Control Documental Pre-OP y Diseño/V.B.';
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(u.nombre || u.usuario || 'Sin nombre')}</strong><br><small style="color:#64748b;">${escapeHTML(u.correo || u.usuario || '-')}</small></td>
+                    <td><span class="pill ${rv === 'jefe_ventas' ? 'pill-ok' : (isAsistente ? 'pill-info' : 'pill-muted')}">${escapeHTML(ENAG_RBAC.obtenerEtiquetaRolVentas(rv))}</span></td>
+                    <td style="font-size:0.8rem;">${escapeHTML(alcance)}</td>
+                    <td class="td-delegacion-ctrl"></td>
+                `;
+
+                const tdCtrl = tr.querySelector('.td-delegacion-ctrl');
+                if (isAsistente) {
+                    const wrap = document.createElement('div');
+                    wrap.style.display = 'flex';
+                    wrap.style.flexDirection = 'column';
+                    wrap.style.gap = '6px';
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn-xs ' + (delegadoActivo ? 'del' : 'edit');
+                    btn.textContent = delegadoActivo ? '🚫 Revocar Tareas Vendedor' : '✅ Permitir Tareas Vendedor';
+                    btn.addEventListener('click', () => alternarDelegacionVendedor(u.uid, !delegadoActivo, u.nombre || u.correo));
+                    wrap.appendChild(btn);
+
+                    if (delegadoActivo && delDoc && delDoc.autorizadoPorNombre) {
+                        const sm = document.createElement('small');
+                        sm.style.color = '#15803d';
+                        sm.textContent = `Autorizado por ${delDoc.autorizadoPorNombre}`;
+                        wrap.appendChild(sm);
+                    }
+                    tdCtrl.appendChild(wrap);
+                } else {
+                    tdCtrl.innerHTML = '<span style="color:#94a3b8; font-size:0.78rem;">Aplica solo a Asistente de Ventas</span>';
+                }
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function alternarDelegacionVendedor(targetUid, permitir, targetNombre) {
+            if (!permVentas.puedeDelegarAsistente || !currentFirebaseUser) {
+                alert('Acceso Restringido: Solo el Jefe de Ventas o Super Administrador puede autorizar esta delegación.');
+                return;
+            }
+            const operador = obtenerNombreOperadorVentas();
+            try {
+                await dbFirestore.collection('control_ventas_delegaciones').doc(targetUid).set({
+                    uid: targetUid,
+                    permitirTareasVendedor: Boolean(permitir),
+                    autorizadoPorUid: currentFirebaseUser.uid,
+                    autorizadoPorNombre: operador,
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                if (window.registrarBitacora) {
+                    await window.registrarBitacora(
+                        'Comercialización',
+                        'Delegación Asistente Ventas',
+                        `${permitir ? 'Autorizó' : 'Revocó'} tareas de vendedor para ${targetNombre || targetUid} (por ${operador})`
+                    );
+                }
+            } catch (err) {
+                alert('Error actualizando delegación: ' + err.message);
+            }
+        }
+
+        function limpiarSuscripcionesRol() {
+            if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
+            if (unsubDelegacion) { unsubDelegacion(); unsubDelegacion = null; }
+            if (unsubDelegacionesAll) { unsubDelegacionesAll(); unsubDelegacionesAll = null; }
+            if (unsubUsuariosVentas) { unsubUsuariosVentas(); unsubUsuariosVentas = null; }
+        }
+
+        function sincronizarSuscripcionesDelegacion() {
+            if (unsubDelegacion) { unsubDelegacion(); unsubDelegacion = null; }
+            if (unsubDelegacionesAll) { unsubDelegacionesAll(); unsubDelegacionesAll = null; }
+            if (unsubUsuariosVentas) { unsubUsuariosVentas(); unsubUsuariosVentas = null; }
+
+            const rVentas = typeof ENAG_RBAC !== 'undefined' ? ENAG_RBAC.obtenerRolVentas(currentUserData) : '';
+            if (rVentas === 'asistente_ventas' && currentFirebaseUser) {
+                const delRef = dbFirestore.collection('control_ventas_delegaciones').doc(currentFirebaseUser.uid);
+                if (typeof delRef.onSnapshot === 'function') {
+                    unsubDelegacion = delRef.onSnapshot(dSnap => {
+                        currentDelegacionData = dSnap.exists ? dSnap.data() : null;
+                        recalcularPermisosVentas(true);
+                    }, () => {});
+                } else {
+                    delRef.get().then(dSnap => {
+                        currentDelegacionData = dSnap.exists ? dSnap.data() : null;
+                        recalcularPermisosVentas(true);
+                    }).catch(() => {});
+                }
+            } else {
+                currentDelegacionData = null;
+            }
+
+            if (permVentas.puedeDelegarAsistente) {
+                unsubDelegacionesAll = dbFirestore.collection('control_ventas_delegaciones').onSnapshot(snap => {
+                    delegacionesMap = new Map();
+                    snap.forEach(d => delegacionesMap.set(d.id, d.data()));
+                    if (document.getElementById('modalDelegacionVentas')?.classList.contains('active')) {
+                        renderizarTablaDelegacionVentas();
+                    }
+                }, () => {});
+
+                unsubUsuariosVentas = dbFirestore.collection('usuarios').onSnapshot(snap => {
+                    const list = [];
+                    snap.forEach(d => list.push({ uid: d.id, ...d.data() }));
+                    usuariosVentasLista = list;
+                    if (document.getElementById('modalDelegacionVentas')?.classList.contains('active')) {
+                        renderizarTablaDelegacionVentas();
+                    }
+                }, () => {});
+            }
+        }
+
         function suscribirDatosFirestore() {
             if (unsubExps) unsubExps();
             if (unsubIncs) unsubIncs();
@@ -2154,23 +2826,41 @@
         });
 
         firebase.auth().onAuthStateChanged(async (user) => {
+            limpiarSuscripcionesRol();
             if (!user || !user.emailVerified) {
                 window.location.href = 'login.html';
                 return;
             }
             try {
-                const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                currentFirebaseUser = user;
+                const userRef = dbFirestore.collection('usuarios').doc(user.uid);
+                const aplicarUserSnapshot = (uData) => {
+                    currentUserData = uData;
+                    if (typeof ENAG_RBAC !== 'undefined' && uData) {
+                        if (!ENAG_RBAC.estaCuentaActiva(uData)) {
+                            window.location.href = 'login.html?bloqueado=1';
+                            return false;
+                        }
+                        if (!ENAG_RBAC.puedeVerAreaPortal(user, uData, 'comercializacion')) {
+                            alert('Acceso Restringido: No tienes privilegios asignados para Comercialización.');
+                            window.location.href = '../index.html';
+                            return false;
+                        }
+                    }
+                    recalcularPermisosVentas(false);
+                    sincronizarSuscripcionesDelegacion();
+                    renderizarTodo();
+                    return true;
+                };
+
+                const uDoc = await userRef.get();
                 const uData = uDoc.exists ? uDoc.data() : null;
-                if (typeof ENAG_RBAC !== 'undefined' && uData) {
-                    if (!ENAG_RBAC.estaCuentaActiva(uData)) {
-                        window.location.href = 'login.html?bloqueado=1';
-                        return;
-                    }
-                    if (!ENAG_RBAC.puedeVerAreaPortal(user, uData, 'comercializacion')) {
-                        alert('Acceso Restringido: No tienes privilegios asignados para Comercialización.');
-                        window.location.href = '../index.html';
-                        return;
-                    }
+                if (!aplicarUserSnapshot(uData)) return;
+
+                if (typeof userRef.onSnapshot === 'function') {
+                    unsubUserDoc = userRef.onSnapshot(snap => {
+                        if (snap.exists) aplicarUserSnapshot(snap.data());
+                    }, () => {});
                 }
                 suscribirDatosFirestore();
             } catch (err) {

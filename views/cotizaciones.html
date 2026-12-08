@@ -472,6 +472,8 @@
             <h2>Gestión de Cotizaciones</h2>
         </div>
 
+        <div id="bannerCotizRolVentas" style="display:none; padding:10px 14px; border-radius:8px; margin-bottom:14px; font-size:0.9rem; font-weight:600;"></div>
+
         <div id="alertBox" class="alert-message"></div>
 
         <form id="cotizacionForm">
@@ -673,9 +675,9 @@
             <div class="form-actions">
                 <button type="button" class="btn-secondary" onclick="limpiarFormulario()">Limpiar Formulario</button>
                 <div style="display: flex; gap: 10px;">
-                    <button type="button" class="btn-secondary" style="background-color: var(--success);"
+                    <button type="button" id="btnGuardarCotizacionHistorial" class="btn-secondary" style="background-color: var(--success);"
                         onclick="guardarCotizacion()">Guardar en Historial</button>
-                    <button type="submit" class="btn-primary">
+                    <button type="submit" id="btnGenerarCotizacionPDF" class="btn-primary">
                         <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"
                             style="vertical-align: middle;">
                             <path
@@ -1153,6 +1155,10 @@
 
         // Persistencia LocalStorage
         function guardarCotizacion() {
+            if (window.permVentasCotiz && !window.permVentasCotiz.puedeUsarCotizadorPDF) {
+                showAlert('Acceso Restringido: Únicamente el Jefe de Ventas o Jefe de Cotizaciones puede emitir o guardar cotizaciones oficiales con monto.');
+                return false;
+            }
             const data = obtenerDatosDeFormulario();
 
             // Validaciones básicas
@@ -1249,6 +1255,10 @@
         }
 
         async function eliminarCotizacion(numero) {
+            if (window.permVentasCotiz && !window.permVentasCotiz.puedeUsarCotizadorPDF) {
+                showAlert('Acceso Restringido: Tu rol actual no permite eliminar cotizaciones oficiales.');
+                return;
+            }
             if ((window.enagConfirm && await window.enagConfirm(`¿Está seguro de que desea eliminar esta cotización del historial?`)) || (!window.enagConfirm && confirm(`¿Está seguro de que desea eliminar esta cotización del historial?`))) {
                 cotizaciones = cotizaciones.filter(c => Number(c.numero) !== Number(numero));
                 localStorage.setItem('enag_cotizaciones', JSON.stringify(cotizaciones));
@@ -1361,13 +1371,17 @@
                     vigenciaBadge = '<span style="display:inline-block; width:10px; height:10px; border-radius:50%; background-color:#10b981; margin-right:4px; vertical-align:middle;"></span><span style="color:#047857; font-size:0.85em; font-weight:bold;">Vigente</span>';
                 }
 
+                const soloConsultaCotiz = Boolean(window.permVentasCotiz && !window.permVentasCotiz.puedeUsarCotizadorPDF);
+                const disabledSelAttr = soloConsultaCotiz ? 'disabled title="Solo Jefe de Ventas / Jefe de Cotizaciones"' : '';
+                const delBtnHist = soloConsultaCotiz ? '' : `<button class="btn-history-action btn-history-delete" onclick="eliminarCotizacion(${c.numero})">Eliminar</button>`;
+
                 row.innerHTML = `
                     <td>${fechaFormateada}</td>
                     <td style="font-weight: bold; font-size: 0.9em;">${c.cliente.nombre}</td>
                     <td class="align-center"><span class="badge badge-info">${c.terminos}</span></td>
                     <td class="align-right" style="font-weight: bold;">${formatMoneda(c.totalGeneral)}</td>
                     <td class="align-center">
-                        <select onchange="cambiarEstadoCotizacion(${c.numero}, this.value)" style="padding: 4px; border-radius: 4px; border: 1px solid #cbd5e1; font-size: 0.85em; background-color: ${c.estado === 'Aprobada' ? '#d1fae5' : c.estado === 'Rechazada' ? '#fee2e2' : '#fef3c7'}; color: ${c.estado === 'Aprobada' ? '#065f46' : c.estado === 'Rechazada' ? '#991b1b' : '#92400e'};">
+                        <select ${disabledSelAttr} onchange="cambiarEstadoCotizacion(${c.numero}, this.value)" style="padding: 4px; border-radius: 4px; border: 1px solid #cbd5e1; font-size: 0.85em; background-color: ${c.estado === 'Aprobada' ? '#d1fae5' : c.estado === 'Rechazada' ? '#fee2e2' : '#fef3c7'}; color: ${c.estado === 'Aprobada' ? '#065f46' : c.estado === 'Rechazada' ? '#991b1b' : '#92400e'};">
                             <option value="Pendiente" ${c.estado === 'Pendiente' || !c.estado ? 'selected' : ''}>⏳ Pendiente</option>
                             <option value="Aprobada" ${c.estado === 'Aprobada' ? 'selected' : ''}>✅ Aprobada</option>
                             <option value="Rechazada" ${c.estado === 'Rechazada' ? 'selected' : ''}>❌ Rechazada</option>
@@ -1377,7 +1391,7 @@
                     <td class="align-center">
                         <button class="btn-history-action btn-history-load" onclick="cargarCotizacionDesdeHistorial(${c.numero})">Cargar</button>
                         <button class="btn-history-action btn-history-pdf" onclick="generarPDFDirecto(${c.numero})">PDF</button>
-                        <button class="btn-history-action btn-history-delete" onclick="eliminarCotizacion(${c.numero})">Eliminar</button>
+                        ${delBtnHist}
                     </td>
                 `;
             });
@@ -1558,6 +1572,10 @@
         // Envío de Formulario para Generar PDF
         document.getElementById('cotizacionForm').onsubmit = (e) => {
             e.preventDefault();
+            if (window.permVentasCotiz && !window.permVentasCotiz.puedeUsarCotizadorPDF) {
+                showAlert('Acceso Restringido: Tu rol actual no puede emitir nuevas cotizaciones ni asignar precios; solo puedes consultar o descargar PDFs del historial.');
+                return;
+            }
             const data = obtenerDatosDeFormulario();
 
             if (data.items.length === 0 || data.items.some(item => !item.producto || item.cantidad <= 0 || item.precioUnitario < 0)) {
@@ -1566,7 +1584,7 @@
             }
 
             // Guardar automáticamente al generar
-            guardarCotizacion();
+            if (guardarCotizacion() === false) return;
             procesarGeneracionPDF(data);
         };
 
@@ -1859,8 +1877,44 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js"></script>
+    <script src="../js/rbac-enag.js?v=3"></script>
 
     <script>
+        window.permVentasCotiz = (typeof ENAG_RBAC !== 'undefined' && ENAG_RBAC.obtenerPermisosVentas)
+            ? ENAG_RBAC.obtenerPermisosVentas(null, null, null)
+            : { puedeUsarCotizadorPDF: true, puedeCambiarEstadoCotizacion: true };
+
+        function aplicarPermisosCotizacionesUI(perm) {
+            window.permVentasCotiz = perm;
+            const puedeEmitir = Boolean(perm && perm.puedeUsarCotizadorPDF);
+            const btnSave = document.getElementById('btnGuardarCotizacionHistorial');
+            const btnPdf = document.getElementById('btnGenerarCotizacionPDF');
+            if (btnSave) {
+                btnSave.disabled = !puedeEmitir;
+                btnSave.style.display = puedeEmitir ? '' : 'none';
+            }
+            if (btnPdf) {
+                btnPdf.disabled = !puedeEmitir;
+                btnPdf.style.display = puedeEmitir ? '' : 'none';
+            }
+            const banner = document.getElementById('bannerCotizRolVentas');
+            if (banner) {
+                banner.style.display = 'block';
+                if (puedeEmitir) {
+                    banner.style.background = '#ecfdf5';
+                    banner.style.border = '1px solid #a7f3d0';
+                    banner.style.color = '#065f46';
+                    banner.textContent = `${perm.etiqueta} — Acceso habilitado para emitir, cotizar y aprobar cotizaciones oficiales.`;
+                } else {
+                    banner.style.background = '#fef3c7';
+                    banner.style.border = '1px solid #fcd34d';
+                    banner.style.color = '#92400e';
+                    banner.textContent = `${perm.etiqueta} — Modo consulta en Cotizador: únicamente Jefe de Ventas y Jefe de Cotizaciones pueden crear, editar precios o aprobar cotizaciones.`;
+                }
+            }
+            if (typeof renderHistorial === 'function') renderHistorial();
+        }
+
         // Cargar nombre del usuario autenticado y cotizaciones desde Firestore
         firebase.auth().onAuthStateChanged(async (user) => {
             if (user && user.emailVerified) {
@@ -1868,6 +1922,18 @@
                     const doc = await dbFirestore.collection('usuarios').doc(user.uid).get();
                     if (doc.exists) {
                         const userData = doc.data();
+                        if (typeof ENAG_RBAC !== 'undefined') {
+                            if (!ENAG_RBAC.estaCuentaActiva(userData)) {
+                                window.location.href = 'login.html?bloqueado=1';
+                                return;
+                            }
+                            if (!ENAG_RBAC.puedeVerAreaPortal(user, userData, 'comercializacion')) {
+                                alert('Acceso Restringido: No tienes privilegios asignados para Comercialización.');
+                                window.location.href = '../index.html';
+                                return;
+                            }
+                            aplicarPermisosCotizacionesUI(ENAG_RBAC.obtenerPermisosVentas(user, userData, null));
+                        }
                         const inputComercial = document.getElementById('comercial');
                         if (inputComercial) {
                             inputComercial.value = userData.nombre || userData.usuario;
@@ -1904,6 +1970,11 @@
         });
 
         function cambiarEstadoCotizacion(id, nuevoEstado) {
+            if (window.permVentasCotiz && !window.permVentasCotiz.puedeCambiarEstadoCotizacion) {
+                showAlert('Acceso Restringido: Tu rol actual no puede aprobar o rechazar cotizaciones.');
+                renderHistorial();
+                return;
+            }
             const index = cotizaciones.findIndex(c => c.numero == id);
             if (index !== -1) {
                 cotizaciones[index].estado = nuevoEstado;

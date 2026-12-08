@@ -174,6 +174,7 @@
         <img src="../assets/logo.png" alt="ENAG Logo" class="header-logo">
         <h1>Departamento de Comercialización</h1>
         <p class="subtitle">Empresa Nacional de Artes Gráficas (ENAG) • Diario Oficial La Gaceta</p>
+        <div id="rolComercializacionBadge" style="margin:-14px auto 22px; display:none; padding:8px 16px; border-radius:999px; background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; font-size:0.86rem; font-weight:700; width:fit-content;"></div>
 
         <div class="cards-grid">
             <a href="cotizaciones.html" class="card card-cotiz">
@@ -203,7 +204,39 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js"></script>
+    <script src="../js/rbac-enag.js?v=3"></script>
     <script src="../js/portal-header.js"></script>
+    <script>
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (!user || !user.emailVerified) return;
+            try {
+                const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                if (!uDoc.exists) return;
+                const uData = uDoc.data();
+                if (typeof ENAG_RBAC !== 'undefined') {
+                    if (!ENAG_RBAC.estaCuentaActiva(uData)) {
+                        window.location.href = 'login.html?bloqueado=1';
+                        return;
+                    }
+                    if (!ENAG_RBAC.puedeVerAreaPortal(user, uData, 'comercializacion')) {
+                        window.location.href = '../index.html';
+                        return;
+                    }
+                    let delData = null;
+                    if (ENAG_RBAC.obtenerRolVentas(uData) === 'asistente_ventas') {
+                        const dSnap = await dbFirestore.collection('control_ventas_delegaciones').doc(user.uid).get();
+                        delData = dSnap.exists ? dSnap.data() : null;
+                    }
+                    const pVentas = ENAG_RBAC.obtenerPermisosVentas(user, uData, delData);
+                    const badge = document.getElementById('rolComercializacionBadge');
+                    if (badge) {
+                        badge.textContent = `Perfil Comercial: ${pVentas.etiqueta}`;
+                        badge.style.display = 'inline-block';
+                    }
+                }
+            } catch (e) { console.error('Error cargando rol de Comercialización:', e); }
+        });
+    </script>
 </body>
 
 </html>

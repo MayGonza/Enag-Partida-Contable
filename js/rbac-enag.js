@@ -58,6 +58,13 @@
         { id: 'parametros', label: '⚙️ Parámetros del Sistema', desc: 'Configuración global de sesiones, vigencia e ISV.' }
     ];
 
+    const ROLES_VENTAS = [
+        { id: 'jefe_ventas', label: '👑 Jefe de Ventas', desc: 'Control total en Ventas y Comercialización, precios, documentación y delegación de tareas.' },
+        { id: 'jefe_cotizaciones', label: '🧾 Jefe de Cotizaciones', desc: 'Emite cotizaciones oficiales y gestiona asesor, cotizador y monto cotizado (sin documental/V.B. ni facturación).' },
+        { id: 'ejecutivo_ventas', label: '💼 Ejecutivo de Ventas', desc: 'Crea y gestiona expedientes, seguimiento, O.P. y contactos sin asignar asesor, cotizador ni monto cotizado.' },
+        { id: 'asistente_ventas', label: '📑 Asistente de Ventas', desc: 'Único responsable operativo de verificar Control Documental Pre-OP y Diseño/V.B.; solo hace tareas de vendedor si el Jefe lo autoriza.' }
+    ];
+
     const MODULOS_TI = ['ti', 'mesa_ayuda', 'reporte_tecnico', 'bitacora', 'parametros'];
 
     function normalizarDepartamento(dep) {
@@ -222,6 +229,181 @@
         return perm.areas.size > 0;
     }
 
+    function obtenerRolVentas(userData) {
+        const raw = (userData && userData.rolVentas ? userData.rolVentas : '').toString().toLowerCase().trim();
+        const valid = ROLES_VENTAS.some(r => r.id === raw);
+        return valid ? raw : '';
+    }
+
+    function obtenerEtiquetaRolVentas(rolVentas) {
+        const norm = String(rolVentas || '').toLowerCase().trim();
+        const found = ROLES_VENTAS.find(r => r.id === norm);
+        return found ? found.label : 'Sin rol específico en Ventas';
+    }
+
+    function obtenerPermisosVentas(user, userData, delegacionData) {
+        const activo = estaCuentaActiva(userData);
+        const esSuper = activo && esSuperAdmin(user, userData);
+        const bloqueadoVentas = tieneModuloBloqueado(user, userData, 'comercializacion') || tieneModuloBloqueado(user, userData, 'control_ventas');
+        const rolVentas = obtenerRolVentas(userData);
+
+        if (!activo || (bloqueadoVentas && !esSuper)) {
+            return {
+                rolVentas: '',
+                etiqueta: 'Acceso restringido',
+                esSuper: false,
+                esJefeVentas: false,
+                tienePermisoTotal: false,
+                tieneRolAsignado: false,
+                esDelegadoVendedor: false,
+                puedeDelegarAsistente: false,
+                puedeCrearExpediente: false,
+                puedeEditarGestionComercial: false,
+                puedeEditarCotizadorYMontos: false,
+                puedeEditarFacturacion: false,
+                puedeVerificarDocumental: false,
+                puedeEditarDisenoVB: false,
+                puedeEliminarRegistros: false,
+                puedeImportarExcel: false,
+                puedeImportarDesdeCotizador: false,
+                puedeUsarCotizadorPDF: false,
+                puedeCambiarEstadoCotizacion: false,
+                puedeRegistrarIncidencias: false,
+                puedeExportarReportes: false
+            };
+        }
+
+        if (esSuper || rolVentas === 'jefe_ventas') {
+            return {
+                rolVentas: rolVentas || 'jefe_ventas',
+                etiqueta: esSuper ? '👑 Super Administrador (Acceso Total Ventas)' : '👑 Jefe de Ventas (Acceso Total)',
+                esSuper,
+                esJefeVentas: true,
+                tienePermisoTotal: true,
+                tieneRolAsignado: true,
+                esDelegadoVendedor: true,
+                puedeDelegarAsistente: true,
+                puedeCrearExpediente: true,
+                puedeEditarGestionComercial: true,
+                puedeEditarCotizadorYMontos: true,
+                puedeEditarFacturacion: true,
+                puedeVerificarDocumental: true,
+                puedeEditarDisenoVB: true,
+                puedeEliminarRegistros: true,
+                puedeImportarExcel: true,
+                puedeImportarDesdeCotizador: true,
+                puedeUsarCotizadorPDF: true,
+                puedeCambiarEstadoCotizacion: true,
+                puedeRegistrarIncidencias: true,
+                puedeExportarReportes: true
+            };
+        }
+
+        if (rolVentas === 'jefe_cotizaciones') {
+            return {
+                rolVentas,
+                etiqueta: '🧾 Jefe de Cotizaciones',
+                esSuper: false,
+                esJefeVentas: false,
+                tienePermisoTotal: false,
+                tieneRolAsignado: true,
+                esDelegadoVendedor: false,
+                puedeDelegarAsistente: false,
+                puedeCrearExpediente: true,
+                puedeEditarGestionComercial: true,
+                puedeEditarCotizadorYMontos: true,
+                puedeEditarFacturacion: false,
+                puedeVerificarDocumental: false,
+                puedeEditarDisenoVB: false,
+                puedeEliminarRegistros: false,
+                puedeImportarExcel: false,
+                puedeImportarDesdeCotizador: true,
+                puedeUsarCotizadorPDF: true,
+                puedeCambiarEstadoCotizacion: true,
+                puedeRegistrarIncidencias: true,
+                puedeExportarReportes: true
+            };
+        }
+
+        if (rolVentas === 'ejecutivo_ventas') {
+            return {
+                rolVentas,
+                etiqueta: '💼 Ejecutivo de Ventas',
+                esSuper: false,
+                esJefeVentas: false,
+                tienePermisoTotal: false,
+                tieneRolAsignado: true,
+                esDelegadoVendedor: false,
+                puedeDelegarAsistente: false,
+                puedeCrearExpediente: true,
+                puedeEditarGestionComercial: true,
+                puedeEditarCotizadorYMontos: false,
+                puedeEditarFacturacion: false,
+                puedeVerificarDocumental: false,
+                puedeEditarDisenoVB: false,
+                puedeEliminarRegistros: false,
+                puedeImportarExcel: false,
+                puedeImportarDesdeCotizador: false,
+                puedeUsarCotizadorPDF: false,
+                puedeCambiarEstadoCotizacion: false,
+                puedeRegistrarIncidencias: true,
+                puedeExportarReportes: true
+            };
+        }
+
+        if (rolVentas === 'asistente_ventas') {
+            const delegado = Boolean(delegacionData && delegacionData.permitirTareasVendedor === true);
+            return {
+                rolVentas,
+                etiqueta: delegado ? '📑 Asistente de Ventas (Con permiso de Vendedor)' : '📑 Asistente de Ventas',
+                esSuper: false,
+                esJefeVentas: false,
+                tienePermisoTotal: false,
+                tieneRolAsignado: true,
+                esDelegadoVendedor: delegado,
+                puedeDelegarAsistente: false,
+                puedeCrearExpediente: delegado,
+                puedeEditarGestionComercial: delegado,
+                puedeEditarCotizadorYMontos: false,
+                puedeEditarFacturacion: false,
+                puedeVerificarDocumental: true,
+                puedeEditarDisenoVB: true,
+                puedeEliminarRegistros: false,
+                puedeImportarExcel: false,
+                puedeImportarDesdeCotizador: false,
+                puedeUsarCotizadorPDF: false,
+                puedeCambiarEstadoCotizacion: false,
+                puedeRegistrarIncidencias: true,
+                puedeExportarReportes: true
+            };
+        }
+
+        const puedeVerComerc = puedeVerAreaPortal(user, userData, 'comercializacion');
+        return {
+            rolVentas: '',
+            etiqueta: 'ℹ️ Sin rol específico de Ventas asignado (Solo lectura en Matriz)',
+            esSuper: false,
+            esJefeVentas: false,
+            tienePermisoTotal: false,
+            tieneRolAsignado: false,
+            esDelegadoVendedor: false,
+            puedeDelegarAsistente: false,
+            puedeCrearExpediente: false,
+            puedeEditarGestionComercial: false,
+            puedeEditarCotizadorYMontos: false,
+            puedeEditarFacturacion: false,
+            puedeVerificarDocumental: false,
+            puedeEditarDisenoVB: false,
+            puedeEliminarRegistros: false,
+            puedeImportarExcel: false,
+            puedeImportarDesdeCotizador: false,
+            puedeUsarCotizadorPDF: puedeVerComerc,
+            puedeCambiarEstadoCotizacion: puedeVerComerc,
+            puedeRegistrarIncidencias: false,
+            puedeExportarReportes: puedeVerComerc
+        };
+    }
+
     global.ENAG_RBAC = {
         SUPER_ADMIN_UID,
         SUPER_ADMIN_EMAIL,
@@ -229,9 +411,13 @@
         DEPARTAMENTOS,
         DEPTOS_ORDEN_PRODUCCION,
         ROLES_CATALOGO,
+        ROLES_VENTAS,
         MODULOS_PERMISOS,
         normalizarDepartamento,
         obtenerEtiquetaDepartamento,
+        obtenerRolVentas,
+        obtenerEtiquetaRolVentas,
+        obtenerPermisosVentas,
         esSuperAdminPrincipal,
         esSuperAdmin,
         estaCuentaActiva,

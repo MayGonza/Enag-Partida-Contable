@@ -3,8 +3,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ===============================================================
-    // Assumed Data Model: /usuarios/{userId}
+    // Assumed Data Models
     // ===============================================================
+    //
+    // Collection: /usuarios/{userId}
     // Fields:
     //   - uid: string (required on self-create, immutable for user, == userId)
     //   - nombre: string (required on self-create, 1..150 chars)
@@ -14,12 +16,59 @@ service cloud.firestore {
     //   - departamento: string (required on self-create, 1..60 chars)
     //   - rol: string ('estandar' on self-create;
     //          admin-managed: 'estandar' | 'multiarea' | 'admin_ti' | 'super_admin')
+    //   - rolVentas: string (optional, admin-managed only, 0..40 chars:
+    //                '' | 'jefe_ventas' | 'jefe_cotizaciones' | 'ejecutivo_ventas' | 'asistente_ventas')
     //   - activo: bool (true on self-create; admin-managed)
     //   - permisos: map (admin-only: { areas: list<=30, modulosBloqueados: list<=30, sinPinAreas: bool })
     //   - session_id: string (1..128 chars; self-heartbeat or admin revocation)
     //   - ultimoAcceso: timestamp (self-heartbeat)
     //   - creadoPorAdmin / modificadoPorAdmin: string (admin-only, 1..128 chars)
     //   - fechaRegistro / fechaActualizacion: timestamp
+    //
+    // Collection: /control_ventas_delegaciones/{targetUid}
+    // Fields:
+    //   - uid: string (required, == targetUid, 1..128 chars, immutable)
+    //   - permitirTareasVendedor: bool (required)
+    //   - autorizadoPorUid: string (required, == request.auth.uid, 1..128 chars)
+    //   - autorizadoPorNombre: string (optional, 0..150 chars)
+    //   - fechaActualizacion: timestamp (required)
+    //
+    // Collection: /control_ventas_expedientes/{expId}
+    // Fields:
+    //   - idExpediente: string (required, 1..80 chars)
+    //   - cotizacionOdoo: string (optional, 0..80 chars)
+    //   - fechaSolicitud / fechaEntregaCotizacion / fechaCotizacion / fechaProximaGestion: string (0..20 chars)
+    //   - tipoCliente: string (0..40 chars)
+    //   - cliente: string (0..250 chars)
+    //   - descripcion: string (0..3000 chars)
+    //   - asesor / cotizador: string (0..150 chars; restringido por rolVentas)
+    //   - montoCotizado / montoFacturado: number (0..1000000000; restringido por rolVentas)
+    //   - estadoComercial / etapaOperativa: string (0..60 chars)
+    //   - numeroFactura: string (0..80 chars; solo jefe_ventas/super_admin)
+    //   - prioridad: string (0..30 chars)
+    //   - proximaGestion: string (0..300 chars)
+    //   - rutaExpedienteDigital: string (0..500 chars)
+    //   - observaciones: string (0..5000 chars)
+    //   - checklistDocumental: map (9 campos permitidos; verificado por asistente_ventas o jefe_ventas)
+    //   - disenoVB: map (13 campos permitidos; revisado por asistente_ventas o jefe_ventas)
+    //   - controlOP: map (9 campos permitidos)
+    //   - contacto: map (5 campos permitidos)
+    //   - actualizadoPor: string (0..150 chars)
+    //   - fechaActualizacion: timestamp (required)
+    //
+    // Collection: /control_ventas_incidencias/{incId}
+    // Fields:
+    //   - id: string (optional, 0..80 chars)
+    //   - fecha / fechaCompromiso / fechaSolucion: string (0..20 chars)
+    //   - cliente: string (required, 0..250 chars)
+    //   - areaResponsable: string (0..100 chars)
+    //   - tipoIncidencia: string (0..150 chars)
+    //   - impacto: string (0..40 chars)
+    //   - estado: string (required, 1..40 chars)
+    //   - responsable / escaladoA: string (0..150 chars)
+    //   - descripcion: string (required, 0..3000 chars)
+    //   - accionCorrectiva / observaciones: string (0..2000 chars)
+    //   - fechaActualizacion: timestamp (required)
     // ===============================================================
 
     function isAuthenticated() {
@@ -45,6 +94,75 @@ service cloud.firestore {
         );
     }
 
+    function userDocExists(uid) {
+      return exists(/databases/$(database)/documents/usuarios/$(uid));
+    }
+
+    function getUserDoc(uid) {
+      return get(/databases/$(database)/documents/usuarios/$(uid)).data;
+    }
+
+    function isUserActiveVerified() {
+      return isAuthenticated()
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true
+        && userDocExists(request.auth.uid)
+        && (!('activo' in getUserDoc(request.auth.uid)) || getUserDoc(request.auth.uid).activo != false);
+    }
+
+    function isSuperAdminUserDoc() {
+      return isUserActiveVerified()
+        && ('rol' in getUserDoc(request.auth.uid))
+        && getUserDoc(request.auth.uid).rol == 'super_admin';
+    }
+
+    function isModuloVentasNoBloqueado(userData) {
+      return !('permisos' in userData)
+        || !(userData.permisos is map)
+        || !('modulosBloqueados' in userData.permisos)
+        || !(userData.permisos.modulosBloqueados is list)
+        || (
+          !('comercializacion' in userData.permisos.modulosBloqueados)
+          && !('control_ventas' in userData.permisos.modulosBloqueados)
+        );
+    }
+
+    function getUserRolVentas() {
+      let userData = getUserDoc(request.auth.uid);
+      return ('rolVentas' in userData && userData.rolVentas is string)
+        ? userData.rolVentas
+        : '';
+    }
+
+    function hasVentasSubRole(allowedRoles) {
+      return isUserActiveVerified()
+        && isModuloVentasNoBloqueado(getUserDoc(request.auth.uid))
+        && getUserRolVentas() in allowedRoles;
+    }
+
+    function isJefeVentas() {
+      return isSuperAdmin()
+        || isSuperAdminUserDoc()
+        || hasVentasSubRole(['jefe_ventas']);
+    }
+
+    function isAsistenteVentasDelegado() {
+      return hasVentasSubRole(['asistente_ventas'])
+        && exists(/databases/$(database)/documents/control_ventas_delegaciones/$(request.auth.uid))
+        && ('permitirTareasVendedor' in get(/databases/$(database)/documents/control_ventas_delegaciones/$(request.auth.uid)).data)
+        && get(/databases/$(database)/documents/control_ventas_delegaciones/$(request.auth.uid)).data.permitirTareasVendedor == true;
+    }
+
+    function isValidStringField(mapData, field, maxLen) {
+      return !(field in mapData)
+        || (mapData[field] is string && mapData[field].size() <= maxLen);
+    }
+
+    function isValidNonNegNumberField(mapData, field) {
+      return !(field in mapData)
+        || (mapData[field] is number && mapData[field] >= 0 && mapData[field] <= 1000000000);
+    }
+
     function isValidPermisos(permisos) {
       return permisos is map
         && permisos.keys().hasOnly(['areas', 'modulosBloqueados', 'sinPinAreas'])
@@ -60,6 +178,11 @@ service cloud.firestore {
         && (!('correo' in data) || (data.correo is string && data.correo.size() <= 150))
         && (!('departamento' in data) || (data.departamento is string && data.departamento.size() <= 60))
         && (!('rol' in data) || data.rol in ['estandar', 'multiarea', 'admin_ti', 'super_admin'])
+        && (!('rolVentas' in data) || (
+          data.rolVentas is string
+          && data.rolVentas.size() <= 40
+          && data.rolVentas in ['', 'jefe_ventas', 'jefe_cotizaciones', 'ejecutivo_ventas', 'asistente_ventas']
+        ))
         && (!('activo' in data) || data.activo is bool)
         && (!('permisos' in data) || isValidPermisos(data.permisos))
         && (!('session_id' in data) || (data.session_id is string && data.session_id.size() <= 128))
@@ -78,6 +201,7 @@ service cloud.firestore {
           'fechaRegistro', 'rol', 'activo'
         ])
         && !('permisos' in data)
+        && !('rolVentas' in data)
         && 'uid' in data
         && data.uid is string
         && data.uid == userId
@@ -122,7 +246,7 @@ service cloud.firestore {
       let data = request.resource.data;
       return data.keys().hasOnly([
           'uid', 'nombre', 'cargo', 'usuario', 'correo', 'departamento',
-          'rol', 'activo', 'permisos', 'session_id', 'ultimoAcceso',
+          'rol', 'rolVentas', 'activo', 'permisos', 'session_id', 'ultimoAcceso',
           'creadoPorAdmin', 'modificadoPorAdmin', 'fechaRegistro', 'fechaActualizacion'
         ])
         && (!('uid' in data) || (data.uid is string && data.uid == userId))
@@ -140,7 +264,7 @@ service cloud.firestore {
       let changed = data.diff(existing).affectedKeys();
       return changed.hasOnly([
           'uid', 'nombre', 'cargo', 'usuario', 'correo', 'departamento',
-          'rol', 'activo', 'permisos', 'session_id', 'ultimoAcceso',
+          'rol', 'rolVentas', 'activo', 'permisos', 'session_id', 'ultimoAcceso',
           'creadoPorAdmin', 'modificadoPorAdmin', 'fechaRegistro', 'fechaActualizacion'
         ])
         && (!('uid' in changed) || ('uid' in data && data.uid is string && data.uid == userId))
@@ -152,6 +276,260 @@ service cloud.firestore {
         && (!('session_id' in changed) || ('session_id' in data && data.session_id is string && data.session_id.size() > 0));
     }
 
+    function isValidDelegacionVentas(targetUid) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'uid', 'permitirTareasVendedor', 'autorizadoPorUid',
+          'autorizadoPorNombre', 'fechaActualizacion'
+        ])
+        && data.keys().hasAll([
+          'uid', 'permitirTareasVendedor', 'autorizadoPorUid', 'fechaActualizacion'
+        ])
+        && data.uid is string
+        && data.uid == targetUid
+        && data.uid.size() > 0
+        && data.uid.size() <= 128
+        && data.permitirTareasVendedor is bool
+        && data.autorizadoPorUid is string
+        && data.autorizadoPorUid == request.auth.uid
+        && data.autorizadoPorUid.size() > 0
+        && data.autorizadoPorUid.size() <= 128
+        && isValidStringField(data, 'autorizadoPorNombre', 150)
+        && data.fechaActualizacion is timestamp;
+    }
+
+    function isValidChecklistDocumental(checklist) {
+      return checklist is map
+        && checklist.keys().hasOnly([
+          'ocOficio', 'f01', 'arteDigital', 'vbFirmado',
+          'cotizacionAceptada', 'cambiosPrecioRevisados',
+          'responsableVerificacion', 'fechaVerificacion', 'observacionesDoc'
+        ])
+        && isValidStringField(checklist, 'ocOficio', 60)
+        && isValidStringField(checklist, 'f01', 60)
+        && isValidStringField(checklist, 'arteDigital', 60)
+        && isValidStringField(checklist, 'vbFirmado', 60)
+        && isValidStringField(checklist, 'cotizacionAceptada', 60)
+        && isValidStringField(checklist, 'cambiosPrecioRevisados', 60)
+        && isValidStringField(checklist, 'responsableVerificacion', 150)
+        && isValidStringField(checklist, 'fechaVerificacion', 20)
+        && isValidStringField(checklist, 'observacionesDoc', 1000);
+    }
+
+    function isValidDisenoVB(diseno) {
+      return diseno is map
+        && diseno.keys().hasOnly([
+          'itemsArtes', 'complejidad', 'fechaSolicitudDiseno', 'fechaCompromiso',
+          'artesEntregados', 'fechaEntregaCompleta', 'versionActual', 'vbAprobadosTotal',
+          'estadoVB', 'fechaUltimoEnvio', 'fechaAprobacion', 'responsableDiseno',
+          'incidenciaDiseno'
+        ])
+        && isValidStringField(diseno, 'itemsArtes', 500)
+        && isValidStringField(diseno, 'complejidad', 60)
+        && isValidStringField(diseno, 'fechaSolicitudDiseno', 20)
+        && isValidStringField(diseno, 'fechaCompromiso', 20)
+        && isValidStringField(diseno, 'artesEntregados', 150)
+        && isValidStringField(diseno, 'fechaEntregaCompleta', 20)
+        && isValidStringField(diseno, 'versionActual', 40)
+        && isValidStringField(diseno, 'vbAprobadosTotal', 60)
+        && isValidStringField(diseno, 'estadoVB', 80)
+        && isValidStringField(diseno, 'fechaUltimoEnvio', 20)
+        && isValidStringField(diseno, 'fechaAprobacion', 20)
+        && isValidStringField(diseno, 'responsableDiseno', 150)
+        && isValidStringField(diseno, 'incidenciaDiseno', 1000);
+    }
+
+    function isValidControlOP(opData) {
+      return opData is map
+        && opData.keys().hasOnly([
+          'numeroOP', 'numeroOPTexto', 'situacionOP', 'fechaIngresoOP',
+          'fechaPrevistaEntrega', 'avanceProduccion', 'entregaEfectiva',
+          'fuenteInfo', 'observacionOP'
+        ])
+        && isValidStringField(opData, 'numeroOP', 100)
+        && isValidStringField(opData, 'numeroOPTexto', 100)
+        && isValidStringField(opData, 'situacionOP', 100)
+        && isValidStringField(opData, 'fechaIngresoOP', 20)
+        && isValidStringField(opData, 'fechaPrevistaEntrega', 20)
+        && isValidStringField(opData, 'avanceProduccion', 150)
+        && isValidStringField(opData, 'entregaEfectiva', 20)
+        && isValidStringField(opData, 'fuenteInfo', 100)
+        && isValidStringField(opData, 'observacionOP', 1000);
+    }
+
+    function isValidContactoExpediente(contacto) {
+      return contacto is map
+        && contacto.keys().hasOnly([
+          'telefonoCorreo', 'fechaEntrega', 'diasHabiles',
+          'fechaVencimiento', 'estadoVencimiento'
+        ])
+        && isValidStringField(contacto, 'telefonoCorreo', 200)
+        && isValidStringField(contacto, 'fechaEntrega', 20)
+        && (
+          !('diasHabiles' in contacto)
+          || (contacto.diasHabiles is number && contacto.diasHabiles >= 0 && contacto.diasHabiles <= 3650)
+          || (contacto.diasHabiles is string && contacto.diasHabiles.size() <= 20)
+        )
+        && isValidStringField(contacto, 'fechaVencimiento', 20)
+        && isValidStringField(contacto, 'estadoVencimiento', 40);
+    }
+
+    function isValidExpedienteVentas(data) {
+      return data.keys().hasOnly([
+          'idExpediente', 'cotizacionOdoo', 'fechaSolicitud', 'tipoCliente',
+          'cliente', 'descripcion', 'fechaEntregaCotizacion', 'fechaCotizacion',
+          'asesor', 'cotizador', 'montoCotizado', 'montoFacturado',
+          'estadoComercial', 'numeroFactura', 'etapaOperativa', 'prioridad',
+          'proximaGestion', 'fechaProximaGestion', 'rutaExpedienteDigital',
+          'observaciones', 'checklistDocumental', 'disenoVB', 'controlOP',
+          'contacto', 'actualizadoPor', 'fechaActualizacion'
+        ])
+        && data.keys().hasAll(['idExpediente', 'fechaActualizacion'])
+        && data.idExpediente is string
+        && data.idExpediente.size() > 0
+        && data.idExpediente.size() <= 80
+        && isValidStringField(data, 'cotizacionOdoo', 80)
+        && isValidStringField(data, 'fechaSolicitud', 20)
+        && isValidStringField(data, 'tipoCliente', 40)
+        && isValidStringField(data, 'cliente', 250)
+        && isValidStringField(data, 'descripcion', 3000)
+        && isValidStringField(data, 'fechaEntregaCotizacion', 20)
+        && isValidStringField(data, 'fechaCotizacion', 20)
+        && isValidStringField(data, 'asesor', 150)
+        && isValidStringField(data, 'cotizador', 150)
+        && isValidNonNegNumberField(data, 'montoCotizado')
+        && isValidNonNegNumberField(data, 'montoFacturado')
+        && isValidStringField(data, 'estadoComercial', 60)
+        && isValidStringField(data, 'numeroFactura', 80)
+        && isValidStringField(data, 'etapaOperativa', 60)
+        && isValidStringField(data, 'prioridad', 30)
+        && isValidStringField(data, 'proximaGestion', 300)
+        && isValidStringField(data, 'fechaProximaGestion', 20)
+        && isValidStringField(data, 'rutaExpedienteDigital', 500)
+        && isValidStringField(data, 'observaciones', 5000)
+        && (!('checklistDocumental' in data) || isValidChecklistDocumental(data.checklistDocumental))
+        && (!('disenoVB' in data) || isValidDisenoVB(data.disenoVB))
+        && (!('controlOP' in data) || isValidControlOP(data.controlOP))
+        && (!('contacto' in data) || isValidContactoExpediente(data.contacto))
+        && isValidStringField(data, 'actualizadoPor', 150)
+        && data.fechaActualizacion is timestamp;
+    }
+
+    function isChecklistUnverifiedOnCreate(d) {
+      return !('checklistDocumental' in d)
+        || (
+          d.checklistDocumental is map
+          && (!('ocOficio' in d.checklistDocumental) || d.checklistDocumental.ocOficio in ['', 'Pendiente'])
+          && (!('f01' in d.checklistDocumental) || d.checklistDocumental.f01 in ['', 'Pendiente'])
+          && (!('arteDigital' in d.checklistDocumental) || d.checklistDocumental.arteDigital in ['', 'Pendiente'])
+          && (!('vbFirmado' in d.checklistDocumental) || d.checklistDocumental.vbFirmado in ['', 'Pendiente'])
+          && (!('cotizacionAceptada' in d.checklistDocumental) || d.checklistDocumental.cotizacionAceptada in ['', 'Pendiente'])
+          && (!('cambiosPrecioRevisados' in d.checklistDocumental) || d.checklistDocumental.cambiosPrecioRevisados in ['', 'Pendiente'])
+          && (!('responsableVerificacion' in d.checklistDocumental) || d.checklistDocumental.responsableVerificacion == '')
+          && (!('fechaVerificacion' in d.checklistDocumental) || d.checklistDocumental.fechaVerificacion == '')
+          && (!('observacionesDoc' in d.checklistDocumental) || d.checklistDocumental.observacionesDoc == '')
+        );
+    }
+
+    function isDisenoEmptyOnCreate(d) {
+      return !('disenoVB' in d)
+        || (
+          d.disenoVB is map
+          && (!('itemsArtes' in d.disenoVB) || d.disenoVB.itemsArtes == '')
+          && (!('complejidad' in d.disenoVB) || d.disenoVB.complejidad == '')
+          && (!('fechaSolicitudDiseno' in d.disenoVB) || d.disenoVB.fechaSolicitudDiseno == '')
+          && (!('fechaCompromiso' in d.disenoVB) || d.disenoVB.fechaCompromiso == '')
+          && (!('artesEntregados' in d.disenoVB) || d.disenoVB.artesEntregados == '')
+          && (!('fechaEntregaCompleta' in d.disenoVB) || d.disenoVB.fechaEntregaCompleta == '')
+          && (!('versionActual' in d.disenoVB) || d.disenoVB.versionActual == '')
+          && (!('vbAprobadosTotal' in d.disenoVB) || d.disenoVB.vbAprobadosTotal == '')
+          && (!('estadoVB' in d.disenoVB) || d.disenoVB.estadoVB == '')
+          && (!('fechaUltimoEnvio' in d.disenoVB) || d.disenoVB.fechaUltimoEnvio == '')
+          && (!('fechaAprobacion' in d.disenoVB) || d.disenoVB.fechaAprobacion == '')
+          && (!('responsableDiseno' in d.disenoVB) || d.disenoVB.responsableDiseno == '')
+          && (!('incidenciaDiseno' in d.disenoVB) || d.disenoVB.incidenciaDiseno == '')
+        );
+    }
+
+    function canCreateExpedienteByVentasRole(d) {
+      return isJefeVentas()
+        || (
+          hasVentasSubRole(['jefe_cotizaciones'])
+          && (!('montoFacturado' in d) || d.montoFacturado == 0)
+          && (!('numeroFactura' in d) || d.numeroFactura == '')
+          && isChecklistUnverifiedOnCreate(d)
+          && isDisenoEmptyOnCreate(d)
+        )
+        || (
+          hasVentasSubRole(['ejecutivo_ventas'])
+          && (!('asesor' in d) || d.asesor == '')
+          && (!('cotizador' in d) || d.cotizador == '')
+          && (!('montoCotizado' in d) || d.montoCotizado == 0)
+          && (!('montoFacturado' in d) || d.montoFacturado == 0)
+          && (!('numeroFactura' in d) || d.numeroFactura == '')
+          && isChecklistUnverifiedOnCreate(d)
+          && isDisenoEmptyOnCreate(d)
+        )
+        || (
+          isAsistenteVentasDelegado()
+          && (!('asesor' in d) || d.asesor == '')
+          && (!('cotizador' in d) || d.cotizador == '')
+          && (!('montoCotizado' in d) || d.montoCotizado == 0)
+          && (!('montoFacturado' in d) || d.montoFacturado == 0)
+          && (!('numeroFactura' in d) || d.numeroFactura == '')
+        );
+    }
+
+    function canUpdateExpedienteByVentasRole() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return isJefeVentas()
+        || (
+          hasVentasSubRole(['jefe_cotizaciones'])
+          && !changed.hasAny(['checklistDocumental', 'disenoVB', 'montoFacturado', 'numeroFactura'])
+        )
+        || (
+          hasVentasSubRole(['ejecutivo_ventas'])
+          && !changed.hasAny(['asesor', 'cotizador', 'montoCotizado', 'montoFacturado', 'numeroFactura', 'checklistDocumental', 'disenoVB'])
+        )
+        || (
+          isAsistenteVentasDelegado()
+          && !changed.hasAny(['asesor', 'cotizador', 'montoCotizado', 'montoFacturado', 'numeroFactura'])
+        )
+        || (
+          hasVentasSubRole(['asistente_ventas'])
+          && changed.hasOnly(['checklistDocumental', 'disenoVB', 'actualizadoPor', 'fechaActualizacion'])
+        );
+    }
+
+    function isValidIncidenciaVentas(data) {
+      return data.keys().hasOnly([
+          'id', 'fecha', 'cliente', 'areaResponsable', 'tipoIncidencia',
+          'impacto', 'estado', 'responsable', 'escaladoA', 'fechaCompromiso',
+          'fechaSolucion', 'descripcion', 'accionCorrectiva', 'observaciones',
+          'fechaActualizacion'
+        ])
+        && data.keys().hasAll(['cliente', 'descripcion', 'estado', 'fechaActualizacion'])
+        && isValidStringField(data, 'id', 80)
+        && isValidStringField(data, 'fecha', 20)
+        && data.cliente is string
+        && data.cliente.size() <= 250
+        && isValidStringField(data, 'areaResponsable', 100)
+        && isValidStringField(data, 'tipoIncidencia', 150)
+        && isValidStringField(data, 'impacto', 40)
+        && data.estado is string
+        && data.estado.size() > 0
+        && data.estado.size() <= 40
+        && isValidStringField(data, 'responsable', 150)
+        && isValidStringField(data, 'escaladoA', 150)
+        && isValidStringField(data, 'fechaCompromiso', 20)
+        && isValidStringField(data, 'fechaSolucion', 20)
+        && data.descripcion is string
+        && data.descripcion.size() <= 3000
+        && isValidStringField(data, 'accionCorrectiva', 2000)
+        && isValidStringField(data, 'observaciones', 2000)
+        && data.fechaActualizacion is timestamp;
+    }
+
     // Permitir lectura pública a 'usuarios' para buscar el correo por username durante el login
     match /usuarios/{userId} {
       allow read: if true;
@@ -161,6 +539,35 @@ service cloud.firestore {
                     || isValidSelfSessionUpdate(userId);
       allow delete: if isSuperAdmin();
     }
+
+    // Delegación de tareas de vendedor para Asistente de Ventas (solo Jefe de Ventas / Super Admin)
+    match /control_ventas_delegaciones/{targetUid} {
+      allow read: if isAuthenticated();
+      allow create, update: if isJefeVentas() && isValidDelegacionVentas(targetUid);
+      allow delete: if isJefeVentas();
+    }
+
+    // Control de Ventas y Cotizaciones: Expedientes
+    match /control_ventas_expedientes/{expId} {
+      allow read: if isAuthenticated();
+      allow create: if isValidExpedienteVentas(request.resource.data)
+                    && canCreateExpedienteByVentasRole(request.resource.data);
+      allow update: if isValidExpedienteVentas(request.resource.data)
+                    && canUpdateExpedienteByVentasRole();
+      allow delete: if isJefeVentas();
+    }
+
+    // Control de Ventas y Cotizaciones: Incidencias
+    match /control_ventas_incidencias/{incId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isValidIncidenciaVentas(request.resource.data)
+                            && (
+                              isJefeVentas()
+                              || hasVentasSubRole(['jefe_cotizaciones', 'ejecutivo_ventas', 'asistente_ventas'])
+                            );
+      allow delete: if isJefeVentas();
+    }
+
     // Permitir a cualquier empleado enviar solicitudes (create público)
     match /solicitudes_personal/{solicitudId} {
       allow create: if true;
@@ -233,9 +640,15 @@ service cloud.firestore {
     }
     
     // Para todas las demás colecciones (cotizaciones, bitacora_global, etc.)
-    // Se excluye 'usuarios' para que el wildcard no anule (vía OR) las reglas endurecidas de /usuarios/{userId}
+    // Se excluyen las colecciones con reglas explícitas endurecidas para que el wildcard no las anule (vía OR)
     match /{collection}/{document=**} {
-      allow read, write: if request.auth != null && collection != 'usuarios';
+      allow read, write: if request.auth != null
+        && !(collection in [
+          'usuarios',
+          'control_ventas_expedientes',
+          'control_ventas_incidencias',
+          'control_ventas_delegaciones'
+        ]);
     }
   }
 }
