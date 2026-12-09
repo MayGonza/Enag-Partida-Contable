@@ -587,6 +587,53 @@
             margin-top: 6px;
         }
 
+        .tarifa-ref-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0 4px;
+            font-size: 0.78rem;
+        }
+
+        .tarifa-ref-box table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tarifa-ref-box th {
+            background: #002147;
+            color: #ffffff;
+            padding: 6px 6px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 0.72rem;
+            letter-spacing: 0.3px;
+        }
+
+        .tarifa-ref-box td {
+            padding: 6px 6px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+            color: #334155;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+        }
+
+        .tarifa-ref-box tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tarifa-ref-box tbody tr:hover td {
+            background: #f1f5f9;
+        }
+
+        .tarifa-ref-box tbody tr.active-tarifa td {
+            background: #dcfce7;
+            color: #065f46;
+            font-weight: 800;
+        }
+
         /* Botones de acción */
         .tarifa-actions {
             display: flex;
@@ -1616,27 +1663,27 @@
                         <div id="samplesMenu" class="samples-menu">
                             <div class="sample-option" onclick="cargarMuestra('asamblea')">
                                 <span>Convocatoria Asamblea</span>
-                                <span class="sample-tag">~1/4 Pág</span>
+                                <span class="sample-tag">30 lín. • ¼ Pág</span>
                             </div>
                             <div class="sample-option" onclick="cargarMuestra('herencia')">
                                 <span>Aviso de Herencia / Título</span>
-                                <span class="sample-tag">~1/4 Pág</span>
+                                <span class="sample-tag">40 lín. • 1/3 Pág</span>
                             </div>
                             <div class="sample-option" onclick="cargarMuestra('marca')">
                                 <span>Marca de Fábrica (3 cols)</span>
-                                <span class="sample-tag">Marcas / L. 3,814</span>
+                                <span class="sample-tag">Marcas • 3 cols</span>
                             </div>
                             <div class="sample-option" onclick="cargarMuestra('licitacion')">
                                 <span>Licitación Pública (SIT/SESAL)</span>
-                                <span class="sample-tag">~1/2 Pág</span>
+                                <span class="sample-tag">64 lín. • ½ Pág</span>
                             </div>
                             <div class="sample-option" onclick="cargarMuestra('acuerdo')">
                                 <span>Acuerdo Ministerial</span>
-                                <span class="sample-tag">~1 Página</span>
+                                <span class="sample-tag">73 lín. • ½ Pág</span>
                             </div>
                             <div class="sample-option" onclick="cargarMuestra('decreto_extenso')">
                                 <span>Decreto Legislativo Extenso</span>
-                                <span class="sample-tag">Multi-Pág (2+ Págs)</span>
+                                <span class="sample-tag">78 lín. • 2/3 Pág</span>
                             </div>
                         </div>
                     </div>
@@ -1774,7 +1821,7 @@
                 <!-- Barra de Capacidad de Página y Margen Seguro -->
                 <div class="capacity-section">
                     <div class="capacity-header">
-                        <span id="labelCapacidadTexto">Ocupación estimada de página</span>
+                        <span id="labelCapacidadTexto">Promedio de líneas de texto (Tabla Oficial La Gaceta)</span>
                         <span id="valPorcentajeOcupado" style="color: var(--primary);">0.0%</span>
                     </div>
                     <div class="progress-bar-bg">
@@ -1877,12 +1924,12 @@
                             <span id="labelModoEspacio" style="color: #0284c7; text-transform: none; font-weight: 600;">Modo Automático</span>
                         </div>
                         <div class="espacio-selector-pills">
-                            <button type="button" class="btn-espacio-pill active" id="btnEspacioAuto" onclick="forzarEspacioEditorial('auto')" title="Detección automática calibrada">⚡ Auto</button>
-                            <button type="button" class="btn-espacio-pill" id="btnEspacio1_4" onclick="forzarEspacioEditorial('1/4')" title="Fijar en 1/4 de Página (L. 1,200.00)">1/4 Pág</button>
-                            <button type="button" class="btn-espacio-pill" id="btnEspacio1_3" onclick="forzarEspacioEditorial('1/3')" title="Fijar en 1/3 de Página (L. 1,400.00)">1/3 Pág</button>
-                            <button type="button" class="btn-espacio-pill" id="btnEspacio1_2" onclick="forzarEspacioEditorial('1/2')" title="Fijar en 1/2 Página (L. 1,800.00)">1/2 Pág</button>
-                            <button type="button" class="btn-espacio-pill" id="btnEspacio2_3" onclick="forzarEspacioEditorial('2/3')" title="Fijar en 2/3 de Página (L. 2,800.00)">2/3 Pág</button>
-                            <button type="button" class="btn-espacio-pill" id="btnEspacio1" onclick="forzarEspacioEditorial('1')" title="Fijar en 1 Página Completa (L. 3,200.00)">1 Pág</button>
+                            <button type="button" class="btn-espacio-pill active" id="btnEspacioAuto" onclick="forzarEspacioEditorial('auto')" title="Detección automática según columna PROMEDIO de líneas">⚡ Auto (Líneas)</button>
+                            <button type="button" class="btn-espacio-pill" id="btnEspacio1_4" onclick="forzarEspacioEditorial('1/4')" title="0-36 líneas: ¼ Página (Neto L. 1,200 | Total L. 1,380)">¼ Pág (0-36)</button>
+                            <button type="button" class="btn-espacio-pill" id="btnEspacio1_3" onclick="forzarEspacioEditorial('1/3')" title="37-50 líneas: 1/3 Página (Neto L. 1,400 | Total L. 1,610)">1/3 Pág (37-50)</button>
+                            <button type="button" class="btn-espacio-pill" id="btnEspacio1_2" onclick="forzarEspacioEditorial('1/2')" title="51-75 líneas: ½ Página (Neto L. 1,800 | Total L. 2,070)">½ Pág (51-75)</button>
+                            <button type="button" class="btn-espacio-pill" id="btnEspacio2_3" onclick="forzarEspacioEditorial('2/3')" title="76-90 líneas: 2/3 Página (Neto L. 2,800 | Total L. 3,220)">2/3 Pág (76-90)</button>
+                            <button type="button" class="btn-espacio-pill" id="btnEspacio1" onclick="forzarEspacioEditorial('1')" title="91 líneas en adelante: 1 Página (Neto L. 3,200 | Total L. 3,680)">1 Pág (91+)</button>
                         </div>
                     </div>
 
@@ -1952,6 +1999,58 @@
                             <span>Total Estimado a Pagar:</span>
                             <span id="tarifaTotalGeneral" style="color: var(--primary);">L. 0.00</span>
                         </div>
+                    </div>
+
+                    <!-- Tabla de Referencia Oficial por Promedio de Líneas -->
+                    <div class="tarifa-ref-box" id="tablaTarifasPromedio">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ESPACIOS</th>
+                                    <th>NETO</th>
+                                    <th>ISV 15%</th>
+                                    <th>TOTAL</th>
+                                    <th>PROMEDIO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr data-espacio="1/4" onclick="forzarEspacioEditorial('1/4')" title="Clic para aplicar ¼ Página">
+                                    <td>¼ PÁGINA</td>
+                                    <td>L. 1,200.00</td>
+                                    <td>L. 180.00</td>
+                                    <td><strong>L. 1,380.00</strong></td>
+                                    <td>0-36</td>
+                                </tr>
+                                <tr data-espacio="1/3" onclick="forzarEspacioEditorial('1/3')" title="Clic para aplicar 1/3 Página">
+                                    <td>1/3 PÁGINA</td>
+                                    <td>L. 1,400.00</td>
+                                    <td>L. 210.00</td>
+                                    <td><strong>L. 1,610.00</strong></td>
+                                    <td>37-50</td>
+                                </tr>
+                                <tr data-espacio="1/2" onclick="forzarEspacioEditorial('1/2')" title="Clic para aplicar ½ Página">
+                                    <td>½ PÁGINA</td>
+                                    <td>L. 1,800.00</td>
+                                    <td>L. 270.00</td>
+                                    <td><strong>L. 2,070.00</strong></td>
+                                    <td>51-75</td>
+                                </tr>
+                                <tr data-espacio="2/3" onclick="forzarEspacioEditorial('2/3')" title="Clic para aplicar 2/3 Página">
+                                    <td>2/3 PÁGINA</td>
+                                    <td>L. 2,800.00</td>
+                                    <td>L. 420.00</td>
+                                    <td><strong>L. 3,220.00</strong></td>
+                                    <td>76-90</td>
+                                </tr>
+                                <tr data-espacio="1" onclick="forzarEspacioEditorial('1')" title="Clic para aplicar 1 Página">
+                                    <td>1 PÁGINA</td>
+                                    <td>L. 3,200.00</td>
+                                    <td>L. 480.00</td>
+                                    <td><strong>L. 3,680.00</strong></td>
+                                    <td>91 en adelante</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
 
                     <!-- Botones de Acción -->
@@ -2141,15 +2240,20 @@
 
     <!-- SCRIPTS DE LÓGICA -->
     <script>
-        // TARIFAS OFICIALES SEGÚN ACUERDO EJECUTIVO N° 249-2010 (ENAG) - FORMATO TABLOIDE
+        // TARIFAS OFICIALES SEGÚN ACUERDO EJECUTIVO N° 249-2010 Y TABLA PROMEDIO DE LÍNEAS (ENAG)
         const ESPACIOS_DISPONIBLES = [
             {
                 id: '1/4',
                 desc: '1/4 PÁGINA TABLOIDE (PUBLICACIONES- TEXTO)',
                 precio: 1200.00,
+                isv15: 180.00,
+                totalConISV: 1380.00,
+                minLineas: 0,
+                maxLineas: 36,
+                rangoPromedio: '0-36',
                 fraccion: 0.25,
-                maxPalabrasFactor: 0.25, // ~145 palabras en tabloide
-                nombreCorto: '1/4 de Página Tabloide',
+                maxPalabrasFactor: 0.25,
+                nombreCorto: '¼ Página (0-36 líneas)',
                 alturaEstimadaCm: 9.5,
                 alturaColumnaUnicaCm: 19.0
             },
@@ -2157,9 +2261,14 @@
                 id: '1/3',
                 desc: '1/3 PÁGINA TABLOIDE (PUBLICACIONES- TEXTO)',
                 precio: 1400.00,
+                isv15: 210.00,
+                totalConISV: 1610.00,
+                minLineas: 37,
+                maxLineas: 50,
+                rangoPromedio: '37-50',
                 fraccion: 0.3333,
-                maxPalabrasFactor: 0.3333, // ~195 palabras en tabloide
-                nombreCorto: '1/3 de Página Tabloide',
+                maxPalabrasFactor: 0.3333,
+                nombreCorto: '1/3 Página (37-50 líneas)',
                 alturaEstimadaCm: 12.7,
                 alturaColumnaUnicaCm: 25.3
             },
@@ -2167,9 +2276,14 @@
                 id: '1/2',
                 desc: '1/2 PÁGINA TABLOIDE (PUBLICACIONES- TEXTO)',
                 precio: 1800.00,
+                isv15: 270.00,
+                totalConISV: 2070.00,
+                minLineas: 51,
+                maxLineas: 75,
+                rangoPromedio: '51-75',
                 fraccion: 0.50,
-                maxPalabrasFactor: 0.50, // ~290 palabras en tabloide
-                nombreCorto: '1/2 Página Tabloide',
+                maxPalabrasFactor: 0.50,
+                nombreCorto: '½ Página (51-75 líneas)',
                 alturaEstimadaCm: 19.0,
                 alturaColumnaUnicaCm: 38.0
             },
@@ -2177,9 +2291,14 @@
                 id: '2/3',
                 desc: '2/3 PÁGINA TABLOIDE (PUBLICACIONES- TEXTO)',
                 precio: 2800.00,
+                isv15: 420.00,
+                totalConISV: 3220.00,
+                minLineas: 76,
+                maxLineas: 90,
+                rangoPromedio: '76-90',
                 fraccion: 0.6667,
-                maxPalabrasFactor: 0.6667, // ~385 palabras en tabloide
-                nombreCorto: '2/3 de Página Tabloide',
+                maxPalabrasFactor: 0.6667,
+                nombreCorto: '2/3 Página (76-90 líneas)',
                 alturaEstimadaCm: 25.3,
                 alturaColumnaUnicaCm: 50.6
             },
@@ -2187,13 +2306,24 @@
                 id: '1',
                 desc: '1 PÁGINA TABLOIDE COMPLETA (PUBLICACIONES - TEXTO)',
                 precio: 3200.00,
+                isv15: 480.00,
+                totalConISV: 3680.00,
+                minLineas: 91,
+                maxLineas: Infinity,
+                rangoPromedio: '91 en adelante',
                 fraccion: 1.00,
-                maxPalabrasFactor: 1.00, // ~580 palabras en tabloide (Gaceta No. 37,260)
-                nombreCorto: '1 Página Tabloide Completa',
+                maxPalabrasFactor: 1.00,
+                nombreCorto: '1 Página Completa (91+ líneas)',
                 alturaEstimadaCm: 38.0,
                 alturaColumnaUnicaCm: 76.0
             }
         ];
+
+        function clasificarEspacioPorLineas(lineas) {
+            const cantLineas = Math.max(0, Math.round(Number(lineas) || 0));
+            return ESPACIOS_DISPONIBLES.find(e => cantLineas >= e.minLineas && cantLineas <= e.maxLineas)
+                || ESPACIOS_DISPONIBLES[ESPACIOS_DISPONIBLES.length - 1];
+        }
 
         // TARIFAS ESPECIALES DE MARCAS Y PATENTES (3 PUBLICACIONES DE LEY)
         const TARIFAS_MARCAS_PATENTES = {
@@ -3341,11 +3471,11 @@
                 lineasEstimadas += (parrafosNoVacios - 1);
             }
 
-            const lineasEfectivas = Math.ceil(lineasEstimadas * factorInterlineado);
+            const lineasEfectivas = Math.ceil(lineasEstimadas * factorInterlineado * factorSeguridad);
             const palabrasEfectivas = palabras * factorSeguridad * factorInterlineado;
             const porcentajePalabras = (palabrasEfectivas / palabrasBase) * 100;
             const porcentajeLineas = (lineasEfectivas / lineasTotalesPagina) * 100;
-            const porcentajeOcupacion = Math.max(porcentajePalabras, porcentajeLineas);
+            const porcentajeOcupacion = porcentajeLineas;
 
             return {
                 palabras,
@@ -3891,17 +4021,7 @@
                     });
                 }
             } else if (totalPaginasPrevia === 1) {
-                if (porcentajeOcupacion <= 28.0) {
-                    espacioRecomendado = ESPACIOS_DISPONIBLES.find(e => e.id === '1/4');
-                } else if (porcentajeOcupacion <= 38.0) {
-                    espacioRecomendado = ESPACIOS_DISPONIBLES.find(e => e.id === '1/3');
-                } else if (porcentajeOcupacion <= 55.0) {
-                    espacioRecomendado = ESPACIOS_DISPONIBLES.find(e => e.id === '1/2');
-                } else if (porcentajeOcupacion <= 73.0) {
-                    espacioRecomendado = ESPACIOS_DISPONIBLES.find(e => e.id === '2/3');
-                } else {
-                    espacioRecomendado = ESPACIOS_DISPONIBLES.find(e => e.id === '1');
-                }
+                espacioRecomendado = clasificarEspacioPorLineas(totalLineasConInterlineado);
                 esMultiPagina = false;
                 numPaginasCompletas = 1;
             } else {
@@ -3911,6 +4031,7 @@
                     id: 'multi',
                     desc: `${totalPaginasPrevia} PÁGINAS TABLOIDE (PUBLICACIONES - TEXTO)`,
                     precio: 3200.00 * totalPaginasPrevia,
+                    rangoPromedio: `91 en adelante (${totalLineasConInterlineado} lín. / ${totalPaginasPrevia} págs)`,
                     fraccion: totalPaginasPrevia,
                     nombreCorto: `${totalPaginasPrevia} Páginas Tabloide`,
                     alturaEstimadaCm: `${(totalPaginasPrevia * 38.0).toFixed(0)} cm (${totalPaginasPrevia} págs)`
@@ -3927,8 +4048,8 @@
             if (totalPaginasPrevia > 1 && tipoPub === 'texto' && !espacioForzadoManual) {
                 const pag1Pct = paginasCalculadas[0] ? paginasCalculadas[0].porcentaje : 100;
                 const ultPagPct = paginasCalculadas[totalPaginasPrevia - 1].porcentaje;
-                feedbackElem.innerHTML = `📰 <strong style="color: #0369a1;">Extensión Multi-Página Tabloide:</strong> El texto consta de <strong>${cantPalabras.toLocaleString()} palabras</strong> y ocupa <strong>${totalPaginasPrevia} páginas tabloide</strong> (Pág. 1 al ${pag1Pct.toFixed(0)}%, Pág. ${totalPaginasPrevia} al ${ultPagPct.toFixed(0)}%). Utilice las pestañas para verificar la distribución en cada pliego.`;
-                badgeEstado.textContent = `${totalPaginasPrevia} Páginas Tabloide`;
+                feedbackElem.innerHTML = `📰 <strong style="color: #0369a1;">Extensión Multi-Página Tabloide:</strong> El texto suma <strong>${totalLineasConInterlineado.toLocaleString()} líneas</strong> (supera 1 plana completa de 91+ lín.) y ocupa <strong>${totalPaginasPrevia} páginas tabloide</strong> (Pág. 1 al ${pag1Pct.toFixed(0)}%, Pág. ${totalPaginasPrevia} al ${ultPagPct.toFixed(0)}%).`;
+                badgeEstado.textContent = `${totalPaginasPrevia} Páginas (${totalLineasConInterlineado} lín.)`;
                 badgeEstado.style.background = '#0284c7';
             } else if (tipoPub === 'junta_agua') {
                 feedbackElem.innerHTML = `🛡️ <strong style="color: #0284c7;">Exención de Ley Aplicada:</strong> Las Juntas de Agua gozan de tasa 0 por decreto de ley de protección social.`;
@@ -3936,24 +4057,19 @@
                 badgeEstado.style.background = '#0284c7';
             } else {
                 const pct = totalPaginasPrevia === 1 ? porcentajeOcupacion : (paginasCalculadas[0] ? paginasCalculadas[0].porcentaje : 0);
-                const fraccionTarget = (espacioRecomendado.fraccion || 0.25) * 100;
-                const ratioEnFormato = (pct / fraccionTarget) * 100;
+                const rangoStr = espacioRecomendado.rangoPromedio ? ` (rango <strong>${espacioRecomendado.rangoPromedio} líneas</strong>)` : '';
 
                 if (espacioForzadoManual) {
-                    feedbackElem.innerHTML = `🔵 <strong style="color: #002147;">Ajuste Editorial Manual:</strong> Tarifa fijada por el diagramador en <strong>${espacioRecomendado.nombreCorto}</strong> (${pct.toFixed(1)}% real ocupado en la plana).`;
+                    feedbackElem.innerHTML = `🔵 <strong style="color: #002147;">Ajuste Editorial Manual:</strong> Tarifa fijada por el usuario en <strong>${espacioRecomendado.nombreCorto}</strong> (el texto mide ${totalLineasConInterlineado} líneas / ${pct.toFixed(1)}% de plana).`;
                     badgeEstado.textContent = `${espacioRecomendado.nombreCorto} (Fijado)`;
                     badgeEstado.style.background = '#002147';
                 } else if (espacioRecomendado.id === '1' && porcentajeOcupacion > 100) {
-                    feedbackElem.innerHTML = `🟢 <strong style="color: #059669;">Ajuste Editorial de Taller:</strong> El texto tiene <strong>${cantPalabras.toLocaleString()} palabras</strong> (${totalLineasConInterlineado} líneas) y se ajusta perfectamente en <strong>1 Página Completa (L. 3,200.00)</strong> jugando con los espacios e interlineado de taller, evitando el cobro de una 2da plana.`;
-                    badgeEstado.textContent = espacioRecomendado.nombreCorto;
-                    badgeEstado.style.background = '#059669';
-                } else if (ratioEnFormato > 93) {
-                    feedbackElem.innerHTML = `🟢 <strong style="color: #059669;">Espacio Óptimo de Taller:</strong> Ocupa el ${pct.toFixed(1)}% de la plana. Cabe perfectamente en ${espacioRecomendado.nombreCorto} con ajuste de diagramación estándar.`;
-                    badgeEstado.textContent = espacioRecomendado.nombreCorto;
+                    feedbackElem.innerHTML = `🟢 <strong style="color: #059669;">Cotización por Líneas (Tabla Oficial):</strong> El texto suma <strong>${totalLineasConInterlineado} líneas</strong>${rangoStr} y se ajusta dentro de <strong>1 Página Completa (L. 3,200.00 + ISV = L. 3,680.00)</strong> sin cobro de 2da plana.`;
+                    badgeEstado.textContent = `1 Pág • ${totalLineasConInterlineado} lín.`;
                     badgeEstado.style.background = '#059669';
                 } else {
-                    feedbackElem.innerHTML = `🟢 <strong style="color: #059669;">Espacio de Cotización:</strong> El texto ocupa el <strong>${pct.toFixed(1)}%</strong> de 1 página tabloide completa. Tarifa oficial recomendada: <strong>${espacioRecomendado.nombreCorto}</strong>.`;
-                    badgeEstado.textContent = espacioRecomendado.nombreCorto;
+                    feedbackElem.innerHTML = `🟢 <strong style="color: #059669;">Cotización por Líneas (Columna Promedio):</strong> Se detectaron <strong>${totalLineasConInterlineado} líneas</strong>${rangoStr}. Tarifa asignada: <strong>${espacioRecomendado.nombreCorto}</strong>.`;
+                    badgeEstado.textContent = `${espacioRecomendado.nombreCorto}`;
                     badgeEstado.style.background = '#10b981';
                 }
             }
@@ -3965,10 +4081,13 @@
             analisisActual.parrafos = cantParrafos;
             analisisActual.porcentajePagina = porcentajeOcupacion;
             analisisActual.espacioSeleccionado = espacioRecomendado;
+            analisisActual.rangoPromedio = espacioRecomendado.rangoPromedio || '';
             analisisActual.cantidadPaginas = numPaginasCompletas;
             analisisActual.alturaPapelCm = alturaPapelStr;
             analisisActual.anchoColumna = anchoColStr;
             analisisActual.resumenTexto = obtenerExtractoTexto(rawText);
+
+            actualizarTablaTarifasPromedioUI(espacioRecomendado.id, tipoPub);
 
             // Actualizar UI Comercial y Financiera
             actualizarCalculoFinanciero();
@@ -4227,6 +4346,21 @@ function actualizarCalculoFinanciero() {
             }
         }
 
+        function actualizarTablaTarifasPromedioUI(espacioId, tipoPub) {
+            const tabla = document.getElementById('tablaTarifasPromedio');
+            if (!tabla) return;
+            const activeKey = (tipoPub === 'junta_agua' || tipoPub === 'marcas')
+                ? ''
+                : (espacioId === 'multi' ? '1' : String(espacioId || ''));
+            tabla.querySelectorAll('tbody tr[data-espacio]').forEach(tr => {
+                if (activeKey && tr.getAttribute('data-espacio') === activeKey) {
+                    tr.classList.add('active-tarifa');
+                } else {
+                    tr.classList.remove('active-tarifa');
+                }
+            });
+        }
+
         function actualizarGuiasCorte(esPortada) {
             const l1_4 = document.getElementById('cutlineLabel1_4');
             const l1_3 = document.getElementById('cutlineLabel1_3');
@@ -4234,15 +4368,15 @@ function actualizarCalculoFinanciero() {
             const l2_3 = document.getElementById('cutlineLabel2_3');
 
             if (esPortada) {
-                if (l1_4) l1_4.textContent = '1/4 Pág Tabloide (25%) • ~9.5 cm';
-                if (l1_3) l1_3.textContent = '1/3 Pág Tabloide (33.3%) • ~12.7 cm';
-                if (l1_2) l1_2.textContent = '1/2 Pág Tabloide (50%) • ~19.0 cm';
-                if (l2_3) l2_3.textContent = '2/3 Pág Tabloide (66.7%) • ~25.3 cm';
+                if (l1_4) l1_4.textContent = '¼ Pág Tabloide (0-36 lín.) • ~9.5 cm';
+                if (l1_3) l1_3.textContent = '1/3 Pág Tabloide (37-50 lín.) • ~12.7 cm';
+                if (l1_2) l1_2.textContent = '½ Pág Tabloide (51-75 lín.) • ~19.0 cm';
+                if (l2_3) l2_3.textContent = '2/3 Pág Tabloide (76-90 lín.) • ~25.3 cm';
             } else {
-                if (l1_4) l1_4.textContent = '1/4 Pág Interior (25%)';
-                if (l1_3) l1_3.textContent = '1/3 Pág Interior (33.3%)';
-                if (l1_2) l1_2.textContent = '1/2 Pág Interior (50%)';
-                if (l2_3) l2_3.textContent = '2/3 Pág Interior (66.7%)';
+                if (l1_4) l1_4.textContent = '¼ Pág Interior (0-36 lín.)';
+                if (l1_3) l1_3.textContent = '1/3 Pág Interior (37-50 lín.)';
+                if (l1_2) l1_2.textContent = '½ Pág Interior (51-75 lín.)';
+                if (l2_3) l2_3.textContent = '2/3 Pág Interior (76-90 lín.)';
             }
         }
 
@@ -4279,9 +4413,10 @@ function actualizarCalculoFinanciero() {
             badgeEstado.textContent = 'En Espera';
             badgeEstado.style.background = '#64748b';
 
-            document.getElementById('capacityFeedback').innerHTML = `<span>ℹ️</span> Ingrese o pegue el texto para iniciar la detección tipográfica en papel Tabloide.`;
-
+            document.getElementById('capacityFeedback').innerHTML = `<span>ℹ️</span> Ingrese o pegue el texto para detectar el espacio por promedio de líneas (Tabla Oficial La Gaceta).`;
+            actualizarTablaTarifasPromedioUI('', 'texto');
             analisisActual.espacioSeleccionado = null;
+            analisisActual.rangoPromedio = '';
         }
 
         // ACCIÓN: TRANSFERIR DIRECTO A MÓDULO DE COTIZACIONES
@@ -4398,7 +4533,7 @@ function actualizarCalculoFinanciero() {
                     ['Altura de Impresión Estimada', `${analisisActual.alturaPapelCm || '0.0 cm'}`, 'Caja tipográfica útil máxima: 38.0 cm por plana'],
                     ['Cantidad de Palabras', `${analisisActual.palabras.toLocaleString()} palabras`, 'Conteo estricto de vocablos'],
                     ['Caracteres Totales', `${analisisActual.caracteres.toLocaleString()} caracteres`, 'Incluye puntuación y espacios'],
-                    ['Líneas de Columna Estimadas', `${analisisActual.lineasEstimadas} líneas`, `Calculado a base de ${calibracion.charsPorLinea} caracteres/línea tabloide`],
+                    ['Líneas de Columna Estimadas', `${analisisActual.lineasEstimadas} líneas`, `Rango promedio aplicado: ${analisisActual.rangoPromedio || 'Personalizado'} (base ${calibracion.charsPorLinea} car/lín)`],
                     ['Espaciado de Líneas (Interlineado)', `${(calibracion.interlineado || 1.0).toFixed(2)}x`, (calibracion.interlineado || 1.0) > 1.0 ? 'Interlineado alargado / ampliado' : 'Interlineado estándar de periódico'],
                     ['Sangría por Párrafo', `${calibracion.sangria || 0} espacios`, (calibracion.sangria || 0) > 0 ? 'Sangría tipográfica de primera línea' : 'Sin sangría (formato bloque)'],
                     ['Párrafos Identificados', `${analisisActual.parrafos} párrafos`, 'Estructura textual detectada'],
@@ -4501,7 +4636,7 @@ function actualizarCalculoFinanciero() {
 --------------------------------------------------
 📰 *Papel de Imprenta:* Tabloide Oficial La Gaceta (11" × 17" • 279 × 432 mm)
 📄 *Formato Detectado:* ${analisisActual.espacioSeleccionado.desc}
-📊 *Métricas:* ${analisisActual.palabras} palabras | ~${analisisActual.lineasEstimadas} líneas de columna${sangriaStr}${interlineadoStr}
+📊 *Métricas:* ${analisisActual.palabras} palabras | ~${analisisActual.lineasEstimadas} líneas de columna${analisisActual.rangoPromedio ? ` (Rango Promedio: ${analisisActual.rangoPromedio})` : ''}${sangriaStr}${interlineadoStr}
 ⚖️ *Tarifa Base (Acuerdo 249-2010):* ${formatMoneda(analisisActual.precioUnitario)}
 ${analisisActual.descuentoPorcentaje > 0 ? `🎁 *Descuento Aplicado (${analisisActual.descuentoPorcentaje}%):* - ${formatMoneda(analisisActual.valorDescuento)}\n` : ''}💰 *Total Estimado:* ${formatMoneda(analisisActual.totalGeneral)} (Incluye ${analisisActual.impuestoPorcentaje > 0 ? 'ISV 15%' : 'Exento'})
 --------------------------------------------------
