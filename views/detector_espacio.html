@@ -399,6 +399,146 @@
             letter-spacing: 0.5px;
         }
 
+        /* Caja de Fórmula Oficial (Líneas x Espacios por Fila) / 50 */
+        .formula-promedio-box {
+            margin-top: 14px;
+            background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+            border: 1.5px solid #bae6fd;
+            border-radius: 12px;
+            padding: 13px 15px;
+        }
+
+        .formula-promedio-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .formula-promedio-title {
+            font-size: 0.86em;
+            font-weight: 800;
+            color: #002147;
+        }
+
+        .formula-modo-badge {
+            font-size: 0.73em;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+
+        .formula-modo-badge.manual {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+
+        .formula-inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 640px) {
+            .formula-inputs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .formula-field {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 8px 10px;
+        }
+
+        .formula-field label {
+            display: block;
+            font-size: 0.74em;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .formula-input-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .formula-input-row input[type="number"] {
+            width: 100%;
+            min-width: 72px;
+            padding: 6px 9px;
+            border: 1.5px solid #94a3b8;
+            border-radius: 7px;
+            font-size: 1.02em;
+            font-weight: 800;
+            color: #002147;
+            background: #ffffff;
+        }
+
+        .formula-input-row input[type="number"]:focus {
+            outline: none;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+
+        .formula-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .btn-fila-preset {
+            padding: 2px 7px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            font-size: 0.72em;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-fila-preset:hover,
+        .btn-fila-preset.active {
+            background: #002147;
+            color: #ffffff;
+            border-color: #002147;
+        }
+
+        .formula-result-strip {
+            margin-top: 10px;
+            padding: 8px 11px;
+            background: #ffffff;
+            border: 1px dashed #7dd3fc;
+            border-radius: 8px;
+            font-size: 0.83em;
+            color: #0f172a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .formula-prom-pill {
+            font-size: 1.05em;
+            font-weight: 800;
+            color: #0369a1;
+            background: #e0f2fe;
+            padding: 3px 10px;
+            border-radius: 8px;
+        }
+
         /* Barra de capacidad y alerta de margen */
         .capacity-section {
             margin-top: 18px;
@@ -1801,7 +1941,7 @@
                 <div class="textarea-wrapper">
                     <textarea id="textoPublicacion" class="text-editor"
                         placeholder="Pegue aquí el texto oficial del aviso, acuerdo, decreto o licitación que se publicará en el Diario Oficial La Gaceta... El sistema detectará automáticamente el espacio necesario y su tarifa oficial."
-                        oninput="analizarTexto()"></textarea>
+                        oninput="alEditarTextoEditor()"></textarea>
                 </div>
 
                 <!-- Métricas Instantáneas -->
@@ -1816,7 +1956,7 @@
                     </div>
                     <div class="metric-card">
                         <div id="valLineas" class="metric-value">0</div>
-                        <div class="metric-label">Líneas Est.</div>
+                        <div class="metric-label">Líneas Doc.</div>
                     </div>
                     <div class="metric-card">
                         <div id="valParrafos" class="metric-value">0</div>
@@ -1832,10 +1972,52 @@
                     </div>
                 </div>
 
+                <!-- Calculadora Oficial de Promedio: (N° de Líneas × Espacios de una Fila) ÷ 50 -->
+                <div class="formula-promedio-box" id="formulaPromedioBox">
+                    <div class="formula-promedio-header">
+                        <span class="formula-promedio-title">📐 Fórmula Promedio La Gaceta: (Líneas × Espacios Fila) ÷ 50</span>
+                        <span id="badgeModoFormula" class="formula-modo-badge">Auto desde texto</span>
+                    </div>
+                    <div class="formula-inputs-grid">
+                        <div class="formula-field">
+                            <label for="inputLineasDocumento">1. N° de líneas del documento</label>
+                            <div class="formula-input-row">
+                                <input type="number" id="inputLineasDocumento" min="0" max="50000" step="1" value="0"
+                                    placeholder="0" oninput="onCambioLineasManual()">
+                                <button type="button" class="btn-fila-preset" id="btnSyncLineasTexto"
+                                    onclick="volverCalculoDesdeTexto()" style="display: none; white-space: nowrap;"
+                                    title="Volver a calcular líneas automáticamente desde el editor">↻ Del texto</button>
+                            </div>
+                        </div>
+                        <div class="formula-field">
+                            <label for="inputEspaciosPorFila">2. Espacios de una fila (incl. espacios)</label>
+                            <div class="formula-input-row">
+                                <input type="number" id="inputEspaciosPorFila" min="20" max="200" step="1" value="80"
+                                    oninput="onCambioEspaciosPorFila(this.value)">
+                                <button type="button" class="btn-fila-preset" onclick="autoDetectarEspaciosFila()"
+                                    style="white-space: nowrap;"
+                                    title="Detectar ancho de fila si el texto ya tiene saltos por renglón">📏 Medir fila</button>
+                            </div>
+                            <div class="formula-presets" id="presetsEspaciosFila">
+                                <button type="button" class="btn-fila-preset" data-esp="50" onclick="aplicarPresetEspaciosFila(50)">50</button>
+                                <button type="button" class="btn-fila-preset" data-esp="70" onclick="aplicarPresetEspaciosFila(70)">70</button>
+                                <button type="button" class="btn-fila-preset" data-esp="75" onclick="aplicarPresetEspaciosFila(75)">75</button>
+                                <button type="button" class="btn-fila-preset active" data-esp="80" onclick="aplicarPresetEspaciosFila(80)">80</button>
+                                <button type="button" class="btn-fila-preset" data-esp="85" onclick="aplicarPresetEspaciosFila(85)">85</button>
+                                <button type="button" class="btn-fila-preset" data-esp="90" onclick="aplicarPresetEspaciosFila(90)">90</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="formula-result-strip" id="formulaDesgloseBox">
+                        <span>(0 líneas × 80 esp./fila) = 0 ÷ 50</span>
+                        <span class="formula-prom-pill" id="valPromedioFormula">Promedio: 0.0</span>
+                    </div>
+                </div>
+
                 <!-- Barra de Capacidad de Página y Margen Seguro -->
                 <div class="capacity-section">
                     <div class="capacity-header">
-                        <span id="labelCapacidadTexto">Promedio de líneas de texto (Tabla Oficial La Gaceta)</span>
+                        <span id="labelCapacidadTexto">Promedio Oficial La Gaceta (Tabla ÷ 50)</span>
                         <span id="valPorcentajeOcupado" style="color: var(--primary);">0.0%</span>
                     </div>
                     <div class="progress-bar-bg">
@@ -2065,6 +2247,9 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <div style="padding: 8px 12px; font-size: 0.76em; color: #475569; background: #f8fafc; border-top: 1px solid #e2e8f0;">
+                            Cálculo oficial: <strong>(N° Líneas × Espacios de una fila incl. espacios) ÷ 50 = PROMEDIO</strong>
+                        </div>
                     </div>
 
                     <!-- Botones de Acción -->
@@ -2333,9 +2518,99 @@
             }
         ];
 
-        function clasificarEspacioPorLineas(lineas) {
-            const cantLineas = Math.max(0, Math.round(Number(lineas) || 0));
-            return ESPACIOS_DISPONIBLES.find(e => cantLineas >= e.minLineas && cantLineas <= e.maxLineas)
+        const DIVISOR_PROMEDIO_GACETA = 50;
+        const ESPACIOS_FILA_DEFAULT = 80;
+
+        /**
+         * Envuelve una línea física al ancho de fila indicado respetando palabras completas (similar a Word).
+         * @param {string} lineaTexto Línea sin salto de línea final.
+         * @param {number} anchoFila Espacios/caracteres por fila incluyendo espacios.
+         * @returns {number} Cantidad de renglones generados (mínimo 1 si tiene contenido).
+         */
+        function envolverLineaPorAncho(lineaTexto, anchoFila) {
+            const maxW = Math.max(20, Math.min(200, parseInt(anchoFila, 10) || ESPACIOS_FILA_DEFAULT));
+            const clean = String(lineaTexto || '').replace(/\s+$/, '');
+            if (!clean.trim()) return 0;
+            if (clean.length <= maxW) return 1;
+
+            const tokens = clean.match(/\S+/g) || [];
+            const sangriaMatch = clean.match(/^\s+/);
+            let curLen = sangriaMatch ? Math.min(sangriaMatch[0].length, maxW - 1) : 0;
+            let count = 1;
+
+            for (let i = 0; i < tokens.length; i++) {
+                const word = tokens[i];
+                const prefixLen = (i === 0 ? curLen : (curLen > 0 ? curLen + 1 : 0));
+                if (prefixLen > 0 && prefixLen + word.length <= maxW) {
+                    curLen = prefixLen + word.length;
+                } else if (curLen === 0 && word.length <= maxW) {
+                    curLen = word.length;
+                } else {
+                    if (curLen > 0) count++;
+                    if (word.length > maxW) {
+                        const extraLines = Math.ceil(word.length / maxW);
+                        count += (extraLines - 1);
+                        curLen = word.length % maxW || maxW;
+                    } else {
+                        curLen = word.length;
+                    }
+                }
+            }
+            return count;
+        }
+
+        /**
+         * Calcula el número de líneas del documento considerando líneas escritas y ancho de fila con espacios.
+         * @param {string} rawText Texto del documento.
+         * @param {number} espaciosPorFila Caracteres/espacios por fila completa.
+         * @returns {number}
+         */
+        function contarLineasDocumentoParaFormula(rawText, espaciosPorFila) {
+            if (!rawText || !rawText.trim()) return 0;
+            const ancho = Math.max(20, Math.min(200, parseInt(espaciosPorFila, 10) || ESPACIOS_FILA_DEFAULT));
+            const filas = String(rawText).replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+            let totalLineas = 0;
+            for (let i = 0; i < filas.length; i++) {
+                const l = filas[i];
+                if (!l || !l.trim()) continue;
+                totalLineas += envolverLineaPorAncho(l, ancho);
+            }
+            return totalLineas;
+        }
+
+        /**
+         * Estima los espacios por fila si el texto pegado ya viene cortado línea por línea.
+         * @param {string} rawText Texto fuente.
+         * @returns {number|null}
+         */
+        function detectarEspaciosFilaDesdeTexto(rawText) {
+            if (!rawText || !rawText.trim()) return null;
+            const lineas = String(rawText).replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n')
+                .map(l => l.replace(/\s+$/, ''))
+                .filter(l => l.trim().length >= 25 && l.length <= 160);
+            if (lineas.length < 2) return null;
+            const largos = lineas.map(l => l.length).sort((a, b) => a - b);
+            const p85 = largos[Math.min(largos.length - 1, Math.floor((largos.length - 1) * 0.85))];
+            return Math.max(20, Math.min(200, Math.round(p85)));
+        }
+
+        /**
+         * Aplica la fórmula oficial La Gaceta: (Líneas × Espacios de fila) ÷ 50 = Promedio.
+         * @param {number} lineasDocumento Número de líneas del documento.
+         * @param {number} espaciosPorFila Número de espacios de una fila (incluyendo espacios).
+         */
+        function calcularPromedioGaceta(lineasDocumento, espaciosPorFila) {
+            const lineas = Math.max(0, Math.round(Number(lineasDocumento) || 0));
+            const espacios = Math.max(20, Math.min(200, Math.round(Number(espaciosPorFila) || ESPACIOS_FILA_DEFAULT)));
+            const totalEspacios = lineas * espacios;
+            const promedioExacto = totalEspacios / DIVISOR_PROMEDIO_GACETA;
+            const promedioTabla = Math.round(promedioExacto);
+            return { lineas, espacios, totalEspacios, promedioExacto, promedioTabla };
+        }
+
+        function clasificarEspacioPorLineas(promedio) {
+            const cantPromedio = Math.max(0, Math.round(Number(promedio) || 0));
+            return ESPACIOS_DISPONIBLES.find(e => cantPromedio >= e.minLineas && cantPromedio <= e.maxLineas)
                 || ESPACIOS_DISPONIBLES[ESPACIOS_DISPONIBLES.length - 1];
         }
 
@@ -2365,6 +2640,12 @@
             palabras: 0,
             caracteres: 0,
             lineasEstimadas: 0,
+            lineasDocumento: 0,
+            espaciosPorFila: ESPACIOS_FILA_DEFAULT,
+            totalEspaciosFormula: 0,
+            promedioExacto: 0,
+            promedioTabla: 0,
+            modoLineasManuales: false,
             parrafos: 0,
             porcentajePagina: 0,
             espacioSeleccionado: null,
@@ -2386,7 +2667,8 @@
         let calibracion = {
             tipoPapel: 'tabloide', // 'tabloide' (11"x17") o 'carta' (8.5"x11")
             palabrasPorPagina: 580, // Capacidad real oficial certificada La Gaceta No. 37,260 (~580 palabras/plana)
-            charsPorLinea: 46, // 46 caracteres promedio por línea de columna Times New Roman
+            charsPorLinea: 50, // 50 caracteres promedio por línea de columna La Gaceta (divisor oficial / 50)
+            espaciosPorFila: ESPACIOS_FILA_DEFAULT, // Espacios por fila del documento incluyendo espacios
             columnas: 2, // 1, 2 o 3 columnas
             modoDistribucion: 'balanceado', // 'balanceado' (horizontal) o 'columna_unica' (vertical)
             tipoPublicacion: 'texto', // 'texto', 'marcas', 'junta_agua'
@@ -2401,6 +2683,7 @@
         };
 
         let espacioForzadoManual = null; // 'auto', '1/4', '1/3', '1/2', '2/3', '1'
+        let modoLineasManuales = false;
 
         // Estado de Paginación Editorial de la Maqueta
         let paginaActualPrevia = 1;
@@ -2447,8 +2730,71 @@
                 return;
             }
             editor.value = limpiarSaltosDeLinea(editor.value);
-            analizarTexto();
+            alEditarTextoEditor();
             showToast("Saltos de línea eliminados: texto unificado en flujo continuo para mejor detección de espacio.", "success");
+        }
+
+        function alEditarTextoEditor() {
+            modoLineasManuales = false;
+            analizarTexto();
+        }
+
+        function onCambioLineasManual() {
+            const inp = document.getElementById('inputLineasDocumento');
+            if (!inp) return;
+            const rawVal = inp.value.trim();
+            if (rawVal === '') {
+                modoLineasManuales = false;
+            } else {
+                modoLineasManuales = true;
+            }
+            analizarTexto();
+        }
+
+        function onCambioEspaciosPorFila(val) {
+            const parsed = parseInt(val, 10);
+            if (!isNaN(parsed) && parsed >= 20 && parsed <= 200) {
+                calibracion.espaciosPorFila = parsed;
+                actualizarUIPresetsEspaciosFila(parsed);
+                localStorage.setItem('enag_calibracion_publicaciones', JSON.stringify(calibracion));
+                analizarTexto();
+            }
+        }
+
+        function aplicarPresetEspaciosFila(valor) {
+            const num = Math.max(20, Math.min(200, parseInt(valor, 10) || ESPACIOS_FILA_DEFAULT));
+            calibracion.espaciosPorFila = num;
+            const inp = document.getElementById('inputEspaciosPorFila');
+            if (inp) inp.value = num;
+            actualizarUIPresetsEspaciosFila(num);
+            localStorage.setItem('enag_calibracion_publicaciones', JSON.stringify(calibracion));
+            analizarTexto();
+        }
+
+        function autoDetectarEspaciosFila() {
+            const editor = document.getElementById('textoPublicacion');
+            const rawText = editor ? editor.value : '';
+            const detectado = detectarEspaciosFilaDesdeTexto(rawText);
+            if (!detectado) {
+                showToast("El texto está en párrafos continuos; ingresa manualmente los espacios por fila de tu documento.", "info");
+                return;
+            }
+            aplicarPresetEspaciosFila(detectado);
+            showToast(`Ancho de fila detectado desde el texto: ${detectado} espacios por fila.`, "success");
+        }
+
+        function volverCalculoDesdeTexto() {
+            modoLineasManuales = false;
+            analizarTexto();
+            showToast("Líneas recalculadas automáticamente desde el editor.", "info");
+        }
+
+        function actualizarUIPresetsEspaciosFila(espacios) {
+            const cont = document.getElementById('presetsEspaciosFila');
+            if (!cont) return;
+            cont.querySelectorAll('button[data-esp]').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.getAttribute('data-esp'), 10) === Number(espacios));
+            });
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -2473,7 +2819,7 @@
                     this.value = val.substring(0, start) + cleanText + val.substring(end);
                     this.selectionStart = this.selectionEnd = start + cleanText.length;
 
-                    analizarTexto();
+                    alEditarTextoEditor();
                     showToast("Texto pegado en flujo continuo (sin saltos de línea)", "success");
                 });
             }
@@ -2491,7 +2837,8 @@
                     // Garantizar capacidad oficial exacta inamovible: 580 palabras por página tabloide
                     calibracion.palabrasPorPagina = 580;
                     calibracion.columnas = calibracion.columnas || 2;
-                    calibracion.charsPorLinea = calibracion.columnas === 3 ? 32 : (calibracion.columnas === 1 ? 75 : 46);
+                    calibracion.charsPorLinea = calibracion.columnas === 3 ? 33 : (calibracion.columnas === 1 ? 80 : 50);
+                    calibracion.espaciosPorFila = Math.max(20, Math.min(200, parseInt(calibracion.espaciosPorFila, 10) || ESPACIOS_FILA_DEFAULT));
                     calibracion.interlineado = 1.0;
                     calibracion.margenSeguridad = 0; // 0% holgura por defecto para cotización de espacio exacto
                     calibracion.tamanoLetra = 14;
@@ -2513,6 +2860,10 @@
                     }
                     document.getElementById('calibPalabrasPorPagina').value = calibracion.palabrasPorPagina;
                     document.getElementById('calibCharsPorLinea').value = calibracion.charsPorLinea;
+                    if (document.getElementById('inputEspaciosPorFila')) {
+                        document.getElementById('inputEspaciosPorFila').value = calibracion.espaciosPorFila;
+                    }
+                    actualizarUIPresetsEspaciosFila(calibracion.espaciosPorFila);
                     if (document.getElementById('calibColumnas')) {
                         document.getElementById('calibColumnas').value = calibracion.columnas;
                     }
@@ -2553,6 +2904,10 @@
                 aplicarEstilosVisualesEditor();
                 cambiarTamanoMaqueta('tabloide');
                 actualizarControlesMembreteUI();
+                if (document.getElementById('inputEspaciosPorFila')) {
+                    document.getElementById('inputEspaciosPorFila').value = calibracion.espaciosPorFila;
+                }
+                actualizarUIPresetsEspaciosFila(calibracion.espaciosPorFila);
             }
         }
 
@@ -2589,11 +2944,11 @@
         function cambiarColumnasDiagramacion(num) {
             calibracion.columnas = parseInt(num) || 2;
             if (calibracion.columnas === 3) {
-                calibracion.charsPorLinea = 32;
+                calibracion.charsPorLinea = 33;
             } else if (calibracion.columnas === 1) {
-                calibracion.charsPorLinea = 75;
+                calibracion.charsPorLinea = 80;
             } else {
-                calibracion.charsPorLinea = 46;
+                calibracion.charsPorLinea = 50;
             }
             const inputChars = document.getElementById('calibCharsPorLinea');
             if (inputChars) inputChars.value = calibracion.charsPorLinea;
@@ -2649,7 +3004,7 @@
             calibracion.tipoPapel = tipo;
             if (tipo === 'tabloide') {
                 calibracion.palabrasPorPagina = 580;
-                calibracion.charsPorLinea = calibracion.columnas === 3 ? 32 : (calibracion.columnas === 1 ? 75 : 46);
+                calibracion.charsPorLinea = calibracion.columnas === 3 ? 33 : (calibracion.columnas === 1 ? 80 : 50);
                 document.getElementById('calibPalabrasPorPagina').value = 580;
                 document.getElementById('calibCharsPorLinea').value = calibracion.charsPorLinea;
                 showToast("Formato ajustado a TABLOIDE OFICIAL (11\" × 17\" • 279 × 432 mm)", "success");
@@ -2667,7 +3022,8 @@
             calibracion = {
                 tipoPapel: 'tabloide',
                 palabrasPorPagina: 580,
-                charsPorLinea: 46,
+                charsPorLinea: 50,
+                espaciosPorFila: ESPACIOS_FILA_DEFAULT,
                 columnas: 2,
                 modoDistribucion: 'balanceado',
                 tipoPublicacion: 'texto',
@@ -2687,7 +3043,11 @@
                 document.getElementById('calibTipoPapel').value = 'tabloide';
             }
             document.getElementById('calibPalabrasPorPagina').value = 580;
-            document.getElementById('calibCharsPorLinea').value = 46;
+            document.getElementById('calibCharsPorLinea').value = 50;
+            if (document.getElementById('inputEspaciosPorFila')) {
+                document.getElementById('inputEspaciosPorFila').value = ESPACIOS_FILA_DEFAULT;
+            }
+            actualizarUIPresetsEspaciosFila(ESPACIOS_FILA_DEFAULT);
             if (document.getElementById('calibColumnas')) {
                 document.getElementById('calibColumnas').value = 2;
             }
@@ -2856,7 +3216,15 @@
 
         function renderizarHtmlPliegoPagina(pagNum) {
             const pagObj = paginasCalculadas[pagNum - 1] || paginasCalculadas[0];
-            if (!pagObj) return '';
+            if (!pagObj) {
+                if (modoLineasManuales && (analisisActual.lineasDocumento || 0) > 0 && analisisActual.espacioSeleccionado) {
+                    return `<div style="padding:24px; border:1px dashed #cbd5e1; border-radius:8px; text-align:center; color:#334155;">
+                        <strong>Cálculo Oficial La Gaceta (${analisisActual.espacioSeleccionado.desc})</strong><br>
+                        (${analisisActual.lineasDocumento} líneas × ${analisisActual.espaciosPorFila} esp./fila) ÷ 50 = Promedio ${analisisActual.promedioExacto.toFixed(1)} (${analisisActual.promedioTabla})
+                    </div>`;
+                }
+                return '';
+            }
 
             const sangriaPx = (calibracion.sangria || 0) * 3.5;
             const factorInter = parseFloat(calibracion.interlineado) || 1.0;
@@ -3370,7 +3738,7 @@
 
             const textoFormateado = formatearEstructuraLegal(texto);
             editor.value = textoFormateado;
-            analizarTexto();
+            alEditarTextoEditor();
             showToast("Estructura legal organizada en párrafos oficiales (CONSIDERANDO, POR TANTO, DECRETA, ARTÍCULOS).", "success");
         }
 
@@ -3464,11 +3832,11 @@
             }
 
             const sangriaEfectiva = Math.max(0, parseInt(calib.sangria, 10) || 0);
-            const charsPorLinea = Math.max(15, parseInt(calib.charsPorLinea, 10) || 46);
+            const charsPorLinea = Math.max(15, parseInt(calib.charsPorLinea, 10) || DIVISOR_PROMEDIO_GACETA);
             const factorInterlineado = parseFloat(calib.interlineado) || 1.0;
             const factorSeguridad = 1 + ((parseFloat(calib.margenSeguridad) || 0) / 100);
             const palabrasBase = Math.max(80, parseInt(calib.palabrasPorPagina, 10) || (calib.tipoPapel === 'carta' ? 350 : 580));
-            const lineasPorColumna = calib.tipoPapel === 'carta' ? 30 : 46;
+            const lineasPorColumna = calib.tipoPapel === 'carta' ? 32 : 50;
             const lineasTotalesPagina = Math.max(1, (parseInt(calib.columnas, 10) || 2) * lineasPorColumna);
 
             let palabras = 0;
@@ -3944,24 +4312,75 @@
             return { col1, col2, col3: [] };
         }
 
+        function actualizarDesgloseFormulaUI(promInfo, espacioRecomendado, tieneTexto) {
+            const badgeModo = document.getElementById('badgeModoFormula');
+            const btnSync = document.getElementById('btnSyncLineasTexto');
+            const desglose = document.getElementById('formulaDesgloseBox');
+            const inputLineas = document.getElementById('inputLineasDocumento');
+            const inputEsp = document.getElementById('inputEspaciosPorFila');
+
+            if (inputEsp && document.activeElement !== inputEsp) {
+                inputEsp.value = promInfo.espacios;
+            }
+            if (inputLineas && !modoLineasManuales && document.activeElement !== inputLineas) {
+                inputLineas.value = promInfo.lineas;
+            }
+            if (badgeModo) {
+                badgeModo.textContent = modoLineasManuales ? 'Líneas manuales' : 'Auto desde texto';
+                badgeModo.classList.toggle('manual', Boolean(modoLineasManuales));
+            }
+            if (btnSync) {
+                btnSync.style.display = (modoLineasManuales && tieneTexto) ? 'inline-block' : 'none';
+            }
+            if (desglose) {
+                const rangoStr = (espacioRecomendado && espacioRecomendado.rangoPromedio)
+                    ? ` • Rango ${espacioRecomendado.rangoPromedio}`
+                    : '';
+                const promFmt = Number.isInteger(promInfo.promedioExacto)
+                    ? String(promInfo.promedioExacto)
+                    : promInfo.promedioExacto.toFixed(1);
+                desglose.innerHTML = `<span>(<strong>${promInfo.lineas.toLocaleString()}</strong> lín. × <strong>${promInfo.espacios}</strong> esp./fila) = <strong>${promInfo.totalEspacios.toLocaleString()}</strong> ÷ 50</span>
+                    <span class="formula-prom-pill" id="valPromedioFormula">Promedio: ${promFmt} (${promInfo.promedioTabla})${rangoStr}</span>`;
+            }
+        }
+
         // MOTOR DE ANÁLISIS DE TEXTO Y DIAGRAMACIÓN
         function analizarTexto() {
             const rawText = document.getElementById('textoPublicacion').value;
+            const tieneTexto = Boolean(rawText && rawText.trim().length > 0);
             const charCount = rawText.length;
             document.getElementById('charPill').textContent = `${charCount.toLocaleString()} caracteres`;
 
-            if (!rawText.trim()) {
+            const inputEsp = document.getElementById('inputEspaciosPorFila');
+            const inputLineas = document.getElementById('inputLineasDocumento');
+            const espaciosPorFila = Math.max(20, Math.min(200,
+                parseInt((inputEsp && inputEsp.value) || calibracion.espaciosPorFila, 10) || ESPACIOS_FILA_DEFAULT));
+            calibracion.espaciosPorFila = espaciosPorFila;
+            actualizarUIPresetsEspaciosFila(espaciosPorFila);
+
+            let lineasDocumento = 0;
+            if (modoLineasManuales && inputLineas) {
+                lineasDocumento = Math.max(0, parseInt(inputLineas.value, 10) || 0);
+            } else if (tieneTexto) {
+                lineasDocumento = contarLineasDocumentoParaFormula(rawText, espaciosPorFila);
+            }
+
+            if (!tieneTexto && (!modoLineasManuales || lineasDocumento <= 0)) {
                 resetearEstadoVacio();
                 return;
             }
 
-            const parrafosArray = segmentarTextoEnParrafos(rawText);
+            const parrafosArray = tieneTexto ? segmentarTextoEnParrafos(rawText) : [];
             const cantParrafos = parrafosArray.length;
             const cargaTotal = evaluarCargaBloques(parrafosArray, calibracion);
             const cantPalabras = cargaTotal.palabras;
-            const totalLineasEstimadas = cargaTotal.lineasEstimadas;
-            const totalLineasConInterlineado = cargaTotal.lineasEfectivas;
-            const porcentajeOcupacion = cargaTotal.porcentajeOcupacion;
+            const promInfo = calcularPromedioGaceta(lineasDocumento, espaciosPorFila);
+
+            // Porcentaje visual respecto a plana completa de ~100 promedio cuando es 1 plana (o maqueta si desborda)
+            const porcentajeFormula = Math.max(0, promInfo.promedioExacto);
+            const porcentajeOcupacion = tieneTexto && cargaTotal.porcentajeOcupacion > 110.0 && !modoLineasManuales
+                ? cargaTotal.porcentajeOcupacion
+                : porcentajeFormula;
             const clampedPercent = Math.min(porcentajeOcupacion, 100);
 
             // Medidas Físicas Reales de Papel de Imprenta (La Gaceta)
@@ -3979,9 +4398,9 @@
             // Actualizar Métricas en pantalla
             document.getElementById('valPalabras').textContent = cantPalabras.toLocaleString();
             document.getElementById('valCaracteres').textContent = charCount.toLocaleString();
-            document.getElementById('valLineas').textContent = totalLineasConInterlineado.toLocaleString();
+            document.getElementById('valLineas').textContent = promInfo.lineas.toLocaleString();
             document.getElementById('valParrafos').textContent = cantParrafos.toLocaleString();
-            document.getElementById('valPorcentajeOcupado').textContent = `${porcentajeOcupacion.toFixed(1)}%`;
+            document.getElementById('valPorcentajeOcupado').textContent = `Prom. ${promInfo.promedioTabla} (${clampedPercent.toFixed(1)}%)`;
 
             const valAlturaPapel = document.getElementById('valAlturaPapel');
             if (valAlturaPapel) valAlturaPapel.textContent = alturaPapelStr;
@@ -3993,9 +4412,9 @@
             const progressBar = document.getElementById('progressBarFill');
             progressBar.style.width = `${clampedPercent}%`;
 
-            // Paginación Editorial Inteligente (llena cada página al 100% antes de crear la siguiente)
-            paginasCalculadas = paginarTextoEditorialGaceta(rawText, calibracion);
-            totalPaginasPrevia = paginasCalculadas.length;
+            // Paginación Editorial Inteligente (en modo texto); si es cálculo directo sin texto, queda en 1 página
+            paginasCalculadas = tieneTexto ? paginarTextoEditorialGaceta(rawText, calibracion) : [];
+            totalPaginasPrevia = Math.max(1, paginasCalculadas.length);
             if (paginaActualPrevia > totalPaginasPrevia) paginaActualPrevia = 1;
             if (paginaActualPrevia < 1) paginaActualPrevia = 1;
 
@@ -4015,7 +4434,7 @@
                     alturaEstimadaCm: alturaPapelStr
                 };
             } else if (tipoPub === 'marcas') {
-                if (porcentajeOcupacion <= 37.5) {
+                if (promInfo.promedioTabla <= 36) {
                     espacioRecomendado = TARIFAS_MARCAS_PATENTES['1/4'];
                 } else {
                     espacioRecomendado = {
@@ -4035,8 +4454,8 @@
                         esFijadoManual: true
                     });
                 }
-            } else if (totalPaginasPrevia === 1) {
-                espacioRecomendado = clasificarEspacioPorLineas(totalLineasConInterlineado);
+            } else if (totalPaginasPrevia === 1 || modoLineasManuales) {
+                espacioRecomendado = clasificarEspacioPorLineas(promInfo.promedioTabla);
                 esMultiPagina = false;
                 numPaginasCompletas = 1;
             } else {
@@ -4046,7 +4465,7 @@
                     id: 'multi',
                     desc: `${totalPaginasPrevia} PÁGINAS TABLOIDE (PUBLICACIONES - TEXTO)`,
                     precio: 3200.00 * totalPaginasPrevia,
-                    rangoPromedio: `91 en adelante (${totalLineasConInterlineado} lín. / ${totalPaginasPrevia} págs)`,
+                    rangoPromedio: `91 en adelante (Prom. ${promInfo.promedioTabla} / ${totalPaginasPrevia} págs)`,
                     fraccion: totalPaginasPrevia,
                     nombreCorto: `${totalPaginasPrevia} Páginas Tabloide`,
                     alturaEstimadaCm: `${(totalPaginasPrevia * 38.0).toFixed(0)} cm (${totalPaginasPrevia} págs)`
@@ -4055,44 +4474,47 @@
 
             // Actualizar Navegación y Pestañas de Páginas
             actualizarNavegacionPaginacionUI();
+            actualizarDesgloseFormulaUI(promInfo, espacioRecomendado, tieneTexto);
 
             // Detección de Espacio y Feedback
             const feedbackElem = document.getElementById('capacityFeedback');
             const badgeEstado = document.getElementById('badgeEstadoEspacio');
+            const formulaTxt = `(${promInfo.lineas} lín. × ${promInfo.espacios} esp.) ÷ 50 = <strong>${promInfo.promedioExacto.toFixed(1)}</strong>`;
 
-            if (totalPaginasPrevia > 1 && tipoPub === 'texto' && !espacioForzadoManual) {
+            if (totalPaginasPrevia > 1 && !modoLineasManuales && tipoPub === 'texto' && !espacioForzadoManual) {
                 const pag1Pct = paginasCalculadas[0] ? paginasCalculadas[0].porcentaje : 100;
                 const ultPagPct = paginasCalculadas[totalPaginasPrevia - 1].porcentaje;
-                feedbackElem.innerHTML = `📰 <strong style="color: #0369a1;">Extensión Multi-Página Tabloide:</strong> El texto suma <strong>${totalLineasConInterlineado.toLocaleString()} líneas</strong> (supera 1 plana completa de 91+ lín.) y ocupa <strong>${totalPaginasPrevia} páginas tabloide</strong> (Pág. 1 al ${pag1Pct.toFixed(0)}%, Pág. ${totalPaginasPrevia} al ${ultPagPct.toFixed(0)}%).`;
-                badgeEstado.textContent = `${totalPaginasPrevia} Páginas (${totalLineasConInterlineado} lín.)`;
+                feedbackElem.innerHTML = `📰 <strong style="color: #0369a1;">Extensión Multi-Página Tabloide:</strong> Fórmula ${formulaTxt} (supera 1 plana completa) y ocupa <strong>${totalPaginasPrevia} páginas tabloide</strong> (Pág. 1 al ${pag1Pct.toFixed(0)}%, Pág. ${totalPaginasPrevia} al ${ultPagPct.toFixed(0)}%).`;
+                badgeEstado.textContent = `${totalPaginasPrevia} Páginas (Prom. ${promInfo.promedioTabla})`;
                 badgeEstado.style.background = '#0284c7';
             } else if (tipoPub === 'junta_agua') {
-                feedbackElem.innerHTML = `🛡️ <strong style="color: #0284c7;">Exención de Ley Aplicada:</strong> Las Juntas de Agua gozan de tasa 0 por decreto de ley de protección social.`;
+                feedbackElem.innerHTML = `🛡️ <strong style="color: #0284c7;">Exención de Ley Aplicada:</strong> Las Juntas de Agua gozan de tasa 0 por decreto de ley de protección social (Fórmula: ${formulaTxt}).`;
                 badgeEstado.textContent = "Exento de Pago";
                 badgeEstado.style.background = '#0284c7';
             } else {
-                const pct = totalPaginasPrevia === 1 ? porcentajeOcupacion : (paginasCalculadas[0] ? paginasCalculadas[0].porcentaje : 0);
-                const rangoStr = espacioRecomendado.rangoPromedio ? ` (rango <strong>${espacioRecomendado.rangoPromedio} líneas</strong>)` : '';
+                const rangoStr = espacioRecomendado.rangoPromedio ? ` (rango <strong>${espacioRecomendado.rangoPromedio}</strong>)` : '';
 
                 if (espacioForzadoManual) {
-                    feedbackElem.innerHTML = `🔵 <strong style="color: #002147;">Ajuste Editorial Manual:</strong> Tarifa fijada por el usuario en <strong>${espacioRecomendado.nombreCorto}</strong> (el texto mide ${totalLineasConInterlineado} líneas / ${pct.toFixed(1)}% de plana).`;
+                    feedbackElem.innerHTML = `🔵 <strong style="color: #002147;">Ajuste Editorial Manual:</strong> Tarifa fijada en <strong>${espacioRecomendado.nombreCorto}</strong> (Fórmula: ${formulaTxt} ≈ Promedio ${promInfo.promedioTabla}).`;
                     badgeEstado.textContent = `${espacioRecomendado.nombreCorto} (Fijado)`;
                     badgeEstado.style.background = '#002147';
-                } else if (espacioRecomendado.id === '1' && porcentajeOcupacion > 100) {
-                    feedbackElem.innerHTML = `🟢 <strong style="color: #059669;">Cotización por Líneas (Tabla Oficial):</strong> El texto suma <strong>${totalLineasConInterlineado} líneas</strong>${rangoStr} y se ajusta dentro de <strong>1 Página Completa (L. 3,200.00 + ISV = L. 3,680.00)</strong> sin cobro de 2da plana.`;
-                    badgeEstado.textContent = `1 Pág • ${totalLineasConInterlineado} lín.`;
-                    badgeEstado.style.background = '#059669';
                 } else {
-                    feedbackElem.innerHTML = `🟢 <strong style="color: #059669;">Cotización por Líneas (Columna Promedio):</strong> Se detectaron <strong>${totalLineasConInterlineado} líneas</strong>${rangoStr}. Tarifa asignada: <strong>${espacioRecomendado.nombreCorto}</strong>.`;
-                    badgeEstado.textContent = `${espacioRecomendado.nombreCorto}`;
-                    badgeEstado.style.background = '#10b981';
+                    feedbackElem.innerHTML = `🟢 <strong style="color: #059669;">Cálculo Oficial La Gaceta:</strong> ${formulaTxt} → Promedio <strong>${promInfo.promedioTabla}</strong>${rangoStr}. Tarifa asignada: <strong>${espacioRecomendado.nombreCorto}</strong>.`;
+                    badgeEstado.textContent = `Prom. ${promInfo.promedioTabla} • ${espacioRecomendado.nombreCorto}`;
+                    badgeEstado.style.background = '#059669';
                 }
             }
 
             // Guardar en el estado actual
             analisisActual.palabras = cantPalabras;
             analisisActual.caracteres = charCount;
-            analisisActual.lineasEstimadas = totalLineasConInterlineado;
+            analisisActual.lineasEstimadas = promInfo.lineas;
+            analisisActual.lineasDocumento = promInfo.lineas;
+            analisisActual.espaciosPorFila = promInfo.espacios;
+            analisisActual.totalEspaciosFormula = promInfo.totalEspacios;
+            analisisActual.promedioExacto = promInfo.promedioExacto;
+            analisisActual.promedioTabla = promInfo.promedioTabla;
+            analisisActual.modoLineasManuales = modoLineasManuales;
             analisisActual.parrafos = cantParrafos;
             analisisActual.porcentajePagina = porcentajeOcupacion;
             analisisActual.espacioSeleccionado = espacioRecomendado;
@@ -4100,7 +4522,9 @@
             analisisActual.cantidadPaginas = numPaginasCompletas;
             analisisActual.alturaPapelCm = alturaPapelStr;
             analisisActual.anchoColumna = anchoColStr;
-            analisisActual.resumenTexto = obtenerExtractoTexto(rawText);
+            analisisActual.resumenTexto = tieneTexto
+                ? obtenerExtractoTexto(rawText)
+                : `Cotización por conteo oficial: ${promInfo.lineas} líneas × ${promInfo.espacios} esp./fila ÷ 50 = ${promInfo.promedioTabla} prom.`;
 
             actualizarTablaTarifasPromedioUI(espacioRecomendado.id, tipoPub);
 
@@ -4211,15 +4635,21 @@ function actualizarCalculoFinanciero() {
         // RENDERIZADOR DE MAQUETA LIMPIA DE ESPACIOS (SIN MEMBRETE PARA COTIZACIÓN)
         function actualizarMaquetaGaceta() {
             const rawText = document.getElementById('textoPublicacion').value;
-            if (!rawText.trim() || paginasCalculadas.length === 0) {
-                return;
-            }
-
             const fillOverlay = document.getElementById('gacetaFillOverlay');
             const fillBadge = document.getElementById('gacetaFillBadge');
             const col1 = document.getElementById('gacetaCol1');
             const col2 = document.getElementById('gacetaCol2');
             const col3 = document.getElementById('gacetaCol3');
+            if (!rawText.trim() || paginasCalculadas.length === 0) {
+                if (modoLineasManuales && (analisisActual.lineasDocumento || 0) > 0 && analisisActual.espacioSeleccionado) {
+                    const pctMan = Math.min(100, Math.round((analisisActual.espacioSeleccionado.fraccion || 0) * 100) || Math.min(100, analisisActual.promedioTabla || 0));
+                    if (fillOverlay) fillOverlay.style.height = `${pctMan}%`;
+                    if (fillBadge) fillBadge.textContent = `Prom. ${analisisActual.promedioTabla} • ${analisisActual.espacioSeleccionado.nombreCorto}`;
+                    if (col1) col1.innerHTML = `<p><em>[Cálculo directo por fórmula: ${analisisActual.lineasDocumento} líneas × ${analisisActual.espaciosPorFila} esp./fila ÷ 50 = Promedio ${analisisActual.promedioExacto.toFixed(1)}]</em></p>`;
+                    if (col2) col2.innerHTML = `<p><em>[Espacio asignado: ${analisisActual.espacioSeleccionado.desc}]</em></p>`;
+                }
+                return;
+            }
             const columnsContainer = document.getElementById('gacetaColumns');
             const simLabel = document.getElementById('simFractionLabel');
 
@@ -4428,16 +4858,23 @@ function actualizarCalculoFinanciero() {
             badgeEstado.textContent = 'En Espera';
             badgeEstado.style.background = '#64748b';
 
-            document.getElementById('capacityFeedback').innerHTML = `<span>ℹ️</span> Ingrese o pegue el texto para detectar el espacio por promedio de líneas (Tabla Oficial La Gaceta).`;
+            document.getElementById('capacityFeedback').innerHTML = `<span>ℹ️</span> Ingrese el texto o indique líneas y espacios por fila para calcular el promedio oficial (÷ 50).`;
             actualizarTablaTarifasPromedioUI('', 'texto');
             analisisActual.espacioSeleccionado = null;
             analisisActual.rangoPromedio = '';
+            analisisActual.lineasDocumento = 0;
+            analisisActual.lineasEstimadas = 0;
+            analisisActual.totalEspaciosFormula = 0;
+            analisisActual.promedioExacto = 0;
+            analisisActual.promedioTabla = 0;
+            const espActual = Math.max(20, Math.min(200, parseInt((document.getElementById('inputEspaciosPorFila') || {}).value || calibracion.espaciosPorFila, 10) || ESPACIOS_FILA_DEFAULT));
+            actualizarDesgloseFormulaUI({ lineas: 0, espacios: espActual, totalEspacios: 0, promedioExacto: 0, promedioTabla: 0 }, null, false);
         }
 
         // ACCIÓN: TRANSFERIR DIRECTO A MÓDULO DE COTIZACIONES
         function transferirACotizaciones() {
-            if (!analisisActual.espacioSeleccionado || analisisActual.palabras === 0) {
-                showToast("Primero ingrese o pegue el texto que desea cotizar.", "warning");
+            if (!analisisActual.espacioSeleccionado || (analisisActual.palabras === 0 && (analisisActual.lineasDocumento || 0) <= 0)) {
+                showToast("Primero ingrese texto o los datos de líneas y espacios por fila.", "warning");
                 return;
             }
 
@@ -4479,7 +4916,7 @@ function actualizarCalculoFinanciero() {
             const resumenSeguro = (analisisActual.resumenTexto || '').replace(/"/g, "'");
             const itemParaTransferir = {
                 producto: prodCatalogo,
-                descripcion: `PUBLICACIÓN EN LA GACETA (${secStr} • ${papelStr} • ${colsStr}${alturaStr}): ${resumenSeguro} (${analisisActual.palabras} palabras, ${analisisActual.lineasEstimadas} líneas est.${sangriaDetalle}${interlineadoDetalle})`,
+                descripcion: `PUBLICACIÓN EN LA GACETA (${secStr} • ${papelStr} • ${colsStr}${alturaStr}): ${resumenSeguro} (${analisisActual.lineasDocumento || analisisActual.lineasEstimadas} lín. × ${analisisActual.espaciosPorFila || ESPACIOS_FILA_DEFAULT} esp. ÷ 50 = Prom. ${analisisActual.promedioTabla || analisisActual.lineasEstimadas}${sangriaDetalle}${interlineadoDetalle})`,
                 cantidad: cantidadTransfer,
                 precio: precioUnitarioTransfer,
                 impuesto: (calibracion.tipoPublicacion === 'junta_agua' || analisisActual.impuestoPorcentaje === 0) ? 'Exento' : 'ISV 15%',
@@ -4500,7 +4937,7 @@ function actualizarCalculoFinanciero() {
 
         // ACCIÓN: EXPORTAR FICHA TÉCNICA EN PDF
         function generarFichaTecnicaPDF() {
-            if (!analisisActual.espacioSeleccionado || analisisActual.palabras === 0) {
+            if (!analisisActual.espacioSeleccionado || (analisisActual.palabras === 0 && (analisisActual.lineasDocumento || 0) <= 0)) {
                 showToast("No hay información analizada para exportar a PDF.", "warning");
                 return;
             }
@@ -4548,7 +4985,8 @@ function actualizarCalculoFinanciero() {
                     ['Altura de Impresión Estimada', `${analisisActual.alturaPapelCm || '0.0 cm'}`, 'Caja tipográfica útil máxima: 38.0 cm por plana'],
                     ['Cantidad de Palabras', `${analisisActual.palabras.toLocaleString()} palabras`, 'Conteo estricto de vocablos'],
                     ['Caracteres Totales', `${analisisActual.caracteres.toLocaleString()} caracteres`, 'Incluye puntuación y espacios'],
-                    ['Líneas de Columna Estimadas', `${analisisActual.lineasEstimadas} líneas`, `Rango promedio aplicado: ${analisisActual.rangoPromedio || 'Personalizado'} (base ${calibracion.charsPorLinea} car/lín)`],
+                    ['Líneas y Espacios por Fila', `${analisisActual.lineasDocumento || analisisActual.lineasEstimadas} lín. × ${analisisActual.espaciosPorFila || ESPACIOS_FILA_DEFAULT} esp./fila`, `Producto total: ${(analisisActual.totalEspaciosFormula || 0).toLocaleString()} espacios`],
+                    ['Promedio La Gaceta (÷ 50)', `${(analisisActual.promedioExacto || 0).toFixed(1)} (Tabla: ${analisisActual.promedioTabla || 0})`, `Rango aplicado: ${analisisActual.rangoPromedio || 'Personalizado'}`],
                     ['Espaciado de Líneas (Interlineado)', `${(calibracion.interlineado || 1.0).toFixed(2)}x`, (calibracion.interlineado || 1.0) > 1.0 ? 'Interlineado alargado / ampliado' : 'Interlineado estándar de periódico'],
                     ['Sangría por Párrafo', `${calibracion.sangria || 0} espacios`, (calibracion.sangria || 0) > 0 ? 'Sangría tipográfica de primera línea' : 'Sin sangría (formato bloque)'],
                     ['Párrafos Identificados', `${analisisActual.parrafos} párrafos`, 'Estructura textual detectada'],
@@ -4640,7 +5078,7 @@ function actualizarCalculoFinanciero() {
 
         // ACCIÓN: COPIAR RESUMEN PARA CLIENTE
         function copiarResumenCliente() {
-            if (!analisisActual.espacioSeleccionado || analisisActual.palabras === 0) {
+            if (!analisisActual.espacioSeleccionado || (analisisActual.palabras === 0 && (analisisActual.lineasDocumento || 0) <= 0)) {
                 showToast("No hay información calculada para copiar.", "warning");
                 return;
             }
@@ -4651,7 +5089,7 @@ function actualizarCalculoFinanciero() {
 --------------------------------------------------
 📰 *Papel de Imprenta:* Tabloide Oficial La Gaceta (11" × 17" • 279 × 432 mm)
 📄 *Formato Detectado:* ${analisisActual.espacioSeleccionado.desc}
-📊 *Métricas:* ${analisisActual.palabras} palabras | ~${analisisActual.lineasEstimadas} líneas de columna${analisisActual.rangoPromedio ? ` (Rango Promedio: ${analisisActual.rangoPromedio})` : ''}${sangriaStr}${interlineadoStr}
+📊 *Fórmula Oficial:* (${analisisActual.lineasDocumento || analisisActual.lineasEstimadas} líneas × ${analisisActual.espaciosPorFila || ESPACIOS_FILA_DEFAULT} esp./fila) ÷ 50 = Promedio ${(analisisActual.promedioExacto || 0).toFixed(1)} (${analisisActual.promedioTabla || 0})${analisisActual.rangoPromedio ? ` | Rango: ${analisisActual.rangoPromedio}` : ''}${sangriaStr}${interlineadoStr}
 ⚖️ *Tarifa Base (Acuerdo 249-2010):* ${formatMoneda(analisisActual.precioUnitario)}
 ${analisisActual.descuentoPorcentaje > 0 ? `🎁 *Descuento Aplicado (${analisisActual.descuentoPorcentaje}%):* - ${formatMoneda(analisisActual.valorDescuento)}\n` : ''}💰 *Total Estimado:* ${formatMoneda(analisisActual.totalGeneral)} (Incluye ${analisisActual.impuestoPorcentaje > 0 ? 'ISV 15%' : 'Exento'})
 --------------------------------------------------
@@ -4672,7 +5110,7 @@ ${analisisActual.descuentoPorcentaje > 0 ? `🎁 *Descuento Aplicado (${analisis
                     const cleanText = limpiarSaltosDeLinea(text);
                     const editor = document.getElementById('textoPublicacion');
                     editor.value = cleanText;
-                    analizarTexto();
+                    alEditarTextoEditor();
                     showToast("Texto pegado en flujo continuo (sin saltos de línea)", "success");
                 }
             } catch (err) {
@@ -4682,6 +5120,9 @@ ${analisisActual.descuentoPorcentaje > 0 ? `🎁 *Descuento Aplicado (${analisis
 
         function limpiarTexto() {
             document.getElementById('textoPublicacion').value = '';
+            modoLineasManuales = false;
+            const inpLin = document.getElementById('inputLineasDocumento');
+            if (inpLin) inpLin.value = '0';
             espacioForzadoManual = null;
             actualizarBotonesEspacioPills();
             analizarTexto();
@@ -4702,7 +5143,7 @@ ${analisisActual.descuentoPorcentaje > 0 ? `🎁 *Descuento Aplicado (${analisis
                 enMayusculas = false;
                 showToast("Texto convertido a minúsculas", "info");
             }
-            analizarTexto();
+            alEditarTextoEditor();
         }
 
         function cargarArchivo(event) {
@@ -4713,7 +5154,7 @@ ${analisisActual.descuentoPorcentaje > 0 ? `🎁 *Descuento Aplicado (${analisis
             reader.onload = function (e) {
                 const clean = limpiarSaltosDeLinea(e.target.result);
                 document.getElementById('textoPublicacion').value = clean;
-                analizarTexto();
+                alEditarTextoEditor();
                 showToast(`Archivo "${file.name}" cargado en flujo continuo`, "success");
             };
             reader.readAsText(file);
@@ -4894,7 +5335,7 @@ Secretaria`
             const texto = MUESTRAS_TEXTO[tipo];
             if (texto) {
                 document.getElementById('textoPublicacion').value = texto;
-                analizarTexto();
+                alEditarTextoEditor();
                 showToast("Texto de muestra institucional cargado", "success");
             }
         }
