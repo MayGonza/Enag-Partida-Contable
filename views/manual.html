@@ -1878,6 +1878,10 @@
             ];
             let uy = y + 16; usrPts.forEach(pt => { doc.text(pt, marginX + 6, uy); uy += 10; });
 
+            if (typeof window.enagEstamparUsuarioPDF === 'function') {
+                window.enagEstamparUsuarioPDF(doc, { x: marginX, y: ph - 30, fontSize: 8, color: [100, 100, 100] });
+            }
+
             // Guardar PDF
             doc.save("Manual_Integral_de_Usuario_ENAG_v6.pdf");
             if (window.registrarBitacora) {

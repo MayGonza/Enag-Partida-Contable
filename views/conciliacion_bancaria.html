@@ -3183,6 +3183,9 @@
                 doc.text(pdfSafe(`Conciliación Bancaria ${cod} (${periodo}) - Emitido: ${fechaImp}`), margin, ph - 30);
                 doc.text(pdfSafe(`Página ${p} de ${totalPags}`), pw - margin, ph - 30, { align: 'right' });
             }
+            if (typeof window.enagEstamparUsuarioPDF === 'function') {
+                window.enagEstamparUsuarioPDF(doc, { x: margin, y: ph - 25.5, fontSize: 7.3, color: [100, 116, 139] });
+            }
 
             doc.save(`Conciliacion_Bancaria_${(cod || periodo).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`);
             if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Exportación PDF Conciliación', `${cod} - ${periodo}`);

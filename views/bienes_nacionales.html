@@ -3255,6 +3255,7 @@
             const wrapper = document.createElement('div');
             wrapper.className = 'print-ficha-wrapper';
             wrapper.appendChild(clone);
+            if (typeof window.enagAgregarPieImpresion === 'function') window.enagAgregarPieImpresion(wrapper);
             printZone.appendChild(wrapper);
 
             window.print();
@@ -3790,6 +3791,7 @@
             const wrapper = document.createElement('div');
             wrapper.className = 'print-ficha-wrapper print-ficha-user-wrapper';
             wrapper.appendChild(clone);
+            if (typeof window.enagAgregarPieImpresion === 'function') window.enagAgregarPieImpresion(wrapper);
             printZone.appendChild(wrapper);
 
             window.print();

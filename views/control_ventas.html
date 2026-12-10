@@ -2631,9 +2631,13 @@
             const totalPgs = doc.internal.getNumberOfPages();
             for (let p = 1; p <= totalPgs; p++) {
                 doc.setPage(p);
+                doc.setFont('helvetica', 'normal');
                 doc.setFontSize(8);
                 doc.setTextColor(100);
-                doc.text(`Pagina ${p} de ${totalPgs}`, pw - 14, ph - 20, { align: 'right' });
+                doc.text(`Pagina ${p} de ${totalPgs}`, pw - 14, ph - 26.5, { align: 'right' });
+            }
+            if (typeof window.enagEstamparUsuarioPDF === 'function') {
+                window.enagEstamparUsuarioPDF(doc, { x: 14, y: ph - 26.5, fontSize: 8, color: [100, 100, 100] });
             }
             doc.save(`Reporte_Control_Ventas_ENAG_${CV.parseFechaISO(new Date())}.pdf`);
         }

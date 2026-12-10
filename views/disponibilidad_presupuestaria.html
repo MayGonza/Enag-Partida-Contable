@@ -1973,6 +1973,9 @@
                 doc.text(pdfSafe(`Disponibilidad Presupuestaria ENAG Gestión 2026 - Emitido: ${fImp}`), margin, ph - 30);
                 doc.text(pdfSafe(`Página ${p} de ${totalPags}`), pw - margin, ph - 30, { align: 'right' });
             }
+            if (typeof window.enagEstamparUsuarioPDF === 'function') {
+                window.enagEstamparUsuarioPDF(doc, { x: margin, y: ph - 25.5, fontSize: 7.3, color: [100, 116, 139], fallbackUser: userNombre });
+            }
 
             doc.save('Disponibilidad_Presupuestaria_ENAG_2026.pdf');
             if (window.registrarBitacora) window.registrarBitacora('Contabilidad', 'Exportación PDF Disponibilidad Presupuestaria', 'Gestión 2026');

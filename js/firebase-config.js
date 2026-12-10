@@ -290,3 +290,86 @@ window.addEventListener('scroll', resetInactividad);
 // Iniciar temporizador al cargar la página
 resetInactividad();
 
+/**
+ * Obtiene el identificador legible del usuario que genera o imprime un documento.
+ * Prioriza enag_username y correo autenticado para mantener trazabilidad uniforme.
+ * @param {string} [fallback] Valor alternativo cuando no existe sesión activa.
+ * @returns {string}
+ */
+window.enagObtenerUsuarioGenerador = function (fallback) {
+    let userName = '';
+    try {
+        if (typeof localStorage !== 'undefined' && localStorage) {
+            userName = (localStorage.getItem('enag_username') || localStorage.getItem('enag_user_nombre') || '').trim();
+        }
+    } catch (e) {}
+    if (!userName && typeof firebase !== 'undefined' && firebase.auth) {
+        try {
+            const cu = firebase.auth().currentUser;
+            if (cu) userName = (cu.email || cu.displayName || '').trim();
+        } catch (e) {}
+    }
+    if (!userName && fallback) userName = String(fallback).trim();
+    return userName || 'Usuario Desconocido';
+};
+
+/**
+ * Estampa la leyenda "Documento generado por: <usuario>" en todas las páginas de un jsPDF.
+ * @param {object} doc Instancia jsPDF activa.
+ * @param {object} [opts] Opciones de posición, fuente, color y alineación.
+ * @returns {string} Texto estampado.
+ */
+window.enagEstamparUsuarioPDF = function (doc, opts) {
+    if (!doc || !doc.internal) return '';
+    const o = opts || {};
+    const rawUser = window.enagObtenerUsuarioGenerador(o.fallbackUser);
+    const safeText = String(`${o.prefix || 'Documento generado por: '}${rawUser}`)
+        .replace(/[\u{10000}-\u{10FFFF}]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const totalPages = typeof doc.internal.getNumberOfPages === 'function' ? doc.internal.getNumberOfPages() : 1;
+    const ph = doc.internal.pageSize.getHeight();
+    const pw = doc.internal.pageSize.getWidth();
+    const x = typeof o.x === 'number' ? o.x : (o.align === 'center' ? pw / 2 : o.align === 'right' ? pw - 14 : 14);
+    const y = typeof o.y === 'number' ? o.y : (ph - (typeof o.yFromBottom === 'number' ? o.yFromBottom : 12));
+    const color = Array.isArray(o.color) ? o.color : [100, 100, 100];
+    for (let p = 1; p <= totalPages; p++) {
+        doc.setPage(p);
+        doc.setFont(o.font || 'helvetica', o.fontStyle || 'normal');
+        doc.setFontSize(typeof o.fontSize === 'number' ? o.fontSize : 8);
+        doc.setTextColor(color[0], color[1], color[2]);
+        if (o.align) {
+            doc.text(safeText, x, y, { align: o.align });
+        } else {
+            doc.text(safeText, x, y);
+        }
+    }
+    return safeText;
+};
+
+/**
+ * Inserta o reemplaza el pie de usuario generador dentro de un contenedor de impresión DOM.
+ * @param {HTMLElement|null} containerEl Contenedor destino de impresión.
+ */
+window.enagAgregarPieImpresion = function (containerEl) {
+    if (!containerEl || typeof document === 'undefined') return;
+    const prev = containerEl.querySelector(':scope > .enag-print-footer');
+    if (prev) prev.remove();
+    const el = document.createElement('div');
+    el.className = 'enag-print-footer';
+    el.style.cssText = 'margin-top:16px;padding-top:8px;border-top:1px solid #cbd5e1;font-size:8.5pt;color:#475569;text-align:left;';
+    el.textContent = 'Documento generado por: ' + window.enagObtenerUsuarioGenerador();
+    containerEl.appendChild(el);
+};
+
+// Mantiene actualizados los pies de página visibles solo al imprimir vía window.print()
+window.addEventListener('beforeprint', () => {
+    try {
+        const texto = 'Documento generado por: ' + window.enagObtenerUsuarioGenerador();
+        document.querySelectorAll('.enag-print-footer').forEach(el => {
+            el.textContent = texto;
+        });
+    } catch (e) {}
+});
+
+

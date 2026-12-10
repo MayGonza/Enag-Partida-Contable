@@ -1156,6 +1156,11 @@
             doc.setTextColor(110, 110, 110);
             doc.text(`Folio: ${datos.numero}`, pw - margin - 2, topY + boxH - 3, { align: 'right' });
 
+            // Sello de usuario generador en margen inferior izquierdo sobre firmaY (libre de banda del membrete)
+            if (typeof window.enagEstamparUsuarioPDF === 'function') {
+                window.enagEstamparUsuarioPDF(doc, { x: margin + 3, y: firmaY, fontSize: 7.5, color: [110, 110, 110] });
+            }
+
             doc.save(`Autorizacion_Viaticos_${datos.numero.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`);
         }
 

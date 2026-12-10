@@ -1497,6 +1497,20 @@
             .pliego-divider::after {
                 display: none !important;
             }
+
+            .enag-print-footer {
+                display: block !important;
+                margin-top: 14px !important;
+                padding-top: 6px !important;
+                border-top: 1px solid #cbd5e1 !important;
+                font-size: 8.5pt !important;
+                color: #475569 !important;
+                text-align: left !important;
+            }
+        }
+
+        .enag-print-footer {
+            display: none;
         }
 
         .toast-notification {
@@ -2923,6 +2937,7 @@
             } else {
                 sheet.innerHTML = renderizarHtmlPliegoPagina(paginaModalActual);
             }
+            if (typeof window.enagAgregarPieImpresion === 'function') window.enagAgregarPieImpresion(sheet);
         }
 
         function cambiarPaginaModal(delta) {

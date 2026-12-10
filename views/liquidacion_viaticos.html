@@ -1429,6 +1429,10 @@
             doc.setTextColor(110, 110, 110);
             doc.text(`Folio: ${datos.numero}`, rx, ph - 8, { align: 'right' });
 
+            if (typeof window.enagEstamparUsuarioPDF === 'function') {
+                window.enagEstamparUsuarioPDF(doc, { x: lx, y: ph - 8, fontSize: 7.5, color: [110, 110, 110] });
+            }
+
             doc.save(`Liquidacion_Viaje_${datos.numero.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`);
         }
 

@@ -2915,6 +2915,10 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                 }
             }
 
+            if (typeof window.enagEstamparUsuarioPDF === 'function') {
+                window.enagEstamparUsuarioPDF(doc, { x: margenIzq, y: pageHeight - 28, fontSize: 7.5, color: [100, 100, 100] });
+            }
+
             return doc;
         }
 

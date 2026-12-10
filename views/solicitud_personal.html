@@ -1329,6 +1329,16 @@
             doc.text(doc.splitTextToSize('Este comprobante acredita únicamente la recepción de su solicitud por Recursos Humanos y no constituye una aprobación. Consulte el estado actualizado escaneando el código QR.', W - 40), 20, y + 11.5);
 
             // Pie
+            if (typeof window.enagEstamparUsuarioPDF === 'function') {
+                window.enagEstamparUsuarioPDF(doc, {
+                    x: W / 2,
+                    y: 265,
+                    align: 'center',
+                    fontSize: 7.5,
+                    color: [100, 116, 139],
+                    fallbackUser: info.nombre ? (info.nombre + ' (Solicitante)') : 'Portal Publico ENAG'
+                });
+            }
             doc.setFontSize(7.5);
             doc.setTextColor(148, 163, 184);
             doc.text('Documento generado automáticamente por el Sistema de Gestión ENAG', W / 2, 270, { align: 'center' });

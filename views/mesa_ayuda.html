@@ -2899,6 +2899,10 @@
             doc.text("Firma del Técnico de Informática", 58, y + 5, { align: "center" });
             doc.text("Firma del Solicitante Conforme", 158, y + 5, { align: "center" });
 
+            if (typeof window.enagEstamparUsuarioPDF === 'function') {
+                window.enagEstamparUsuarioPDF(doc, { x: 16, yFromBottom: 10, fontSize: 8, color: [100, 100, 100] });
+            }
+
             doc.save(`Boleta_Soporte_${t.codigo}.pdf`);
             showToast(`Boleta de soporte ${t.codigo} descargada en PDF.`, "success");
         }
