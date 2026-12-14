@@ -26,6 +26,11 @@
         "source": "/solicitud",
         "destination": "/views/solicitud_soporte.html",
         "type": 302
+      },
+      {
+        "source": "/vb",
+        "destination": "/views/vb_orden_produccion.html",
+        "type": 302
       }
     ],
     "headers": [

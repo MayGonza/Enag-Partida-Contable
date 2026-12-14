@@ -69,6 +69,58 @@ service cloud.firestore {
     //   - descripcion: string (required, 0..3000 chars)
     //   - accionCorrectiva / observaciones: string (0..2000 chars)
     //   - fechaActualizacion: timestamp (required)
+    //
+    // Collection: /vb_ordenes_solicitudes/{solId}
+    // Fields:
+    //   - numeroOP: string (required, 1..60 chars)
+    //   - cliente: string (required, 1..200 chars)
+    //   - descripcionTrabajo: string (optional, 0..1500 chars)
+    //   - telefonoCliente: string (optional, 0..40 chars)
+    //   - creadoPor: string (required, 1..150 chars)
+    //   - creadoPorUid: string (required, 1..128 chars, == auth.uid on create, immutable)
+    //   - estado: string (required, 'Pendiente' on create; 'Pendiente' | 'Respondido' | 'Cerrado')
+    //   - fechaCreacion: timestamp (required, immutable)
+    //
+    // Collection: /vb_ordenes_produccion/{vbId}
+    // Fields:
+    //   - solicitudId: string (optional, 0..128 chars)
+    //   - numeroOP: string (required, 1..60 chars)
+    //   - cliente: string (required, 1..200 chars)
+    //   - descripcionTrabajo: string (optional, 0..1500 chars)
+    //   - autorizadoPorNombre: string (required, 1..150 chars)
+    //   - telefonoContacto: string (optional, 0..40 chars)
+    //   - decisionCliente: string (required, 'Aprobado' | 'Con Observaciones')
+    //   - observacionesCliente: string (optional, 0..2000 chars)
+    //   - tieneImagen: bool (required)
+    //   - nombreImagen: string (optional, 0..180 chars)
+    //   - origen: string (optional, 0..40 chars)
+    //   - estadoRevision: string (required, 'Pendiente' on create;
+    //                     'Pendiente' | 'Validado por Nathaly' | 'En Corrección' | 'Rechazado')
+    //   - comentarioRevision: string (optional, 0..2000 chars; empty/absent on create)
+    //   - revisadoPor: string (optional, 0..150 chars; empty/absent on create)
+    //   - revisadoPorUid: string (optional, 0..128 chars; empty/absent on create, == auth.uid on update)
+    //   - fechaEnvio: timestamp (required, immutable)
+    //   - fechaRevision: timestamp (optional, absent on create, required on update)
+    //
+    // Subcollection: /vb_ordenes_produccion/{vbId}/adjuntos/{adjuntoId}
+    // Fields:
+    //   - nombre: string (required, 1..180 chars)
+    //   - tipo: string (required, 'image/jpeg' | 'image/png' | 'image/webp')
+    //   - tamano: number (required, > 0 && <= 950000)
+    //   - data: string (required, 1..999999 chars)
+    //
+    // Collection: /vb_ordenes_consulta/{vbId}
+    // Fields:
+    //   - numeroOP: string (required, 1..60 chars)
+    //   - cliente: string (required, 1..200 chars)
+    //   - autorizadoPorNombre: string (required, 1..150 chars)
+    //   - decisionCliente: string (required, 'Aprobado' | 'Con Observaciones')
+    //   - tieneImagen: bool (required)
+    //   - estadoRevision: string (required, 'Pendiente' on public create;
+    //                     'Pendiente' | 'Validado por Nathaly' | 'En Corrección' | 'Rechazado')
+    //   - comentarioRevision: string (optional, 0..2000 chars; empty/absent on public create)
+    //   - fechaEnvio: timestamp (required, immutable)
+    //   - fechaRevision: timestamp (optional; absent on public create)
     // ===============================================================
 
     function isAuthenticated() {
@@ -108,6 +160,14 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && userDocExists(request.auth.uid)
         && (!('activo' in getUserDoc(request.auth.uid)) || getUserDoc(request.auth.uid).activo != false);
+    }
+
+    // Acceso exclusivo para revisión de Visto Bueno de Órdenes de Producción (solo nathaly.ortiz)
+    function isNathalyOrtiz() {
+      return isUserActiveVerified()
+        && ('usuario' in getUserDoc(request.auth.uid))
+        && getUserDoc(request.auth.uid).usuario is string
+        && getUserDoc(request.auth.uid).usuario.lower() == 'nathaly.ortiz';
     }
 
     function isSuperAdminUserDoc() {
@@ -156,6 +216,13 @@ service cloud.firestore {
     function isValidStringField(mapData, field, maxLen) {
       return !(field in mapData)
         || (mapData[field] is string && mapData[field].size() <= maxLen);
+    }
+
+    function isValidRequiredStringField(mapData, field, maxLen) {
+      return field in mapData
+        && mapData[field] is string
+        && mapData[field].size() > 0
+        && mapData[field].size() <= maxLen;
     }
 
     function isValidNonNegNumberField(mapData, field) {
@@ -216,6 +283,7 @@ service cloud.firestore {
         && data.usuario is string
         && data.usuario.size() > 0
         && data.usuario.size() <= 100
+        && !(data.usuario.trim().lower() in ['nathaly.ortiz', 'steven.gonzales'])
         && 'nombre' in data
         && data.nombre is string
         && data.nombre.size() > 0
@@ -530,6 +598,97 @@ service cloud.firestore {
         && data.fechaActualizacion is timestamp;
     }
 
+    function isValidVbOrdenSolicitud(data) {
+      return data.keys().hasOnly([
+          'numeroOP', 'cliente', 'descripcionTrabajo', 'telefonoCliente',
+          'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion'
+        ])
+        && data.keys().hasAll([
+          'numeroOP', 'cliente', 'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion'
+        ])
+        && isValidRequiredStringField(data, 'numeroOP', 60)
+        && isValidRequiredStringField(data, 'cliente', 200)
+        && isValidStringField(data, 'descripcionTrabajo', 1500)
+        && isValidStringField(data, 'telefonoCliente', 40)
+        && isValidRequiredStringField(data, 'creadoPor', 150)
+        && isValidRequiredStringField(data, 'creadoPorUid', 128)
+        && data.estado is string
+        && data.estado in ['Pendiente', 'Respondido', 'Cerrado']
+        && data.fechaCreacion is timestamp;
+    }
+
+    function isValidVbOrdenProduccion(data) {
+      return data.keys().hasOnly([
+          'solicitudId', 'numeroOP', 'cliente', 'descripcionTrabajo',
+          'autorizadoPorNombre', 'telefonoContacto', 'decisionCliente',
+          'observacionesCliente', 'tieneImagen', 'nombreImagen', 'origen',
+          'estadoRevision', 'comentarioRevision', 'revisadoPor',
+          'revisadoPorUid', 'fechaEnvio', 'fechaRevision'
+        ])
+        && data.keys().hasAll([
+          'numeroOP', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
+          'tieneImagen', 'estadoRevision', 'fechaEnvio'
+        ])
+        && isValidStringField(data, 'solicitudId', 128)
+        && isValidRequiredStringField(data, 'numeroOP', 60)
+        && isValidRequiredStringField(data, 'cliente', 200)
+        && isValidStringField(data, 'descripcionTrabajo', 1500)
+        && isValidRequiredStringField(data, 'autorizadoPorNombre', 150)
+        && isValidStringField(data, 'telefonoContacto', 40)
+        && data.decisionCliente is string
+        && data.decisionCliente in ['Aprobado', 'Con Observaciones']
+        && isValidStringField(data, 'observacionesCliente', 2000)
+        && data.tieneImagen is bool
+        && isValidStringField(data, 'nombreImagen', 180)
+        && isValidStringField(data, 'origen', 40)
+        && data.estadoRevision is string
+        && data.estadoRevision in ['Pendiente', 'Validado por Nathaly', 'En Corrección', 'Rechazado']
+        && isValidStringField(data, 'comentarioRevision', 2000)
+        && isValidStringField(data, 'revisadoPor', 150)
+        && isValidStringField(data, 'revisadoPorUid', 128)
+        && data.fechaEnvio is timestamp
+        && (!('fechaRevision' in data) || data.fechaRevision is timestamp);
+    }
+
+    function isValidVbOrdenAdjunto(data) {
+      return data.keys().hasOnly(['nombre', 'tipo', 'tamano', 'data'])
+        && data.keys().hasAll(['nombre', 'tipo', 'tamano', 'data'])
+        && data.nombre is string
+        && data.nombre.size() > 0
+        && data.nombre.size() <= 180
+        && data.tipo is string
+        && data.tipo in ['image/jpeg', 'image/png', 'image/webp']
+        && data.tamano is number
+        && data.tamano > 0
+        && data.tamano <= 950000
+        && data.data is string
+        && data.data.size() > 0
+        && data.data.size() < 1000000;
+    }
+
+    function isValidVbOrdenConsulta(data) {
+      return data.keys().hasOnly([
+          'numeroOP', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
+          'tieneImagen', 'estadoRevision', 'comentarioRevision',
+          'fechaEnvio', 'fechaRevision'
+        ])
+        && data.keys().hasAll([
+          'numeroOP', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
+          'tieneImagen', 'estadoRevision', 'fechaEnvio'
+        ])
+        && isValidRequiredStringField(data, 'numeroOP', 60)
+        && isValidRequiredStringField(data, 'cliente', 200)
+        && isValidRequiredStringField(data, 'autorizadoPorNombre', 150)
+        && data.decisionCliente is string
+        && data.decisionCliente in ['Aprobado', 'Con Observaciones']
+        && data.tieneImagen is bool
+        && data.estadoRevision is string
+        && data.estadoRevision in ['Pendiente', 'Validado por Nathaly', 'En Corrección', 'Rechazado']
+        && isValidStringField(data, 'comentarioRevision', 2000)
+        && data.fechaEnvio is timestamp
+        && (!('fechaRevision' in data) || data.fechaRevision is timestamp);
+    }
+
     // Permitir lectura pública a 'usuarios' para buscar el correo por username durante el login
     match /usuarios/{userId} {
       allow read: if true;
@@ -638,6 +797,81 @@ service cloud.firestore {
                     && request.resource.data.estado == 'Nuevo';
       allow update, delete: if request.auth != null;
     }
+
+    // Visto Bueno de Órdenes de Producción (flujo móvil QR):
+    // Enlaces/solicitudes generados por personal ENAG; get público por ID exacto para el cliente
+    match /vb_ordenes_solicitudes/{solId} {
+      allow get: if true;
+      allow list: if isUserActiveVerified();
+      allow create: if isUserActiveVerified()
+                    && isValidVbOrdenSolicitud(request.resource.data)
+                    && request.resource.data.creadoPorUid == request.auth.uid
+                    && request.resource.data.estado == 'Pendiente';
+      allow update: if (
+                      isNathalyOrtiz()
+                      || (
+                        isUserActiveVerified()
+                        && 'creadoPorUid' in resource.data
+                        && resource.data.creadoPorUid == request.auth.uid
+                      )
+                    )
+                    && isValidVbOrdenSolicitud(request.resource.data)
+                    && request.resource.data.creadoPorUid == resource.data.creadoPorUid
+                    && request.resource.data.fechaCreacion == resource.data.fechaCreacion;
+      allow delete: if isNathalyOrtiz() || isSuperAdmin();
+    }
+
+    // Envíos de Visto Bueno del cliente desde móvil; revisión EXCLUSIVA de nathaly.ortiz
+    match /vb_ordenes_produccion/{vbId} {
+      allow read: if isNathalyOrtiz();
+      allow create: if isValidVbOrdenProduccion(request.resource.data)
+                    && request.resource.data.estadoRevision == 'Pendiente'
+                    && (!('revisadoPor' in request.resource.data) || request.resource.data.revisadoPor == '')
+                    && (!('revisadoPorUid' in request.resource.data) || request.resource.data.revisadoPorUid == '')
+                    && (!('comentarioRevision' in request.resource.data) || request.resource.data.comentarioRevision == '')
+                    && !('fechaRevision' in request.resource.data);
+      allow update: if isNathalyOrtiz()
+                    && isValidVbOrdenProduccion(request.resource.data)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'estadoRevision', 'comentarioRevision', 'revisadoPor', 'revisadoPorUid', 'fechaRevision'
+                    ])
+                    && 'revisadoPorUid' in request.resource.data
+                    && request.resource.data.revisadoPorUid == request.auth.uid
+                    && 'fechaRevision' in request.resource.data
+                    && request.resource.data.fechaRevision is timestamp;
+      allow delete: if isNathalyOrtiz();
+
+      // Imagen adjunta comprimida (base64): create público solo en batch atómico con el envío raíz
+      match /adjuntos/{adjuntoId} {
+        allow read, delete: if isNathalyOrtiz();
+        allow create: if !exists(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
+                      && existsAfter(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
+                      && isValidVbOrdenAdjunto(request.resource.data);
+        allow update: if isNathalyOrtiz()
+                      && isValidVbOrdenAdjunto(request.resource.data);
+      }
+    }
+
+    // Comprobante público del Visto Bueno por ID exacto (sin PII ni list público)
+    match /vb_ordenes_consulta/{vbId} {
+      allow get: if true;
+      allow list: if isNathalyOrtiz();
+      allow create: if isValidVbOrdenConsulta(request.resource.data)
+                    && (
+                      isNathalyOrtiz()
+                      || (
+                        !exists(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
+                        && existsAfter(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
+                        && request.resource.data.estadoRevision == 'Pendiente'
+                        && (!('comentarioRevision' in request.resource.data) || request.resource.data.comentarioRevision == '')
+                        && !('fechaRevision' in request.resource.data)
+                      )
+                    );
+      allow update: if isNathalyOrtiz()
+                    && isValidVbOrdenConsulta(request.resource.data)
+                    && request.resource.data.fechaEnvio == resource.data.fechaEnvio;
+      allow delete: if isNathalyOrtiz();
+    }
     
     // Para todas las demás colecciones (cotizaciones, bitacora_global, etc.)
     // Se excluyen las colecciones con reglas explícitas endurecidas para que el wildcard no las anule (vía OR)
@@ -647,7 +881,10 @@ service cloud.firestore {
           'usuarios',
           'control_ventas_expedientes',
           'control_ventas_incidencias',
-          'control_ventas_delegaciones'
+          'control_ventas_delegaciones',
+          'vb_ordenes_solicitudes',
+          'vb_ordenes_produccion',
+          'vb_ordenes_consulta'
         ]);
     }
   }

@@ -242,7 +242,7 @@
                         nameEl.parentElement.title = `${displayName} (${user.email || ''})${userDepto ? ' • ' + userDepto : ''}`;
                     }
                 } else {
-                    const publicPages = ['login.html', 'registro.html', 'consulta_bien.html', 'estado_solicitud.html', 'solicitud_personal.html'];
+                    const publicPages = ['login.html', 'registro.html', 'consulta_bien.html', 'estado_solicitud.html', 'solicitud_personal.html', 'vb_orden_produccion.html'];
                     const isPublic = publicPages.some(p => window.location.pathname.includes(p));
                     if (!isPublic && (!localNombre && !localUsuario)) {
                         nameEl.textContent = '👤 Invitado';

@@ -8,6 +8,7 @@
     const SUPER_ADMIN_UID = 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2';
     const SUPER_ADMIN_EMAIL = 'maygonza.cs@gmail.com';
     const SUPER_ADMIN_USER = 'steven.gonzales';
+    const VB_REVISOR_USER = 'nathaly.ortiz';
 
     const DEPARTAMENTOS = [
         { id: 'contabilidad', label: 'Contabilidad', group: 'Áreas Administrativas' },
@@ -229,6 +230,16 @@
         return perm.areas.size > 0;
     }
 
+    /**
+     * Exclusividad de revisión del Visto Bueno móvil de Órdenes de Producción.
+     * Solo la cuenta activa de nathaly.ortiz está habilitada para revisar estos vistos buenos.
+     */
+    function esRevisorVBProduccion(user, userData) {
+        if (!user || !userData || !estaCuentaActiva(userData)) return false;
+        const userLower = (userData.usuario || '').toString().toLowerCase().trim();
+        return userLower === VB_REVISOR_USER;
+    }
+
     function obtenerRolVentas(userData) {
         const raw = (userData && userData.rolVentas ? userData.rolVentas : '').toString().toLowerCase().trim();
         const valid = ROLES_VENTAS.some(r => r.id === raw);
@@ -448,6 +459,7 @@
         SUPER_ADMIN_UID,
         SUPER_ADMIN_EMAIL,
         SUPER_ADMIN_USER,
+        VB_REVISOR_USER,
         DEPARTAMENTOS,
         DEPTOS_ORDEN_PRODUCCION,
         ROLES_CATALOGO,
@@ -468,6 +480,7 @@
         tieneAccesoModuloRestringido,
         esAdminMesaAyuda,
         debeOmitirPinArea,
-        debeMostrarTarjetasAreasPrincipales
+        debeMostrarTarjetasAreasPrincipales,
+        esRevisorVBProduccion
     };
 })(typeof window !== 'undefined' ? window : globalThis);

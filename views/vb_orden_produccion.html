@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#002147">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VB ENAG">
+    <title>Visto Bueno Móvil • Órdenes de Producción — ENAG</title>
+    <link rel="icon" href="../assets/logo.ico" type="image/x-icon">
+    <link rel="manifest" href="../manifest-vb.json">
+    <style>
+        :root {
+            --primary: #002147;
+            --primary-dark: #001530;
+            --accent: #0284c7;
+            --ok: #059669;
+            --ok-bg: #ecfdf5;
+            --warn: #d97706;
+            --warn-bg: #fffbeb;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-shell {
+            max-width: 520px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 32px;
+        }
+
+        /* Cabecera estilo App Móvil */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: linear-gradient(135deg, #001530 0%, #002147 100%);
+            color: #ffffff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(0, 33, 71, 0.25);
+        }
+
+        .app-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .app-brand img {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #ffffff;
+            padding: 2px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .app-brand-title {
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-brand-sub {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-mini-hdr {
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            padding: 7px 11px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-mini-hdr.ok {
+            background: #10b981;
+            border-color: #10b981;
+        }
+
+        /* Tabs táctiles de navegación */
+        .app-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 6px;
+            padding: 10px 14px 4px;
+            background: #e2e8f0;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: #475569;
+            padding: 10px 8px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.18s;
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
+
+        .app-content {
+            padding: 14px;
+            flex: 1;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* Tarjetas */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        .card-title {
+            margin: 0 0 10px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .op-banner {
+            background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+            border: 1.5px solid #bfdbfe;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .op-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .op-meta-line {
+            font-size: 0.88rem;
+            color: #1e293b;
+            margin: 3px 0;
+            line-height: 1.35;
+        }
+
+        /* Formularios touch-friendly (16px evita zoom en iOS) */
+        .form-group {
+            margin-bottom: 13px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: 46px;
+            padding: 11px 13px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            color: var(--text);
+            background: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea.form-control {
+            min-height: 92px;
+            resize: vertical;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+
+        /* Decisión VB (botones táctiles grandes) */
+        .decision-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .decision-btn {
+            border: 2px solid var(--border);
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 14px 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            min-height: 88px;
+            justify-content: center;
+        }
+
+        .decision-btn .d-ico {
+            font-size: 1.65rem;
+            line-height: 1;
+        }
+
+        .decision-btn .d-lbl {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .decision-btn.active-ok {
+            background: var(--ok-bg);
+            border-color: var(--ok);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.18);
+        }
+
+        .decision-btn.active-ok .d-lbl {
+            color: #065f46;
+        }
+
+        .decision-btn.active-warn {
+            background: var(--warn-bg);
+            border-color: var(--warn);
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.18);
+        }
+
+        .decision-btn.active-warn .d-lbl {
+            color: #92400e;
+        }
+
+        /* Carga de Imagen Móvil */
+        .upload-box {
+            border: 2px dashed #94a3b8;
+            border-radius: 14px;
+            padding: 16px 14px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-box:active,
+        .upload-box:hover {
+            border-color: var(--accent);
+            background: #f0f9ff;
+        }
+
+        .upload-btn-fake {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 800;
+            font-size: 0.9rem;
+            padding: 10px 16px;
+            border-radius: 999px;
+        }
+
+        .img-preview-card {
+            margin-top: 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px;
+            background: #ffffff;
+            display: none;
+        }
+
+        .img-preview-card img {
+            width: 100%;
+            max-height: 260px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #f1f5f9;
+        }
+
+        .img-preview-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            gap: 8px;
+        }
+
+        /* Botones principales */
+        .btn-primary {
+            width: 100%;
+            min-height: 50px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #002147 0%, #0369a1 100%);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px rgba(0, 33, 71, 0.22);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-wa {
+            width: 100%;
+            min-height: 46px;
+            border: none;
+            border-radius: 12px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 0.94rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-sec {
+            width: 100%;
+            min-height: 44px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-danger-soft {
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Revisión Nathaly (bandeja móvil) */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .stat-pill {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .stat-num {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+
+        .stat-lbl {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+
+        .chip-btn {
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .chip-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .vb-item-card {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .vb-item-card:active {
+            transform: scale(0.99);
+            border-color: var(--accent);
+        }
+
+        .vb-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .b-pend { background: #fef3c7; color: #92400e; }
+        .b-ok { background: #d1fae5; color: #065f46; }
+        .b-corr { background: #ffedd5; color: #9a3412; }
+        .b-rej { background: #fee2e2; color: #991b1b; }
+        .b-img { background: #e0f2fe; color: #0369a1; }
+
+        /* Modal hoja móvil (bottom sheet / fullscreen en móvil) */
+        .mobile-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(3px);
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .mobile-modal.open {
+            display: flex;
+        }
+
+        .mobile-sheet {
+            width: 100%;
+            max-width: 520px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            padding: 18px 16px 28px;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        @media (min-width: 600px) {
+            .mobile-modal {
+                align-items: center;
+                padding: 16px;
+            }
+            .mobile-sheet {
+                border-radius: 20px;
+            }
+        }
+
+        .sheet-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .btn-close-sheet {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .rev-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-rev {
+            min-height: 46px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            color: #ffffff;
+        }
+
+        .btn-rev.ok { background: #059669; }
+        .btn-rev.corr { background: #d97706; }
+        .btn-rev.rej { background: #dc2626; }
+
+        /* Zoom de imagen fullscreen */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: rgba(0, 0, 0, 0.94);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 16px;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 82vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .qr-box {
+            display: flex;
+            justify-content: center;
+            padding: 12px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            margin: 10px 0;
+        }
+
+        .alert-msg {
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .alert-err { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
+        .alert-ok { background: var(--ok-bg); color: #065f46; border: 1px solid #a7f3d0; }
+
+        .footer-note {
+            text-align: center;
+            padding: 10px 16px;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .footer-link-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-decoration: underline;
+            padding: 4px 6px;
+        }
+
+        .toast-mob {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 11px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            z-index: 150;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            transition: transform 0.25s ease;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast-mob.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="app-brand">
+                <img src="../assets/logo.png" alt="ENAG">
+                <div>
+                    <div class="app-brand-title">Visto Bueno • Producción</div>
+                    <div class="app-brand-sub" id="hdrSubtitulo">ENAG Móvil • Órdenes de Producción</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="btnInstalarPWA" class="btn-mini-hdr ok" style="display: none;" onclick="instalarPWA()">📲 Instalar</button>
+                <a href="../index.html" id="btnPortalBack" class="btn-mini-hdr" style="display: none;">Portal</a>
+            </div>
+        </header>
+
+        <!-- Barra de pestañas móvil -->
+        <nav class="app-tabs" id="appTabs">
+            <button type="button" class="tab-btn active" id="tabBtnCliente" onclick="cambiarPestana('cliente')">✅ Visto Bueno</button>
+            <button type="button" class="tab-btn" id="tabBtnEnviar" onclick="cambiarPestana('enviar')" style="display: none;">📲 Enviar Link</button>
+            <button type="button" class="tab-btn" id="tabBtnRevision" onclick="cambiarPestana('revision')" style="display: none;">🔒 Revisar</button>
+        </nav>
+
+        <main class="app-content">
+            <!-- ==================== PESTAÑA 1: CLIENTE (PÚBLICA MÓVIL) ==================== -->
+            <section id="paneCliente" class="tab-pane active">
+                <div id="clienteConsultaBox" style="display: none;"></div>
+
+                <div id="clienteFormWrap">
+                    <div id="bannerOrdenCargada" class="op-banner" style="display: none;">
+                        <span class="op-badge" id="bannerOpNum">O.P. #---</span>
+                        <div class="op-meta-line"><strong>Cliente:</strong> <span id="bannerOpCliente">-</span></div>
+                        <div class="op-meta-line" id="bannerOpDescWrap" style="display: none;"><strong>Trabajo:</strong> <span id="bannerOpDesc">-</span></div>
+                    </div>
+
+                    <form id="formVBCliente" class="card" onsubmit="enviarVBCliente(event)">
+                        <h2 class="card-title">📝 Confirmar Visto Bueno</h2>
+
+                        <div id="grupoDatosOPManual">
+                            <div class="form-group">
+                                <label for="vbNumeroOP">N° de Orden de Producción *</label>
+                                <input type="text" id="vbNumeroOP" class="form-control" maxlength="60" placeholder="Ej. 2026-145 o 145" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="vbClienteNombre">Cliente / Empresa o Institución *</label>
+                                <input type="text" id="vbClienteNombre" class="form-control" maxlength="200" placeholder="Nombre de la empresa o cliente" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="vbTrabajoDesc">Descripción breve del arte o trabajo (Opcional)</label>
+                                <input type="text" id="vbTrabajoDesc" class="form-control" maxlength="300" placeholder="Ej. Talonarios factura, afiches, libros...">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="vbAutorizaNombre">Nombre completo de quien da el Visto Bueno *</label>
+                            <input type="text" id="vbAutorizaNombre" class="form-control" maxlength="150" placeholder="Ej. María López" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="vbTelefono">Teléfono / WhatsApp de contacto (Opcional)</label>
+                            <input type="tel" id="vbTelefono" class="form-control" maxlength="40" placeholder="Ej. 9999-9999">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Decisión del Visto Bueno *</label>
+                            <div class="decision-grid">
+                                <button type="button" id="btnDecAprobar" class="decision-btn active-ok" onclick="seleccionarDecision('Aprobado')">
+                                    <span class="d-ico">✅</span>
+                                    <span class="d-lbl">Doy mi Visto Bueno<br><small style="font-weight:600;">Aprobar para imprimir</small></span>
+                                </button>
+                                <button type="button" id="btnDecCambios" class="decision-btn" onclick="seleccionarDecision('Con Observaciones')">
+                                    <span class="d-ico">✏️</span>
+                                    <span class="d-lbl">Solicitar Ajustes<br><small style="font-weight:600;">Requiere cambios</small></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="vbObservaciones" id="lblObservaciones">Observaciones o detalles (Opcional)</label>
+                            <textarea id="vbObservaciones" class="form-control" maxlength="2000" placeholder="Escriba aquí cualquier detalle sobre textos, colores, numeración o ajustes..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Adjuntar imagen (Opcional — foto o captura)</label>
+                            <div class="upload-box" id="uploadBox" onclick="document.getElementById('vbInputImagen').click()">
+                                <div class="upload-btn-fake">📷 Tomar Foto o Adjuntar Imagen</div>
+                                <div style="font-size: 0.76rem; color: #64748b; margin-top: 6px;">Se optimiza automáticamente desde tu celular (JPG/PNG)</div>
+                            </div>
+                            <input type="file" id="vbInputImagen" accept="image/*" hidden onchange="procesarImagenSeleccionada(event)">
+                            <div id="vbImgProcesando" style="display: none; font-size: 0.8rem; color: #0284c7; font-weight: 700; margin-top: 6px;">⏳ Optimizando imagen para envío rápido...</div>
+                            <div id="vbImgPreviewCard" class="img-preview-card">
+                                <img id="vbImgPreviewEl" src="" alt="Vista previa adjunta">
+                                <div class="img-preview-meta">
+                                    <span id="vbImgInfo">imagen.jpg</span>
+                                    <button type="button" class="btn-danger-soft" onclick="quitarImagenAdjunta()">🗑️ Quitar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="clienteFormAlert" class="alert-msg alert-err"></div>
+
+                        <button type="submit" id="btnEnviarVB" class="btn-primary">
+                            <span>✅</span> Enviar Visto Bueno
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Pantalla de confirmación post-envío -->
+                <div id="clienteExitoCard" class="card" style="display: none; text-align: center;">
+                    <div style="font-size: 2.8rem; margin-bottom: 6px;">✅</div>
+                    <h2 style="margin: 0 0 6px; color: #065f46;">¡Visto Bueno Enviado!</h2>
+                    <p style="margin: 0 0 12px; font-size: 0.9rem; color: #475569;">
+                        Tu respuesta fue recibida y quedó asignada exclusivamente para revisión por el área encargada en ENAG.
+                    </p>
+                    <div id="exitoResumenBox" class="op-banner" style="text-align: left;"></div>
+                    <div id="exitoQrBox" class="qr-box"></div>
+                    <div style="display: grid; gap: 8px; margin-top: 10px;">
+                        <button type="button" class="btn-sec" onclick="copiarEnlaceConsultaExito()">📋 Copiar Enlace de Seguimiento</button>
+                        <button type="button" class="btn-primary" onclick="reiniciarFormularioCliente()">📝 Enviar otro Visto Bueno</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== PESTAÑA 2: CREAR Y ENVIAR LINK AL CLIENTE ==================== -->
+            <section id="paneEnviar" class="tab-pane">
+                <div id="enviarLoginPrompt" class="card" style="display: none; text-align: center;">
+                    <h2 class="card-title" style="justify-content: center;">🔐 Inicia sesión para generar enlaces</h2>
+                    <p style="margin: 0 0 12px; font-size: 0.85rem; color: var(--muted);">
+                        Solo el personal autenticado de ENAG puede crear links de Visto Bueno por Orden de Producción.
+                    </p>
+                    <button type="button" class="btn-primary" onclick="abrirAccesoInterno()">🔑 Iniciar Sesión</button>
+                </div>
+
+                <div id="enviarContenidoWrap">
+                <div class="card">
+                    <h2 class="card-title">📲 Generar Link por Orden de Producción</h2>
+                    <p style="margin: 0 0 12px; font-size: 0.84rem; color: var(--muted);">
+                        Crea un enlace móvil para que el cliente apruebe y adjunte su imagen sin necesidad de clave.
+                    </p>
+
+                    <form id="formGenerarLink" onsubmit="generarLinkParaCliente(event)">
+                        <div class="form-group">
+                            <label for="genNumeroOP">N° de Orden de Producción *</label>
+                            <input type="text" id="genNumeroOP" class="form-control" maxlength="60" placeholder="Ej. 2026-145" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="genCliente">Cliente / Empresa *</label>
+                            <input type="text" id="genCliente" class="form-control" maxlength="200" placeholder="Nombre del cliente" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="genTrabajo">Descripción breve del trabajo (Opcional)</label>
+                            <input type="text" id="genTrabajo" class="form-control" maxlength="1500" placeholder="Ej. 500 libros impresos full color...">
+                        </div>
+                        <div class="form-group">
+                            <label for="genTelefono">WhatsApp del cliente (Opcional)</label>
+                            <input type="tel" id="genTelefono" class="form-control" maxlength="40" placeholder="Ej. 9999-9999">
+                        </div>
+                        <div id="genAlert" class="alert-msg alert-err"></div>
+                        <button type="submit" id="btnGenerarLink" class="btn-primary">🔗 Crear Link y QR para Cliente</button>
+                    </form>
+                </div>
+
+                <div id="linkGeneradoCard" class="card" style="display: none;">
+                    <h3 class="card-title">✅ Enlace Listo para Compartir</h3>
+                    <div id="linkResumenTxt" class="op-meta-line" style="font-weight: 700;"></div>
+                    <input type="text" id="linkUrlGenerada" class="form-control" readonly style="margin: 8px 0; font-size: 0.82rem; background: #f8fafc;">
+                    <div id="linkQrGenerado" class="qr-box"></div>
+                    <div style="display: grid; gap: 8px;">
+                        <a id="btnEnviarWA" href="#" target="_blank" rel="noopener" class="btn-wa">📲 Enviar por WhatsApp</a>
+                        <button type="button" class="btn-sec" onclick="copiarLinkGenerado()">📋 Copiar Enlace</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3 class="card-title" style="margin: 0;">🕒 Enlaces Recientes</h3>
+                        <button type="button" class="chip-btn" onclick="cargarEnlacesRecientes()">🔄</button>
+                    </div>
+                    <div id="listaEnlacesRecientes" style="font-size: 0.84rem; color: var(--muted);">Cargando enlaces...</div>
+                </div>
+                </div>
+            </section>
+
+            <!-- ==================== PESTAÑA 3: REVISIÓN EXCLUSIVA NATHALY ==================== -->
+            <section id="paneRevision" class="tab-pane">
+                <!-- Login inline móvil para Nathaly -->
+                <div id="revLoginBox" class="card" style="display: none;">
+                    <h2 class="card-title">🔐 Acceso Exclusivo Revisión VB</h2>
+                    <p style="margin: 0 0 12px; font-size: 0.85rem; color: var(--muted);">
+                        Inicia sesión con la cuenta autorizada (<strong>nathaly.ortiz</strong>) para revisar los vistos buenos y sus imágenes adjuntas.
+                    </p>
+                    <form onsubmit="iniciarSesionMovil(event)">
+                        <div class="form-group">
+                            <label for="mobLoginUser">Usuario o Correo *</label>
+                            <input type="text" id="mobLoginUser" class="form-control" placeholder="nathaly.ortiz" required autocomplete="username">
+                        </div>
+                        <div class="form-group">
+                            <label for="mobLoginPass">Contraseña *</label>
+                            <input type="password" id="mobLoginPass" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                        </div>
+                        <div id="mobLoginErr" class="alert-msg alert-err"></div>
+                        <button type="submit" id="btnMobLogin" class="btn-primary">🔑 Entrar a Revisión</button>
+                    </form>
+                </div>
+
+                <!-- Bloqueo si inició sesión con otra cuenta -->
+                <div id="revAccesoDenegado" class="card" style="display: none; text-align: center; border-color: #fecaca;">
+                    <div style="font-size: 2.4rem;">🔒</div>
+                    <h2 style="margin: 8px 0 6px; color: #991b1b; font-size: 1.08rem;">Revisión Exclusiva de Nathaly</h2>
+                    <p style="margin: 0 0 12px; font-size: 0.86rem; color: #475569;">
+                        Tu sesión actual (<strong id="revUsuarioActualLbl">-</strong>) no tiene permiso para revisar Vistos Buenos. Solo <strong>nathaly.ortiz</strong> puede acceder a esta bandeja.
+                    </p>
+                    <button type="button" class="btn-sec" onclick="cerrarSesionMovil()">Cerrar sesión e ingresar con otra cuenta</button>
+                </div>
+
+                <!-- Bandeja en tiempo real exclusiva de nathaly.ortiz -->
+                <div id="revBandejaWrap" style="display: none;">
+                    <div class="card" style="padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                        <div>
+                            <div style="font-size: 0.88rem; font-weight: 800; color: var(--primary);">👋 Hola, Nathaly Ortiz</div>
+                            <div style="font-size: 0.74rem; color: var(--ok); font-weight: 700;">● Revisión exclusiva activa</div>
+                        </div>
+                        <button type="button" class="btn-danger-soft" onclick="cerrarSesionMovil()">Salir</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-pill">
+                            <div class="stat-num" id="stPend">0</div>
+                            <div class="stat-lbl">Pendientes Revisión</div>
+                        </div>
+                        <div class="stat-pill">
+                            <div class="stat-num" id="stOkCli" style="color: var(--ok);">0</div>
+                            <div class="stat-lbl">Aprobados Cliente</div>
+                        </div>
+                        <div class="stat-pill">
+                            <div class="stat-num" id="stCambios" style="color: var(--warn);">0</div>
+                            <div class="stat-lbl">Con Observaciones</div>
+                        </div>
+                        <div class="stat-pill">
+                            <div class="stat-num" id="stValidados" style="color: var(--accent);">0</div>
+                            <div class="stat-lbl">Validados por Ti</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <input type="search" id="revBuscarInput" class="form-control" placeholder="🔎 Buscar por N° de O.P. o Cliente..." oninput="renderizarBandejaNathaly()">
+                    </div>
+
+                    <div class="filter-row" id="revFiltros">
+                        <button type="button" class="chip-btn active" onclick="fijarFiltroRev('todos', this)">Todos</button>
+                        <button type="button" class="chip-btn" onclick="fijarFiltroRev('Pendiente', this)">Pendientes</button>
+                        <button type="button" class="chip-btn" onclick="fijarFiltroRev('Aprobado', this)">Aprobados Cliente</button>
+                        <button type="button" class="chip-btn" onclick="fijarFiltroRev('Con Observaciones', this)">Con Ajustes</button>
+                        <button type="button" class="chip-btn" onclick="fijarFiltroRev('Validado por Nathaly', this)">Validados</button>
+                    </div>
+
+                    <div id="revListaContenedor">
+                        <div class="card" style="text-align: center; color: var(--muted);">Cargando vistos buenos...</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer-note">
+            ENAG • App Móvil Visto Bueno O.P.<br>
+            <button type="button" class="footer-link-btn" onclick="abrirAccesoInterno()">Acceso Interno ENAG (Enviar Link / Revisión Nathaly)</button>
+        </footer>
+    </div>
+
+    <!-- Modal Detalle Revisión (Nathaly) -->
+    <div id="modalDetalleVB" class="mobile-modal" onclick="if(event.target===this)cerrarDetalleVB()">
+        <div class="mobile-sheet">
+            <div class="sheet-head">
+                <div>
+                    <div style="font-size: 0.75rem; color: var(--muted); font-weight: 700;">REVISIÓN EXCLUSIVA NATHALY</div>
+                    <h3 id="detTituloOP" style="margin: 0; color: var(--primary); font-size: 1.05rem;">O.P. #---</h3>
+                </div>
+                <button type="button" class="btn-close-sheet" onclick="cerrarDetalleVB()">✕</button>
+            </div>
+            <div id="detCuerpo"></div>
+        </div>
+    </div>
+
+    <!-- Modal Login Rápido Interno (para generar links desde celular) -->
+    <div id="modalLoginInterno" class="mobile-modal" onclick="if(event.target===this)cerrarModalLoginInterno()">
+        <div class="mobile-sheet">
+            <div class="sheet-head">
+                <h3 style="margin: 0; color: var(--primary); font-size: 1rem;">🔐 Acceso Interno ENAG</h3>
+                <button type="button" class="btn-close-sheet" onclick="cerrarModalLoginInterno()">✕</button>
+            </div>
+            <form onsubmit="iniciarSesionMovil(event, true)">
+                <div class="form-group">
+                    <label for="intLoginUser">Usuario o Correo *</label>
+                    <input type="text" id="intLoginUser" class="form-control" placeholder="Ej. nathaly.ortiz" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="intLoginPass">Contraseña *</label>
+                    <input type="password" id="intLoginPass" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <div id="intLoginErr" class="alert-msg alert-err"></div>
+                <button type="submit" id="btnIntLogin" class="btn-primary">Ingresar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lightbox pantalla completa para zoom de imagen -->
+    <div id="lightboxZoom" class="lightbox" onclick="cerrarZoomImagen()">
+        <img id="lightboxImgEl" src="" alt="Imagen ampliada">
+        <div style="color: #e2e8f0; font-size: 0.82rem; margin-top: 10px;">Toca en cualquier parte para cerrar</div>
+    </div>
+
+    <div id="toastMob" class="toast-mob"></div>
+
+    <script src="../js/qrcode.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/rbac-enag.js?v=4"></script>
+
+    <script>
+        const MAX_IMG_BYTES = 850 * 1024;
+        const BASE_URL_PUBLICA = 'https://sistemagestionenag.web.app/vb';
+
+        let decisionSeleccionada = 'Aprobado';
+        let imagenAdjunta = null; // { nombre, tipo, tamano, data }
+        let solicitudCargadaId = '';
+        let solicitudCargadaData = null;
+        let ultimoComprobanteUrl = '';
+        let usuarioActual = null;
+        let perfilActual = null;
+        let esNathalyAutorizada = false;
+        let vbListaGlobal = [];
+        let vbUnsubscribe = null;
+        let filtroRevActual = 'todos';
+        let vbSeleccionado = null;
+        let deferredInstallPrompt = null;
+
+        // Soporte de instalación PWA en celular
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('btnInstalarPWA');
+            if (btn) btn.style.display = 'inline-block';
+        });
+
+        async function instalarPWA() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('btnInstalarPWA');
+            if (btn) btn.style.display = 'none';
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toastMob');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window.__toastMobTimer);
+            window.__toastMobTimer = setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        function escapeHtml(txt) {
+            const div = document.createElement('div');
+            div.textContent = String(txt || '');
+            return div.innerHTML;
+        }
+
+        function formatearTamano(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function formatearFecha(ts) {
+            if (!ts) return 'Reciente';
+            const d = typeof ts.toDate === 'function' ? ts.toDate() : new Date(ts);
+            if (isNaN(d.getTime())) return 'Reciente';
+            try {
+                return d.toLocaleString('es-HN', { dateStyle: 'short', timeStyle: 'short' });
+            } catch (e) {
+                return d.toLocaleDateString();
+            }
+        }
+
+        function dibujarQR(url, containerEl, sizePx = 150) {
+            if (!containerEl || typeof qrcode === 'undefined') return;
+            containerEl.innerHTML = '';
+            try {
+                const qr = qrcode(0, 'M');
+                qr.addData(url);
+                qr.make();
+                const cellSize = Math.max(3, Math.floor(sizePx / qr.getModuleCount()));
+                const imgHtml = qr.createImgTag(cellSize, 8);
+                containerEl.innerHTML = imgHtml;
+            } catch (e) {
+                containerEl.textContent = url;
+            }
+        }
+
+        function cambiarPestana(tab) {
+            const map = {
+                cliente: ['paneCliente', 'tabBtnCliente'],
+                enviar: ['paneEnviar', 'tabBtnEnviar'],
+                revision: ['paneRevision', 'tabBtnRevision']
+            };
+            Object.keys(map).forEach(k => {
+                const pane = document.getElementById(map[k][0]);
+                const btn = document.getElementById(map[k][1]);
+                if (pane) pane.classList.toggle('active', k === tab);
+                if (btn) btn.classList.toggle('active', k === tab);
+            });
+            if (tab === 'enviar' && usuarioActual) {
+                cargarEnlacesRecientes();
+            }
+        }
+
+        function seleccionarDecision(dec) {
+            decisionSeleccionada = dec === 'Con Observaciones' ? 'Con Observaciones' : 'Aprobado';
+            const btnOk = document.getElementById('btnDecAprobar');
+            const btnWarn = document.getElementById('btnDecCambios');
+            const lblObs = document.getElementById('lblObservaciones');
+            if (btnOk) btnOk.className = 'decision-btn' + (decisionSeleccionada === 'Aprobado' ? ' active-ok' : '');
+            if (btnWarn) btnWarn.className = 'decision-btn' + (decisionSeleccionada === 'Con Observaciones' ? ' active-warn' : '');
+            if (lblObs) {
+                lblObs.textContent = decisionSeleccionada === 'Con Observaciones'
+                    ? '¿Qué cambios o ajustes necesitas? *'
+                    : 'Observaciones o detalles (Opcional)';
+            }
+        }
+
+        // Compresión automática de imagen para móviles (JPG <= 850 KB)
+        function leerComoDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(r.result);
+                r.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+                r.readAsDataURL(file);
+            });
+        }
+
+        function cargarImagenDOM(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('Formato de imagen no válido. Usa JPG, PNG o WebP.'));
+                img.src = src;
+            });
+        }
+
+        function calcularBytesDataUrl(dataUrl) {
+            const idx = dataUrl.indexOf(',');
+            return idx >= 0 ? Math.round((dataUrl.length - idx - 1) * 3 / 4) : 0;
+        }
+
+        async function comprimirImagenMovil(file) {
+            const rawUrl = await leerComoDataURL(file);
+            const img = await cargarImagenDOM(rawUrl);
+            let maxDim = 1400;
+            let calidad = 0.82;
+
+            for (let i = 0; i < 8; i++) {
+                const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round((img.width || 1) * scale));
+                canvas.height = Math.max(1, Math.round((img.height || 1) * scale));
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                const data = canvas.toDataURL('image/jpeg', calidad);
+                const tamano = calcularBytesDataUrl(data);
+                if (tamano <= MAX_IMG_BYTES) {
+                    return {
+                        nombre: (file.name || 'imagen_vb.jpg').slice(0, 175),
+                        tipo: 'image/jpeg',
+                        tamano,
+                        data
+                    };
+                }
+                calidad = Math.max(0.45, calidad - 0.08);
+                maxDim = Math.round(maxDim * 0.85);
+            }
+            throw new Error('La imagen es demasiado pesada incluso tras optimizarla.');
+        }
+
+        async function procesarImagenSeleccionada(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+
+            const proc = document.getElementById('vbImgProcesando');
+            const alertEl = document.getElementById('clienteFormAlert');
+            alertEl.style.display = 'none';
+            if (proc) proc.style.display = 'block';
+
+            try {
+                if (!file.type || !file.type.startsWith('image/')) {
+                    throw new Error('Solo se permiten imágenes (foto de cámara, JPG, PNG o WebP).');
+                }
+                imagenAdjunta = await comprimirImagenMovil(file);
+                document.getElementById('vbImgPreviewEl').src = imagenAdjunta.data;
+                document.getElementById('vbImgInfo').textContent = `${imagenAdjunta.nombre} (${formatearTamano(imagenAdjunta.tamano)})`;
+                document.getElementById('vbImgPreviewCard').style.display = 'block';
+                showToast('Imagen optimizada y lista para enviar');
+            } catch (err) {
+                imagenAdjunta = null;
+                alertEl.textContent = '⚠️ ' + (err.message || 'No se pudo adjuntar la imagen.');
+                alertEl.style.display = 'block';
+            } finally {
+                if (proc) proc.style.display = 'none';
+            }
+        }
+
+        function quitarImagenAdjunta() {
+            imagenAdjunta = null;
+            document.getElementById('vbImgPreviewEl').src = '';
+            document.getElementById('vbImgPreviewCard').style.display = 'none';
+        }
+
+        async function enviarVBCliente(event) {
+            event.preventDefault();
+            const alertEl = document.getElementById('clienteFormAlert');
+            alertEl.style.display = 'none';
+
+            if (typeof dbFirestore === 'undefined' || !dbFirestore) {
+                alertEl.textContent = '⚠️ Sin conexión al servidor. Intenta de nuevo en unos segundos.';
+                alertEl.style.display = 'block';
+                return;
+            }
+
+            const numeroOP = (solicitudCargadaData ? solicitudCargadaData.numeroOP : document.getElementById('vbNumeroOP').value).trim();
+            const cliente = (solicitudCargadaData ? solicitudCargadaData.cliente : document.getElementById('vbClienteNombre').value).trim();
+            const descripcionTrabajo = (solicitudCargadaData ? (solicitudCargadaData.descripcionTrabajo || '') : document.getElementById('vbTrabajoDesc').value).trim();
+            const autorizadoPorNombre = document.getElementById('vbAutorizaNombre').value.trim();
+            const telefonoContacto = document.getElementById('vbTelefono').value.trim();
+            const observacionesCliente = document.getElementById('vbObservaciones').value.trim();
+
+            if (!numeroOP || !cliente || !autorizadoPorNombre) {
+                alertEl.textContent = '⚠️ Completa el N° de Orden, Cliente y tu Nombre.';
+                alertEl.style.display = 'block';
+                return;
+            }
+            if (decisionSeleccionada === 'Con Observaciones' && !observacionesCliente) {
+                alertEl.textContent = '⚠️ Por favor escribe qué cambios o observaciones solicitas.';
+                alertEl.style.display = 'block';
+                document.getElementById('vbObservaciones').focus();
+                return;
+            }
+
+            const btn = document.getElementById('btnEnviarVB');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Enviando Visto Bueno...';
+
+            try {
+                const vbRef = dbFirestore.collection('vb_ordenes_produccion').doc();
+                const batch = dbFirestore.batch();
+
+                const payloadRaiz = {
+                    solicitudId: solicitudCargadaId || '',
+                    numeroOP: numeroOP.slice(0, 60),
+                    cliente: cliente.slice(0, 200),
+                    descripcionTrabajo: descripcionTrabajo.slice(0, 1500),
+                    autorizadoPorNombre: autorizadoPorNombre.slice(0, 150),
+                    telefonoContacto: telefonoContacto.slice(0, 40),
+                    decisionCliente: decisionSeleccionada,
+                    observacionesCliente: observacionesCliente.slice(0, 2000),
+                    tieneImagen: Boolean(imagenAdjunta),
+                    nombreImagen: imagenAdjunta ? imagenAdjunta.nombre : '',
+                    origen: solicitudCargadaId ? 'movil_link' : 'movil_directo',
+                    estadoRevision: 'Pendiente',
+                    comentarioRevision: '',
+                    revisadoPor: '',
+                    revisadoPorUid: '',
+                    fechaEnvio: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                batch.set(vbRef, payloadRaiz);
+
+                if (imagenAdjunta && imagenAdjunta.data) {
+                    batch.set(vbRef.collection('adjuntos').doc('imagen_cliente'), {
+                        nombre: imagenAdjunta.nombre,
+                        tipo: imagenAdjunta.tipo,
+                        tamano: imagenAdjunta.tamano,
+                        data: imagenAdjunta.data
+                    });
+                }
+
+                batch.set(dbFirestore.collection('vb_ordenes_consulta').doc(vbRef.id), {
+                    numeroOP: payloadRaiz.numeroOP,
+                    cliente: payloadRaiz.cliente,
+                    autorizadoPorNombre: payloadRaiz.autorizadoPorNombre,
+                    decisionCliente: payloadRaiz.decisionCliente,
+                    tieneImagen: payloadRaiz.tieneImagen,
+                    estadoRevision: 'Pendiente',
+                    comentarioRevision: '',
+                    fechaEnvio: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                await batch.commit();
+
+                const consultaUrl = `${BASE_URL_PUBLICA}?consulta=${vbRef.id}`;
+                ultimoComprobanteUrl = consultaUrl;
+
+                document.getElementById('exitoResumenBox').innerHTML = `
+                    <div class="op-badge">O.P. #${escapeHtml(numeroOP)}</div>
+                    <div class="op-meta-line"><strong>Comprobante:</strong> ${escapeHtml(vbRef.id.slice(0, 10).toUpperCase())}</div>
+                    <div class="op-meta-line"><strong>Cliente:</strong> ${escapeHtml(cliente)}</div>
+                    <div class="op-meta-line"><strong>Autorizó:</strong> ${escapeHtml(autorizadoPorNombre)}</div>
+                    <div class="op-meta-line"><strong>Decisión:</strong> ${escapeHtml(decisionSeleccionada)}</div>
+                    <div class="op-meta-line"><strong>Imagen adjunta:</strong> ${imagenAdjunta ? 'Sí (' + escapeHtml(imagenAdjunta.nombre) + ')' : 'No'}</div>
+                    <div class="op-meta-line"><strong>Revisión ENAG:</strong> Pendiente (exclusivo Nathaly Ortiz)</div>
+                `;
+                dibujarQR(consultaUrl, document.getElementById('exitoQrBox'), 130);
+
+                document.getElementById('clienteFormWrap').style.display = 'none';
+                document.getElementById('clienteExitoCard').style.display = 'block';
+                showToast('Visto Bueno enviado con éxito');
+            } catch (err) {
+                console.error('Error guardando Visto Bueno:', err);
+                alertEl.textContent = '⚠️ No se pudo enviar el Visto Bueno (' + (err.code || err.message) + ').';
+                alertEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>✅</span> Enviar Visto Bueno';
+            }
+        }
+
+        function copiarEnlaceConsultaExito() {
+            if (!ultimoComprobanteUrl) return;
+            navigator.clipboard.writeText(ultimoComprobanteUrl).then(() => {
+                showToast('Enlace de seguimiento copiado');
+            }).catch(() => {});
+        }
+
+        function reiniciarFormularioCliente() {
+            document.getElementById('formVBCliente').reset();
+            quitarImagenAdjunta();
+            seleccionarDecision('Aprobado');
+            if (solicitudCargadaData) {
+                document.getElementById('vbNumeroOP').value = solicitudCargadaData.numeroOP || '';
+                document.getElementById('vbClienteNombre').value = solicitudCargadaData.cliente || '';
+                document.getElementById('vbTrabajoDesc').value = solicitudCargadaData.descripcionTrabajo || '';
+            }
+            document.getElementById('clienteExitoCard').style.display = 'none';
+            document.getElementById('clienteFormWrap').style.display = 'block';
+        }
+
+        // ==================== MODO ENVIAR LINK AL CLIENTE ====================
+        async function generarLinkParaCliente(event) {
+            event.preventDefault();
+            const alertEl = document.getElementById('genAlert');
+            alertEl.style.display = 'none';
+
+            if (!usuarioActual) {
+                abrirAccesoInterno();
+                return;
+            }
+
+            const numeroOP = document.getElementById('genNumeroOP').value.trim();
+            const cliente = document.getElementById('genCliente').value.trim();
+            const descripcionTrabajo = document.getElementById('genTrabajo').value.trim();
+            const telefonoCliente = document.getElementById('genTelefono').value.trim();
+
+            if (!numeroOP || !cliente) {
+                alertEl.textContent = '⚠️ Ingresa N° de Orden de Producción y Cliente.';
+                alertEl.style.display = 'block';
+                return;
+            }
+
+            const btn = document.getElementById('btnGenerarLink');
+            btn.disabled = true;
+            btn.textContent = '⏳ Generando enlace...';
+
+            try {
+                const creadoPor = (perfilActual && (perfilActual.nombre || perfilActual.usuario)) || usuarioActual.email || 'Usuario ENAG';
+                const docRef = await dbFirestore.collection('vb_ordenes_solicitudes').add({
+                    numeroOP: numeroOP.slice(0, 60),
+                    cliente: cliente.slice(0, 200),
+                    descripcionTrabajo: descripcionTrabajo.slice(0, 1500),
+                    telefonoCliente: telefonoCliente.slice(0, 40),
+                    creadoPor: String(creadoPor).slice(0, 150),
+                    creadoPorUid: usuarioActual.uid,
+                    estado: 'Pendiente',
+                    fechaCreacion: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                const urlCliente = `${BASE_URL_PUBLICA}?id=${docRef.id}`;
+                mostrarTarjetaLinkGenerado(urlCliente, numeroOP, cliente, telefonoCliente);
+                if (window.registrarBitacora) {
+                    window.registrarBitacora('Producción', 'Link VB Cliente', `Enlace móvil creado para O.P. #${numeroOP} (${cliente})`);
+                }
+                cargarEnlacesRecientes();
+                showToast('Link móvil y QR listos');
+            } catch (err) {
+                console.error('Error generando link VB:', err);
+                alertEl.textContent = '⚠️ Error al crear enlace: ' + (err.message || err.code);
+                alertEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔗 Crear Link y QR para Cliente';
+            }
+        }
+
+        function mostrarTarjetaLinkGenerado(urlCliente, numeroOP, cliente, telefonoCliente) {
+            document.getElementById('linkResumenTxt').textContent = `O.P. #${numeroOP} — ${cliente}`;
+            document.getElementById('linkUrlGenerada').value = urlCliente;
+            dibujarQR(urlCliente, document.getElementById('linkQrGenerado'), 160);
+
+            const telLimpio = String(telefonoCliente || '').replace(/\D/g, '');
+            const prefijoTel = telLimpio.length === 8 ? '504' + telLimpio : telLimpio;
+            const msj = encodeURIComponent(
+                `Hola, te compartimos el enlace móvil oficial de ENAG para confirmar tu Visto Bueno de la Orden de Producción #${numeroOP} (${cliente}) y adjuntar imagen si lo necesitas:\n${urlCliente}`
+            );
+            document.getElementById('btnEnviarWA').href = prefijoTel
+                ? `https://wa.me/${prefijoTel}?text=${msj}`
+                : `https://wa.me/?text=${msj}`;
+            document.getElementById('linkGeneradoCard').style.display = 'block';
+        }
+
+        function copiarLinkGenerado() {
+            const inp = document.getElementById('linkUrlGenerada');
+            if (!inp || !inp.value) return;
+            navigator.clipboard.writeText(inp.value).then(() => showToast('Enlace copiado al portapapeles')).catch(() => {});
+        }
+
+        async function cargarEnlacesRecientes() {
+            const cont = document.getElementById('listaEnlacesRecientes');
+            if (!cont || !usuarioActual || typeof dbFirestore === 'undefined') return;
+            try {
+                const snap = await dbFirestore.collection('vb_ordenes_solicitudes')
+                    .orderBy('fechaCreacion', 'desc')
+                    .limit(12)
+                    .get();
+                if (snap.empty) {
+                    cont.innerHTML = '<div style="text-align:center; padding:10px;">No hay enlaces creados aún.</div>';
+                    return;
+                }
+                const items = [];
+                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                cont.innerHTML = items.map(it => {
+                    const url = `${BASE_URL_PUBLICA}?id=${it.id}`;
+                    const msj = encodeURIComponent(`Enlace Visto Bueno ENAG O.P. #${it.numeroOP} (${it.cliente}):\n${url}`);
+                    return `<div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:8px; background:#f8fafc;">
+                        <div style="font-weight:800; color:#002147;">O.P. #${escapeHtml(it.numeroOP)} — ${escapeHtml(it.cliente)}</div>
+                        <div style="font-size:0.75rem; color:#64748b; margin:2px 0 6px;">Por: ${escapeHtml(it.creadoPor || '-')} • ${formatearFecha(it.fechaCreacion)}</div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="chip-btn" onclick="copiarTexto('${escapeHtml(url)}')">📋 Copiar</button>
+                            <a href="https://wa.me/?text=${msj}" target="_blank" rel="noopener" class="chip-btn" style="text-decoration:none; background:#ecfdf5; color:#065f46; border-color:#a7f3d0;">📲 WhatsApp</a>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                cont.innerHTML = '<div style="color:#dc2626;">No se pudieron cargar enlaces recientes.</div>';
+            }
+        }
+
+        function copiarTexto(txt) {
+            navigator.clipboard.writeText(txt).then(() => showToast('Enlace copiado')).catch(() => {});
+        }
+
+        // ==================== REVISIÓN EXCLUSIVA NATHALY ORTIZ ====================
+        function actualizarVistasAutenticacion() {
+            const tabEnviar = document.getElementById('tabBtnEnviar');
+            const tabRev = document.getElementById('tabBtnRevision');
+            const btnBack = document.getElementById('btnPortalBack');
+            const hdrSub = document.getElementById('hdrSubtitulo');
+
+            const loginBox = document.getElementById('revLoginBox');
+            const denegadoBox = document.getElementById('revAccesoDenegado');
+            const bandejaBox = document.getElementById('revBandejaWrap');
+            const enviarPrompt = document.getElementById('enviarLoginPrompt');
+            const enviarWrap = document.getElementById('enviarContenidoWrap');
+
+            if (usuarioActual && usuarioActual.emailVerified) {
+                if (tabEnviar) tabEnviar.style.display = 'flex';
+                if (enviarPrompt) enviarPrompt.style.display = 'none';
+                if (enviarWrap) enviarWrap.style.display = 'block';
+                if (btnBack) btnBack.style.display = 'inline-block';
+
+                const nombreShow = (perfilActual && (perfilActual.nombre || perfilActual.usuario)) || usuarioActual.email;
+                if (hdrSub) hdrSub.textContent = `Sesión: ${nombreShow}`;
+
+                const esNath = (typeof ENAG_RBAC !== 'undefined')
+                    ? ENAG_RBAC.esRevisorVBProduccion(usuarioActual, perfilActual)
+                    : Boolean(perfilActual && (perfilActual.usuario || '').toLowerCase().trim() === 'nathaly.ortiz');
+
+                esNathalyAutorizada = esNath;
+                if (esNath) {
+                    if (tabRev) tabRev.style.display = 'flex';
+                    if (loginBox) loginBox.style.display = 'none';
+                    if (denegadoBox) denegadoBox.style.display = 'none';
+                    if (bandejaBox) bandejaBox.style.display = 'block';
+                    suscribirBandejaNathaly();
+                } else {
+                    if (tabRev) tabRev.style.display = 'none';
+                    if (loginBox) loginBox.style.display = 'none';
+                    if (denegadoBox) {
+                        denegadoBox.style.display = 'block';
+                        document.getElementById('revUsuarioActualLbl').textContent = (perfilActual && perfilActual.usuario) || usuarioActual.email;
+                    }
+                    if (bandejaBox) bandejaBox.style.display = 'none';
+                    detenerSuscripcionBandeja();
+                }
+            } else {
+                esNathalyAutorizada = false;
+                if (tabEnviar) tabEnviar.style.display = 'none';
+                if (enviarPrompt) enviarPrompt.style.display = 'block';
+                if (enviarWrap) enviarWrap.style.display = 'none';
+                if (tabRev) tabRev.style.display = 'none';
+                if (btnBack) btnBack.style.display = 'none';
+                if (hdrSub) hdrSub.textContent = 'ENAG Móvil • Órdenes de Producción';
+                if (loginBox) loginBox.style.display = 'block';
+                if (denegadoBox) denegadoBox.style.display = 'none';
+                if (bandejaBox) bandejaBox.style.display = 'none';
+                detenerSuscripcionBandeja();
+            }
+        }
+
+        function suscribirBandejaNathaly() {
+            if (vbUnsubscribe || !esNathalyAutorizada || typeof dbFirestore === 'undefined') return;
+            vbUnsubscribe = dbFirestore.collection('vb_ordenes_produccion')
+                .orderBy('fechaEnvio', 'desc')
+                .limit(120)
+                .onSnapshot((snap) => {
+                    const lista = [];
+                    snap.forEach(doc => lista.push({ id: doc.id, ...doc.data() }));
+                    vbListaGlobal = lista;
+                    renderizarBandejaNathaly();
+                }, (err) => {
+                    console.error('Error escuchando VB de Producción:', err);
+                    document.getElementById('revListaContenedor').innerHTML =
+                        '<div class="card" style="color:#dc2626;">Error de permisos o red leyendo vistos buenos.</div>';
+                });
+        }
+
+        function detenerSuscripcionBandeja() {
+            if (vbUnsubscribe) {
+                vbUnsubscribe();
+                vbUnsubscribe = null;
+            }
+            vbListaGlobal = [];
+        }
+
+        function fijarFiltroRev(filtro, btn) {
+            filtroRevActual = filtro;
+            document.querySelectorAll('#revFiltros .chip-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderizarBandejaNathaly();
+        }
+
+        function claseBadgeEstado(est) {
+            if (est === 'Validado por Nathaly') return 'b-ok';
+            if (est === 'En Corrección') return 'b-corr';
+            if (est === 'Rechazado') return 'b-rej';
+            return 'b-pend';
+        }
+
+        function renderizarBandejaNathaly() {
+            if (!esNathalyAutorizada) return;
+
+            const pend = vbListaGlobal.filter(x => (x.estadoRevision || 'Pendiente') === 'Pendiente').length;
+            const okCli = vbListaGlobal.filter(x => x.decisionCliente === 'Aprobado').length;
+            const camb = vbListaGlobal.filter(x => x.decisionCliente === 'Con Observaciones').length;
+            const val = vbListaGlobal.filter(x => x.estadoRevision === 'Validado por Nathaly').length;
+
+            document.getElementById('stPend').textContent = String(pend);
+            document.getElementById('stOkCli').textContent = String(okCli);
+            document.getElementById('stCambios').textContent = String(camb);
+            document.getElementById('stValidados').textContent = String(val);
+
+            const q = (document.getElementById('revBuscarInput').value || '').toLowerCase().trim();
+            const filtrados = vbListaGlobal.filter(it => {
+                if (filtroRevActual === 'Pendiente' && (it.estadoRevision || 'Pendiente') !== 'Pendiente') return false;
+                if (filtroRevActual === 'Validado por Nathaly' && it.estadoRevision !== 'Validado por Nathaly') return false;
+                if (filtroRevActual === 'Aprobado' && it.decisionCliente !== 'Aprobado') return false;
+                if (filtroRevActual === 'Con Observaciones' && it.decisionCliente !== 'Con Observaciones') return false;
+                if (q) {
+                    const txt = `${it.numeroOP || ''} ${it.cliente || ''} ${it.autorizadoPorNombre || ''}`.toLowerCase();
+                    if (!txt.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const cont = document.getElementById('revListaContenedor');
+            if (filtrados.length === 0) {
+                cont.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No hay vistos buenos en esta vista.</div>';
+                return;
+            }
+
+            cont.innerHTML = filtrados.map(it => {
+                const estRev = it.estadoRevision || 'Pendiente';
+                const decClass = it.decisionCliente === 'Aprobado' ? 'b-ok' : 'b-corr';
+                return `<div class="vb-item-card" onclick="abrirDetalleVB('${escapeHtml(it.id)}')">
+                    <div class="vb-item-top">
+                        <div>
+                            <div style="font-weight:900; color:#002147; font-size:0.96rem;">O.P. #${escapeHtml(it.numeroOP)}</div>
+                            <div style="font-weight:700; color:#1e293b; font-size:0.86rem;">${escapeHtml(it.cliente)}</div>
+                        </div>
+                        <span class="badge ${claseBadgeEstado(estRev)}">${escapeHtml(estRev)}</span>
+                    </div>
+                    <div style="font-size:0.8rem; color:#475569; margin-bottom:6px;">
+                        Autorizó: <strong>${escapeHtml(it.autorizadoPorNombre)}</strong> • ${formatearFecha(it.fechaEnvio)}
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <span class="badge ${decClass}">Cliente: ${escapeHtml(it.decisionCliente)}</span>
+                        ${it.tieneImagen ? '<span class="badge b-img">📷 Con imagen adjunta</span>' : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function abrirDetalleVB(id) {
+            if (!esNathalyAutorizada) return;
+            const item = vbListaGlobal.find(x => x.id === id);
+            if (!item) return;
+            vbSeleccionado = item;
+
+            document.getElementById('detTituloOP').textContent = `O.P. #${item.numeroOP} — ${item.cliente}`;
+            const tel = (item.telefonoContacto || '').replace(/\D/g, '');
+            const waTel = tel.length === 8 ? '504' + tel : tel;
+
+            document.getElementById('detCuerpo').innerHTML = `
+                <div class="op-banner">
+                    <div class="op-meta-line"><strong>Autoriza:</strong> ${escapeHtml(item.autorizadoPorNombre)}</div>
+                    <div class="op-meta-line"><strong>Decisión Cliente:</strong> <span class="badge ${item.decisionCliente === 'Aprobado' ? 'b-ok' : 'b-corr'}">${escapeHtml(item.decisionCliente)}</span></div>
+                    <div class="op-meta-line"><strong>Estado Actual:</strong> <span class="badge ${claseBadgeEstado(item.estadoRevision || 'Pendiente')}">${escapeHtml(item.estadoRevision || 'Pendiente')}</span></div>
+                    <div class="op-meta-line"><strong>Enviado:</strong> ${formatearFecha(item.fechaEnvio)}</div>
+                    ${item.descripcionTrabajo ? `<div class="op-meta-line"><strong>Trabajo:</strong> ${escapeHtml(item.descripcionTrabajo)}</div>` : ''}
+                    ${item.observacionesCliente ? `<div class="op-meta-line" style="margin-top:6px;"><strong>Observaciones cliente:</strong><br>${escapeHtml(item.observacionesCliente)}</div>` : ''}
+                    ${tel ? `<div style="margin-top:8px; display:flex; gap:6px;">
+                        <a href="tel:${escapeHtml(item.telefonoContacto)}" class="chip-btn" style="text-decoration:none;">📞 Llamar</a>
+                        <a href="https://wa.me/${escapeHtml(waTel)}" target="_blank" rel="noopener" class="chip-btn" style="text-decoration:none; background:#ecfdf5; color:#065f46; border-color:#a7f3d0;">💬 WhatsApp</a>
+                    </div>` : ''}
+                </div>
+
+                <div id="detImagenWrap" style="margin-bottom:12px;">
+                    ${item.tieneImagen ? '<div style="font-size:0.84rem; color:#0284c7; font-weight:700;">⏳ Cargando imagen adjunta...</div>' : '<div style="font-size:0.82rem; color:#64748b;">El cliente no adjuntó imagen.</div>'}
+                </div>
+
+                <div class="form-group">
+                    <label for="detNotaRevision">Nota de revisión (Nathaly Ortiz)</label>
+                    <textarea id="detNotaRevision" class="form-control" maxlength="2000" placeholder="Escribe comentario de validación o corrección...">${escapeHtml(item.comentarioRevision || '')}</textarea>
+                </div>
+
+                <div class="rev-actions-grid">
+                    <button type="button" class="btn-rev ok" onclick="guardarRevisionVB('Validado por Nathaly')">✅ Validar Visto Bueno</button>
+                    <button type="button" class="btn-rev corr" onclick="guardarRevisionVB('En Corrección')">✏️ Marcar en Corrección</button>
+                    <button type="button" class="btn-rev rej" onclick="guardarRevisionVB('Rechazado')">❌ Rechazar</button>
+                </div>
+            `;
+
+            document.getElementById('modalDetalleVB').classList.add('open');
+
+            if (item.tieneImagen) {
+                try {
+                    const adjSnap = await dbFirestore.collection('vb_ordenes_produccion').doc(item.id).collection('adjuntos').get();
+                    const imgWrap = document.getElementById('detImagenWrap');
+                    if (adjSnap.empty) {
+                        imgWrap.innerHTML = '<div style="color:#b91c1c; font-size:0.82rem;">No se encontró la imagen adjunta.</div>';
+                    } else {
+                        const adj = adjSnap.docs[0].data();
+                        imgWrap.innerHTML = `
+                            <div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">📷 Imagen adjunta (toca para ampliar):</div>
+                            <img src="${adj.data}" alt="Adjunto VB" onclick="abrirZoomImagen(this.src)"
+                                style="width:100%; max-height:280px; object-fit:contain; border-radius:12px; border:1.5px solid #cbd5e1; background:#f8fafc; cursor:zoom-in;">
+                        `;
+                    }
+                } catch (e) {
+                    document.getElementById('detImagenWrap').innerHTML = '<div style="color:#dc2626; font-size:0.82rem;">Error cargando imagen adjunta.</div>';
+                }
+            }
+        }
+
+        function cerrarDetalleVB() {
+            document.getElementById('modalDetalleVB').classList.remove('open');
+            vbSeleccionado = null;
+        }
+
+        function abrirZoomImagen(src) {
+            if (!src) return;
+            document.getElementById('lightboxImgEl').src = src;
+            document.getElementById('lightboxZoom').classList.add('open');
+        }
+
+        function cerrarZoomImagen() {
+            document.getElementById('lightboxZoom').classList.remove('open');
+            document.getElementById('lightboxImgEl').src = '';
+        }
+
+        async function guardarRevisionVB(nuevoEstado) {
+            if (!esNathalyAutorizada || !vbSeleccionado || !usuarioActual) return;
+            const comentario = (document.getElementById('detNotaRevision').value || '').trim().slice(0, 2000);
+            const nombreRev = (perfilActual && (perfilActual.nombre || perfilActual.usuario)) || 'Nathaly Ortiz';
+
+            try {
+                const vbRef = dbFirestore.collection('vb_ordenes_produccion').doc(vbSeleccionado.id);
+                const consRef = dbFirestore.collection('vb_ordenes_consulta').doc(vbSeleccionado.id);
+                const batch = dbFirestore.batch();
+
+                batch.update(vbRef, {
+                    estadoRevision: nuevoEstado,
+                    comentarioRevision: comentario,
+                    revisadoPor: String(nombreRev).slice(0, 150),
+                    revisadoPorUid: usuarioActual.uid,
+                    fechaRevision: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                batch.set(consRef, {
+                    numeroOP: vbSeleccionado.numeroOP,
+                    cliente: vbSeleccionado.cliente,
+                    autorizadoPorNombre: vbSeleccionado.autorizadoPorNombre,
+                    decisionCliente: vbSeleccionado.decisionCliente,
+                    tieneImagen: Boolean(vbSeleccionado.tieneImagen),
+                    estadoRevision: nuevoEstado,
+                    comentarioRevision: comentario,
+                    fechaRevision: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                await batch.commit();
+
+                if (window.registrarBitacora) {
+                    window.registrarBitacora('Producción', 'Revisión VB Móvil', `O.P. #${vbSeleccionado.numeroOP} marcada como "${nuevoEstado}" por ${nombreRev}`);
+                }
+                showToast(`O.P. #${vbSeleccionado.numeroOP}: ${nuevoEstado}`);
+                cerrarDetalleVB();
+            } catch (err) {
+                console.error('Error actualizando revisión VB:', err);
+                alert('No se pudo guardar la revisión: ' + (err.message || err.code));
+            }
+        }
+
+        // ==================== LOGIN / SESIÓN MÓVIL ====================
+        function abrirAccesoInterno() {
+            if (usuarioActual && usuarioActual.emailVerified) {
+                cambiarPestana(esNathalyAutorizada ? 'revision' : 'enviar');
+                return;
+            }
+            document.getElementById('modalLoginInterno').classList.add('open');
+        }
+
+        function cerrarModalLoginInterno() {
+            document.getElementById('modalLoginInterno').classList.remove('open');
+        }
+
+        async function iniciarSesionMovil(event, desdeModal = false) {
+            event.preventDefault();
+            const userInput = document.getElementById(desdeModal ? 'intLoginUser' : 'mobLoginUser').value.trim().toLowerCase();
+            const passInput = document.getElementById(desdeModal ? 'intLoginPass' : 'mobLoginPass').value;
+            const errEl = document.getElementById(desdeModal ? 'intLoginErr' : 'mobLoginErr');
+            const btn = document.getElementById(desdeModal ? 'btnIntLogin' : 'btnMobLogin');
+
+            errEl.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = 'Verificando...';
+
+            try {
+                let email = userInput;
+                if (!email.includes('@')) {
+                    const snap = await dbFirestore.collection('usuarios').get();
+                    let found = '';
+                    snap.forEach(d => {
+                        const u = d.data().usuario;
+                        if (u && u.toLowerCase().trim() === userInput) {
+                            found = d.data().correo;
+                        }
+                    });
+                    if (!found) throw new Error('Usuario no encontrado.');
+                    email = found;
+                }
+
+                const cred = await firebase.auth().signInWithEmailAndPassword(email, passInput);
+                if (!cred.user.emailVerified) {
+                    await firebase.auth().signOut();
+                    throw new Error('Tu correo aún no está verificado.');
+                }
+
+                const sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+                localStorage.setItem('enag_session_id', sessionId);
+                await dbFirestore.collection('usuarios').doc(cred.user.uid).update({
+                    session_id: sessionId,
+                    ultimoAcceso: firebase.firestore.FieldValue.serverTimestamp()
+                }).catch(() => {});
+
+                if (desdeModal) cerrarModalLoginInterno();
+                showToast('Sesión iniciada');
+            } catch (err) {
+                errEl.textContent = '⚠️ ' + (err.message || 'Credenciales inválidas.');
+                errEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = desdeModal ? 'Ingresar' : '🔑 Entrar a Revisión';
+            }
+        }
+
+        async function cerrarSesionMovil() {
+            try {
+                await firebase.auth().signOut();
+                localStorage.removeItem('enag_session_id');
+                showToast('Sesión cerrada');
+                cambiarPestana('cliente');
+            } catch (e) {}
+        }
+
+        // ==================== INICIALIZACIÓN Y PARÁMETROS URL ====================
+        async function cargarEstadoInicialPorParametros() {
+            const params = new URLSearchParams(window.location.search);
+            const solId = (params.get('id') || '').trim();
+            const opParam = (params.get('op') || '').trim();
+            const cliParam = (params.get('cliente') || '').trim();
+            const consultaId = (params.get('consulta') || '').trim();
+            const tabParam = (params.get('tab') || '').trim().toLowerCase();
+
+            if (consultaId && typeof dbFirestore !== 'undefined') {
+                try {
+                    const cDoc = await dbFirestore.collection('vb_ordenes_consulta').doc(consultaId).get();
+                    if (cDoc.exists) {
+                        const c = cDoc.data();
+                        const box = document.getElementById('clienteConsultaBox');
+                        box.style.display = 'block';
+                        box.innerHTML = `<div class="card" style="border-left: 5px solid var(--accent);">
+                            <h3 class="card-title">📋 Estado de tu Visto Bueno</h3>
+                            <div class="op-meta-line"><strong>O.P.:</strong> #${escapeHtml(c.numeroOP)} — ${escapeHtml(c.cliente)}</div>
+                            <div class="op-meta-line"><strong>Autorizó:</strong> ${escapeHtml(c.autorizadoPorNombre)} (${escapeHtml(c.decisionCliente)})</div>
+                            <div class="op-meta-line"><strong>Estado Revisión:</strong> <span class="badge ${claseBadgeEstado(c.estadoRevision || 'Pendiente')}">${escapeHtml(c.estadoRevision || 'Pendiente')}</span></div>
+                            ${c.comentarioRevision ? `<div class="op-meta-line"><strong>Nota de Revisión:</strong> ${escapeHtml(c.comentarioRevision)}</div>` : ''}
+                        </div>`;
+                    }
+                } catch (e) {}
+            }
+
+            if (solId && typeof dbFirestore !== 'undefined') {
+                try {
+                    const sDoc = await dbFirestore.collection('vb_ordenes_solicitudes').doc(solId).get();
+                    if (sDoc.exists) {
+                        solicitudCargadaId = sDoc.id;
+                        solicitudCargadaData = sDoc.data();
+                        document.getElementById('bannerOpNum').textContent = `O.P. #${solicitudCargadaData.numeroOP || ''}`;
+                        document.getElementById('bannerOpCliente').textContent = solicitudCargadaData.cliente || '';
+                        if (solicitudCargadaData.descripcionTrabajo) {
+                            document.getElementById('bannerOpDesc').textContent = solicitudCargadaData.descripcionTrabajo;
+                            document.getElementById('bannerOpDescWrap').style.display = 'block';
+                        }
+                        document.getElementById('bannerOrdenCargada').style.display = 'block';
+                        document.getElementById('grupoDatosOPManual').style.display = 'none';
+                        document.getElementById('vbNumeroOP').value = solicitudCargadaData.numeroOP || '';
+                        document.getElementById('vbClienteNombre').value = solicitudCargadaData.cliente || '';
+                        document.getElementById('vbTrabajoDesc').value = solicitudCargadaData.descripcionTrabajo || '';
+                    }
+                } catch (e) {
+                    console.warn('No se pudo cargar solicitud VB:', e);
+                }
+            } else if (opParam) {
+                document.getElementById('vbNumeroOP').value = opParam;
+                document.getElementById('genNumeroOP').value = opParam;
+                if (cliParam) {
+                    document.getElementById('vbClienteNombre').value = cliParam;
+                    document.getElementById('genCliente').value = cliParam;
+                }
+            }
+
+            if (tabParam === 'revision') {
+                const btnRev = document.getElementById('tabBtnRevision');
+                if (btnRev) btnRev.style.display = 'flex';
+                cambiarPestana('revision');
+            } else if (tabParam === 'enviar') {
+                const btnEnv = document.getElementById('tabBtnEnviar');
+                if (btnEnv) btnEnv.style.display = 'flex';
+                cambiarPestana('enviar');
+            }
+        }
+
+        if (typeof firebase !== 'undefined' && firebase.auth) {
+            firebase.auth().onAuthStateChanged(async (user) => {
+                usuarioActual = user || null;
+                perfilActual = null;
+                if (user && user.emailVerified && typeof dbFirestore !== 'undefined') {
+                    try {
+                        const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                        perfilActual = uDoc.exists ? uDoc.data() : null;
+                    } catch (e) {}
+                }
+                actualizarVistasAutenticacion();
+                const params = new URLSearchParams(window.location.search);
+                const tabParam = (params.get('tab') || '').toLowerCase();
+                if (!tabParam && !params.get('id') && !params.get('op') && esNathalyAutorizada) {
+                    cambiarPestana('revision');
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', cargarEstadoInicialPorParametros);
+    </script>
+</body>
+
+</html>

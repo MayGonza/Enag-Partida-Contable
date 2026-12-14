@@ -1,0 +1,26 @@
+{
+  "name": "Visto Bueno O.P. — ENAG",
+  "short_name": "VB ENAG",
+  "description": "App móvil de Visto Bueno de Órdenes de Producción para clientes y revisión exclusiva ENAG.",
+  "start_url": "/views/vb_orden_produccion.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#002147",
+  "theme_color": "#002147",
+  "lang": "es-HN",
+  "icons": [
+    {
+      "src": "/assets/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

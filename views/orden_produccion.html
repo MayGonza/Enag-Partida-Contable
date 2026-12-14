@@ -452,6 +452,9 @@
             <button onclick="generarPDF()" class="btn-nav" style="background-color: #10b981; color: white; border: none; cursor: pointer;">
                 <span>📄</span> Generar PDF
             </button>
+            <button type="button" onclick="abrirAppVBMovil()" class="btn-nav" style="background-color: #0284c7; color: white; border: none; cursor: pointer;">
+                <span>📱</span> Link VB Móvil
+            </button>
         </div>
         <div class="nav-right-group">
             <span id="badgeCurrentUser" class="portal-user-badge">
@@ -874,6 +877,15 @@
                 console.error("Error al avanzar fase", e);
                 alert("Hubo un error al guardar el cambio. Revisa tu conexión.");
             }
+        }
+
+        function abrirAppVBMovil() {
+            const num = (document.getElementById('noOrden') && document.getElementById('noOrden').value || '').trim();
+            const cli = (document.getElementById('cliente') && document.getElementById('cliente').value || '').trim();
+            const q = new URLSearchParams({ tab: 'enviar' });
+            if (num) q.set('op', num);
+            if (cli) q.set('cliente', cli);
+            window.open(`vb_orden_produccion.html?${q.toString()}`, '_blank');
         }
 
         // Init load
