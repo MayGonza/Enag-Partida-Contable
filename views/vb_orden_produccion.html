@@ -366,6 +366,78 @@
             gap: 8px;
         }
 
+        .img-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .img-gallery-grid.single-col {
+            grid-template-columns: 1fr;
+        }
+
+        .img-thumb-card {
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 6px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .img-thumb-card img {
+            width: 100%;
+            height: 132px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #f1f5f9;
+            cursor: zoom-in;
+        }
+
+        .img-gallery-grid.single-col .img-thumb-card img {
+            height: auto;
+            max-height: 290px;
+            object-fit: contain;
+        }
+
+        .img-thumb-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.72rem;
+            color: var(--muted);
+        }
+
+        .img-thumb-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .lightbox-nav {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .lightbox-nav button {
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(15, 23, 42, 0.75);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
         /* Botones principales */
         .btn-primary {
             width: 100%;
@@ -726,6 +798,10 @@
                         <div class="op-meta-line" id="bannerOpF01Wrap" style="display: none;"><strong>F01:</strong> <span id="bannerOpF01">-</span></div>
                         <div class="op-meta-line"><strong>Cliente:</strong> <span id="bannerOpCliente">-</span></div>
                         <div class="op-meta-line" id="bannerOpDescWrap" style="display: none;"><strong>Trabajo:</strong> <span id="bannerOpDesc">-</span></div>
+                        <div id="bannerOpImagenesWrap" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #93c5fd;">
+                            <div style="font-size: 0.8rem; font-weight: 800; color: #002147;">🖼️ Arte / Muestra enviada por ENAG (toca para ampliar):</div>
+                            <div id="bannerOpImagenesGrid" class="img-gallery-grid"></div>
+                        </div>
                     </div>
 
                     <form id="formVBCliente" class="card" onsubmit="enviarVBCliente(event)">
@@ -834,7 +910,7 @@
                 <div class="card">
                     <h2 class="card-title">📲 Generar Link por Orden de Compra / F01</h2>
                     <p style="margin: 0 0 12px; font-size: 0.84rem; color: var(--muted);">
-                        Crea un enlace móvil para que el cliente apruebe y adjunte su imagen sin necesidad de clave.
+                        Crea un enlace móvil con datos e imágenes de muestra para que el cliente revise, apruebe y adjunte observaciones sin necesidad de clave.
                     </p>
 
                     <form id="formGenerarLink" onsubmit="generarLinkParaCliente(event)">
@@ -858,6 +934,20 @@
                             <label for="genTelefono">WhatsApp del cliente (Opcional)</label>
                             <input type="tel" id="genTelefono" class="form-control" maxlength="40" placeholder="Ej. 9999-9999">
                         </div>
+                        <div class="form-group">
+                            <label>Imágenes de muestra / arte para el cliente (Opcional — máx. 6)</label>
+                            <div class="upload-box" id="genUploadBox" onclick="document.getElementById('genInputImagenes').click()">
+                                <div class="upload-btn-fake">🖼️ Adjuntar Imágenes al Link</div>
+                                <div style="font-size: 0.76rem; color: #64748b; margin-top: 6px;">Puedes seleccionar una o varias fotos/artes (JPG, PNG, WebP)</div>
+                            </div>
+                            <input type="file" id="genInputImagenes" accept="image/*" multiple hidden onchange="procesarImagenesLink(event)">
+                            <div id="genImgProcesando" style="display: none; font-size: 0.8rem; color: #0284c7; font-weight: 700; margin-top: 6px;">⏳ Optimizando imágenes...</div>
+                            <div id="genImgsResumenRow" style="display: none; justify-content: space-between; align-items: center; margin-top: 8px;">
+                                <span id="genImgsConteo" style="font-size: 0.78rem; font-weight: 700; color: #002147;"></span>
+                                <button type="button" class="btn-danger-soft" onclick="quitarTodasImagenesLink()">🗑️ Quitar todas</button>
+                            </div>
+                            <div id="genImgsPreviewGrid" class="img-gallery-grid" style="display: none;"></div>
+                        </div>
                         <div id="genAlert" class="alert-msg alert-err"></div>
                         <button type="submit" id="btnGenerarLink" class="btn-primary">🔗 Crear Link y QR para Cliente</button>
                     </form>
@@ -866,6 +956,7 @@
                 <div id="linkGeneradoCard" class="card" style="display: none;">
                     <h3 class="card-title">✅ Enlace Listo para Compartir</h3>
                     <div id="linkResumenTxt" class="op-meta-line" style="font-weight: 700;"></div>
+                    <div id="linkImgsResumenTxt" class="op-meta-line" style="display: none; color: #0369a1; font-weight: 700; font-size: 0.8rem;"></div>
                     <input type="text" id="linkUrlGenerada" class="form-control" readonly style="margin: 8px 0; font-size: 0.82rem; background: #f8fafc;">
                     <div id="linkQrGenerado" class="qr-box"></div>
                     <div style="display: grid; gap: 8px;">
@@ -1006,10 +1097,29 @@
         </div>
     </div>
 
+    <!-- Modal Vista Previa Imágenes de Link Reciente -->
+    <div id="modalImagenesEnlace" class="mobile-modal" onclick="if(event.target===this)cerrarModalImagenesEnlace()">
+        <div class="mobile-sheet">
+            <div class="sheet-head">
+                <div>
+                    <div style="font-size: 0.75rem; color: var(--muted); font-weight: 700;">IMÁGENES DEL ENLACE</div>
+                    <h3 id="modalImgsEnlaceTitulo" style="margin: 0; color: var(--primary); font-size: 1rem;">O.C. #---</h3>
+                </div>
+                <button type="button" class="btn-close-sheet" onclick="cerrarModalImagenesEnlace()">✕</button>
+            </div>
+            <div id="modalImgsEnlaceContenedor"></div>
+        </div>
+    </div>
+
     <!-- Lightbox pantalla completa para zoom de imagen -->
     <div id="lightboxZoom" class="lightbox" onclick="cerrarZoomImagen()">
-        <img id="lightboxImgEl" src="" alt="Imagen ampliada">
-        <div style="color: #e2e8f0; font-size: 0.82rem; margin-top: 10px;">Toca en cualquier parte para cerrar</div>
+        <img id="lightboxImgEl" src="" alt="Imagen ampliada" onclick="event.stopPropagation()">
+        <div id="lightboxNavRow" class="lightbox-nav" onclick="event.stopPropagation()">
+            <button type="button" onclick="navegarZoomImagen(-1)">◀ Anterior</button>
+            <span id="lightboxCounter" style="color: #e2e8f0; font-size: 0.8rem; font-weight: 700;">1 / 1</span>
+            <button type="button" onclick="navegarZoomImagen(1)">Siguiente ▶</button>
+        </div>
+        <div style="color: #e2e8f0; font-size: 0.82rem; margin-top: 10px;">Toca fuera de la imagen para cerrar</div>
     </div>
 
     <div id="toastMob" class="toast-mob"></div>
@@ -1022,11 +1132,16 @@
     <script src="../js/rbac-enag.js?v=4"></script>
 
     <script>
-        const MAX_IMG_BYTES = 850 * 1024;
+        const MAX_IMG_BYTES = 680 * 1024;
+        const MAX_IMG_DATAURL_CHARS = 950000;
+        const MAX_IMAGENES_LINK = 6;
         const BASE_URL_PUBLICA = 'https://sistemagestionenag.web.app/vb';
 
         let decisionSeleccionada = 'Aprobado';
         let imagenAdjunta = null; // { nombre, tipo, tamano, data }
+        let imagenesLinkAdjuntas = []; // [{ nombre, tipo, tamano, data }]
+        let galeriaZoomLista = [];
+        let galeriaZoomIndice = 0;
         let solicitudCargadaId = '';
         let solicitudCargadaData = null;
         let ultimoComprobanteUrl = '';
@@ -1177,7 +1292,7 @@
 
                 const data = canvas.toDataURL('image/jpeg', calidad);
                 const tamano = calcularBytesDataUrl(data);
-                if (tamano <= MAX_IMG_BYTES) {
+                if (tamano <= MAX_IMG_BYTES && data.length <= MAX_IMG_DATAURL_CHARS) {
                     return {
                         nombre: (file.name || 'imagen_vb.jpg').slice(0, 175),
                         tipo: 'image/jpeg',
@@ -1189,6 +1304,58 @@
                 maxDim = Math.round(maxDim * 0.85);
             }
             throw new Error('La imagen es demasiado pesada incluso tras optimizarla.');
+        }
+
+        function esDataUrlImagenSegura(val) {
+            return typeof val === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(val);
+        }
+
+        function renderizarGaleriaImagenes(containerEl, imagenes, emptyHtml = '', onRemoveFnName = '') {
+            if (!containerEl) return;
+            const validas = (imagenes || []).filter(it => it && esDataUrlImagenSegura(it.data));
+            if (validas.length === 0) {
+                if (emptyHtml) {
+                    containerEl.classList.remove('single-col');
+                    containerEl.innerHTML = emptyHtml;
+                    containerEl.style.display = 'block';
+                } else {
+                    containerEl.innerHTML = '';
+                    containerEl.style.display = 'none';
+                }
+                return;
+            }
+            containerEl.classList.toggle('single-col', validas.length === 1 && !onRemoveFnName);
+            containerEl.style.display = 'grid';
+            containerEl.innerHTML = validas.map((img, idx) => {
+                const tamTxt = img.tamano ? formatearTamano(img.tamano) : '';
+                const labelTxt = img.nombre || `Imagen ${idx + 1}`;
+                const btnQuitar = onRemoveFnName
+                    ? `<button type="button" class="btn-danger-soft" style="padding:3px 7px; font-size:0.72rem;" onclick="${onRemoveFnName}(${idx})">✕</button>`
+                    : (tamTxt ? `<span>${escapeHtml(tamTxt)}</span>` : '');
+                return `<div class="img-thumb-card">
+                    <img src="${img.data}" alt="${escapeHtml(labelTxt)}" onclick="abrirZoomDesdeGaleria(this)">
+                    <div class="img-thumb-meta">
+                        <span class="img-thumb-name" title="${escapeHtml(labelTxt)}">${escapeHtml(labelTxt)}</span>
+                        ${btnQuitar}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function cargarImagenesSolicitud(solId, cantImgs) {
+            const total = Math.min(MAX_IMAGENES_LINK, Math.max(0, Number(cantImgs || 0)));
+            if (!solId || total <= 0 || typeof dbFirestore === 'undefined') return [];
+            const docs = await Promise.all(
+                Array.from({ length: total }, (_, i) =>
+                    dbFirestore.collection('vb_ordenes_solicitudes').doc(solId).collection('adjuntos').doc('img_' + i).get()
+                )
+            );
+            const lista = [];
+            docs.forEach(d => {
+                if (d.exists) lista.push(d.data());
+            });
+            lista.sort((a, b) => (a.orden || 0) - (b.orden || 0));
+            return lista;
         }
 
         async function procesarImagenSeleccionada(event) {
@@ -1359,6 +1526,98 @@
         }
 
         // ==================== MODO ENVIAR LINK AL CLIENTE ====================
+        async function procesarImagenesLink(event) {
+            const files = Array.from((event.target && event.target.files) || []);
+            if (event.target) event.target.value = '';
+            if (files.length === 0) return;
+
+            const alertEl = document.getElementById('genAlert');
+            const procEl = document.getElementById('genImgProcesando');
+            if (alertEl) alertEl.style.display = 'none';
+
+            const disponibles = MAX_IMAGENES_LINK - imagenesLinkAdjuntas.length;
+            if (disponibles <= 0) {
+                if (alertEl) {
+                    alertEl.textContent = `⚠️ Máximo ${MAX_IMAGENES_LINK} imágenes por enlace.`;
+                    alertEl.style.display = 'block';
+                }
+                return;
+            }
+
+            const lote = files.slice(0, disponibles);
+            if (files.length > disponibles && alertEl) {
+                alertEl.textContent = `⚠️ Solo se agregaron ${disponibles} imagen(es) para no exceder el máximo de ${MAX_IMAGENES_LINK}.`;
+                alertEl.style.display = 'block';
+            }
+
+            if (procEl) procEl.style.display = 'block';
+            let agregadas = 0;
+
+            try {
+                for (let i = 0; i < lote.length; i++) {
+                    const file = lote[i];
+                    if (procEl) procEl.textContent = `⏳ Optimizando imagen ${i + 1} de ${lote.length}...`;
+                    if (!file.type || !file.type.startsWith('image/')) {
+                        throw new Error(`El archivo "${file.name || 'seleccionado'}" no es una imagen válida.`);
+                    }
+                    const optimizada = await comprimirImagenMovil(file);
+                    imagenesLinkAdjuntas.push(optimizada);
+                    agregadas++;
+                }
+                renderizarPreviewImagenesLink();
+                if (agregadas > 0) {
+                    showToast(`${agregadas} imagen(es) lista(s) para el link`);
+                }
+            } catch (err) {
+                renderizarPreviewImagenesLink();
+                if (alertEl) {
+                    alertEl.textContent = '⚠️ ' + (err.message || 'No se pudo procesar alguna imagen.');
+                    alertEl.style.display = 'block';
+                }
+            } finally {
+                if (procEl) {
+                    procEl.style.display = 'none';
+                    procEl.textContent = '⏳ Optimizando imágenes...';
+                }
+            }
+        }
+
+        function renderizarPreviewImagenesLink() {
+            const row = document.getElementById('genImgsResumenRow');
+            const conteo = document.getElementById('genImgsConteo');
+            const grid = document.getElementById('genImgsPreviewGrid');
+            const fakeBtn = document.querySelector('#genUploadBox .upload-btn-fake');
+            if (!row || !grid) return;
+
+            if (imagenesLinkAdjuntas.length === 0) {
+                row.style.display = 'none';
+                grid.innerHTML = '';
+                grid.style.display = 'none';
+                if (fakeBtn) fakeBtn.textContent = '🖼️ Adjuntar Imágenes al Link';
+                return;
+            }
+            if (fakeBtn) {
+                fakeBtn.textContent = imagenesLinkAdjuntas.length >= MAX_IMAGENES_LINK
+                    ? `✅ Límite alcanzado (${MAX_IMAGENES_LINK}/${MAX_IMAGENES_LINK})`
+                    : `➕ Agregar más imágenes (${imagenesLinkAdjuntas.length}/${MAX_IMAGENES_LINK})`;
+            }
+            if (conteo) {
+                conteo.textContent = `${imagenesLinkAdjuntas.length} de ${MAX_IMAGENES_LINK} imagen(es) adjunta(s)`;
+            }
+            row.style.display = 'flex';
+            renderizarGaleriaImagenes(grid, imagenesLinkAdjuntas, '', 'quitarImagenLink');
+        }
+
+        function quitarImagenLink(idx) {
+            imagenesLinkAdjuntas.splice(idx, 1);
+            renderizarPreviewImagenesLink();
+        }
+
+        function quitarTodasImagenesLink() {
+            imagenesLinkAdjuntas = [];
+            renderizarPreviewImagenesLink();
+        }
+
         async function generarLinkParaCliente(event) {
             event.preventDefault();
             const alertEl = document.getElementById('genAlert');
@@ -1387,7 +1646,11 @@
 
             try {
                 const creadoPor = (perfilActual && (perfilActual.nombre || perfilActual.usuario)) || usuarioActual.email || 'Usuario ENAG';
-                const docRef = await dbFirestore.collection('vb_ordenes_solicitudes').add({
+                const cantImgs = Math.min(MAX_IMAGENES_LINK, imagenesLinkAdjuntas.length);
+                const solRef = dbFirestore.collection('vb_ordenes_solicitudes').doc();
+                const batch = dbFirestore.batch();
+
+                batch.set(solRef, {
                     numeroOP: numeroOP.slice(0, 60),
                     numeroF01: numeroF01.slice(0, 60),
                     cliente: cliente.slice(0, 200),
@@ -1395,18 +1658,37 @@
                     telefonoCliente: telefonoCliente.slice(0, 40),
                     creadoPor: String(creadoPor).slice(0, 150),
                     creadoPorUid: usuarioActual.uid,
+                    tieneImagenes: cantImgs > 0,
+                    cantidadImagenes: cantImgs,
                     estado: 'Pendiente',
                     fechaCreacion: firebase.firestore.FieldValue.serverTimestamp()
                 });
 
-                const urlCliente = `${BASE_URL_PUBLICA}?id=${docRef.id}`;
-                mostrarTarjetaLinkGenerado(urlCliente, numeroOP, numeroF01, cliente, telefonoCliente);
+                for (let i = 0; i < cantImgs; i++) {
+                    const img = imagenesLinkAdjuntas[i];
+                    batch.set(solRef.collection('adjuntos').doc('img_' + i), {
+                        orden: i,
+                        nombre: String(img.nombre || `muestra_${i + 1}.jpg`).slice(0, 180),
+                        tipo: img.tipo || 'image/jpeg',
+                        tamano: img.tamano,
+                        data: img.data,
+                        creadoPorUid: usuarioActual.uid
+                    });
+                }
+
+                await batch.commit();
+
+                const urlCliente = `${BASE_URL_PUBLICA}?id=${solRef.id}`;
+                mostrarTarjetaLinkGenerado(urlCliente, numeroOP, numeroF01, cliente, telefonoCliente, cantImgs);
+                quitarTodasImagenesLink();
+
                 if (window.registrarBitacora) {
                     const refF01 = numeroF01 ? ` | F01: ${numeroF01}` : '';
-                    window.registrarBitacora('Comercialización', 'Link VB Cliente', `Enlace móvil creado para O.C. #${numeroOP}${refF01} (${cliente})`);
+                    const refImg = cantImgs > 0 ? ` | ${cantImgs} imagen(es)` : '';
+                    window.registrarBitacora('Comercialización', 'Link VB Cliente', `Enlace móvil creado para O.C. #${numeroOP}${refF01}${refImg} (${cliente})`);
                 }
                 cargarEnlacesRecientes();
-                showToast('Link móvil y QR listos');
+                showToast(cantImgs > 0 ? `Link móvil creado con ${cantImgs} imagen(es)` : 'Link móvil y QR listos');
             } catch (err) {
                 console.error('Error generando link VB:', err);
                 alertEl.textContent = '⚠️ Error al crear enlace: ' + (err.message || err.code);
@@ -1417,17 +1699,29 @@
             }
         }
 
-        function mostrarTarjetaLinkGenerado(urlCliente, numeroOP, numeroF01, cliente, telefonoCliente) {
+        function mostrarTarjetaLinkGenerado(urlCliente, numeroOP, numeroF01, cliente, telefonoCliente, cantImgs = 0) {
             const f01Txt = numeroF01 ? ` • F01: ${numeroF01}` : '';
             document.getElementById('linkResumenTxt').textContent = `O.C. #${numeroOP}${f01Txt} — ${cliente}`;
+            const imgsTxtEl = document.getElementById('linkImgsResumenTxt');
+            if (imgsTxtEl) {
+                if (cantImgs > 0) {
+                    imgsTxtEl.textContent = `🖼️ Incluye ${cantImgs} imagen(es) de muestra para revisión del cliente`;
+                    imgsTxtEl.style.display = 'block';
+                } else {
+                    imgsTxtEl.style.display = 'none';
+                }
+            }
             document.getElementById('linkUrlGenerada').value = urlCliente;
             dibujarQR(urlCliente, document.getElementById('linkQrGenerado'), 160);
 
             const telLimpio = String(telefonoCliente || '').replace(/\D/g, '');
             const prefijoTel = telLimpio.length === 8 ? '504' + telLimpio : telLimpio;
             const f01Msj = numeroF01 ? ` (F01: ${numeroF01})` : '';
+            const accionMsj = cantImgs > 0
+                ? 'para revisar las imágenes de muestra adjuntas y confirmar tu Visto Bueno'
+                : 'para confirmar tu Visto Bueno';
             const msj = encodeURIComponent(
-                `Hola, te compartimos el enlace móvil oficial de ENAG para confirmar tu Visto Bueno de la Orden de Compra #${numeroOP}${f01Msj} (${cliente}) y adjuntar imagen si lo necesitas:\n${urlCliente}`
+                `Hola, te compartimos el enlace móvil oficial de ENAG ${accionMsj} de la Orden de Compra #${numeroOP}${f01Msj} (${cliente}):\n${urlCliente}`
             );
             document.getElementById('btnEnviarWA').href = prefijoTel
                 ? `https://wa.me/${prefijoTel}?text=${msj}`
@@ -1439,6 +1733,36 @@
             const inp = document.getElementById('linkUrlGenerada');
             if (!inp || !inp.value) return;
             navigator.clipboard.writeText(inp.value).then(() => showToast('Enlace copiado al portapapeles')).catch(() => {});
+        }
+
+        let enlacesRecientesMapa = {};
+
+        async function verImagenesEnlace(solId, cantImgs) {
+            const modal = document.getElementById('modalImagenesEnlace');
+            const titEl = document.getElementById('modalImgsEnlaceTitulo');
+            const cont = document.getElementById('modalImgsEnlaceContenedor');
+            if (!modal || !cont) return;
+
+            const info = enlacesRecientesMapa[solId];
+            if (titEl) titEl.textContent = info ? `O.C. #${info.numeroOP || ''}` : 'Imágenes adjuntas';
+            cont.innerHTML = '<div style="font-size:0.84rem; color:#0284c7; font-weight:700;">⏳ Cargando imágenes del enlace...</div>';
+            modal.classList.add('open');
+
+            try {
+                const imgs = await cargarImagenesSolicitud(solId, cantImgs);
+                const gridWrap = document.createElement('div');
+                gridWrap.className = 'img-gallery-grid';
+                cont.innerHTML = '';
+                cont.appendChild(gridWrap);
+                renderizarGaleriaImagenes(gridWrap, imgs, '<div style="color:#64748b; font-size:0.84rem;">No se encontraron imágenes adjuntas.</div>');
+            } catch (err) {
+                cont.innerHTML = '<div style="color:#dc2626; font-size:0.84rem;">No se pudieron cargar las imágenes del enlace.</div>';
+            }
+        }
+
+        function cerrarModalImagenesEnlace() {
+            const modal = document.getElementById('modalImagenesEnlace');
+            if (modal) modal.classList.remove('open');
         }
 
         async function cargarEnlacesRecientes() {
@@ -1454,18 +1778,30 @@
                     return;
                 }
                 const items = [];
-                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                enlacesRecientesMapa = {};
+                snap.forEach(d => {
+                    const obj = { id: d.id, ...d.data() };
+                    enlacesRecientesMapa[d.id] = obj;
+                    items.push(obj);
+                });
                 cont.innerHTML = items.map(it => {
                     const url = `${BASE_URL_PUBLICA}?id=${it.id}`;
                     const f01Tag = it.numeroF01 ? ` • F01: ${escapeHtml(it.numeroF01)}` : '';
                     const f01Msg = it.numeroF01 ? ` (F01: ${it.numeroF01})` : '';
+                    const cantImgs = Math.min(MAX_IMAGENES_LINK, Math.max(0, Number(it.cantidadImagenes || 0)));
+                    const imgBadge = cantImgs > 0 ? `<span class="badge b-img" style="margin-left:6px;">🖼️ ${cantImgs} img</span>` : '';
+                    const safeId = encodeURIComponent(it.id);
+                    const btnVerImgs = cantImgs > 0
+                        ? `<button type="button" class="chip-btn" onclick="verImagenesEnlace(decodeURIComponent('${safeId}'), ${cantImgs})">🖼️ Ver (${cantImgs})</button>`
+                        : '';
                     const msj = encodeURIComponent(`Enlace Visto Bueno ENAG O.C. #${it.numeroOP}${f01Msg} (${it.cliente}):\n${url}`);
                     return `<div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:8px; background:#f8fafc;">
-                        <div style="font-weight:800; color:#002147;">O.C. #${escapeHtml(it.numeroOP)}${f01Tag} — ${escapeHtml(it.cliente)}</div>
+                        <div style="font-weight:800; color:#002147;">O.C. #${escapeHtml(it.numeroOP)}${f01Tag} — ${escapeHtml(it.cliente)}${imgBadge}</div>
                         <div style="font-size:0.75rem; color:#64748b; margin:2px 0 6px;">Por: ${escapeHtml(it.creadoPor || '-')} • ${formatearFecha(it.fechaCreacion)}</div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button type="button" class="chip-btn" onclick="copiarTexto('${escapeHtml(url)}')">📋 Copiar</button>
+                            <button type="button" class="chip-btn" onclick="copiarTexto(decodeURIComponent('${encodeURIComponent(url)}'))">📋 Copiar</button>
                             <a href="https://wa.me/?text=${msj}" target="_blank" rel="noopener" class="chip-btn" style="text-decoration:none; background:#ecfdf5; color:#065f46; border-color:#a7f3d0;">📲 WhatsApp</a>
+                            ${btnVerImgs}
                         </div>
                     </div>`;
                 }).join('');
@@ -1699,8 +2035,10 @@
                     </div>` : ''}
                 </div>
 
+                <div id="detImagenesSolicitudWrap" style="margin-bottom:12px;"></div>
+
                 <div id="detImagenWrap" style="margin-bottom:12px;">
-                    ${item.tieneImagen ? '<div style="font-size:0.84rem; color:#0284c7; font-weight:700;">⏳ Cargando imagen adjunta...</div>' : '<div style="font-size:0.82rem; color:#64748b;">El cliente no adjuntó imagen.</div>'}
+                    ${item.tieneImagen ? '<div style="font-size:0.84rem; color:#0284c7; font-weight:700;">⏳ Cargando imagen del cliente...</div>' : '<div style="font-size:0.82rem; color:#64748b;">El cliente no adjuntó imagen.</div>'}
                 </div>
 
                 ${bloqueRevisionUI}
@@ -1708,19 +2046,38 @@
 
             document.getElementById('modalDetalleVB').classList.add('open');
 
+            if (item.solicitudId) {
+                try {
+                    const solDoc = await dbFirestore.collection('vb_ordenes_solicitudes').doc(item.solicitudId).get();
+                    const solWrap = document.getElementById('detImagenesSolicitudWrap');
+                    if (solDoc.exists && solWrap) {
+                        const cantSol = Math.min(MAX_IMAGENES_LINK, Math.max(0, Number(solDoc.data().cantidadImagenes || 0)));
+                        if (cantSol > 0) {
+                            solWrap.innerHTML = `<div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">🖼️ Imágenes enviadas en el enlace por ENAG (${cantSol}):</div><div id="detImagenesSolicitudGrid" class="img-gallery-grid"></div>`;
+                            const imgsSol = await cargarImagenesSolicitud(item.solicitudId, cantSol);
+                            renderizarGaleriaImagenes(document.getElementById('detImagenesSolicitudGrid'), imgsSol);
+                        }
+                    }
+                } catch (e) {}
+            }
+
             if (item.tieneImagen) {
                 try {
                     const adjSnap = await dbFirestore.collection('vb_ordenes_produccion').doc(item.id).collection('adjuntos').get();
                     const imgWrap = document.getElementById('detImagenWrap');
                     if (adjSnap.empty) {
-                        imgWrap.innerHTML = '<div style="color:#b91c1c; font-size:0.82rem;">No se encontró la imagen adjunta.</div>';
+                        imgWrap.innerHTML = '<div style="color:#b91c1c; font-size:0.82rem;">No se encontró la imagen adjunta del cliente.</div>';
                     } else {
                         const adj = adjSnap.docs[0].data();
-                        imgWrap.innerHTML = `
-                            <div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">📷 Imagen adjunta (toca para ampliar):</div>
-                            <img src="${adj.data}" alt="Adjunto VB" onclick="abrirZoomImagen(this.src)"
-                                style="width:100%; max-height:280px; object-fit:contain; border-radius:12px; border:1.5px solid #cbd5e1; background:#f8fafc; cursor:zoom-in;">
-                        `;
+                        if (esDataUrlImagenSegura(adj.data)) {
+                            imgWrap.innerHTML = `
+                                <div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">📷 Imagen adjunta por el cliente (toca para ampliar):</div>
+                                <img src="${adj.data}" alt="Adjunto VB" onclick="abrirZoomImagen(this.src)"
+                                    style="width:100%; max-height:280px; object-fit:contain; border-radius:12px; border:1.5px solid #cbd5e1; background:#f8fafc; cursor:zoom-in;">
+                            `;
+                        } else {
+                            imgWrap.innerHTML = '<div style="color:#b91c1c; font-size:0.82rem;">Formato de imagen no válido.</div>';
+                        }
                     }
                 } catch (e) {
                     document.getElementById('detImagenWrap').innerHTML = '<div style="color:#dc2626; font-size:0.82rem;">Error cargando imagen adjunta.</div>';
@@ -1733,15 +2090,51 @@
             vbSeleccionado = null;
         }
 
-        function abrirZoomImagen(src) {
+        function abrirZoomDesdeGaleria(imgEl) {
+            if (!imgEl || !imgEl.src) return;
+            const grid = imgEl.closest('.img-gallery-grid');
+            if (grid) {
+                const imgs = Array.from(grid.querySelectorAll('img')).map(el => el.src).filter(Boolean);
+                const idx = imgs.indexOf(imgEl.src);
+                abrirZoomImagen(imgEl.src, imgs, idx >= 0 ? idx : 0);
+            } else {
+                abrirZoomImagen(imgEl.src);
+            }
+        }
+
+        function actualizarNavLightbox() {
+            const navRow = document.getElementById('lightboxNavRow');
+            const counterEl = document.getElementById('lightboxCounter');
+            if (!navRow || !counterEl) return;
+            if (galeriaZoomLista.length > 1) {
+                navRow.style.display = 'flex';
+                counterEl.textContent = `${galeriaZoomIndice + 1} / ${galeriaZoomLista.length}`;
+            } else {
+                navRow.style.display = 'none';
+            }
+        }
+
+        function navegarZoomImagen(delta) {
+            if (galeriaZoomLista.length <= 1) return;
+            galeriaZoomIndice = (galeriaZoomIndice + delta + galeriaZoomLista.length) % galeriaZoomLista.length;
+            document.getElementById('lightboxImgEl').src = galeriaZoomLista[galeriaZoomIndice];
+            actualizarNavLightbox();
+        }
+
+        function abrirZoomImagen(src, lista = null, idx = 0) {
             if (!src) return;
-            document.getElementById('lightboxImgEl').src = src;
+            galeriaZoomLista = Array.isArray(lista) && lista.length > 0 ? lista : [src];
+            galeriaZoomIndice = Math.min(galeriaZoomLista.length - 1, Math.max(0, idx));
+            document.getElementById('lightboxImgEl').src = galeriaZoomLista[galeriaZoomIndice];
+            actualizarNavLightbox();
             document.getElementById('lightboxZoom').classList.add('open');
         }
 
         function cerrarZoomImagen() {
             document.getElementById('lightboxZoom').classList.remove('open');
             document.getElementById('lightboxImgEl').src = '';
+            galeriaZoomLista = [];
+            galeriaZoomIndice = 0;
         }
 
         async function guardarRevisionVB(nuevoEstado) {
@@ -1911,6 +2304,21 @@
                         document.getElementById('vbNumeroF01').value = solicitudCargadaData.numeroF01 || '';
                         document.getElementById('vbClienteNombre').value = solicitudCargadaData.cliente || '';
                         document.getElementById('vbTrabajoDesc').value = solicitudCargadaData.descripcionTrabajo || '';
+
+                        const cantImgs = Math.min(MAX_IMAGENES_LINK, Math.max(0, Number(solicitudCargadaData.cantidadImagenes || 0)));
+                        const imgsWrap = document.getElementById('bannerOpImagenesWrap');
+                        const imgsGrid = document.getElementById('bannerOpImagenesGrid');
+                        if (cantImgs > 0 && imgsWrap && imgsGrid) {
+                            imgsWrap.style.display = 'block';
+                            imgsGrid.innerHTML = '<div style="font-size:0.8rem; color:#0284c7; font-weight:700;">⏳ Cargando imágenes de muestra...</div>';
+                            const imgsSol = await cargarImagenesSolicitud(sDoc.id, cantImgs);
+                            renderizarGaleriaImagenes(imgsGrid, imgsSol);
+                            if (imgsGrid.children.length === 0) {
+                                imgsWrap.style.display = 'none';
+                            }
+                        } else if (imgsWrap) {
+                            imgsWrap.style.display = 'none';
+                        }
                     }
                 } catch (e) {
                     console.warn('No se pudo cargar solicitud VB:', e);

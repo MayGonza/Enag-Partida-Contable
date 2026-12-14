@@ -81,6 +81,21 @@ service cloud.firestore {
     //   - creadoPorUid: string (required, 1..128 chars, == auth.uid on create, immutable)
     //   - estado: string (required, 'Pendiente' on create; 'Pendiente' | 'Respondido' | 'Cerrado')
     //   - fechaCreacion: timestamp (required, immutable)
+    //   - tieneImagenes: bool (optional; si está presente junto con cantidadImagenes debe cumplir tieneImagenes == (cantidadImagenes > 0))
+    //   - cantidadImagenes: int (optional, 0..6; cantidad de imágenes de muestra/arte adjuntas)
+    //
+    // Subcollection: /vb_ordenes_solicitudes/{solId}/adjuntos/{adjuntoId}
+    // Document ID: img_0 .. img_5 (^img_[0-5]$)
+    // Access: public get (por ID exacto); list para usuarios activos verificados;
+    //         create para creador autenticado/verificado de la solicitud (batch atómico o posterior);
+    //         update denegado; delete exclusivo de nathaly.ortiz o Super Admin
+    // Fields:
+    //   - orden: int (required, 0..5)
+    //   - nombre: string (required, 1..180 chars)
+    //   - tipo: string (required, 'image/jpeg' | 'image/png' | 'image/webp')
+    //   - tamano: number (required, > 0 && <= 950000)
+    //   - data: string (required, 1..999999 chars)
+    //   - creadoPorUid: string (required, 1..128 chars, == auth.uid on create)
     //
     // Collection: /vb_ordenes_produccion/{vbId}
     // Access: public create (Pendiente); read (get/list) solo para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
@@ -610,7 +625,8 @@ service cloud.firestore {
     function isValidVbOrdenSolicitud(data) {
       return data.keys().hasOnly([
           'numeroOP', 'numeroF01', 'cliente', 'descripcionTrabajo', 'telefonoCliente',
-          'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion'
+          'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion',
+          'tieneImagenes', 'cantidadImagenes'
         ])
         && data.keys().hasAll([
           'numeroOP', 'cliente', 'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion'
@@ -624,7 +640,35 @@ service cloud.firestore {
         && isValidRequiredStringField(data, 'creadoPorUid', 128)
         && data.estado is string
         && data.estado in ['Pendiente', 'Respondido', 'Cerrado']
-        && data.fechaCreacion is timestamp;
+        && data.fechaCreacion is timestamp
+        && (!('tieneImagenes' in data) || data.tieneImagenes is bool)
+        && (!('cantidadImagenes' in data) || (data.cantidadImagenes is int && data.cantidadImagenes >= 0 && data.cantidadImagenes <= 6))
+        && (!('tieneImagenes' in data) || !('cantidadImagenes' in data) || (data.tieneImagenes == (data.cantidadImagenes > 0)));
+    }
+
+    function isValidVbOrdenSolicitudAdjunto(data, adjuntoId) {
+      return data.keys().hasOnly([
+          'orden', 'nombre', 'tipo', 'tamano', 'data', 'creadoPorUid'
+        ])
+        && data.keys().hasAll([
+          'orden', 'nombre', 'tipo', 'tamano', 'data', 'creadoPorUid'
+        ])
+        && adjuntoId.matches('^img_[0-5]$')
+        && data.orden is int
+        && data.orden >= 0
+        && data.orden < 6
+        && data.nombre is string
+        && data.nombre.size() > 0
+        && data.nombre.size() <= 180
+        && data.tipo is string
+        && data.tipo in ['image/jpeg', 'image/png', 'image/webp']
+        && data.tamano is number
+        && data.tamano > 0
+        && data.tamano <= 950000
+        && data.data is string
+        && data.data.size() > 0
+        && data.data.size() < 1000000
+        && isValidRequiredStringField(data, 'creadoPorUid', 128);
     }
 
     function isValidVbOrdenProduccion(data) {
@@ -831,6 +875,25 @@ service cloud.firestore {
                     && request.resource.data.creadoPorUid == resource.data.creadoPorUid
                     && request.resource.data.fechaCreacion == resource.data.fechaCreacion;
       allow delete: if isNathalyOrtiz() || isSuperAdmin();
+
+      // Imágenes de muestra/arte adjuntas a la solicitud (hasta 6: img_0 .. img_5):
+      // get público por ID exacto para el cliente que abre el link; list para personal verificado;
+      // create solo por el creador de la solicitud (batch atómico o posterior); sin update; delete exclusivo
+      match /adjuntos/{adjuntoId} {
+        allow get: if true;
+        allow list: if isUserActiveVerified();
+        allow create: if isUserActiveVerified()
+                      && isValidVbOrdenSolicitudAdjunto(request.resource.data, adjuntoId)
+                      && request.resource.data.creadoPorUid == request.auth.uid
+                      && (
+                        (existsAfter(/databases/$(database)/documents/vb_ordenes_solicitudes/$(solId))
+                         && getAfter(/databases/$(database)/documents/vb_ordenes_solicitudes/$(solId)).data.creadoPorUid == request.auth.uid)
+                        || (exists(/databases/$(database)/documents/vb_ordenes_solicitudes/$(solId))
+                            && get(/databases/$(database)/documents/vb_ordenes_solicitudes/$(solId)).data.creadoPorUid == request.auth.uid)
+                      );
+        allow update: if false;
+        allow delete: if isNathalyOrtiz() || isSuperAdmin();
+      }
     }
 
     // Envíos de Visto Bueno del cliente desde móvil:
