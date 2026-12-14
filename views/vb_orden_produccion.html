@@ -900,19 +900,19 @@
                 <!-- Bloqueo si inició sesión con otra cuenta -->
                 <div id="revAccesoDenegado" class="card" style="display: none; text-align: center; border-color: #fecaca;">
                     <div style="font-size: 2.4rem;">🔒</div>
-                    <h2 style="margin: 8px 0 6px; color: #991b1b; font-size: 1.08rem;">Revisión Exclusiva de Nathaly</h2>
+                    <h2 style="margin: 8px 0 6px; color: #991b1b; font-size: 1.08rem;">Acceso Exclusivo de Revisión</h2>
                     <p style="margin: 0 0 12px; font-size: 0.86rem; color: #475569;">
-                        Tu sesión actual (<strong id="revUsuarioActualLbl">-</strong>) no tiene permiso para revisar Vistos Buenos. Solo <strong>nathaly.ortiz</strong> puede acceder a esta bandeja.
+                        Tu sesión actual (<strong id="revUsuarioActualLbl">-</strong>) no tiene permiso para ver esta bandeja. Solo <strong>nathaly.ortiz</strong> (revisión) y <strong>Super Admin</strong> (supervisión) pueden consultarla.
                     </p>
                     <button type="button" class="btn-sec" onclick="cerrarSesionMovil()">Cerrar sesión e ingresar con otra cuenta</button>
                 </div>
 
-                <!-- Bandeja en tiempo real exclusiva de nathaly.ortiz -->
+                <!-- Bandeja en tiempo real exclusiva de nathaly.ortiz y supervisión Super Admin -->
                 <div id="revBandejaWrap" style="display: none;">
                     <div class="card" style="padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                         <div>
-                            <div style="font-size: 0.88rem; font-weight: 800; color: var(--primary);">👋 Hola, Nathaly Ortiz</div>
-                            <div style="font-size: 0.74rem; color: var(--ok); font-weight: 700;">● Revisión exclusiva activa</div>
+                            <div id="revBannerSaludo" style="font-size: 0.88rem; font-weight: 800; color: var(--primary);">👋 Hola, Nathaly Ortiz</div>
+                            <div id="revBannerSub" style="font-size: 0.74rem; color: var(--ok); font-weight: 700;">● Revisión exclusiva activa</div>
                         </div>
                         <button type="button" class="btn-danger-soft" onclick="cerrarSesionMovil()">Salir</button>
                     </div>
@@ -966,7 +966,7 @@
         <div class="mobile-sheet">
             <div class="sheet-head">
                 <div>
-                    <div style="font-size: 0.75rem; color: var(--muted); font-weight: 700;">REVISIÓN EXCLUSIVA NATHALY</div>
+                    <div style="font-size: 0.75rem; color: var(--muted); font-weight: 700;" id="detModalModoLbl">REVISIÓN EXCLUSIVA NATHALY</div>
                     <h3 id="detTituloOP" style="margin: 0; color: var(--primary); font-size: 1.05rem;">O.P. #---</h3>
                 </div>
                 <button type="button" class="btn-close-sheet" onclick="cerrarDetalleVB()">✕</button>
@@ -1024,6 +1024,7 @@
         let usuarioActual = null;
         let perfilActual = null;
         let esNathalyAutorizada = false;
+        let puedeVerBandejaVB = false;
         let vbListaGlobal = [];
         let vbUnsubscribe = null;
         let filtroRevActual = 'todos';
@@ -1482,9 +1483,31 @@
                     ? ENAG_RBAC.esRevisorVBProduccion(usuarioActual, perfilActual)
                     : Boolean(perfilActual && (perfilActual.usuario || '').toLowerCase().trim() === 'nathaly.ortiz');
 
+                const puedeVer = (typeof ENAG_RBAC !== 'undefined' && typeof ENAG_RBAC.puedeVerVBProduccion === 'function')
+                    ? ENAG_RBAC.puedeVerVBProduccion(usuarioActual, perfilActual)
+                    : esNath;
+
                 esNathalyAutorizada = esNath;
-                if (esNath) {
-                    if (tabRev) tabRev.style.display = 'flex';
+                puedeVerBandejaVB = puedeVer;
+
+                if (puedeVer) {
+                    if (tabRev) {
+                        tabRev.style.display = 'flex';
+                        tabRev.textContent = esNath ? '🔒 Revisar' : '👁️ Ver VBs';
+                    }
+                    const salEl = document.getElementById('revBannerSaludo');
+                    const subEl = document.getElementById('revBannerSub');
+                    if (salEl && subEl) {
+                        if (esNath) {
+                            salEl.textContent = '👋 Hola, Nathaly Ortiz';
+                            subEl.textContent = '● Revisión exclusiva activa';
+                            subEl.style.color = 'var(--ok)';
+                        } else {
+                            salEl.textContent = `👑 Supervisión: ${nombreShow}`;
+                            subEl.textContent = '👁️ Solo lectura (solo nathaly.ortiz aprueba/rechaza)';
+                            subEl.style.color = 'var(--accent)';
+                        }
+                    }
                     if (loginBox) loginBox.style.display = 'none';
                     if (denegadoBox) denegadoBox.style.display = 'none';
                     if (bandejaBox) bandejaBox.style.display = 'block';
@@ -1501,6 +1524,7 @@
                 }
             } else {
                 esNathalyAutorizada = false;
+                puedeVerBandejaVB = false;
                 if (tabEnviar) tabEnviar.style.display = 'none';
                 if (enviarPrompt) enviarPrompt.style.display = 'block';
                 if (enviarWrap) enviarWrap.style.display = 'none';
@@ -1515,7 +1539,7 @@
         }
 
         function suscribirBandejaNathaly() {
-            if (vbUnsubscribe || !esNathalyAutorizada || typeof dbFirestore === 'undefined') return;
+            if (vbUnsubscribe || !puedeVerBandejaVB || typeof dbFirestore === 'undefined') return;
             vbUnsubscribe = dbFirestore.collection('vb_ordenes_produccion')
                 .orderBy('fechaEnvio', 'desc')
                 .limit(120)
@@ -1554,7 +1578,7 @@
         }
 
         function renderizarBandejaNathaly() {
-            if (!esNathalyAutorizada) return;
+            if (!puedeVerBandejaVB) return;
 
             const pend = vbListaGlobal.filter(x => (x.estadoRevision || 'Pendiente') === 'Pendiente').length;
             const okCli = vbListaGlobal.filter(x => x.decisionCliente === 'Aprobado').length;
@@ -1608,14 +1632,34 @@
         }
 
         async function abrirDetalleVB(id) {
-            if (!esNathalyAutorizada) return;
+            if (!puedeVerBandejaVB) return;
             const item = vbListaGlobal.find(x => x.id === id);
             if (!item) return;
             vbSeleccionado = item;
 
+            const modoLbl = document.getElementById('detModalModoLbl');
+            if (modoLbl) modoLbl.textContent = esNathalyAutorizada ? 'REVISIÓN EXCLUSIVA NATHALY' : 'SUPERVISIÓN SUPER ADMIN (SOLO LECTURA)';
             document.getElementById('detTituloOP').textContent = `O.P. #${item.numeroOP} — ${item.cliente}`;
             const tel = (item.telefonoContacto || '').replace(/\D/g, '');
             const waTel = tel.length === 8 ? '504' + tel : tel;
+
+            const bloqueRevisionUI = esNathalyAutorizada
+                ? `<div class="form-group">
+                        <label for="detNotaRevision">Nota de revisión (Nathaly Ortiz)</label>
+                        <textarea id="detNotaRevision" class="form-control" maxlength="2000" placeholder="Escribe comentario de validación o corrección...">${escapeHtml(item.comentarioRevision || '')}</textarea>
+                    </div>
+                    <div class="rev-actions-grid">
+                        <button type="button" class="btn-rev ok" onclick="guardarRevisionVB('Validado por Nathaly')">✅ Validar Visto Bueno</button>
+                        <button type="button" class="btn-rev corr" onclick="guardarRevisionVB('En Corrección')">✏️ Marcar en Corrección</button>
+                        <button type="button" class="btn-rev rej" onclick="guardarRevisionVB('Rechazado')">❌ Rechazar</button>
+                    </div>`
+                : `<div class="card" style="background:#eff6ff; border-color:#bfdbfe; margin-bottom:0;">
+                        <div style="font-size:0.82rem; font-weight:800; color:#1e3a8a; margin-bottom:4px;">👁️ Vista de Supervisión (Super Admin)</div>
+                        <div style="font-size:0.8rem; color:#334155;">
+                            ${item.comentarioRevision ? `<strong>Nota de Nathaly:</strong> ${escapeHtml(item.comentarioRevision)}<br>` : ''}
+                            <em>Solo la cuenta <strong>nathaly.ortiz</strong> puede aprobar, marcar en corrección o rechazar este Visto Bueno.</em>
+                        </div>
+                    </div>`;
 
             document.getElementById('detCuerpo').innerHTML = `
                 <div class="op-banner">
@@ -1623,6 +1667,7 @@
                     <div class="op-meta-line"><strong>Decisión Cliente:</strong> <span class="badge ${item.decisionCliente === 'Aprobado' ? 'b-ok' : 'b-corr'}">${escapeHtml(item.decisionCliente)}</span></div>
                     <div class="op-meta-line"><strong>Estado Actual:</strong> <span class="badge ${claseBadgeEstado(item.estadoRevision || 'Pendiente')}">${escapeHtml(item.estadoRevision || 'Pendiente')}</span></div>
                     <div class="op-meta-line"><strong>Enviado:</strong> ${formatearFecha(item.fechaEnvio)}</div>
+                    ${item.revisadoPor ? `<div class="op-meta-line"><strong>Revisado por:</strong> ${escapeHtml(item.revisadoPor)}</div>` : ''}
                     ${item.descripcionTrabajo ? `<div class="op-meta-line"><strong>Trabajo:</strong> ${escapeHtml(item.descripcionTrabajo)}</div>` : ''}
                     ${item.observacionesCliente ? `<div class="op-meta-line" style="margin-top:6px;"><strong>Observaciones cliente:</strong><br>${escapeHtml(item.observacionesCliente)}</div>` : ''}
                     ${tel ? `<div style="margin-top:8px; display:flex; gap:6px;">
@@ -1635,16 +1680,7 @@
                     ${item.tieneImagen ? '<div style="font-size:0.84rem; color:#0284c7; font-weight:700;">⏳ Cargando imagen adjunta...</div>' : '<div style="font-size:0.82rem; color:#64748b;">El cliente no adjuntó imagen.</div>'}
                 </div>
 
-                <div class="form-group">
-                    <label for="detNotaRevision">Nota de revisión (Nathaly Ortiz)</label>
-                    <textarea id="detNotaRevision" class="form-control" maxlength="2000" placeholder="Escribe comentario de validación o corrección...">${escapeHtml(item.comentarioRevision || '')}</textarea>
-                </div>
-
-                <div class="rev-actions-grid">
-                    <button type="button" class="btn-rev ok" onclick="guardarRevisionVB('Validado por Nathaly')">✅ Validar Visto Bueno</button>
-                    <button type="button" class="btn-rev corr" onclick="guardarRevisionVB('En Corrección')">✏️ Marcar en Corrección</button>
-                    <button type="button" class="btn-rev rej" onclick="guardarRevisionVB('Rechazado')">❌ Rechazar</button>
-                </div>
+                ${bloqueRevisionUI}
             `;
 
             document.getElementById('modalDetalleVB').classList.add('open');
@@ -1730,7 +1766,7 @@
         // ==================== LOGIN / SESIÓN MÓVIL ====================
         function abrirAccesoInterno() {
             if (usuarioActual && usuarioActual.emailVerified) {
-                cambiarPestana(esNathalyAutorizada ? 'revision' : 'enviar');
+                cambiarPestana(puedeVerBandejaVB ? 'revision' : 'enviar');
                 return;
             }
             document.getElementById('modalLoginInterno').classList.add('open');
@@ -1880,7 +1916,7 @@
                 actualizarVistasAutenticacion();
                 const params = new URLSearchParams(window.location.search);
                 const tabParam = (params.get('tab') || '').toLowerCase();
-                if (!tabParam && !params.get('id') && !params.get('op') && esNathalyAutorizada) {
+                if (!tabParam && !params.get('id') && !params.get('op') && puedeVerBandejaVB) {
                     cambiarPestana('revision');
                 }
             });

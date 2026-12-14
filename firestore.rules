@@ -82,6 +82,8 @@ service cloud.firestore {
     //   - fechaCreacion: timestamp (required, immutable)
     //
     // Collection: /vb_ordenes_produccion/{vbId}
+    // Access: public create (Pendiente); read (get/list) solo para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    //         update/delete exclusivos de nathaly.ortiz (isNathalyOrtiz())
     // Fields:
     //   - solicitudId: string (optional, 0..128 chars)
     //   - numeroOP: string (required, 1..60 chars)
@@ -103,6 +105,8 @@ service cloud.firestore {
     //   - fechaRevision: timestamp (optional, absent on create, required on update)
     //
     // Subcollection: /vb_ordenes_produccion/{vbId}/adjuntos/{adjuntoId}
+    // Access: atomic-batch public create; read (get/list) solo para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    //         update/delete exclusivos de nathaly.ortiz (isNathalyOrtiz())
     // Fields:
     //   - nombre: string (required, 1..180 chars)
     //   - tipo: string (required, 'image/jpeg' | 'image/png' | 'image/webp')
@@ -110,6 +114,8 @@ service cloud.firestore {
     //   - data: string (required, 1..999999 chars)
     //
     // Collection: /vb_ordenes_consulta/{vbId}
+    // Access: public get; atomic-batch public create; list solo para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    //         update/delete exclusivos de nathaly.ortiz (isNathalyOrtiz())
     // Fields:
     //   - numeroOP: string (required, 1..60 chars)
     //   - cliente: string (required, 1..200 chars)
@@ -821,9 +827,11 @@ service cloud.firestore {
       allow delete: if isNathalyOrtiz() || isSuperAdmin();
     }
 
-    // Envíos de Visto Bueno del cliente desde móvil; revisión EXCLUSIVA de nathaly.ortiz
+    // Envíos de Visto Bueno del cliente desde móvil:
+    // Lectura (read) para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    // revisión/modificación EXCLUSIVA (update/delete) de nathaly.ortiz
     match /vb_ordenes_produccion/{vbId} {
-      allow read: if isNathalyOrtiz();
+      allow read: if isNathalyOrtiz() || isSuperAdmin() || isSuperAdminUserDoc();
       allow create: if isValidVbOrdenProduccion(request.resource.data)
                     && request.resource.data.estadoRevision == 'Pendiente'
                     && (!('revisadoPor' in request.resource.data) || request.resource.data.revisadoPor == '')
@@ -841,9 +849,12 @@ service cloud.firestore {
                     && request.resource.data.fechaRevision is timestamp;
       allow delete: if isNathalyOrtiz();
 
-      // Imagen adjunta comprimida (base64): create público solo en batch atómico con el envío raíz
+      // Imagen adjunta comprimida (base64): create público solo en batch atómico con el envío raíz;
+      // lectura (read) para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+      // update/delete exclusivos de nathaly.ortiz
       match /adjuntos/{adjuntoId} {
-        allow read, delete: if isNathalyOrtiz();
+        allow read: if isNathalyOrtiz() || isSuperAdmin() || isSuperAdminUserDoc();
+        allow delete: if isNathalyOrtiz();
         allow create: if !exists(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
                       && existsAfter(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
                       && isValidVbOrdenAdjunto(request.resource.data);
@@ -852,10 +863,12 @@ service cloud.firestore {
       }
     }
 
-    // Comprobante público del Visto Bueno por ID exacto (sin PII ni list público)
+    // Comprobante público del Visto Bueno por ID exacto (sin PII ni list público);
+    // list para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    // update/delete exclusivos de nathaly.ortiz
     match /vb_ordenes_consulta/{vbId} {
       allow get: if true;
-      allow list: if isNathalyOrtiz();
+      allow list: if isNathalyOrtiz() || isSuperAdmin() || isSuperAdminUserDoc();
       allow create: if isValidVbOrdenConsulta(request.resource.data)
                     && (
                       isNathalyOrtiz()

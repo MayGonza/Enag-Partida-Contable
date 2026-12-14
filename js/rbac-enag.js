@@ -232,12 +232,21 @@
 
     /**
      * Exclusividad de revisión del Visto Bueno móvil de Órdenes de Producción.
-     * Solo la cuenta activa de nathaly.ortiz está habilitada para revisar estos vistos buenos.
+     * Solo la cuenta activa de nathaly.ortiz está habilitada para aprobar/rechazar.
      */
     function esRevisorVBProduccion(user, userData) {
         if (!user || !userData || !estaCuentaActiva(userData)) return false;
         const userLower = (userData.usuario || '').toString().toLowerCase().trim();
         return userLower === VB_REVISOR_USER;
+    }
+
+    /**
+     * Acceso de lectura a la bandeja e imágenes del Visto Bueno móvil de O.P.:
+     * habilitado para nathaly.ortiz (revisora) y Super Admin (supervisión).
+     */
+    function puedeVerVBProduccion(user, userData) {
+        if (!user || !estaCuentaActiva(userData)) return false;
+        return esRevisorVBProduccion(user, userData) || esSuperAdmin(user, userData);
     }
 
     function obtenerRolVentas(userData) {
@@ -481,6 +490,7 @@
         esAdminMesaAyuda,
         debeOmitirPinArea,
         debeMostrarTarjetasAreasPrincipales,
-        esRevisorVBProduccion
+        esRevisorVBProduccion,
+        puedeVerVBProduccion
     };
 })(typeof window !== 'undefined' ? window : globalThis);
