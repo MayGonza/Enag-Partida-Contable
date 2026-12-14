@@ -74,6 +74,7 @@ service cloud.firestore {
     // Fields:
     //   - numeroOP: string (required, 1..60 chars; representa N° de Orden de Compra / O.C., acompañado de numeroF01)
     //   - numeroF01: string (optional, 0..60 chars; F01 asociado a la Orden de Compra)
+    //   - numeroCotizacion: string (optional, 0..60 chars; N° de Cotización asociada)
     //   - cliente: string (required, 1..200 chars)
     //   - descripcionTrabajo: string (optional, 0..1500 chars)
     //   - telefonoCliente: string (optional, 0..40 chars)
@@ -88,7 +89,7 @@ service cloud.firestore {
     // Document ID: img_0 .. img_5 (^img_[0-5]$)
     // Access: public get (por ID exacto); list para usuarios activos verificados;
     //         create para creador autenticado/verificado de la solicitud (batch atómico o posterior);
-    //         update denegado; delete exclusivo de nathaly.ortiz o Super Admin
+    //         update denegado; delete exclusivo de nortiz / Jefa de Ventas (jefe_ventas) o Super Admin
     // Fields:
     //   - orden: int (required, 0..5)
     //   - nombre: string (required, 1..180 chars)
@@ -98,12 +99,13 @@ service cloud.firestore {
     //   - creadoPorUid: string (required, 1..128 chars, == auth.uid on create)
     //
     // Collection: /vb_ordenes_produccion/{vbId}
-    // Access: public create (Pendiente); read (get/list) solo para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
-    //         update/delete exclusivos de nathaly.ortiz (isNathalyOrtiz())
+    // Access: public create (Pendiente); read (get/list) solo para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    //         update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas) (isNathalyOrtiz())
     // Fields:
     //   - solicitudId: string (optional, 0..128 chars)
     //   - numeroOP: string (required, 1..60 chars; representa N° de Orden de Compra / O.C., acompañado de numeroF01)
     //   - numeroF01: string (optional, 0..60 chars; F01 asociado a la Orden de Compra, inmutable tras envío del cliente)
+    //   - numeroCotizacion: string (optional, 0..60 chars; N° de Cotización asociada, inmutable tras envío del cliente)
     //   - cliente: string (required, 1..200 chars)
     //   - descripcionTrabajo: string (optional, 0..1500 chars)
     //   - autorizadoPorNombre: string (required, 1..150 chars)
@@ -122,8 +124,8 @@ service cloud.firestore {
     //   - fechaRevision: timestamp (optional, absent on create, required on update)
     //
     // Subcollection: /vb_ordenes_produccion/{vbId}/adjuntos/{adjuntoId}
-    // Access: atomic-batch public create; read (get/list) solo para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
-    //         update/delete exclusivos de nathaly.ortiz (isNathalyOrtiz())
+    // Access: atomic-batch public create; read (get/list) solo para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    //         update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas) (isNathalyOrtiz())
     // Fields:
     //   - nombre: string (required, 1..180 chars)
     //   - tipo: string (required, 'image/jpeg' | 'image/png' | 'image/webp')
@@ -131,11 +133,12 @@ service cloud.firestore {
     //   - data: string (required, 1..999999 chars)
     //
     // Collection: /vb_ordenes_consulta/{vbId}
-    // Access: public get; atomic-batch public create; list solo para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
-    //         update/delete exclusivos de nathaly.ortiz (isNathalyOrtiz())
+    // Access: public get; atomic-batch public create; list solo para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    //         update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas) (isNathalyOrtiz())
     // Fields:
     //   - numeroOP: string (required, 1..60 chars; representa N° de Orden de Compra / O.C., acompañado de numeroF01)
     //   - numeroF01: string (optional, 0..60 chars; F01 asociado a la Orden de Compra)
+    //   - numeroCotizacion: string (optional, 0..60 chars; N° de Cotización asociada)
     //   - cliente: string (required, 1..200 chars)
     //   - autorizadoPorNombre: string (required, 1..150 chars)
     //   - decisionCliente: string (required, 'Aprobado' | 'Con Observaciones')
@@ -186,12 +189,22 @@ service cloud.firestore {
         && (!('activo' in getUserDoc(request.auth.uid)) || getUserDoc(request.auth.uid).activo != false);
     }
 
-    // Acceso exclusivo para revisión de Visto Bueno de Órdenes de Producción (solo nathaly.ortiz)
+    // Acceso exclusivo para revisión de Visto Bueno de Órdenes de Producción (nortiz / Jefa de Ventas (jefe_ventas))
     function isNathalyOrtiz() {
       return isUserActiveVerified()
-        && ('usuario' in getUserDoc(request.auth.uid))
-        && getUserDoc(request.auth.uid).usuario is string
-        && getUserDoc(request.auth.uid).usuario.lower() == 'nathaly.ortiz';
+        && (
+          (
+            ('usuario' in getUserDoc(request.auth.uid))
+            && getUserDoc(request.auth.uid).usuario is string
+            && getUserDoc(request.auth.uid).usuario.trim().lower() == 'nortiz'
+          )
+          || (
+            !isSuperAdmin()
+            && !isSuperAdminUserDoc()
+            && isModuloVentasNoBloqueado(getUserDoc(request.auth.uid))
+            && getUserRolVentas() == 'jefe_ventas'
+          )
+        );
     }
 
     function isSuperAdminUserDoc() {
@@ -307,7 +320,7 @@ service cloud.firestore {
         && data.usuario is string
         && data.usuario.size() > 0
         && data.usuario.size() <= 100
-        && !(data.usuario.trim().lower() in ['nathaly.ortiz', 'steven.gonzales'])
+        && !(data.usuario.trim().lower() in ['nortiz', 'nathaly.ortiz', 'steven.gonzales'])
         && 'nombre' in data
         && data.nombre is string
         && data.nombre.size() > 0
@@ -624,7 +637,7 @@ service cloud.firestore {
 
     function isValidVbOrdenSolicitud(data) {
       return data.keys().hasOnly([
-          'numeroOP', 'numeroF01', 'cliente', 'descripcionTrabajo', 'telefonoCliente',
+          'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'descripcionTrabajo', 'telefonoCliente',
           'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion',
           'tieneImagenes', 'cantidadImagenes'
         ])
@@ -633,6 +646,7 @@ service cloud.firestore {
         ])
         && isValidRequiredStringField(data, 'numeroOP', 60)
         && isValidStringField(data, 'numeroF01', 60)
+        && isValidStringField(data, 'numeroCotizacion', 60)
         && isValidRequiredStringField(data, 'cliente', 200)
         && isValidStringField(data, 'descripcionTrabajo', 1500)
         && isValidStringField(data, 'telefonoCliente', 40)
@@ -673,7 +687,7 @@ service cloud.firestore {
 
     function isValidVbOrdenProduccion(data) {
       return data.keys().hasOnly([
-          'solicitudId', 'numeroOP', 'numeroF01', 'cliente', 'descripcionTrabajo',
+          'solicitudId', 'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'descripcionTrabajo',
           'autorizadoPorNombre', 'telefonoContacto', 'decisionCliente',
           'observacionesCliente', 'tieneImagen', 'nombreImagen', 'origen',
           'estadoRevision', 'comentarioRevision', 'revisadoPor',
@@ -686,6 +700,7 @@ service cloud.firestore {
         && isValidStringField(data, 'solicitudId', 128)
         && isValidRequiredStringField(data, 'numeroOP', 60)
         && isValidStringField(data, 'numeroF01', 60)
+        && isValidStringField(data, 'numeroCotizacion', 60)
         && isValidRequiredStringField(data, 'cliente', 200)
         && isValidStringField(data, 'descripcionTrabajo', 1500)
         && isValidRequiredStringField(data, 'autorizadoPorNombre', 150)
@@ -723,7 +738,7 @@ service cloud.firestore {
 
     function isValidVbOrdenConsulta(data) {
       return data.keys().hasOnly([
-          'numeroOP', 'numeroF01', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
+          'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
           'tieneImagen', 'estadoRevision', 'comentarioRevision',
           'fechaEnvio', 'fechaRevision'
         ])
@@ -733,6 +748,7 @@ service cloud.firestore {
         ])
         && isValidRequiredStringField(data, 'numeroOP', 60)
         && isValidStringField(data, 'numeroF01', 60)
+        && isValidStringField(data, 'numeroCotizacion', 60)
         && isValidRequiredStringField(data, 'cliente', 200)
         && isValidRequiredStringField(data, 'autorizadoPorNombre', 150)
         && data.decisionCliente is string
@@ -897,8 +913,8 @@ service cloud.firestore {
     }
 
     // Envíos de Visto Bueno del cliente desde móvil:
-    // Lectura (read) para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
-    // revisión/modificación EXCLUSIVA (update/delete) de nathaly.ortiz
+    // Lectura (read) para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    // revisión/modificación EXCLUSIVA (update/delete) de nortiz / Jefa de Ventas (jefe_ventas)
     match /vb_ordenes_produccion/{vbId} {
       allow read: if isNathalyOrtiz() || isSuperAdmin() || isSuperAdminUserDoc();
       allow create: if isValidVbOrdenProduccion(request.resource.data)
@@ -919,8 +935,8 @@ service cloud.firestore {
       allow delete: if isNathalyOrtiz();
 
       // Imagen adjunta comprimida (base64): create público solo en batch atómico con el envío raíz;
-      // lectura (read) para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
-      // update/delete exclusivos de nathaly.ortiz
+      // lectura (read) para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+      // update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas)
       match /adjuntos/{adjuntoId} {
         allow read: if isNathalyOrtiz() || isSuperAdmin() || isSuperAdminUserDoc();
         allow delete: if isNathalyOrtiz();
@@ -933,8 +949,8 @@ service cloud.firestore {
     }
 
     // Comprobante público del Visto Bueno por ID exacto (sin PII ni list público);
-    // list para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
-    // update/delete exclusivos de nathaly.ortiz
+    // list para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    // update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas)
     match /vb_ordenes_consulta/{vbId} {
       allow get: if true;
       allow list: if isNathalyOrtiz() || isSuperAdmin() || isSuperAdminUserDoc();

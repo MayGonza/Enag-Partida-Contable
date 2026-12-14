@@ -8,7 +8,7 @@
     const SUPER_ADMIN_UID = 'GQKNVr7eh2R2AdoyKwgp8q7Mkhx2';
     const SUPER_ADMIN_EMAIL = 'maygonza.cs@gmail.com';
     const SUPER_ADMIN_USER = 'steven.gonzales';
-    const VB_REVISOR_USER = 'nathaly.ortiz';
+    const VB_REVISOR_USER = 'nortiz';
 
     const DEPARTAMENTOS = [
         { id: 'contabilidad', label: 'Contabilidad', group: 'Áreas Administrativas' },
@@ -231,18 +231,22 @@
     }
 
     /**
-     * Exclusividad de revisión del Visto Bueno móvil de Órdenes de Producción.
-     * Solo la cuenta activa de nathaly.ortiz está habilitada para aprobar/rechazar.
+     * Exclusividad de revisión del Visto Bueno móvil de Órdenes de Compra / F01 / Cotización.
+     * Habilitado para la cuenta nortiz y para el rol activo de Jefa de Ventas (jefe_ventas),
+     * manteniendo a Super Admin en modo supervisión (solo lectura) salvo que sea el usuario nortiz.
      */
     function esRevisorVBProduccion(user, userData) {
         if (!user || !userData || !estaCuentaActiva(userData)) return false;
         const userLower = (userData.usuario || '').toString().toLowerCase().trim();
-        return userLower === VB_REVISOR_USER;
+        if (userLower === VB_REVISOR_USER) return true;
+        const rolVentas = obtenerRolVentas(userData);
+        const bloqueadoVentas = tieneModuloBloqueado(user, userData, 'comercializacion') || tieneModuloBloqueado(user, userData, 'control_ventas');
+        return !esSuperAdmin(user, userData) && !bloqueadoVentas && rolVentas === 'jefe_ventas';
     }
 
     /**
-     * Acceso de lectura a la bandeja e imágenes del Visto Bueno móvil de O.P.:
-     * habilitado para nathaly.ortiz (revisora) y Super Admin (supervisión).
+     * Acceso de lectura a la bandeja e imágenes del Visto Bueno móvil:
+     * habilitado para nortiz / Jefa de Ventas (revisión) y Super Admin (supervisión).
      */
     function puedeVerVBProduccion(user, userData) {
         if (!user || !estaCuentaActiva(userData)) return false;
