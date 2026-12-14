@@ -72,7 +72,8 @@ service cloud.firestore {
     //
     // Collection: /vb_ordenes_solicitudes/{solId}
     // Fields:
-    //   - numeroOP: string (required, 1..60 chars)
+    //   - numeroOP: string (required, 1..60 chars; representa N° de Orden de Compra / O.C., acompañado de numeroF01)
+    //   - numeroF01: string (optional, 0..60 chars; F01 asociado a la Orden de Compra)
     //   - cliente: string (required, 1..200 chars)
     //   - descripcionTrabajo: string (optional, 0..1500 chars)
     //   - telefonoCliente: string (optional, 0..40 chars)
@@ -86,7 +87,8 @@ service cloud.firestore {
     //         update/delete exclusivos de nathaly.ortiz (isNathalyOrtiz())
     // Fields:
     //   - solicitudId: string (optional, 0..128 chars)
-    //   - numeroOP: string (required, 1..60 chars)
+    //   - numeroOP: string (required, 1..60 chars; representa N° de Orden de Compra / O.C., acompañado de numeroF01)
+    //   - numeroF01: string (optional, 0..60 chars; F01 asociado a la Orden de Compra, inmutable tras envío del cliente)
     //   - cliente: string (required, 1..200 chars)
     //   - descripcionTrabajo: string (optional, 0..1500 chars)
     //   - autorizadoPorNombre: string (required, 1..150 chars)
@@ -117,7 +119,8 @@ service cloud.firestore {
     // Access: public get; atomic-batch public create; list solo para nathaly.ortiz y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
     //         update/delete exclusivos de nathaly.ortiz (isNathalyOrtiz())
     // Fields:
-    //   - numeroOP: string (required, 1..60 chars)
+    //   - numeroOP: string (required, 1..60 chars; representa N° de Orden de Compra / O.C., acompañado de numeroF01)
+    //   - numeroF01: string (optional, 0..60 chars; F01 asociado a la Orden de Compra)
     //   - cliente: string (required, 1..200 chars)
     //   - autorizadoPorNombre: string (required, 1..150 chars)
     //   - decisionCliente: string (required, 'Aprobado' | 'Con Observaciones')
@@ -606,13 +609,14 @@ service cloud.firestore {
 
     function isValidVbOrdenSolicitud(data) {
       return data.keys().hasOnly([
-          'numeroOP', 'cliente', 'descripcionTrabajo', 'telefonoCliente',
+          'numeroOP', 'numeroF01', 'cliente', 'descripcionTrabajo', 'telefonoCliente',
           'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion'
         ])
         && data.keys().hasAll([
           'numeroOP', 'cliente', 'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion'
         ])
         && isValidRequiredStringField(data, 'numeroOP', 60)
+        && isValidStringField(data, 'numeroF01', 60)
         && isValidRequiredStringField(data, 'cliente', 200)
         && isValidStringField(data, 'descripcionTrabajo', 1500)
         && isValidStringField(data, 'telefonoCliente', 40)
@@ -625,7 +629,7 @@ service cloud.firestore {
 
     function isValidVbOrdenProduccion(data) {
       return data.keys().hasOnly([
-          'solicitudId', 'numeroOP', 'cliente', 'descripcionTrabajo',
+          'solicitudId', 'numeroOP', 'numeroF01', 'cliente', 'descripcionTrabajo',
           'autorizadoPorNombre', 'telefonoContacto', 'decisionCliente',
           'observacionesCliente', 'tieneImagen', 'nombreImagen', 'origen',
           'estadoRevision', 'comentarioRevision', 'revisadoPor',
@@ -637,6 +641,7 @@ service cloud.firestore {
         ])
         && isValidStringField(data, 'solicitudId', 128)
         && isValidRequiredStringField(data, 'numeroOP', 60)
+        && isValidStringField(data, 'numeroF01', 60)
         && isValidRequiredStringField(data, 'cliente', 200)
         && isValidStringField(data, 'descripcionTrabajo', 1500)
         && isValidRequiredStringField(data, 'autorizadoPorNombre', 150)
@@ -674,7 +679,7 @@ service cloud.firestore {
 
     function isValidVbOrdenConsulta(data) {
       return data.keys().hasOnly([
-          'numeroOP', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
+          'numeroOP', 'numeroF01', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
           'tieneImagen', 'estadoRevision', 'comentarioRevision',
           'fechaEnvio', 'fechaRevision'
         ])
@@ -683,6 +688,7 @@ service cloud.firestore {
           'tieneImagen', 'estadoRevision', 'fechaEnvio'
         ])
         && isValidRequiredStringField(data, 'numeroOP', 60)
+        && isValidStringField(data, 'numeroF01', 60)
         && isValidRequiredStringField(data, 'cliente', 200)
         && isValidRequiredStringField(data, 'autorizadoPorNombre', 150)
         && data.decisionCliente is string

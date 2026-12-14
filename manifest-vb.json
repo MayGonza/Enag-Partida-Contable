@@ -1,7 +1,7 @@
 {
-  "name": "Visto Bueno O.P. — ENAG",
+  "name": "Visto Bueno O.C. / F01 — ENAG",
   "short_name": "VB ENAG",
-  "description": "App móvil de Visto Bueno de Órdenes de Producción para clientes y revisión exclusiva ENAG.",
+  "description": "App móvil de Visto Bueno de Órdenes de Compra y F01 para clientes y revisión exclusiva ENAG.",
   "start_url": "/views/vb_orden_produccion.html",
   "scope": "/",
   "display": "standalone",

@@ -883,7 +883,7 @@
             const num = (document.getElementById('noOrden') && document.getElementById('noOrden').value || '').trim();
             const cli = (document.getElementById('cliente') && document.getElementById('cliente').value || '').trim();
             const q = new URLSearchParams({ tab: 'enviar' });
-            if (num) q.set('op', num);
+            if (num) q.set('oc', num);
             if (cli) q.set('cliente', cli);
             window.open(`vb_orden_produccion.html?${q.toString()}`, '_blank');
         }
