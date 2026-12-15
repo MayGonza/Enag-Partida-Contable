@@ -115,6 +115,8 @@ service cloud.firestore {
     //   - tieneImagen: bool (required)
     //   - nombreImagen: string (optional, 0..180 chars)
     //   - tieneFirma: bool (optional)
+    //   - modoFirma: string (optional, 'dibujar' | 'imagen')
+    //   - tieneSello: bool (optional)
     //   - origen: string (optional, 0..40 chars)
     //   - estadoRevision: string (required, 'Pendiente' on create;
     //                     'Pendiente' | 'Validado por Nathaly' | 'En Corrección' | 'Rechazado')
@@ -125,7 +127,7 @@ service cloud.firestore {
     //   - fechaRevision: timestamp (optional, absent on create, required on update)
     //
     // Subcollection: /vb_ordenes_produccion/{vbId}/adjuntos/{adjuntoId}
-    // Document ID: 'imagen_cliente' | 'firma_cliente' (restringido en creación pública)
+    // Document ID: 'imagen_cliente' | 'firma_cliente' | 'sello_cliente' (restringido en creación pública)
     // Access: atomic-batch public create; read (get/list) solo para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
     //         update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas) (isNathalyOrtiz())
     // Fields:
@@ -146,6 +148,8 @@ service cloud.firestore {
     //   - decisionCliente: string (required, 'Aprobado' | 'Con Observaciones')
     //   - tieneImagen: bool (required)
     //   - tieneFirma: bool (optional)
+    //   - modoFirma: string (optional, 'dibujar' | 'imagen')
+    //   - tieneSello: bool (optional)
     //   - estadoRevision: string (required, 'Pendiente' on public create;
     //                     'Pendiente' | 'Validado por Nathaly' | 'En Corrección' | 'Rechazado')
     //   - comentarioRevision: string (optional, 0..2000 chars; empty/absent on public create)
@@ -692,7 +696,8 @@ service cloud.firestore {
       return data.keys().hasOnly([
           'solicitudId', 'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'descripcionTrabajo',
           'autorizadoPorNombre', 'telefonoContacto', 'decisionCliente',
-          'observacionesCliente', 'tieneImagen', 'nombreImagen', 'tieneFirma', 'origen',
+          'observacionesCliente', 'tieneImagen', 'nombreImagen', 'tieneFirma',
+          'modoFirma', 'tieneSello', 'origen',
           'estadoRevision', 'comentarioRevision', 'revisadoPor',
           'revisadoPorUid', 'fechaEnvio', 'fechaRevision'
         ])
@@ -714,6 +719,8 @@ service cloud.firestore {
         && data.tieneImagen is bool
         && isValidStringField(data, 'nombreImagen', 180)
         && (!('tieneFirma' in data) || data.tieneFirma is bool)
+        && (!('modoFirma' in data) || (data.modoFirma is string && data.modoFirma in ['', 'dibujar', 'imagen']))
+        && (!('tieneSello' in data) || data.tieneSello is bool)
         && isValidStringField(data, 'origen', 40)
         && data.estadoRevision is string
         && data.estadoRevision in ['Pendiente', 'Validado por Nathaly', 'En Corrección', 'Rechazado']
@@ -743,7 +750,7 @@ service cloud.firestore {
     function isValidVbOrdenConsulta(data) {
       return data.keys().hasOnly([
           'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
-          'tieneImagen', 'tieneFirma', 'estadoRevision', 'comentarioRevision',
+          'tieneImagen', 'tieneFirma', 'modoFirma', 'tieneSello', 'estadoRevision', 'comentarioRevision',
           'fechaEnvio', 'fechaRevision'
         ])
         && data.keys().hasAll([
@@ -759,6 +766,8 @@ service cloud.firestore {
         && data.decisionCliente in ['Aprobado', 'Con Observaciones']
         && data.tieneImagen is bool
         && (!('tieneFirma' in data) || data.tieneFirma is bool)
+        && (!('modoFirma' in data) || (data.modoFirma is string && data.modoFirma in ['', 'dibujar', 'imagen']))
+        && (!('tieneSello' in data) || data.tieneSello is bool)
         && data.estadoRevision is string
         && data.estadoRevision in ['Pendiente', 'Validado por Nathaly', 'En Corrección', 'Rechazado']
         && isValidStringField(data, 'comentarioRevision', 2000)
@@ -939,13 +948,13 @@ service cloud.firestore {
                     && request.resource.data.fechaRevision is timestamp;
       allow delete: if isNathalyOrtiz();
 
-      // Imagen y firma digital adjuntas comprimidas (base64): create público solo con IDs 'imagen_cliente' o 'firma_cliente' en batch atómico con el envío raíz;
+      // Imagen, firma digital y sello adjuntos comprimidos (base64): create público solo con IDs 'imagen_cliente', 'firma_cliente' o 'sello_cliente' en batch atómico con el envío raíz;
       // lectura (read) para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
       // update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas)
       match /adjuntos/{adjuntoId} {
         allow read: if isNathalyOrtiz() || isSuperAdmin() || isSuperAdminUserDoc();
         allow delete: if isNathalyOrtiz();
-        allow create: if adjuntoId in ['imagen_cliente', 'firma_cliente']
+        allow create: if adjuntoId in ['imagen_cliente', 'firma_cliente', 'sello_cliente']
                       && !exists(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
                       && existsAfter(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
                       && isValidVbOrdenAdjunto(request.resource.data);

@@ -764,6 +764,33 @@
             touch-action: none;
         }
 
+        .sig-mode-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .sig-mode-btn {
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 12px;
+            padding: 10px 8px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s;
+        }
+
+        .sig-mode-btn.active {
+            background: #e0f2fe;
+            border-color: var(--accent);
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
+        }
+
         .sig-placeholder {
             position: absolute;
             inset: 0;
@@ -916,16 +943,56 @@
                         </div>
 
                         <div class="form-group">
-                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                <label style="margin: 0;">Firma de quien autoriza el Visto Bueno *</label>
-                                <button type="button" class="btn-danger-soft" onclick="limpiarFirmaCliente()">🧹 Limpiar</button>
+                            <label>Firma y Sello de quien autoriza el Visto Bueno *</label>
+                            <div class="sig-mode-grid">
+                                <button type="button" id="btnModoFirmaDibujo" class="sig-mode-btn active" onclick="seleccionarModoFirma('dibujar')">✍️ Dibujar Firma</button>
+                                <button type="button" id="btnModoFirmaImagen" class="sig-mode-btn" onclick="seleccionarModoFirma('imagen')">🏛️ Subir Imagen (Firma y Sello)</button>
                             </div>
-                            <div class="sig-pad-wrap" id="sigPadWrap">
-                                <canvas id="vbFirmaCanvas" width="640" height="236"></canvas>
-                                <div class="sig-placeholder" id="vbFirmaPlaceholder">✍️ Dibuja tu firma aquí con el dedo o mouse</div>
+
+                            <!-- Opción 1: Dibujar firma táctil + Sello opcional aparte -->
+                            <div id="panelFirmaDibujo">
+                                <div style="display: flex; justify-content: flex-end; margin-bottom: 6px;">
+                                    <button type="button" class="btn-danger-soft" onclick="limpiarFirmaCliente()">🧹 Limpiar firma</button>
+                                </div>
+                                <div class="sig-pad-wrap" id="sigPadWrap">
+                                    <canvas id="vbFirmaCanvas" width="640" height="236"></canvas>
+                                    <div class="sig-placeholder" id="vbFirmaPlaceholder">✍️ Dibuja tu firma aquí con el dedo o mouse</div>
+                                </div>
+                                <div style="margin-top: 8px;">
+                                    <button type="button" class="btn-sec" id="btnAdjuntarSelloOpcional" style="min-height: 40px; font-size: 0.82rem; border-style: dashed;" onclick="document.getElementById('vbInputSello').click()">
+                                        🏛️ + Agregar imagen de Sello aparte (Opcional)
+                                    </button>
+                                    <input type="file" id="vbInputSello" accept="image/*" hidden onchange="procesarSelloSeleccionado(event)">
+                                    <div id="vbSelloProcesando" style="display: none; font-size: 0.8rem; color: #0284c7; font-weight: 700; margin-top: 6px;">⏳ Optimizando imagen del sello...</div>
+                                    <div id="vbSelloPreviewCard" class="img-preview-card">
+                                        <img id="vbSelloPreviewEl" src="" alt="Vista previa del sello" onclick="abrirZoomImagen(this.src)" style="max-height: 150px; cursor: zoom-in;">
+                                        <div class="img-preview-meta">
+                                            <span id="vbSelloInfo">sello.jpg</span>
+                                            <button type="button" class="btn-danger-soft" onclick="quitarSelloAdjunto()">🗑️ Quitar sello</button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div style="font-size: 0.74rem; color: #64748b; margin-top: 5px;">
-                                Tu firma quedará adjunta en el respaldo oficial del Visto Bueno.
+
+                            <!-- Opción 2: Subir foto o imagen escaneada con Firma y Sello -->
+                            <div id="panelFirmaImagen" style="display: none;">
+                                <div class="upload-box" id="firmaUploadBox" onclick="document.getElementById('vbInputFirmaImagen').click()">
+                                    <div class="upload-btn-fake">🏛️📷 Subir Foto / Imagen con Firma y Sello</div>
+                                    <div style="font-size: 0.76rem; color: #64748b; margin-top: 6px;">Ideal si tienes tu firma y sello en imagen o en hoja firmada y sellada (JPG, PNG, WebP)</div>
+                                </div>
+                                <input type="file" id="vbInputFirmaImagen" accept="image/*" hidden onchange="procesarFirmaImagenSeleccionada(event)">
+                                <div id="vbFirmaImgProcesando" style="display: none; font-size: 0.8rem; color: #0284c7; font-weight: 700; margin-top: 6px;">⏳ Optimizando firma y sello...</div>
+                                <div id="vbFirmaImgPreviewCard" class="img-preview-card">
+                                    <img id="vbFirmaImgPreviewEl" src="" alt="Vista previa Firma y Sello" onclick="abrirZoomImagen(this.src)" style="cursor: zoom-in;">
+                                    <div class="img-preview-meta">
+                                        <span id="vbFirmaImgInfo">firma_y_sello.jpg</span>
+                                        <button type="button" class="btn-danger-soft" onclick="quitarFirmaImagen()">🗑️ Quitar</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="font-size: 0.74rem; color: #64748b; margin-top: 6px;">
+                                Tu firma y sello quedarán adjuntos en el respaldo oficial imprimible del Visto Bueno.
                             </div>
                         </div>
 
@@ -1201,6 +1268,9 @@
 
         let decisionSeleccionada = 'Aprobado';
         let imagenAdjunta = null; // { nombre, tipo, tamano, data }
+        let firmaImagenAdjunta = null; // { nombre, tipo, tamano, data } (opción subir imagen con firma y sello)
+        let selloAdjunto = null; // { nombre, tipo, tamano, data } (sello opcional cuando dibuja firma)
+        let modoFirmaSeleccionado = 'dibujar'; // 'dibujar' | 'imagen'
         let imagenesLinkAdjuntas = []; // [{ nombre, tipo, tamano, data }]
         let galeriaZoomLista = [];
         let galeriaZoomIndice = 0;
@@ -1215,7 +1285,7 @@
         let vbUnsubscribe = null;
         let filtroRevActual = 'todos';
         let vbSeleccionado = null;
-        let vbDetalleMedia = { vbId: '', firmaData: '', imagenClienteData: '', imagenesEnlace: [] };
+        let vbDetalleMedia = { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenesEnlace: [] };
         let firmaClienteTieneTrazos = false;
         let firmaPadInicializado = false;
         let deferredInstallPrompt = null;
@@ -1423,38 +1493,105 @@
             return lista;
         }
 
-        async function procesarImagenSeleccionada(event) {
+        async function seleccionarImagenUnica(event, cfg) {
             const file = event.target.files && event.target.files[0];
             event.target.value = '';
             if (!file) return;
 
-            const proc = document.getElementById('vbImgProcesando');
+            const proc = document.getElementById(cfg.procId);
             const alertEl = document.getElementById('clienteFormAlert');
-            alertEl.style.display = 'none';
+            if (alertEl) alertEl.style.display = 'none';
             if (proc) proc.style.display = 'block';
 
             try {
                 if (!file.type || !file.type.startsWith('image/')) {
                     throw new Error('Solo se permiten imágenes (foto de cámara, JPG, PNG o WebP).');
                 }
-                imagenAdjunta = await comprimirImagenMovil(file);
-                document.getElementById('vbImgPreviewEl').src = imagenAdjunta.data;
-                document.getElementById('vbImgInfo').textContent = `${imagenAdjunta.nombre} (${formatearTamano(imagenAdjunta.tamano)})`;
-                document.getElementById('vbImgPreviewCard').style.display = 'block';
-                showToast('Imagen optimizada y lista para enviar');
+                const imgObj = await comprimirImagenMovil(file);
+                cfg.onSuccess(imgObj);
+                document.getElementById(cfg.previewImgId).src = imgObj.data;
+                document.getElementById(cfg.infoId).textContent = `${imgObj.nombre} (${formatearTamano(imgObj.tamano)})`;
+                document.getElementById(cfg.previewCardId).style.display = 'block';
+                showToast(cfg.toastMsg || 'Imagen optimizada y lista para enviar');
             } catch (err) {
-                imagenAdjunta = null;
-                alertEl.textContent = '⚠️ ' + (err.message || 'No se pudo adjuntar la imagen.');
-                alertEl.style.display = 'block';
+                cfg.onClear();
+                if (alertEl) {
+                    alertEl.textContent = '⚠️ ' + (err.message || 'No se pudo adjuntar la imagen.');
+                    alertEl.style.display = 'block';
+                }
             } finally {
                 if (proc) proc.style.display = 'none';
             }
         }
 
+        function limpiarPreviewImagenUnica(imgId, cardId) {
+            const imgEl = document.getElementById(imgId);
+            const cardEl = document.getElementById(cardId);
+            if (imgEl) imgEl.src = '';
+            if (cardEl) cardEl.style.display = 'none';
+        }
+
+        function procesarImagenSeleccionada(event) {
+            return seleccionarImagenUnica(event, {
+                procId: 'vbImgProcesando',
+                previewImgId: 'vbImgPreviewEl',
+                infoId: 'vbImgInfo',
+                previewCardId: 'vbImgPreviewCard',
+                toastMsg: 'Imagen optimizada y lista para enviar',
+                onSuccess: (img) => { imagenAdjunta = img; },
+                onClear: () => { imagenAdjunta = null; }
+            });
+        }
+
         function quitarImagenAdjunta() {
             imagenAdjunta = null;
-            document.getElementById('vbImgPreviewEl').src = '';
-            document.getElementById('vbImgPreviewCard').style.display = 'none';
+            limpiarPreviewImagenUnica('vbImgPreviewEl', 'vbImgPreviewCard');
+        }
+
+        function procesarFirmaImagenSeleccionada(event) {
+            return seleccionarImagenUnica(event, {
+                procId: 'vbFirmaImgProcesando',
+                previewImgId: 'vbFirmaImgPreviewEl',
+                infoId: 'vbFirmaImgInfo',
+                previewCardId: 'vbFirmaImgPreviewCard',
+                toastMsg: 'Imagen de firma y sello lista',
+                onSuccess: (img) => { firmaImagenAdjunta = img; },
+                onClear: () => { firmaImagenAdjunta = null; }
+            });
+        }
+
+        function quitarFirmaImagen() {
+            firmaImagenAdjunta = null;
+            limpiarPreviewImagenUnica('vbFirmaImgPreviewEl', 'vbFirmaImgPreviewCard');
+        }
+
+        function procesarSelloSeleccionado(event) {
+            return seleccionarImagenUnica(event, {
+                procId: 'vbSelloProcesando',
+                previewImgId: 'vbSelloPreviewEl',
+                infoId: 'vbSelloInfo',
+                previewCardId: 'vbSelloPreviewCard',
+                toastMsg: 'Imagen de sello agregada',
+                onSuccess: (img) => { selloAdjunto = img; },
+                onClear: () => { selloAdjunto = null; }
+            });
+        }
+
+        function quitarSelloAdjunto() {
+            selloAdjunto = null;
+            limpiarPreviewImagenUnica('vbSelloPreviewEl', 'vbSelloPreviewCard');
+        }
+
+        function seleccionarModoFirma(modo) {
+            modoFirmaSeleccionado = modo === 'imagen' ? 'imagen' : 'dibujar';
+            const btnDib = document.getElementById('btnModoFirmaDibujo');
+            const btnImg = document.getElementById('btnModoFirmaImagen');
+            const panDib = document.getElementById('panelFirmaDibujo');
+            const panImg = document.getElementById('panelFirmaImagen');
+            if (btnDib) btnDib.classList.toggle('active', modoFirmaSeleccionado === 'dibujar');
+            if (btnImg) btnImg.classList.toggle('active', modoFirmaSeleccionado === 'imagen');
+            if (panDib) panDib.style.display = modoFirmaSeleccionado === 'dibujar' ? 'block' : 'none';
+            if (panImg) panImg.style.display = modoFirmaSeleccionado === 'imagen' ? 'block' : 'none';
         }
 
         // ==================== PAD TÁCTIL DE FIRMA DEL CLIENTE ====================
@@ -1605,23 +1742,51 @@
                 document.getElementById('vbObservaciones').focus();
                 return;
             }
-            if (!firmaClienteTieneTrazos) {
-                alertEl.textContent = '⚠️ Por favor dibuja tu firma en el recuadro antes de enviar.';
-                alertEl.style.display = 'block';
-                const wrap = document.getElementById('sigPadWrap');
-                if (wrap && typeof wrap.scrollIntoView === 'function') {
-                    wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            let firmaAdjunta = null;
+            let selloParaGuardar = null;
+            if (modoFirmaSeleccionado === 'imagen') {
+                if (!firmaImagenAdjunta || !firmaImagenAdjunta.data) {
+                    alertEl.textContent = '⚠️ Por favor sube la imagen con tu firma y sello antes de enviar.';
+                    alertEl.style.display = 'block';
+                    const box = document.getElementById('panelFirmaImagen');
+                    if (box && typeof box.scrollIntoView === 'function') {
+                        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return;
                 }
-                return;
+                firmaAdjunta = {
+                    nombre: String(firmaImagenAdjunta.nombre || 'firma_y_sello.jpg').slice(0, 180),
+                    tipo: firmaImagenAdjunta.tipo || 'image/jpeg',
+                    tamano: firmaImagenAdjunta.tamano,
+                    data: firmaImagenAdjunta.data
+                };
+            } else {
+                if (!firmaClienteTieneTrazos) {
+                    alertEl.textContent = '⚠️ Por favor dibuja tu firma en el recuadro (o selecciona "Subir Imagen (Firma y Sello)").';
+                    alertEl.style.display = 'block';
+                    const wrap = document.getElementById('sigPadWrap');
+                    if (wrap && typeof wrap.scrollIntoView === 'function') {
+                        wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return;
+                }
+                firmaAdjunta = obtenerFirmaAdjuntoCliente();
+                if (!firmaAdjunta) {
+                    alertEl.textContent = '⚠️ No se pudo procesar la firma. Intenta limpiarla y volver a firmar.';
+                    alertEl.style.display = 'block';
+                    return;
+                }
+                if (selloAdjunto && selloAdjunto.data) {
+                    selloParaGuardar = {
+                        nombre: String(selloAdjunto.nombre || 'sello_cliente.jpg').slice(0, 180),
+                        tipo: selloAdjunto.tipo || 'image/jpeg',
+                        tamano: selloAdjunto.tamano,
+                        data: selloAdjunto.data
+                    };
+                }
             }
 
-            const firmaAdjunta = obtenerFirmaAdjuntoCliente();
-            if (!firmaAdjunta) {
-                alertEl.textContent = '⚠️ No se pudo procesar la firma. Intenta limpiarla y volver a firmar.';
-                alertEl.style.display = 'block';
-                return;
-            }
-
+            const tieneSelloFlag = Boolean(modoFirmaSeleccionado === 'imagen' || selloParaGuardar);
             const btn = document.getElementById('btnEnviarVB');
             btn.disabled = true;
             btn.innerHTML = '⏳ Enviando Visto Bueno...';
@@ -1643,6 +1808,8 @@
                     observacionesCliente: observacionesCliente.slice(0, 2000),
                     tieneImagen: Boolean(imagenAdjunta),
                     tieneFirma: true,
+                    tieneSello: tieneSelloFlag,
+                    modoFirma: modoFirmaSeleccionado,
                     nombreImagen: imagenAdjunta ? imagenAdjunta.nombre : '',
                     origen: solicitudCargadaId ? 'movil_link' : 'movil_directo',
                     estadoRevision: 'Pendiente',
@@ -1654,6 +1821,9 @@
 
                 batch.set(vbRef, payloadRaiz);
                 batch.set(vbRef.collection('adjuntos').doc('firma_cliente'), firmaAdjunta);
+                if (selloParaGuardar) {
+                    batch.set(vbRef.collection('adjuntos').doc('sello_cliente'), selloParaGuardar);
+                }
 
                 if (imagenAdjunta && imagenAdjunta.data) {
                     batch.set(vbRef.collection('adjuntos').doc('imagen_cliente'), {
@@ -1673,6 +1843,8 @@
                     decisionCliente: payloadRaiz.decisionCliente,
                     tieneImagen: payloadRaiz.tieneImagen,
                     tieneFirma: true,
+                    tieneSello: tieneSelloFlag,
+                    modoFirma: modoFirmaSeleccionado,
                     estadoRevision: 'Pendiente',
                     comentarioRevision: '',
                     fechaEnvio: firebase.firestore.FieldValue.serverTimestamp()
@@ -1683,6 +1855,10 @@
                 const consultaUrl = `${BASE_URL_PUBLICA}?consulta=${vbRef.id}`;
                 ultimoComprobanteUrl = consultaUrl;
 
+                const firmaResumenTxt = modoFirmaSeleccionado === 'imagen'
+                    ? '✍️🏛️ Firma y Sello (imagen adjunta)'
+                    : (selloParaGuardar ? '✍️ Firma digital + 🏛️ Sello adjunto' : '✍️ Firma digital registrada');
+
                 document.getElementById('exitoResumenBox').innerHTML = `
                     <div class="op-badge">O.C. #${escapeHtml(numeroOP)}</div>
                     ${numeroF01 ? `<div class="op-meta-line"><strong>F01:</strong> ${escapeHtml(numeroF01)}</div>` : ''}
@@ -1691,7 +1867,7 @@
                     <div class="op-meta-line"><strong>Cliente:</strong> ${escapeHtml(cliente)}</div>
                     <div class="op-meta-line"><strong>Autorizó:</strong> ${escapeHtml(autorizadoPorNombre)}</div>
                     <div class="op-meta-line"><strong>Decisión:</strong> ${escapeHtml(decisionSeleccionada)}</div>
-                    <div class="op-meta-line"><strong>Firma digital:</strong> ✍️ Registrada</div>
+                    <div class="op-meta-line"><strong>Autorización:</strong> ${firmaResumenTxt}</div>
                     <div class="op-meta-line"><strong>Imagen adjunta:</strong> ${imagenAdjunta ? 'Sí (' + escapeHtml(imagenAdjunta.nombre) + ')' : 'No'}</div>
                     <div class="op-meta-line"><strong>Revisión ENAG:</strong> Pendiente (Jefa de Ventas — nortiz)</div>
                 `;
@@ -1720,7 +1896,10 @@
         function reiniciarFormularioCliente() {
             document.getElementById('formVBCliente').reset();
             quitarImagenAdjunta();
+            quitarFirmaImagen();
+            quitarSelloAdjunto();
             limpiarFirmaCliente();
+            seleccionarModoFirma('dibujar');
             seleccionarDecision('Aprobado');
             if (solicitudCargadaData) {
                 document.getElementById('vbNumeroOP').value = solicitudCargadaData.numeroOP || '';
@@ -2214,7 +2393,7 @@
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         <span class="badge ${decClass}">Cliente: ${escapeHtml(it.decisionCliente)}</span>
-                        ${it.tieneFirma ? '<span class="badge" style="background:#ede9fe;color:#5b21b6;">✍️ Firmado</span>' : ''}
+                        ${(it.tieneSello || it.modoFirma === 'imagen') ? '<span class="badge" style="background:#ede9fe;color:#5b21b6;">✍️🏛️ Firma y Sello</span>' : (it.tieneFirma ? '<span class="badge" style="background:#ede9fe;color:#5b21b6;">✍️ Firmado</span>' : '')}
                         ${it.tieneImagen ? '<span class="badge b-img">📷 Con imagen adjunta</span>' : ''}
                     </div>
                 </div>`;
@@ -2260,10 +2439,10 @@
         }
 
         async function asegurarAdjuntosVBDetalle(item) {
-            if (!item) return { vbId: '', firmaData: '', imagenClienteData: '', imagenesEnlace: [] };
+            if (!item) return { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenesEnlace: [] };
             if (vbDetalleMedia.vbId === item.id) return vbDetalleMedia;
 
-            const media = { vbId: item.id, firmaData: '', imagenClienteData: '', imagenesEnlace: [] };
+            const media = { vbId: item.id, firmaData: '', selloData: '', imagenClienteData: '', imagenesEnlace: [] };
             if (item.solicitudId && typeof dbFirestore !== 'undefined') {
                 try {
                     const solDoc = await dbFirestore.collection('vb_ordenes_solicitudes').doc(item.solicitudId).get();
@@ -2275,7 +2454,7 @@
                     }
                 } catch (e) {}
             }
-            if ((item.tieneFirma || item.tieneImagen) && typeof dbFirestore !== 'undefined') {
+            if ((item.tieneFirma || item.tieneSello || item.tieneImagen) && typeof dbFirestore !== 'undefined') {
                 try {
                     const adjSnap = await dbFirestore.collection('vb_ordenes_produccion').doc(item.id).collection('adjuntos').get();
                     adjSnap.forEach(d => {
@@ -2283,6 +2462,8 @@
                         if (!data || !esDataUrlImagenSegura(data.data)) return;
                         if (d.id === 'firma_cliente') {
                             media.firmaData = data.data;
+                        } else if (d.id === 'sello_cliente') {
+                            media.selloData = data.data;
                         } else if (d.id === 'imagen_cliente' || !media.imagenClienteData) {
                             media.imagenClienteData = data.data;
                         }
@@ -2291,6 +2472,17 @@
             }
             vbDetalleMedia = media;
             return media;
+        }
+
+        function ajustarImagenEnCaja(imgInfo, maxW, maxH) {
+            const ratio = (imgInfo.width || 1) / (imgInfo.height || 1);
+            let w = maxW;
+            let h = w / ratio;
+            if (h > maxH) {
+                h = maxH;
+                w = h * ratio;
+            }
+            return { w, h };
         }
 
         function resolverConstructorJsPDF() {
@@ -2455,25 +2647,26 @@
                 const qrBoxX = enagBoxX + enagBoxW + 5;
                 const qrBoxW = pageW - marginX - qrBoxX;
 
-                // Recuadro Firma Cliente
+                // Recuadro Firma y Sello Cliente
                 doc.setDrawColor(148, 163, 184);
                 doc.setLineWidth(0.35);
                 doc.roundedRect(marginX, sigBoxY, cliBoxW, sigBoxH, 2, 2);
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(7.8);
                 doc.setTextColor(0, 33, 71);
-                doc.text('FIRMA DIGITAL DEL CLIENTE', marginX + cliBoxW / 2, sigBoxY + 5, { align: 'center' });
+                doc.text('FIRMA Y SELLO DEL CLIENTE', marginX + cliBoxW / 2, sigBoxY + 5, { align: 'center' });
 
                 const firmaInfo = media.firmaData ? await cargarImagenParaPDF(media.firmaData) : null;
-                if (firmaInfo) {
-                    const ratioF = firmaInfo.width / (firmaInfo.height || 1);
-                    let fW = cliBoxW - 10;
-                    let fH = fW / ratioF;
-                    if (fH > 23) {
-                        fH = 23;
-                        fW = fH * ratioF;
-                    }
-                    doc.addImage(firmaInfo.dataUrl, firmaInfo.format, marginX + (cliBoxW - fW) / 2, sigBoxY + 7.5, fW, fH);
+                const selloInfo = media.selloData ? await cargarImagenParaPDF(media.selloData) : null;
+                if (firmaInfo && selloInfo) {
+                    const fDim = ajustarImagenEnCaja(firmaInfo, 46, 23);
+                    const sDim = ajustarImagenEnCaja(selloInfo, 30, 23);
+                    doc.addImage(firmaInfo.dataUrl, firmaInfo.format, marginX + 3 + (46 - fDim.w) / 2, sigBoxY + 7.5 + (23 - fDim.h) / 2, fDim.w, fDim.h);
+                    doc.addImage(selloInfo.dataUrl, selloInfo.format, marginX + 52 + (30 - sDim.w) / 2, sigBoxY + 7.5 + (23 - sDim.h) / 2, sDim.w, sDim.h);
+                } else if (firmaInfo || selloInfo) {
+                    const unica = firmaInfo || selloInfo;
+                    const uDim = ajustarImagenEnCaja(unica, cliBoxW - 10, 24);
+                    doc.addImage(unica.dataUrl, unica.format, marginX + (cliBoxW - uDim.w) / 2, sigBoxY + 7 + (24 - uDim.h) / 2, uDim.w, uDim.h);
                 } else {
                     doc.setFont('helvetica', 'italic');
                     doc.setFontSize(8);
@@ -2645,7 +2838,7 @@
             const item = vbListaGlobal.find(x => x.id === id);
             if (!item) return;
             vbSeleccionado = item;
-            vbDetalleMedia = { vbId: '', firmaData: '', imagenClienteData: '', imagenesEnlace: [] };
+            vbDetalleMedia = { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenesEnlace: [] };
 
             const modoLbl = document.getElementById('detModalModoLbl');
             if (modoLbl) modoLbl.textContent = esNathalyAutorizada ? 'REVISIÓN JEFA DE VENTAS (nortiz)' : 'SUPERVISIÓN SUPER ADMIN (SOLO LECTURA)';
@@ -2713,14 +2906,37 @@
 
             const firmaWrap = document.getElementById('detFirmaWrap');
             if (firmaWrap && vbSeleccionado && vbSeleccionado.id === item.id) {
-                if (media.firmaData) {
+                if (media.firmaData && media.selloData) {
                     firmaWrap.innerHTML = `
-                        <div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">✍️ Firma digital del cliente (toca para ampliar):</div>
+                        <div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">✍️ Firma y 🏛️ Sello del cliente (toca para ampliar):</div>
+                        <div class="img-gallery-grid">
+                            <div class="img-thumb-card">
+                                <img src="${media.firmaData}" alt="Firma del cliente" onclick="abrirZoomDesdeGaleria(this)" style="object-fit:contain; background:#ffffff;">
+                                <div class="img-thumb-meta"><span class="img-thumb-name">✍️ Firma</span></div>
+                            </div>
+                            <div class="img-thumb-card">
+                                <img src="${media.selloData}" alt="Sello del cliente" onclick="abrirZoomDesdeGaleria(this)" style="object-fit:contain; background:#ffffff;">
+                                <div class="img-thumb-meta"><span class="img-thumb-name">🏛️ Sello</span></div>
+                            </div>
+                        </div>
+                    `;
+                } else if (media.firmaData) {
+                    const tituloFirma = item.modoFirma === 'imagen'
+                        ? '✍️🏛️ Firma y Sello del cliente (imagen adjunta, toca para ampliar):'
+                        : '✍️ Firma digital del cliente (toca para ampliar):';
+                    firmaWrap.innerHTML = `
+                        <div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">${tituloFirma}</div>
                         <img src="${media.firmaData}" alt="Firma del cliente" onclick="abrirZoomImagen(this.src)"
+                            style="width:100%; max-height:190px; object-fit:contain; border-radius:12px; border:1.5px solid #a7f3d0; background:#ffffff; padding:6px; cursor:zoom-in;">
+                    `;
+                } else if (media.selloData) {
+                    firmaWrap.innerHTML = `
+                        <div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">🏛️ Sello del cliente (toca para ampliar):</div>
+                        <img src="${media.selloData}" alt="Sello del cliente" onclick="abrirZoomImagen(this.src)"
                             style="width:100%; max-height:170px; object-fit:contain; border-radius:12px; border:1.5px solid #a7f3d0; background:#ffffff; padding:6px; cursor:zoom-in;">
                     `;
-                } else if (item.tieneFirma) {
-                    firmaWrap.innerHTML = '<div style="color:#b91c1c; font-size:0.82rem;">No se encontró la firma digital del cliente.</div>';
+                } else if (item.tieneFirma || item.tieneSello) {
+                    firmaWrap.innerHTML = '<div style="color:#b91c1c; font-size:0.82rem;">No se encontró la firma o sello del cliente.</div>';
                 }
             }
 
@@ -2747,7 +2963,7 @@
         function cerrarDetalleVB() {
             document.getElementById('modalDetalleVB').classList.remove('open');
             vbSeleccionado = null;
-            vbDetalleMedia = { vbId: '', firmaData: '', imagenClienteData: '', imagenesEnlace: [] };
+            vbDetalleMedia = { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenesEnlace: [] };
         }
 
         function abrirZoomDesdeGaleria(imgEl) {
@@ -2824,6 +3040,8 @@
                     decisionCliente: vbSeleccionado.decisionCliente,
                     tieneImagen: Boolean(vbSeleccionado.tieneImagen),
                     tieneFirma: Boolean(vbSeleccionado.tieneFirma),
+                    tieneSello: Boolean(vbSeleccionado.tieneSello),
+                    modoFirma: vbSeleccionado.modoFirma || '',
                     estadoRevision: nuevoEstado,
                     comentarioRevision: comentario,
                     fechaRevision: firebase.firestore.FieldValue.serverTimestamp()
