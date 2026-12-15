@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/logo.ico" type="image/x-icon">
+    <title>Consulta Publicaciones La Gaceta (Sección A) — ENAG</title>
+    <style>
+        :root {
+            --primary: #002147;
+            --primary-dark: #001530;
+            --accent: #0284c7;
+            --accent-soft: #e0f2fe;
+            --ok: #059669;
+            --ok-bg: #ecfdf5;
+            --warn: #d97706;
+            --warn-bg: #fffbeb;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Cabecera institucional ENAG */
+        .topbar {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: #ffffff;
+            padding: 14px 20px;
+            box-shadow: 0 4px 16px rgba(0, 33, 71, 0.22);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .topbar-inner {
+            max-width: 1380px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 4px 10px;
+            height: 44px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.12rem;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            line-height: 1.2;
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-hdr {
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            padding: 8px 13px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.18s;
+        }
+
+        .btn-hdr:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        .page-container {
+            max-width: 1380px;
+            margin: 18px auto 28px;
+            padding: 0 16px;
+        }
+
+        /* Tarjetas */
+        .card {
+            background: var(--card);
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .card-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .limit-pill {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #0369a1;
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        /* Panel de Configuración / Conexión colapsable */
+        .conn-drawer {
+            display: none;
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .conn-drawer.open {
+            display: block;
+        }
+
+        .conn-grid {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        /* Grid de los 6 filtros */
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        @media (max-width: 960px) {
+            .filters-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 620px) {
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            position: relative;
+        }
+
+        .form-field label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #334155;
+            white-space: normal;
+            line-height: 1.25;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text);
+            background: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control.has-clear {
+            padding-right: 34px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+
+        .btn-clear-input {
+            position: absolute;
+            right: 8px;
+            border: none;
+            background: #e2e8f0;
+            color: #475569;
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .btn-clear-input.visible {
+            display: inline-flex;
+        }
+
+        .btn-clear-input:hover {
+            background: #cbd5e1;
+            color: #0f172a;
+        }
+
+        /* Dropdown buscable (Combos de 80 Tipos / 521+ Instituciones) */
+        .combo-list {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            max-height: 260px;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1.5px solid #94a3b8;
+            border-radius: 10px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+            z-index: 60;
+            display: none;
+        }
+
+        .combo-list.open {
+            display: block;
+        }
+
+        .combo-item {
+            padding: 8px 11px;
+            font-size: 0.84rem;
+            color: #1e293b;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .combo-item:hover,
+        .combo-item.selected {
+            background: #e0f2fe;
+            color: #002147;
+            font-weight: 700;
+        }
+
+        .combo-empty {
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        /* Botones de acción de búsqueda */
+        .actions-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .actions-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: transform 0.12s, box-shadow 0.18s, opacity 0.18s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #0369a1 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 33, 71, 0.22);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--primary);
+            border: 1.5px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+            border-color: var(--accent);
+        }
+
+        .btn-ghost-danger {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .btn-ok {
+            background: #059669;
+            color: #ffffff;
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 0.78rem;
+            border-radius: 8px;
+        }
+
+        /* Alertas / Estado */
+        .status-banner {
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 14px;
+            font-size: 0.86rem;
+            line-height: 1.45;
+            display: none;
+        }
+
+        .status-banner.err {
+            display: block;
+            background: var(--danger-bg);
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .status-banner.warn {
+            display: block;
+            background: var(--warn-bg);
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+
+        .status-banner.info {
+            display: block;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+        }
+
+        /* Barra de resultados y paginación */
+        .results-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .results-stats {
+            font-size: 0.85rem;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        .results-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .quick-filter-inp {
+            min-height: 34px;
+            padding: 5px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.82rem;
+            width: 230px;
+        }
+
+        /* Tabla oficial de resultados */
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            background: #ffffff;
+            max-height: 62vh;
+            overflow-y: auto;
+        }
+
+        table.gaceta-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 820px;
+            font-size: 0.84rem;
+        }
+
+        .gaceta-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #002147;
+            color: #ffffff;
+            font-weight: 700;
+            padding: 11px 10px;
+            text-align: center;
+            border-right: 1px solid rgba(255, 255, 255, 0.16);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .gaceta-table thead th.col-resumen {
+            text-align: left;
+            min-width: 300px;
+        }
+
+        .gaceta-table thead th.col-acciones {
+            cursor: default;
+            width: 82px;
+        }
+
+        .gaceta-table thead th:hover:not(.col-acciones) {
+            background: #003366;
+        }
+
+        .sort-ind {
+            font-size: 0.72rem;
+            margin-left: 4px;
+            opacity: 0.85;
+        }
+
+        .gaceta-table tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .gaceta-table tbody tr {
+            cursor: pointer;
+            transition: background 0.12s;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .gaceta-table tbody tr:hover {
+            background: #e0f2fe;
+        }
+
+        .gaceta-table tbody tr.selected {
+            background: #bae6fd;
+        }
+
+        .gaceta-table td {
+            padding: 9px 10px;
+            vertical-align: top;
+            border-right: 1px solid #e2e8f0;
+            color: #0f172a;
+        }
+
+        .gaceta-table td.c-center {
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .gaceta-table td.c-wrap-center {
+            text-align: center;
+        }
+
+        .gaceta-table td.c-resumen {
+            text-align: left;
+            line-height: 1.4;
+            white-space: pre-line;
+        }
+
+        .gaceta-badge {
+            display: inline-block;
+            background: #eff6ff;
+            color: #002147;
+            border: 1px solid #bfdbfe;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .tipo-badge {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            font-weight: 700;
+            font-size: 0.76rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: #b91c1c;
+            font-weight: 700;
+            font-size: 0.94rem;
+        }
+
+        .empty-state small {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 0.82rem;
+        }
+
+        .pagination-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        /* Modal Detalle de Publicación */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(3px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 760px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+            padding: 20px;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .meta-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 9px 12px;
+        }
+
+        .meta-lbl {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .meta-val {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            word-break: break-word;
+        }
+
+        .resumen-box {
+            background: #eff6ff;
+            border: 1.5px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+            white-space: pre-line;
+            line-height: 1.5;
+            font-size: 0.92rem;
+            color: #0f172a;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            z-index: 150;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+            transition: transform 0.25s ease;
+        }
+
+        .toast-msg.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand-wrap">
+                <img src="../assets/logo.png" alt="ENAG" class="brand-logo">
+                <div>
+                    <div class="brand-title">Publicaciones — Sección A (La Gaceta)</div>
+                    <div class="brand-sub" id="hdrSubtitulo">Consulta Oficial ENAG • Diario Oficial La Gaceta</div>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button type="button" class="btn-hdr" onclick="toggleDrawerConexion()">⚙️ Conexión</button>
+                <a href="../index.html" id="btnPortalBack" class="btn-hdr" style="display: none;">← Portal ENAG</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <section class="card">
+            <div class="card-header-row">
+                <h1 class="card-title">🔎 Filtros de Búsqueda</h1>
+                <span class="limit-pill">* Máximo 500 resultados por página</span>
+            </div>
+
+            <div id="connDrawer" class="conn-drawer">
+                <div style="font-size: 0.8rem; font-weight: 700; color: #002147; margin-bottom: 6px;">
+                    Endpoint JSON-RPC de Consulta Gaceta (directo ENAG o proxy URL si aplica):
+                </div>
+                <div class="conn-grid">
+                    <div class="form-field" style="flex: 1; min-width: 260px;">
+                        <input type="url" id="inpEndpointUrl" class="form-control" placeholder="https://consulta.enag.gob.hn/RegistroGacetaConsulta/services/runtimeService.json">
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="guardarEndpointPersonalizado()">💾 Aplicar y Reconectar</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="restaurarEndpointDefecto()">↺ Predeterminado</button>
+                </div>
+                <div id="connCatalogStatus" style="font-size: 0.76rem; color: #475569; margin-top: 6px;"></div>
+            </div>
+
+            <div id="statusBanner" class="status-banner"></div>
+
+            <form id="formFiltrosGaceta" onsubmit="ejecutarBusquedaGaceta(event, 0)">
+                <div class="filters-grid">
+                    <!-- Col 1 / Fila 1 -->
+                    <div class="form-field">
+                        <label for="txtFiltroNumGaceta"># Gaceta</label>
+                        <div class="input-wrap">
+                            <input type="number" id="txtFiltroNumGaceta" class="form-control has-clear" min="1" step="1" placeholder="Ej. 36695" oninput="syncClearBtn(this, 'clrGaceta')">
+                            <button type="button" id="clrGaceta" class="btn-clear-input" onclick="limpiarInputSimple('txtFiltroNumGaceta', 'clrGaceta')" title="Limpiar">✕</button>
+                        </div>
+                    </div>
+
+                    <!-- Col 2 / Fila 1 -->
+                    <div class="form-field" id="wrapTipoPub">
+                        <label for="txtTipoPublicacion">Tipo de publicación</label>
+                        <div class="input-wrap">
+                            <input type="text" id="txtTipoPublicacion" class="form-control has-clear" autocomplete="off" placeholder="Seleccionar o escribir tipo (ej. Ley)..." onfocus="abrirCombo('tipo')" oninput="filtrarCombo('tipo', this.value)">
+                            <button type="button" id="clrTipo" class="btn-clear-input" onclick="limpiarCombo('tipo')" title="Limpiar">✕</button>
+                        </div>
+                        <div id="listTipo" class="combo-list"></div>
+                    </div>
+
+                    <!-- Col 3 / Fila 1 -->
+                    <div class="form-field" id="wrapInstitucion">
+                        <label for="txtInstitucion">Institución</label>
+                        <div class="input-wrap">
+                            <input type="text" id="txtInstitucion" class="form-control has-clear" autocomplete="off" placeholder="Seleccionar o escribir institución..." onfocus="abrirCombo('inst')" oninput="filtrarCombo('inst', this.value)">
+                            <button type="button" id="clrInst" class="btn-clear-input" onclick="limpiarCombo('inst')" title="Limpiar">✕</button>
+                        </div>
+                        <div id="listInst" class="combo-list"></div>
+                    </div>
+
+                    <!-- Col 1 / Fila 2 -->
+                    <div class="form-field">
+                        <label for="dateFiltroFechaPublicacion">Fecha de Publicación</label>
+                        <div class="input-wrap">
+                            <input type="date" id="dateFiltroFechaPublicacion" class="form-control" onchange="syncClearBtn(this, 'clrFecha')">
+                            <button type="button" id="clrFecha" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroFechaPublicacion', 'clrFecha')" title="Limpiar">✕</button>
+                        </div>
+                    </div>
+
+                    <!-- Col 2 / Fila 2 -->
+                    <div class="form-field">
+                        <label for="txtPublicacionNumFiltro">Número de Publicación</label>
+                        <div class="input-wrap">
+                            <input type="text" id="txtPublicacionNumFiltro" class="form-control has-clear" placeholder="Ej. LPN-010-2024 o S/N" oninput="syncClearBtn(this, 'clrNumPub')">
+                            <button type="button" id="clrNumPub" class="btn-clear-input" onclick="limpiarInputSimple('txtPublicacionNumFiltro', 'clrNumPub')" title="Limpiar">✕</button>
+                        </div>
+                    </div>
+
+                    <!-- Col 3 / Fila 2 -->
+                    <div class="form-field">
+                        <label for="txtFiltroResumen">Resumen</label>
+                        <div class="input-wrap">
+                            <input type="text" id="txtFiltroResumen" class="form-control has-clear" placeholder="Palabra clave en el resumen..." oninput="syncClearBtn(this, 'clrResumen')">
+                            <button type="button" id="clrResumen" class="btn-clear-input" onclick="limpiarInputSimple('txtFiltroResumen', 'clrResumen')" title="Limpiar">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions-bar">
+                    <div class="actions-left">
+                        <button type="submit" id="btnBuscarGaceta" class="btn btn-primary">🔍 Buscar</button>
+                        <button type="button" id="btnMostrarTodas" class="btn btn-secondary" onclick="mostrarTodasPublicaciones()">📚 Mostrar Todas (500)</button>
+                        <button type="button" id="btnLimpiarFiltros" class="btn btn-ghost-danger" onclick="limpiarTodoGaceta()">🧹 Limpiar</button>
+                    </div>
+                    <div id="catalogosConteoLbl" style="font-size: 0.78rem; color: var(--muted); font-weight: 600;">
+                        Conectando con catálogos...
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <div class="results-toolbar">
+                <div class="results-stats" id="lblEstadoResultados">No hay Registros Encontrados</div>
+                <div class="results-tools">
+                    <input type="search" id="txtFiltroRapidoLocal" class="quick-filter-inp" placeholder="⚡ Filtrar en resultados visibles..." oninput="renderizarTablaGaceta()" disabled>
+                    <button type="button" id="btnExportarCsv" class="btn btn-secondary btn-sm" onclick="exportarResultadosCSV()" disabled>📊 Exportar CSV</button>
+                </div>
+            </div>
+
+            <div class="table-scroll" id="tableScrollWrap">
+                <table class="gaceta-table" id="tablaGaceta">
+                    <thead>
+                        <tr>
+                            <th onclick="ordenarPorColumna('noGaceta')" style="width: 92px;"># Gaceta <span class="sort-ind" id="sort_noGaceta"></span></th>
+                            <th onclick="ordenarPorColumna('fechaPublicacion')" style="width: 120px;">Fecha Publicación <span class="sort-ind" id="sort_fechaPublicacion"></span></th>
+                            <th onclick="ordenarPorColumna('tipoPublicacion')" style="width: 155px;">Tipo Publicación <span class="sort-ind" id="sort_tipoPublicacion"></span></th>
+                            <th onclick="ordenarPorColumna('noPublicacion')" style="width: 145px;"># Publicación <span class="sort-ind" id="sort_noPublicacion"></span></th>
+                            <th onclick="ordenarPorColumna('institucion')" style="width: 195px;">Institución <span class="sort-ind" id="sort_institucion"></span></th>
+                            <th class="col-resumen" onclick="ordenarPorColumna('resumen')">Resumen <span class="sort-ind" id="sort_resumen"></span></th>
+                            <th class="col-acciones">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyGaceta">
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    No hay Registros Encontrados
+                                    <small>Ingresa al menos un filtro o presiona "Buscar" / "Mostrar Todas (500)" para consultar el historial oficial.</small>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination-row" id="paginationRow" style="display: none;">
+                <div id="lblRangoPagina" style="font-size: 0.82rem; color: #475569; font-weight: 600;"></div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnPagPrev" onclick="cambiarPaginaServidor(-1)">◀ Anteriores 500</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnPagNext" onclick="cambiarPaginaServidor(1)">Siguientes 500 ▶</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Detalle Completo de Publicación -->
+    <div id="modalDetalleGaceta" class="modal-backdrop" onclick="if(event.target===this)cerrarModalDetalle()">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <div style="font-size: 0.75rem; font-weight: 800; color: var(--accent);">DIARIO OFICIAL LA GACETA • SECCIÓN A</div>
+                    <h2 id="modTitGaceta" style="margin: 2px 0 0; font-size: 1.1rem; color: var(--primary);">Gaceta #---</h2>
+                </div>
+                <button type="button" class="modal-close" onclick="cerrarModalDetalle()">✕</button>
+            </div>
+
+            <div class="meta-grid" id="modMetaGrid"></div>
+
+            <div style="font-size: 0.78rem; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 6px;">Resumen Completo de Publicación</div>
+            <div class="resumen-box" id="modResumenBox"></div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copiarResumenDetalle()">📋 Copiar Resumen</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="generarConstanciaPDF('imprimir')">🖨️ Imprimir Respaldo</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="generarConstanciaPDF('descargar')">📄 Descargar PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastGaceta" class="toast-msg"></div>
+
+    <script src="../js/jspdf.umd.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+
+    <script>
+        const DEFAULT_RPC_URL = 'https://consulta.enag.gob.hn/RegistroGacetaConsulta/services/runtimeService.json';
+        const PAGE_SIZE = 500;
+        const LS_ENDPOINT_KEY = 'enag_gaceta_rpc_url';
+
+        let endpointRpcUrl = DEFAULT_RPC_URL;
+        let rpcSeqId = 523170;
+
+        let tiposCatalogo = [];
+        let institucionesCatalogo = [];
+        let selectedTipo = null;
+        let selectedInst = null;
+
+        let resultadosActuales = [];
+        let totalServidorActual = 0;
+        let firstResultActual = 0;
+        let ultimaBusquedaConFiltros = [];
+        let indiceSeleccionado = -1;
+        let detalleActual = null;
+        let sortState = { col: '', dir: 'asc' };
+
+        let usuarioActual = null;
+        let perfilActual = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('toastGaceta');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window.__toastGacTimer);
+            window.__toastGacTimer = setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        function escapeHtml(txt) {
+            const d = document.createElement('div');
+            d.textContent = String(txt ?? '');
+            return d.innerHTML;
+        }
+
+        function formatearFechaEpoch(ms) {
+            if (ms === null || ms === undefined || ms === '') return '-';
+            const n = Number(ms);
+            if (!Number.isFinite(n)) return '-';
+            // Normalizar a hora de Honduras (UTC-6) para evitar desfases de día por zona horaria local
+            const d = new Date(n);
+            if (isNaN(d.getTime())) return '-';
+            try {
+                return d.toLocaleDateString('es-HN', {
+                    timeZone: 'America/Tegucigalpa',
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+            } catch (e) {
+                const dd = String(d.getDate()).padStart(2, '0');
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                return `${dd}/${mm}/${d.getFullYear()}`;
+            }
+        }
+
+        function fechaInputAEpochHonduras(isoDate) {
+            if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
+            const [y, m, d] = isoDate.split('-').map(Number);
+            // 00:00:00 en Honduras (UTC-6) equivale a 06:00:00Z
+            return Date.UTC(y, m - 1, d, 6, 0, 0, 0);
+        }
+
+        function resolverUrlInicial() {
+            const params = new URLSearchParams(window.location.search);
+            const paramApi = (params.get('api') || '').trim();
+            const stored = (localStorage.getItem(LS_ENDPOINT_KEY) || '').trim();
+            if (paramApi && /^https?:\/\//i.test(paramApi)) {
+                endpointRpcUrl = paramApi;
+            } else if (stored && /^https?:\/\//i.test(stored)) {
+                endpointRpcUrl = stored;
+            } else {
+                endpointRpcUrl = DEFAULT_RPC_URL;
+            }
+            const inp = document.getElementById('inpEndpointUrl');
+            if (inp) inp.value = endpointRpcUrl;
+        }
+
+        function toggleDrawerConexion() {
+            const el = document.getElementById('connDrawer');
+            if (el) el.classList.toggle('open');
+        }
+
+        function guardarEndpointPersonalizado() {
+            const val = (document.getElementById('inpEndpointUrl').value || '').trim();
+            if (!val || !/^https?:\/\//i.test(val)) {
+                showToast('Ingresa una URL http:// o https:// válida');
+                return;
+            }
+            endpointRpcUrl = val;
+            localStorage.setItem(LS_ENDPOINT_KEY, val);
+            showToast('Endpoint actualizado, recargando catálogos...');
+            cargarCatalogosIniciales();
+        }
+
+        function restaurarEndpointDefecto() {
+            endpointRpcUrl = DEFAULT_RPC_URL;
+            localStorage.removeItem(LS_ENDPOINT_KEY);
+            document.getElementById('inpEndpointUrl').value = DEFAULT_RPC_URL;
+            showToast('Endpoint predeterminado restaurado');
+            cargarCatalogosIniciales();
+        }
+
+        function mostrarBannerEstado(tipo, html) {
+            const el = document.getElementById('statusBanner');
+            if (!el) return;
+            if (!tipo || !html) {
+                el.className = 'status-banner';
+                el.innerHTML = '';
+                return;
+            }
+            el.className = `status-banner ${tipo}`;
+            el.innerHTML = html;
+        }
+
+        async function invocarRuntimeServiceRPC(typeName, properties, filters, matchMode, maxResults, firstResult) {
+            rpcSeqId++;
+            const payload = {
+                params: [
+                    'gacetasRegistroDB',
+                    typeName,
+                    null,
+                    {
+                        properties: properties || [],
+                        filters: filters || [],
+                        matchMode: matchMode || 'start',
+                        ignoreCase: false
+                    },
+                    {
+                        maxResults: maxResults || PAGE_SIZE,
+                        firstResult: firstResult || 0
+                    }
+                ],
+                method: 'read',
+                id: rpcSeqId
+            };
+
+            const res = await fetch(endpointRpcUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json-rpc',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status} ${res.statusText}`);
+            }
+            const json = await res.json();
+            if (json.error) {
+                throw new Error(json.error.message || JSON.stringify(json.error));
+            }
+            return json;
+        }
+
+        async function leerCatalogoCompleto(typeName) {
+            const first = await invocarRuntimeServiceRPC(typeName, [], [], 'start', PAGE_SIZE, 0);
+            const total = Number(first.dataSetSize || (first.result || []).length);
+            const all = Array.isArray(first.result) ? [...first.result] : [];
+            let offset = all.length;
+
+            // El sitio original corta Instituciones en 500 de 521; aquí paginamos hasta completar todo el catálogo
+            while (all.length < total && offset < 3000) {
+                const next = await invocarRuntimeServiceRPC(typeName, [], [], 'start', PAGE_SIZE, offset);
+                const chunk = Array.isArray(next.result) ? next.result : [];
+                if (chunk.length === 0) break;
+                all.push(...chunk);
+                offset += chunk.length;
+            }
+            return all;
+        }
+
+        function construirBannerErrorConexion(err) {
+            const msg = String((err && err.message) || err || '');
+            const esCorsORed = /failed to fetch|networkerror|cors|load failed|network request failed/i.test(msg);
+            if (esCorsORed) {
+                return `
+                    <strong>⚠️ No se pudo conectar directamente con <code>${escapeHtml(endpointRpcUrl)}</code> desde este origen.</strong><br>
+                    El navegador bloqueó la petición (generalmente por política <strong>CORS</strong> al consultar <code>consulta.enag.gob.hn</code> desde <code>${escapeHtml(window.location.origin)}</code>, o por red/certificado).<br>
+                    <span style="font-size:0.8rem;">
+                        • <strong>Para habilitar conexión directa:</strong> TI de ENAG debe permitir <code>Access-Control-Allow-Origin: ${escapeHtml(window.location.origin)}</code> (métodos <code>POST, OPTIONS</code> y headers <code>Content-Type, X-Requested-With</code>) en el servidor de <code>consulta.enag.gob.hn</code>, o colocar una URL proxy en <strong>⚙️ Conexión</strong>.
+                    </span>
+                `;
+            }
+            return `<strong>⚠️ Error al consultar el servicio de La Gaceta:</strong> ${escapeHtml(msg)}`;
+        }
+
+        async function cargarCatalogosIniciales() {
+            const lbl = document.getElementById('catalogosConteoLbl');
+            const connStat = document.getElementById('connCatalogStatus');
+            if (lbl) lbl.textContent = 'Cargando catálogos de La Gaceta...';
+
+            try {
+                const [tipos, insts] = await Promise.all([
+                    leerCatalogoCompleto('com.gacetasregistrodb.data.Tipopublicacion'),
+                    leerCatalogoCompleto('com.gacetasregistrodb.data.Institucion')
+                ]);
+                tiposCatalogo = tipos;
+                institucionesCatalogo = insts;
+                mostrarBannerEstado('', '');
+                const txt = `✅ Catálogos en vivo: ${tiposCatalogo.length} tipos • ${institucionesCatalogo.length} instituciones`;
+                if (lbl) lbl.textContent = txt;
+                if (connStat) connStat.textContent = txt;
+            } catch (err) {
+                console.warn('Error cargando catálogos Gaceta:', err);
+                tiposCatalogo = [];
+                institucionesCatalogo = [];
+                if (lbl) lbl.textContent = '⚠️ Sin conexión directa a catálogos';
+                if (connStat) connStat.textContent = 'Error de conexión: ' + (err.message || err);
+                mostrarBannerEstado('warn', construirBannerErrorConexion(err));
+            }
+        }
+
+        // ==================== COMBOS BUSCABLES (TIPOS E INSTITUCIONES) ====================
+        function abrirCombo(cual) {
+            cerrarTodosCombos(cual);
+            const inpId = cual === 'tipo' ? 'txtTipoPublicacion' : 'txtInstitucion';
+            const val = (document.getElementById(inpId)?.value || '').trim();
+            renderizarCombo(cual, val);
+            const listEl = document.getElementById(cual === 'tipo' ? 'listTipo' : 'listInst');
+            if (listEl) listEl.classList.add('open');
+        }
+
+        function cerrarTodosCombos(excepto = '') {
+            if (excepto !== 'tipo') document.getElementById('listTipo')?.classList.remove('open');
+            if (excepto !== 'inst') document.getElementById('listInst')?.classList.remove('open');
+        }
+
+        function filtrarCombo(cual, texto) {
+            if (cual === 'tipo') {
+                if (selectedTipo && selectedTipo.descripcionTipoPublicacion !== texto) selectedTipo = null;
+                syncClearBtn(document.getElementById('txtTipoPublicacion'), 'clrTipo');
+            } else {
+                if (selectedInst && selectedInst.descripcionInstitucion !== texto) selectedInst = null;
+                syncClearBtn(document.getElementById('txtInstitucion'), 'clrInst');
+            }
+            renderizarCombo(cual, texto);
+            document.getElementById(cual === 'tipo' ? 'listTipo' : 'listInst')?.classList.add('open');
+        }
+
+        function renderizarCombo(cual, texto) {
+            const listEl = document.getElementById(cual === 'tipo' ? 'listTipo' : 'listInst');
+            if (!listEl) return;
+
+            const q = String(texto || '').toLowerCase().trim();
+            const fuente = cual === 'tipo' ? tiposCatalogo : institucionesCatalogo;
+            const labelKey = cual === 'tipo' ? 'descripcionTipoPublicacion' : 'descripcionInstitucion';
+
+            if (fuente.length === 0) {
+                listEl.innerHTML = '<div class="combo-empty">Catálogo aún no cargado (puedes escribir texto libre o verificar conexión).</div>';
+                return;
+            }
+
+            const filtrados = fuente
+                .filter(it => !q || String(it[labelKey] || '').toLowerCase().includes(q))
+                .slice(0, 120);
+
+            if (filtrados.length === 0) {
+                listEl.innerHTML = '<div class="combo-empty">Sin coincidencias en catálogo.</div>';
+                return;
+            }
+
+            listEl.innerHTML = filtrados.map((it, idx) => {
+                const label = String(it[labelKey] || '').trim();
+                const idVal = cual === 'tipo' ? it.idTipoPublicacion : it.idInstitucion;
+                const isSel = (cual === 'tipo' && selectedTipo && selectedTipo.idTipoPublicacion === idVal)
+                    || (cual === 'inst' && selectedInst && selectedInst.idInstitucion === idVal);
+                return `<div class="combo-item${isSel ? ' selected' : ''}" data-cual="${cual}" data-id="${escapeHtml(idVal)}" onmousedown="seleccionarItemCombo('${cual}', '${encodeURIComponent(String(idVal))}')">${escapeHtml(label)}</div>`;
+            }).join('');
+        }
+
+        function seleccionarItemCombo(cual, idEncoded) {
+            const idStr = decodeURIComponent(idEncoded);
+            if (cual === 'tipo') {
+                const found = tiposCatalogo.find(t => String(t.idTipoPublicacion) === idStr);
+                if (found) {
+                    selectedTipo = found;
+                    const inp = document.getElementById('txtTipoPublicacion');
+                    inp.value = found.descripcionTipoPublicacion || '';
+                    syncClearBtn(inp, 'clrTipo');
+                }
+            } else {
+                const found = institucionesCatalogo.find(i => String(i.idInstitucion) === idStr);
+                if (found) {
+                    selectedInst = found;
+                    const inp = document.getElementById('txtInstitucion');
+                    inp.value = found.descripcionInstitucion || '';
+                    syncClearBtn(inp, 'clrInst');
+                }
+            }
+            cerrarTodosCombos();
+        }
+
+        function limpiarCombo(cual) {
+            if (cual === 'tipo') {
+                selectedTipo = null;
+                limpiarInputSimple('txtTipoPublicacion', 'clrTipo');
+            } else {
+                selectedInst = null;
+                limpiarInputSimple('txtInstitucion', 'clrInst');
+            }
+        }
+
+        function syncClearBtn(inputEl, btnId) {
+            const btn = document.getElementById(btnId);
+            if (!btn || !inputEl) return;
+            btn.classList.toggle('visible', Boolean(String(inputEl.value || '').trim()));
+        }
+
+        function limpiarInputSimple(inputId, btnId) {
+            const inp = document.getElementById(inputId);
+            if (inp) inp.value = '';
+            syncClearBtn(inp, btnId);
+        }
+
+        // ==================== CONSTRUCCIÓN DE FILTROS Y CONSULTA ====================
+        function construirFiltrosRPC() {
+            const filters = [];
+
+            const numGacetaRaw = (document.getElementById('txtFiltroNumGaceta').value || '').replace(/[^\d]/g, '');
+            if (numGacetaRaw) {
+                filters.push(`gaceta.noGaceta=${parseInt(numGacetaRaw, 10)}`);
+            }
+
+            const fechaIso = (document.getElementById('dateFiltroFechaPublicacion').value || '').trim();
+            if (fechaIso) {
+                const epoch = fechaInputAEpochHonduras(fechaIso);
+                if (epoch !== null) {
+                    filters.push(`gaceta.fechaPublicacion=${epoch}`);
+                }
+            }
+
+            const tipoTxt = (document.getElementById('txtTipoPublicacion').value || '').trim();
+            if (tipoTxt) {
+                const matchTipo = selectedTipo || tiposCatalogo.find(t => (t.descripcionTipoPublicacion || '').toLowerCase().trim() === tipoTxt.toLowerCase());
+                if (matchTipo) {
+                    filters.push(`tipopublicacion.descripcionTipoPublicacion=${matchTipo.descripcionTipoPublicacion}`);
+                    if (matchTipo.fechaModificacion != null) filters.push(`tipopublicacion.fechaModificacion=${matchTipo.fechaModificacion}`);
+                    if (matchTipo.idTipoPublicacion != null) filters.push(`tipopublicacion.idTipoPublicacion=${matchTipo.idTipoPublicacion}`);
+                    if (matchTipo.usuarioResponsable != null) filters.push(`tipopublicacion.usuarioResponsable=${matchTipo.usuarioResponsable}`);
+                } else {
+                    filters.push(`tipopublicacion.descripcionTipoPublicacion=${tipoTxt}`);
+                }
+            }
+
+            const numPubTxt = (document.getElementById('txtPublicacionNumFiltro').value || '').trim();
+            if (numPubTxt) {
+                filters.push(`noPublicacion=${numPubTxt}`);
+            }
+
+            const instTxt = (document.getElementById('txtInstitucion').value || '').trim();
+            if (instTxt) {
+                const matchInst = selectedInst || institucionesCatalogo.find(i => (i.descripcionInstitucion || '').toLowerCase().trim() === instTxt.toLowerCase());
+                if (matchInst) {
+                    filters.push(`institucion.descripcionInstitucion=${matchInst.descripcionInstitucion}`);
+                    if (matchInst.fechaModificacion != null) filters.push(`institucion.fechaModificacion=${matchInst.fechaModificacion}`);
+                    if (matchInst.idInstitucion != null) filters.push(`institucion.idInstitucion=${matchInst.idInstitucion}`);
+                    if (matchInst.usuarioResponsable != null) filters.push(`institucion.usuarioResponsable=${matchInst.usuarioResponsable}`);
+                } else {
+                    filters.push(`institucion.descripcionInstitucion=${instTxt}`);
+                }
+            }
+
+            const resumenTxt = (document.getElementById('txtFiltroResumen').value || '').trim();
+            if (resumenTxt) {
+                filters.push(`resumen=${resumenTxt}`);
+            }
+
+            return filters;
+        }
+
+        async function ejecutarBusquedaGaceta(event, offset = 0, filtrosExplicitos = null) {
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault();
+            }
+            cerrarTodosCombos();
+
+            const btnBuscar = document.getElementById('btnBuscarGaceta');
+            const btnTodas = document.getElementById('btnMostrarTodas');
+            if (btnBuscar) { btnBuscar.disabled = true; btnBuscar.textContent = '⏳ Buscando...'; }
+            if (btnTodas) btnTodas.disabled = true;
+
+            const filtros = Array.isArray(filtrosExplicitos) ? filtrosExplicitos : construirFiltrosRPC();
+            ultimaBusquedaConFiltros = filtros;
+            firstResultActual = Math.max(0, Number(offset || 0));
+
+            try {
+                const data = await invocarRuntimeServiceRPC(
+                    'com.gacetasregistrodb.data.Pubsecciona',
+                    ['institucion', 'gaceta', 'tipopublicacion'],
+                    filtros,
+                    'anywhere',
+                    PAGE_SIZE,
+                    firstResultActual
+                );
+
+                resultadosActuales = Array.isArray(data.result) ? data.result : [];
+                totalServidorActual = Number(data.dataSetSize ?? resultadosActuales.length);
+                indiceSeleccionado = resultadosActuales.length > 0 ? 0 : -1;
+                sortState = { col: '', dir: 'asc' };
+                actualizarIconosOrden();
+
+                mostrarBannerEstado('', '');
+                renderizarTablaGaceta();
+                actualizarPaginacionUI();
+            } catch (err) {
+                console.error('Error consultando publicaciones La Gaceta:', err);
+                mostrarBannerEstado('err', construirBannerErrorConexion(err));
+                showToast('Error al consultar La Gaceta');
+            } finally {
+                if (btnBuscar) { btnBuscar.disabled = false; btnBuscar.textContent = '🔍 Buscar'; }
+                if (btnTodas) btnTodas.disabled = false;
+            }
+        }
+
+        function mostrarTodasPublicaciones() {
+            return ejecutarBusquedaGaceta(null, 0, []);
+        }
+
+        function limpiarTodoGaceta() {
+            document.getElementById('formFiltrosGaceta').reset();
+            selectedTipo = null;
+            selectedInst = null;
+            ['clrGaceta', 'clrTipo', 'clrInst', 'clrFecha', 'clrNumPub', 'clrResumen'].forEach(id => {
+                document.getElementById(id)?.classList.remove('visible');
+            });
+            document.getElementById('txtFiltroRapidoLocal').value = '';
+            resultadosActuales = [];
+            totalServidorActual = 0;
+            firstResultActual = 0;
+            indiceSeleccionado = -1;
+            sortState = { col: '', dir: 'asc' };
+            actualizarIconosOrden();
+            renderizarTablaGaceta();
+            actualizarPaginacionUI();
+        }
+
+        function cambiarPaginaServidor(delta) {
+            const nuevoOffset = Math.max(0, firstResultActual + (delta * PAGE_SIZE));
+            if (nuevoOffset >= totalServidorActual && totalServidorActual > 0) return;
+            ejecutarBusquedaGaceta(null, nuevoOffset, ultimaBusquedaConFiltros);
+        }
+
+        function actualizarPaginacionUI() {
+            const row = document.getElementById('paginationRow');
+            const lbl = document.getElementById('lblRangoPagina');
+            const prev = document.getElementById('btnPagPrev');
+            const next = document.getElementById('btnPagNext');
+            if (!row) return;
+
+            if (resultadosActuales.length === 0 || totalServidorActual <= PAGE_SIZE) {
+                row.style.display = 'none';
+                return;
+            }
+
+            const inicio = firstResultActual + 1;
+            const fin = firstResultActual + resultadosActuales.length;
+            row.style.display = 'flex';
+            if (lbl) lbl.textContent = `Página actual: registros ${inicio.toLocaleString('es-HN')} - ${fin.toLocaleString('es-HN')} de ${totalServidorActual.toLocaleString('es-HN')}`;
+            if (prev) prev.disabled = firstResultActual <= 0;
+            if (next) next.disabled = fin >= totalServidorActual;
+        }
+
+        // ==================== ORDENAMIENTO, FILTRO RÁPIDO Y TABLA ====================
+        function obtenerValorOrden(item, col) {
+            if (!item) return '';
+            if (col === 'noGaceta') return Number((item.gaceta && item.gaceta.noGaceta) || 0);
+            if (col === 'fechaPublicacion') return Number((item.gaceta && item.gaceta.fechaPublicacion) || 0);
+            if (col === 'tipoPublicacion') return String((item.tipopublicacion && item.tipopublicacion.descripcionTipoPublicacion) || '').toLowerCase();
+            if (col === 'noPublicacion') return String(item.noPublicacion || '').toLowerCase();
+            if (col === 'institucion') return String((item.institucion && item.institucion.descripcionInstitucion) || '').toLowerCase();
+            if (col === 'resumen') return String(item.resumen || '').toLowerCase();
+            return '';
+        }
+
+        function ordenarPorColumna(col) {
+            if (resultadosActuales.length === 0) return;
+            if (sortState.col === col) {
+                sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortState.col = col;
+                sortState.dir = 'asc';
+            }
+            const factor = sortState.dir === 'asc' ? 1 : -1;
+            resultadosActuales.sort((a, b) => {
+                const va = obtenerValorOrden(a, col);
+                const vb = obtenerValorOrden(b, col);
+                if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * factor;
+                return String(va).localeCompare(String(vb), 'es') * factor;
+            });
+            actualizarIconosOrden();
+            renderizarTablaGaceta();
+        }
+
+        function actualizarIconosOrden() {
+            ['noGaceta', 'fechaPublicacion', 'tipoPublicacion', 'noPublicacion', 'institucion', 'resumen'].forEach(c => {
+                const el = document.getElementById(`sort_${c}`);
+                if (!el) return;
+                el.textContent = sortState.col === c ? (sortState.dir === 'asc' ? '▲' : '▼') : '';
+            });
+        }
+
+        function obtenerFilasVisibles() {
+            const q = (document.getElementById('txtFiltroRapidoLocal')?.value || '').toLowerCase().trim();
+            if (!q) return resultadosActuales;
+            return resultadosActuales.filter(it => {
+                const bag = [
+                    it.gaceta?.noGaceta,
+                    formatearFechaEpoch(it.gaceta?.fechaPublicacion),
+                    it.tipopublicacion?.descripcionTipoPublicacion,
+                    it.noPublicacion,
+                    it.institucion?.descripcionInstitucion,
+                    it.resumen
+                ].join(' ').toLowerCase();
+                return bag.includes(q);
+            });
+        }
+
+        function renderizarTablaGaceta() {
+            const tbody = document.getElementById('tbodyGaceta');
+            const stats = document.getElementById('lblEstadoResultados');
+            const quickInp = document.getElementById('txtFiltroRapidoLocal');
+            const btnCsv = document.getElementById('btnExportarCsv');
+            if (!tbody) return;
+
+            const tieneDatos = resultadosActuales.length > 0;
+            if (quickInp) quickInp.disabled = !tieneDatos;
+            if (btnCsv) btnCsv.disabled = !tieneDatos;
+
+            const filas = obtenerFilasVisibles();
+
+            if (!tieneDatos) {
+                if (stats) stats.textContent = 'No hay Registros Encontrados';
+                tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">No hay Registros Encontrados<small>Usa los filtros superiores o presiona "Buscar" para consultar publicaciones.</small></div></td></tr>`;
+                return;
+            }
+
+            if (filas.length === 0) {
+                if (stats) stats.textContent = `0 de ${resultadosActuales.length} registros coinciden con el filtro rápido`;
+                tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state" style="color:#475569;">Sin coincidencias para el filtro rápido</div></td></tr>`;
+                return;
+            }
+
+            if (stats) {
+                const totalTxt = totalServidorActual > resultadosActuales.length
+                    ? ` (de ${totalServidorActual.toLocaleString('es-HN')} totales en servidor)`
+                    : '';
+                stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones${totalTxt}`;
+            }
+
+            tbody.innerHTML = filas.map((it, idx) => {
+                const noGac = it.gaceta?.noGaceta ?? '-';
+                const fecha = formatearFechaEpoch(it.gaceta?.fechaPublicacion);
+                const tipo = it.tipopublicacion?.descripcionTipoPublicacion || '-';
+                const noPub = it.noPublicacion || '-';
+                const inst = it.institucion?.descripcionInstitucion || '-';
+                const res = it.resumen || '';
+                const selClass = idx === indiceSeleccionado ? ' class="selected"' : '';
+                return `<tr${selClass} onclick="seleccionarYVerFila(${idx}, event)" ondblclick="abrirDetalleIndice(${idx})">
+                    <td class="c-center"><span class="gaceta-badge">${escapeHtml(noGac)}</span></td>
+                    <td class="c-center">${escapeHtml(fecha)}</td>
+                    <td class="c-wrap-center"><span class="tipo-badge">${escapeHtml(tipo)}</span></td>
+                    <td class="c-wrap-center">${escapeHtml(noPub)}</td>
+                    <td class="c-wrap-center">${escapeHtml(inst)}</td>
+                    <td class="c-resumen">${escapeHtml(res)}</td>
+                    <td class="c-center"><button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); abrirDetalleIndice(${idx})">👁️ Ver</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function seleccionarYVerFila(idx, event) {
+            indiceSeleccionado = idx;
+            const rows = document.querySelectorAll('#tbodyGaceta tr');
+            rows.forEach((tr, i) => tr.classList.toggle('selected', i === idx));
+            // En pantalla táctil / clic directo sobre celda abrir detalle si desea; botón 👁️ Ver y doble clic siempre abren
+            if (window.innerWidth <= 768 && event && !event.target.closest('button')) {
+                abrirDetalleIndice(idx);
+            }
+        }
+
+        // ==================== MODAL DETALLE, CSV Y RESPALDO PDF ====================
+        function abrirDetalleIndice(idx) {
+            const filas = obtenerFilasVisibles();
+            const item = filas[idx];
+            if (!item) return;
+            indiceSeleccionado = idx;
+            detalleActual = item;
+
+            const noGac = item.gaceta?.noGaceta ?? '-';
+            const fecha = formatearFechaEpoch(item.gaceta?.fechaPublicacion);
+            const tipo = item.tipopublicacion?.descripcionTipoPublicacion || '-';
+            const inst = item.institucion?.descripcionInstitucion || '-';
+
+            document.getElementById('modTitGaceta').textContent = `Gaceta #${noGac} — ${tipo}`;
+            document.getElementById('modMetaGrid').innerHTML = `
+                <div class="meta-box"><div class="meta-lbl">N° de Gaceta</div><div class="meta-val">${escapeHtml(noGac)}</div></div>
+                <div class="meta-box"><div class="meta-lbl">Fecha de Publicación</div><div class="meta-val">${escapeHtml(fecha)}</div></div>
+                <div class="meta-box"><div class="meta-lbl">Tipo de Publicación</div><div class="meta-val">${escapeHtml(tipo)}</div></div>
+                <div class="meta-box"><div class="meta-lbl"># Publicación</div><div class="meta-val">${escapeHtml(item.noPublicacion || '-')}</div></div>
+                <div class="meta-box" style="grid-column: 1 / -1;"><div class="meta-lbl">Institución</div><div class="meta-val">${escapeHtml(inst)}</div></div>
+                <div class="meta-box"><div class="meta-lbl">ID Registro / Responsable</div><div class="meta-val" style="font-size:0.82rem; color:#475569;">#${escapeHtml(item.idPubSeccionA || '-')} • ${escapeHtml(item.usuarioResponsable || '-')}</div></div>
+                <div class="meta-box"><div class="meta-lbl">Última Modificación</div><div class="meta-val" style="font-size:0.82rem; color:#475569;">${escapeHtml(formatearFechaEpoch(item.fechaModificacion))}</div></div>
+            `;
+            document.getElementById('modResumenBox').textContent = item.resumen || 'Sin resumen registrado.';
+            document.getElementById('modalDetalleGaceta').classList.add('open');
+        }
+
+        function cerrarModalDetalle() {
+            document.getElementById('modalDetalleGaceta').classList.remove('open');
+            detalleActual = null;
+        }
+
+        function copiarResumenDetalle() {
+            if (!detalleActual) return;
+            const txt = `Gaceta #${detalleActual.gaceta?.noGaceta || ''} (${formatearFechaEpoch(detalleActual.gaceta?.fechaPublicacion)}) - ${detalleActual.institucion?.descripcionInstitucion || ''}\n${detalleActual.resumen || ''}`;
+            navigator.clipboard.writeText(txt).then(() => showToast('Resumen copiado al portapapeles')).catch(() => {});
+        }
+
+        function exportarResultadosCSV() {
+            const filas = obtenerFilasVisibles();
+            if (filas.length === 0) return;
+            const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const headers = ['# Gaceta', 'Fecha Publicacion', 'Tipo Publicacion', '# Publicacion', 'Institucion', 'Resumen'];
+            const lines = [headers.map(escCsv).join(',')];
+            filas.forEach(it => {
+                lines.push([
+                    it.gaceta?.noGaceta ?? '',
+                    formatearFechaEpoch(it.gaceta?.fechaPublicacion),
+                    it.tipopublicacion?.descripcionTipoPublicacion ?? '',
+                    it.noPublicacion ?? '',
+                    it.institucion?.descripcionInstitucion ?? '',
+                    String(it.resumen ?? '').replace(/\r?\n/g, ' ')
+                ].map(escCsv).join(','));
+            });
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Publicaciones_Gaceta_SeccionA_${Date.now()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('CSV descargado');
+        }
+
+        // ==================== RESPALDO OFICIAL EN PDF (MEMBRETE ENAG) ====================
+        function textoSeguroPDF(txt) {
+            return String(txt || '')
+                .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        async function cargarAssetPngDirecto(ruta) {
+            try {
+                const res = await fetch(encodeURI(ruta));
+                if (!res.ok) return null;
+                const blob = await res.blob();
+                return await new Promise((resolve) => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(r.result);
+                    r.onerror = () => resolve(null);
+                    r.readAsDataURL(blob);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function generarConstanciaPDF(modo = 'imprimir') {
+            if (!detalleActual) return;
+            const JsPDFClass = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+            if (!JsPDFClass) {
+                showToast('No se pudo cargar el generador PDF');
+                return;
+            }
+
+            const item = detalleActual;
+            const doc = new JsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+            const pageW = doc.internal.pageSize.getWidth();
+            const pageH = doc.internal.pageSize.getHeight();
+            const marginX = 16;
+            const contentW = pageW - marginX * 2;
+            const safeBottomY = pageH - 35;
+
+            const membreteUrl = await cargarAssetPngDirecto('../assets/Logo odoo.png');
+            const drawMembrete = () => {
+                if (membreteUrl) doc.addImage(membreteUrl, 'PNG', 0, 0, pageW, pageH);
+            };
+            drawMembrete();
+            const origAddPage = doc.addPage.bind(doc);
+            doc.addPage = function (...args) {
+                const res = origAddPage(...args);
+                drawMembrete();
+                return res;
+            };
+
+            let y = 41.5;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(13.5);
+            doc.setTextColor(0, 33, 71);
+            doc.text('CONSTANCIA DE CONSULTA — DIARIO OFICIAL LA GACETA', pageW / 2, y, { align: 'center' });
+            y += 5.5;
+
+            const noGac = item.gaceta?.noGaceta ?? '-';
+            const fechaPub = formatearFechaEpoch(item.gaceta?.fechaPublicacion);
+            doc.setFontSize(9.5);
+            doc.setTextColor(2, 132, 199);
+            doc.text(textoSeguroPDF(`PUBLICACIONES SECCION A   |   GACETA #${noGac}   |   FECHA: ${fechaPub}`), pageW / 2, y, { align: 'center' });
+            y += 4.5;
+
+            doc.setDrawColor(0, 33, 71);
+            doc.setLineWidth(0.55);
+            doc.line(marginX, y, pageW - marginX, y);
+            y += 6;
+
+            const dibujarFila = (lbl, val) => {
+                const vStr = textoSeguroPDF(val) || '-';
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                const lines = doc.splitTextToSize(vStr, contentW - 5);
+                const boxH = Math.max(10.5, 5 + lines.length * 4.2 + 2);
+                if (y + boxH > safeBottomY) {
+                    doc.addPage();
+                    y = 41.5;
+                }
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.25);
+                doc.rect(marginX, y, contentW, boxH);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.2);
+                doc.setTextColor(71, 85, 105);
+                doc.text(textoSeguroPDF(lbl).toUpperCase(), marginX + 2.5, y + 3.6);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(15, 23, 42);
+                doc.text(lines, marginX + 2.5, y + 7.8);
+                y += boxH;
+            };
+
+            doc.setFillColor(0, 33, 71);
+            doc.rect(marginX, y, contentW, 6.8, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            doc.setTextColor(255, 255, 255);
+            doc.text('FICHA DE PUBLICACION REGISTRADA', marginX + 3, y + 4.6);
+            y += 6.8;
+
+            dibujarFila('N° de Gaceta', noGac);
+            dibujarFila('Fecha de Publicacion', fechaPub);
+            dibujarFila('Tipo de Publicacion', item.tipopublicacion?.descripcionTipoPublicacion || '-');
+            dibujarFila('Numero de Publicacion', item.noPublicacion || '-');
+            dibujarFila('Institucion', item.institucion?.descripcionInstitucion || '-');
+            dibujarFila('Resumen Oficial', item.resumen || '-');
+            dibujarFila('ID Publicacion / Responsable', `#${item.idPubSeccionA || '-'} | ${item.usuarioResponsable || '-'}`);
+
+            const generadoPor = textoSeguroPDF(
+                (perfilActual && (perfilActual.nombre || perfilActual.usuario))
+                || localStorage.getItem('enag_username')
+                || (usuarioActual && usuarioActual.email)
+                || 'Consulta Publica ENAG'
+            );
+            const totalPags = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPags; p++) {
+                doc.setPage(p);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.8);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`Documento generado por: ${generadoPor}`, marginX, pageH - 29);
+                doc.text(`Pagina ${p} de ${totalPags}`, pageW - marginX, pageH - 29, { align: 'right' });
+            }
+
+            const fileSafe = `Gaceta_${String(noGac).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+            if (modo === 'descargar') {
+                doc.save(fileSafe);
+                showToast('PDF descargado');
+            } else {
+                if (typeof doc.autoPrint === 'function') doc.autoPrint();
+                const blobUrl = doc.output('bloburl');
+                const win = window.open(blobUrl, '_blank');
+                if (!win) doc.save(fileSafe);
+                showToast('Respaldo listo para imprimir');
+            }
+        }
+
+        // ==================== INICIALIZACIÓN Y SESIÓN OPCIONAL ====================
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#wrapTipoPub')) document.getElementById('listTipo')?.classList.remove('open');
+            if (!e.target.closest('#wrapInstitucion')) document.getElementById('listInst')?.classList.remove('open');
+        });
+
+        if (typeof firebase !== 'undefined' && firebase.auth) {
+            firebase.auth().onAuthStateChanged(async (user) => {
+                usuarioActual = user || null;
+                perfilActual = null;
+                const backBtn = document.getElementById('btnPortalBack');
+                const hdrSub = document.getElementById('hdrSubtitulo');
+                if (user && user.emailVerified && typeof dbFirestore !== 'undefined') {
+                    if (backBtn) backBtn.style.display = 'inline-flex';
+                    try {
+                        const uDoc = await dbFirestore.collection('usuarios').doc(user.uid).get();
+                        perfilActual = uDoc.exists ? uDoc.data() : null;
+                        const nombreShow = (perfilActual && (perfilActual.nombre || perfilActual.usuario)) || user.email;
+                        if (hdrSub) hdrSub.textContent = `Diario Oficial La Gaceta • Sesión: ${nombreShow}`;
+                    } catch (e) {}
+                } else {
+                    if (backBtn) backBtn.style.display = 'none';
+                    if (hdrSub) hdrSub.textContent = 'Consulta Oficial ENAG • Diario Oficial La Gaceta';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            resolverUrlInicial();
+            cargarCatalogosIniciales();
+        });
+    </script>
+</body>
+
+</html>

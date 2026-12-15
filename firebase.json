@@ -31,6 +31,11 @@
         "source": "/vb",
         "destination": "/views/vb_orden_produccion.html",
         "type": 302
+      },
+      {
+        "source": "/gaceta",
+        "destination": "/views/consulta_gaceta.html",
+        "type": 302
       }
     ],
     "headers": [
