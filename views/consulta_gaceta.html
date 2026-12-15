@@ -760,7 +760,7 @@
                 </div>
                 <div class="conn-grid">
                     <div class="form-field" style="flex: 1; min-width: 260px;">
-                        <input type="url" id="inpEndpointUrl" class="form-control" placeholder="https://consulta.enag.gob.hn/RegistroGacetaConsulta/services/runtimeService.json">
+                        <input type="url" id="inpEndpointUrl" class="form-control" placeholder="https://gaceta-enag-proxy.maygonza-cs.workers.dev/">
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" onclick="guardarEndpointPersonalizado()">💾 Aplicar y Reconectar</button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="restaurarEndpointDefecto()">↺ Predeterminado</button>
@@ -920,7 +920,7 @@
     <script src="../js/firebase-config.js"></script>
 
     <script>
-        const DEFAULT_RPC_URL = 'https://consulta.enag.gob.hn/RegistroGacetaConsulta/services/runtimeService.json';
+        const DEFAULT_RPC_URL = 'https://gaceta-enag-proxy.maygonza-cs.workers.dev/';
         const PAGE_SIZE = 500;
         const LS_ENDPOINT_KEY = 'enag_gaceta_rpc_url';
 
