@@ -187,22 +187,32 @@
             flex-wrap: wrap;
         }
 
-        /* Grid de los 6 filtros */
+        /* Grid de los 7 filtros (Año específico + 6 filtros originales) */
         .filters-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 14px;
         }
 
-        @media (max-width: 960px) {
+        .field-resumen {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 1020px) {
             .filters-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .field-resumen {
+                grid-column: 1 / -1;
             }
         }
 
         @media (max-width: 620px) {
             .filters-grid {
                 grid-template-columns: 1fr;
+            }
+            .field-resumen {
+                grid-column: auto;
             }
         }
 
@@ -782,6 +792,25 @@
                     </div>
 
                     <!-- Col 2 / Fila 1 -->
+                    <div class="form-field">
+                        <label for="txtFiltroAnio">Año específico</label>
+                        <div class="input-wrap">
+                            <input type="number" id="txtFiltroAnio" class="form-control has-clear" min="1900" max="2100" step="1" list="dlAniosGaceta" placeholder="Ej. 2024" oninput="syncClearBtn(this, 'clrAnio')">
+                            <button type="button" id="clrAnio" class="btn-clear-input" onclick="limpiarInputSimple('txtFiltroAnio', 'clrAnio')" title="Limpiar">✕</button>
+                        </div>
+                        <datalist id="dlAniosGaceta"></datalist>
+                    </div>
+
+                    <!-- Col 3 / Fila 1 -->
+                    <div class="form-field">
+                        <label for="dateFiltroFechaPublicacion">Fecha de Publicación</label>
+                        <div class="input-wrap">
+                            <input type="date" id="dateFiltroFechaPublicacion" class="form-control" onchange="syncClearBtn(this, 'clrFecha')">
+                            <button type="button" id="clrFecha" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroFechaPublicacion', 'clrFecha')" title="Limpiar">✕</button>
+                        </div>
+                    </div>
+
+                    <!-- Col 4 / Fila 1 -->
                     <div class="form-field" id="wrapTipoPub">
                         <label for="txtTipoPublicacion">Tipo de publicación</label>
                         <div class="input-wrap">
@@ -791,7 +820,7 @@
                         <div id="listTipo" class="combo-list"></div>
                     </div>
 
-                    <!-- Col 3 / Fila 1 -->
+                    <!-- Col 1 / Fila 2 -->
                     <div class="form-field" id="wrapInstitucion">
                         <label for="txtInstitucion">Institución</label>
                         <div class="input-wrap">
@@ -799,15 +828,6 @@
                             <button type="button" id="clrInst" class="btn-clear-input" onclick="limpiarCombo('inst')" title="Limpiar">✕</button>
                         </div>
                         <div id="listInst" class="combo-list"></div>
-                    </div>
-
-                    <!-- Col 1 / Fila 2 -->
-                    <div class="form-field">
-                        <label for="dateFiltroFechaPublicacion">Fecha de Publicación</label>
-                        <div class="input-wrap">
-                            <input type="date" id="dateFiltroFechaPublicacion" class="form-control" onchange="syncClearBtn(this, 'clrFecha')">
-                            <button type="button" id="clrFecha" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroFechaPublicacion', 'clrFecha')" title="Limpiar">✕</button>
-                        </div>
                     </div>
 
                     <!-- Col 2 / Fila 2 -->
@@ -819,8 +839,8 @@
                         </div>
                     </div>
 
-                    <!-- Col 3 / Fila 2 -->
-                    <div class="form-field">
+                    <!-- Col 3-4 / Fila 2 -->
+                    <div class="form-field field-resumen">
                         <label for="txtFiltroResumen">Resumen</label>
                         <div class="input-wrap">
                             <input type="text" id="txtFiltroResumen" class="form-control has-clear" placeholder="Palabra clave en el resumen..." oninput="syncClearBtn(this, 'clrResumen')">
@@ -936,6 +956,8 @@
         let totalServidorActual = 0;
         let firstResultActual = 0;
         let ultimaBusquedaConFiltros = [];
+        let ultimaConsultaAnio = null;
+        const anioBoundsCache = new Map();
         let indiceSeleccionado = -1;
         let detalleActual = null;
         let sortState = { col: '', dir: 'asc' };
@@ -986,6 +1008,41 @@
             return Date.UTC(y, m - 1, d, 6, 0, 0, 0);
         }
 
+        function rangoEpochAnioHonduras(anio) {
+            return {
+                startMs: Date.UTC(anio, 0, 1, 6, 0, 0, 0),
+                endMs: Date.UTC(anio + 1, 0, 1, 6, 0, 0, 0)
+            };
+        }
+
+        function estaEnAnioHonduras(ms, anio) {
+            if (ms === null || ms === undefined || ms === '') return false;
+            const n = Number(ms);
+            if (!Number.isFinite(n)) return false;
+            const { startMs, endMs } = rangoEpochAnioHonduras(anio);
+            return n >= startMs && n < endMs;
+        }
+
+        function obtenerAnioFiltro() {
+            const raw = (document.getElementById('txtFiltroAnio')?.value || '').trim();
+            if (!raw) return { valid: true, anio: null };
+            if (!/^\d{4}$/.test(raw)) return { valid: false, anio: null };
+            const n = parseInt(raw, 10);
+            if (n < 1900 || n > 2100) return { valid: false, anio: null };
+            return { valid: true, anio: n };
+        }
+
+        function poblarDatalistAnios() {
+            const dl = document.getElementById('dlAniosGaceta');
+            if (!dl) return;
+            const maxYear = Math.max(2026, new Date().getFullYear());
+            const opts = [];
+            for (let y = maxYear; y >= 2012; y--) {
+                opts.push(`<option value="${y}"></option>`);
+            }
+            dl.innerHTML = opts.join('');
+        }
+
         function resolverUrlInicial() {
             const params = new URLSearchParams(window.location.search);
             const paramApi = (params.get('api') || '').trim();
@@ -1013,6 +1070,7 @@
                 return;
             }
             endpointRpcUrl = val;
+            anioBoundsCache.clear();
             localStorage.setItem(LS_ENDPOINT_KEY, val);
             showToast('Endpoint actualizado, recargando catálogos...');
             cargarCatalogosIniciales();
@@ -1020,6 +1078,7 @@
 
         function restaurarEndpointDefecto() {
             endpointRpcUrl = DEFAULT_RPC_URL;
+            anioBoundsCache.clear();
             localStorage.removeItem(LS_ENDPOINT_KEY);
             document.getElementById('inpEndpointUrl').value = DEFAULT_RPC_URL;
             showToast('Endpoint predeterminado restaurado');
@@ -1038,8 +1097,15 @@
             el.innerHTML = html;
         }
 
-        async function invocarRuntimeServiceRPC(typeName, properties, filters, matchMode, maxResults, firstResult) {
+        async function invocarRuntimeServiceRPC(typeName, properties, filters, matchMode, maxResults, firstResult, orderBy) {
             rpcSeqId++;
+            const pagingOpts = {
+                maxResults: maxResults || PAGE_SIZE,
+                firstResult: firstResult || 0
+            };
+            if (Array.isArray(orderBy) && orderBy.length > 0) {
+                pagingOpts.orderBy = orderBy;
+            }
             const payload = {
                 params: [
                     'gacetasRegistroDB',
@@ -1051,10 +1117,7 @@
                         matchMode: matchMode || 'start',
                         ignoreCase: false
                     },
-                    {
-                        maxResults: maxResults || PAGE_SIZE,
-                        firstResult: firstResult || 0
-                    }
+                    pagingOpts
                 ],
                 method: 'read',
                 id: rpcSeqId
@@ -1295,11 +1358,155 @@
             return filters;
         }
 
-        async function ejecutarBusquedaGaceta(event, offset = 0, filtrosExplicitos = null) {
+        async function buscarPorAnioConServidor(filtros, anio, offset, btnBuscar) {
+            const { startMs, endMs } = rangoEpochAnioHonduras(anio);
+            const orderBy = ['asc: gaceta.fechaPublicacion'];
+            const cacheKey = `${endpointRpcUrl}|${JSON.stringify(filtros)}|${anio}`;
+            const cached = anioBoundsCache.get(cacheKey);
+
+            if (cached) {
+                if (cached.mode === 'directAll') {
+                    return {
+                        rows: cached.rows.slice(offset, offset + PAGE_SIZE),
+                        totalAnio: cached.totalAnio
+                    };
+                }
+                if (cached.totalAnio <= 0 || offset >= cached.totalAnio) {
+                    return { rows: [], totalAnio: cached.totalAnio };
+                }
+                const absOffset = cached.startIdx + offset;
+                const limit = Math.min(PAGE_SIZE, cached.endIdx - absOffset);
+                const pageRes = await invocarRuntimeServiceRPC(
+                    'com.gacetasregistrodb.data.Pubsecciona',
+                    ['institucion', 'gaceta', 'tipopublicacion'],
+                    filtros,
+                    'anywhere',
+                    limit,
+                    absOffset,
+                    orderBy
+                );
+                const rows = (Array.isArray(pageRes.result) ? pageRes.result : [])
+                    .filter(item => estaEnAnioHonduras(item.gaceta?.fechaPublicacion, anio));
+                return { rows, totalAnio: cached.totalAnio };
+            }
+
+            if (btnBuscar) btnBuscar.textContent = `⏳ Ubicando ${anio}...`;
+            const statsEl = document.getElementById('lblEstadoResultados');
+            if (statsEl) statsEl.textContent = `Ubicando publicaciones del año ${anio}...`;
+
+            const firstPage = await invocarRuntimeServiceRPC(
+                'com.gacetasregistrodb.data.Pubsecciona',
+                ['institucion', 'gaceta', 'tipopublicacion'],
+                filtros,
+                'anywhere',
+                PAGE_SIZE,
+                0,
+                orderBy
+            );
+            const firstRows = Array.isArray(firstPage.result) ? firstPage.result : [];
+            const total = Number(firstPage.dataSetSize ?? firstRows.length);
+
+            if (total === 0) {
+                anioBoundsCache.set(cacheKey, { mode: 'directAll', rows: [], totalAnio: 0 });
+                return { rows: [], totalAnio: 0 };
+            }
+
+            if (total <= PAGE_SIZE) {
+                const matching = firstRows.filter(item => estaEnAnioHonduras(item.gaceta?.fechaPublicacion, anio));
+                anioBoundsCache.set(cacheKey, { mode: 'directAll', rows: matching, totalAnio: matching.length });
+                return {
+                    rows: matching.slice(offset, offset + PAGE_SIZE),
+                    totalAnio: matching.length
+                };
+            }
+
+            const firstMs = firstRows[0]?.gaceta?.fechaPublicacion;
+            if (firstMs != null && Number(firstMs) >= endMs) {
+                anioBoundsCache.set(cacheKey, { mode: 'bounds', startIdx: 0, endIdx: 0, totalAnio: 0 });
+                return { rows: [], totalAnio: 0 };
+            }
+
+            const lastFirstMs = firstRows[firstRows.length - 1]?.gaceta?.fechaPublicacion;
+            const loInit = (lastFirstMs != null && Number(lastFirstMs) < startMs) ? firstRows.length : 0;
+
+            async function lowerBound(targetMs, loStart, hiStart) {
+                let lo = loStart;
+                let hi = hiStart;
+                while (lo < hi) {
+                    const mid = Math.floor((lo + hi) / 2);
+                    const probe = await invocarRuntimeServiceRPC(
+                        'com.gacetasregistrodb.data.Pubsecciona',
+                        ['gaceta'],
+                        filtros,
+                        'anywhere',
+                        1,
+                        mid,
+                        orderBy
+                    );
+                    const ms = probe.result?.[0]?.gaceta?.fechaPublicacion;
+                    if (ms == null || Number(ms) < targetMs) lo = mid + 1;
+                    else hi = mid;
+                }
+                return lo;
+            }
+
+            const startPromise = (firstMs != null && Number(firstMs) >= startMs)
+                ? Promise.resolve(0)
+                : lowerBound(startMs, loInit, total);
+            const endPromise = lowerBound(endMs, loInit, total);
+            const [startIdx, endIdx] = await Promise.all([startPromise, endPromise]);
+
+            const totalAnio = Math.max(0, endIdx - startIdx);
+            anioBoundsCache.set(cacheKey, { mode: 'bounds', startIdx, endIdx, totalAnio });
+
+            if (totalAnio === 0 || offset >= totalAnio) {
+                return { rows: [], totalAnio };
+            }
+
+            const absOffset = startIdx + offset;
+            const limit = Math.min(PAGE_SIZE, endIdx - absOffset);
+            if (absOffset + limit <= firstRows.length) {
+                return {
+                    rows: firstRows.slice(absOffset, absOffset + limit)
+                        .filter(item => estaEnAnioHonduras(item.gaceta?.fechaPublicacion, anio)),
+                    totalAnio
+                };
+            }
+
+            const pageRes = await invocarRuntimeServiceRPC(
+                'com.gacetasregistrodb.data.Pubsecciona',
+                ['institucion', 'gaceta', 'tipopublicacion'],
+                filtros,
+                'anywhere',
+                limit,
+                absOffset,
+                orderBy
+            );
+            const rows = (Array.isArray(pageRes.result) ? pageRes.result : [])
+                .filter(item => estaEnAnioHonduras(item.gaceta?.fechaPublicacion, anio));
+            return { rows, totalAnio };
+        }
+
+        async function ejecutarBusquedaGaceta(event, offset = 0, filtrosExplicitos = null, opts = {}) {
             if (event && typeof event.preventDefault === 'function') {
                 event.preventDefault();
             }
             cerrarTodosCombos();
+
+            let anio = null;
+            if (opts && opts.ignorarAnio) {
+                anio = null;
+            } else if (opts && opts.anioForzado !== undefined) {
+                anio = opts.anioForzado;
+            } else {
+                const parsedAnio = obtenerAnioFiltro();
+                if (!parsedAnio.valid) {
+                    showToast('Ingresa un año válido de 4 dígitos (ej. 2024)');
+                    document.getElementById('txtFiltroAnio')?.focus();
+                    return;
+                }
+                anio = parsedAnio.anio;
+            }
 
             const btnBuscar = document.getElementById('btnBuscarGaceta');
             const btnTodas = document.getElementById('btnMostrarTodas');
@@ -1308,20 +1515,27 @@
 
             const filtros = Array.isArray(filtrosExplicitos) ? filtrosExplicitos : construirFiltrosRPC();
             ultimaBusquedaConFiltros = filtros;
+            ultimaConsultaAnio = anio;
             firstResultActual = Math.max(0, Number(offset || 0));
 
             try {
-                const data = await invocarRuntimeServiceRPC(
-                    'com.gacetasregistrodb.data.Pubsecciona',
-                    ['institucion', 'gaceta', 'tipopublicacion'],
-                    filtros,
-                    'anywhere',
-                    PAGE_SIZE,
-                    firstResultActual
-                );
+                if (anio !== null) {
+                    const { rows, totalAnio } = await buscarPorAnioConServidor(filtros, anio, firstResultActual, btnBuscar);
+                    resultadosActuales = rows;
+                    totalServidorActual = totalAnio;
+                } else {
+                    const data = await invocarRuntimeServiceRPC(
+                        'com.gacetasregistrodb.data.Pubsecciona',
+                        ['institucion', 'gaceta', 'tipopublicacion'],
+                        filtros,
+                        'anywhere',
+                        PAGE_SIZE,
+                        firstResultActual
+                    );
+                    resultadosActuales = Array.isArray(data.result) ? data.result : [];
+                    totalServidorActual = Number(data.dataSetSize ?? resultadosActuales.length);
+                }
 
-                resultadosActuales = Array.isArray(data.result) ? data.result : [];
-                totalServidorActual = Number(data.dataSetSize ?? resultadosActuales.length);
                 indiceSeleccionado = resultadosActuales.length > 0 ? 0 : -1;
                 sortState = { col: '', dir: 'asc' };
                 actualizarIconosOrden();
@@ -1340,20 +1554,22 @@
         }
 
         function mostrarTodasPublicaciones() {
-            return ejecutarBusquedaGaceta(null, 0, []);
+            return ejecutarBusquedaGaceta(null, 0, [], { ignorarAnio: true });
         }
 
         function limpiarTodoGaceta() {
             document.getElementById('formFiltrosGaceta').reset();
             selectedTipo = null;
             selectedInst = null;
-            ['clrGaceta', 'clrTipo', 'clrInst', 'clrFecha', 'clrNumPub', 'clrResumen'].forEach(id => {
+            ['clrGaceta', 'clrAnio', 'clrTipo', 'clrInst', 'clrFecha', 'clrNumPub', 'clrResumen'].forEach(id => {
                 document.getElementById(id)?.classList.remove('visible');
             });
             document.getElementById('txtFiltroRapidoLocal').value = '';
             resultadosActuales = [];
             totalServidorActual = 0;
             firstResultActual = 0;
+            ultimaConsultaAnio = null;
+            anioBoundsCache.clear();
             indiceSeleccionado = -1;
             sortState = { col: '', dir: 'asc' };
             actualizarIconosOrden();
@@ -1364,7 +1580,10 @@
         function cambiarPaginaServidor(delta) {
             const nuevoOffset = Math.max(0, firstResultActual + (delta * PAGE_SIZE));
             if (nuevoOffset >= totalServidorActual && totalServidorActual > 0) return;
-            ejecutarBusquedaGaceta(null, nuevoOffset, ultimaBusquedaConFiltros);
+            ejecutarBusquedaGaceta(null, nuevoOffset, ultimaBusquedaConFiltros, {
+                ignorarAnio: ultimaConsultaAnio == null,
+                anioForzado: ultimaConsultaAnio
+            });
         }
 
         function actualizarPaginacionUI() {
@@ -1468,9 +1687,10 @@
             }
 
             if (stats) {
+                const anioTag = ultimaConsultaAnio !== null ? ` en año ${ultimaConsultaAnio}` : '';
                 const totalTxt = totalServidorActual > resultadosActuales.length
-                    ? ` (de ${totalServidorActual.toLocaleString('es-HN')} totales en servidor)`
-                    : '';
+                    ? ` (de ${totalServidorActual.toLocaleString('es-HN')} totales${anioTag || ' en servidor'})`
+                    : (anioTag ? ` (${anioTag.trim()})` : '');
                 stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones${totalTxt}`;
             }
 
@@ -1738,6 +1958,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            poblarDatalistAnios();
             resolverUrlInicial();
             cargarCatalogosIniciales();
         });
