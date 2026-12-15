@@ -205,6 +205,7 @@
                                 const puedeParametros = rbac ? rbac.tieneAccesoModuloRestringido(user, data, 'parametros') : esSuperAdminTI;
                                 const puedeBienes = rbac ? rbac.puedeVerAreaPortal(user, data, 'bienes_nacionales') : (esSuperAdminTI || userDepto !== 'ti');
                                 const bloqueadoMemos = rbac ? rbac.tieneModuloBloqueado(user, data, 'memorandums') : false;
+                                const puedeRegistroGaceta = rbac ? rbac.tieneAccesoModuloRestringido(user, data, 'registro_gaceta') : esSuperAdminTI;
 
                                 if (!esSuperAdminTI) {
                                     document.querySelectorAll('a[href*="usuarios_admin.html"]').forEach(el => { el.style.display = 'none'; });
@@ -226,6 +227,9 @@
                                 }
                                 if (bloqueadoMemos) {
                                     document.querySelectorAll('a[href*="memorandums.html"]').forEach(el => { el.style.display = 'none'; });
+                                }
+                                if (!puedeRegistroGaceta) {
+                                    document.querySelectorAll('a[href*="registro_gaceta.html"]').forEach(el => { el.style.display = 'none'; });
                                 }
                             }
                         } catch (e) {

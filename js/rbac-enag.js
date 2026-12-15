@@ -52,6 +52,7 @@
         { id: 'comercializacion', label: '🎯 Comercialización', desc: 'Cotizaciones, Control de Ventas y Detector de Espacio.' },
         { id: 'bienes_nacionales', label: '🏛️ Bienes Nacionales', desc: 'Inventario estatal, fichas por usuario y etiquetas QR/Barra.' },
         { id: 'memorandums', label: '📑 Memorándums Oficiales', desc: 'Emisión de memorandos con correlativo por departamento.' },
+        { id: 'registro_gaceta', label: '🖋️ Registro La Gaceta', desc: 'Administración de Gacetas, Publicaciones Sección A y Mantenimientos de Catálogos.' },
         { id: 'reporte_tecnico', label: '🛠️ Reportes Técnicos', desc: 'Emisión oficial de dictámenes técnicos de Informática.' },
         { id: 'mesa_ayuda', label: '🎧 Mesa de Ayuda (Helpdesk)', desc: 'Gestión de tickets y tablero Kanban TI.' },
         { id: 'ti', label: '💻 Área Tecnología (TI)', desc: 'Submenú TI (Mesa de Ayuda, Reportes Técnicos, Memorándums).' },

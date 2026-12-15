@@ -36,6 +36,11 @@
         "source": "/gaceta",
         "destination": "/views/consulta_gaceta.html",
         "type": 302
+      },
+      {
+        "source": "/registro-gaceta",
+        "destination": "/views/registro_gaceta.html",
+        "type": 302
       }
     ],
     "headers": [

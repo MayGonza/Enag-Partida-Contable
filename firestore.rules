@@ -155,6 +155,67 @@ service cloud.firestore {
     //   - comentarioRevision: string (optional, 0..2000 chars; empty/absent on public create)
     //   - fechaEnvio: timestamp (required, immutable)
     //   - fechaRevision: timestamp (optional; absent on public create)
+    //
+    // Collection: /gaceta_registro_ediciones/{gacetaId}
+    // Access: solo Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
+    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados
+    // Fields:
+    //   - noGaceta: number (required, > 0 && <= 9999999)
+    //   - fechaPublicacionIso: string (optional, 0..20 chars)
+    //   - fechaPublicacionMs: number (optional, -86400000000000..99999999999999)
+    //   - observaciones: string (optional, 0..2000 chars)
+    //   - usuarioResponsable: string (required, 1..150 chars)
+    //   - actualizadoPorUid: string (optional, 1..128 chars, == request.auth.uid cuando está presente)
+    //   - fechaCreacion: timestamp (optional, immutable si existe)
+    //   - fechaModificacion: timestamp (required)
+    //
+    // Collection: /gaceta_registro_publicaciones/{pubId}
+    // Access: solo Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
+    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados
+    // Fields:
+    //   - gacetaId: string (required, 1..128 chars)
+    //   - noGaceta: number (required, > 0 && <= 9999999)
+    //   - fechaPublicacionIso: string (optional, 0..20 chars)
+    //   - fechaPublicacionMs: number (optional, -86400000000000..99999999999999)
+    //   - noPublicacion: string (required, 1..120 chars)
+    //   - tipoPublicacionId: string (optional, 0..128 chars)
+    //   - tipoPublicacionNombre: string (required, 1..200 chars)
+    //   - institucionId: string (optional, 0..128 chars)
+    //   - institucionNombre: string (required, 1..300 chars)
+    //   - resumen: string (required, 1..10000 chars)
+    //   - usuarioResponsable: string (required, 1..150 chars)
+    //   - actualizadoPorUid: string (optional, 1..128 chars, == request.auth.uid cuando está presente)
+    //   - fechaCreacion: timestamp (optional, immutable si existe)
+    //   - fechaModificacion: timestamp (required)
+    //
+    // Collection: /gaceta_registro_tipos_institucion/{tipoInstId}
+    // Access: solo Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
+    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados
+    // Fields:
+    //   - descripcionTipoInstitucion: string (required, 1..200 chars)
+    //   - usuarioResponsable: string (required, 1..150 chars)
+    //   - actualizadoPorUid: string (optional, 1..128 chars, == request.auth.uid cuando está presente)
+    //   - fechaModificacion: timestamp (required)
+    //
+    // Collection: /gaceta_registro_instituciones/{instId}
+    // Access: solo Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
+    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados
+    // Fields:
+    //   - descripcionInstitucion: string (required, 1..300 chars)
+    //   - tipoInstitucionId: string (optional, 0..128 chars)
+    //   - tipoInstitucionNombre: string (optional, 0..200 chars)
+    //   - usuarioResponsable: string (required, 1..150 chars)
+    //   - actualizadoPorUid: string (optional, 1..128 chars, == request.auth.uid cuando está presente)
+    //   - fechaModificacion: timestamp (required)
+    //
+    // Collection: /gaceta_registro_tipos_publicacion/{tipoPubId}
+    // Access: solo Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
+    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados
+    // Fields:
+    //   - descripcionTipoPublicacion: string (required, 1..200 chars)
+    //   - usuarioResponsable: string (required, 1..150 chars)
+    //   - actualizadoPorUid: string (optional, 1..128 chars, == request.auth.uid cuando está presente)
+    //   - fechaModificacion: timestamp (required)
     // ===============================================================
 
     function isAuthenticated() {
@@ -255,6 +316,30 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/control_ventas_delegaciones/$(request.auth.uid))
         && ('permitirTareasVendedor' in get(/databases/$(database)/documents/control_ventas_delegaciones/$(request.auth.uid)).data)
         && get(/databases/$(database)/documents/control_ventas_delegaciones/$(request.auth.uid)).data.permitirTareasVendedor == true;
+    }
+
+    // Acceso exclusivo al módulo Registro La Gaceta (Sección A + Mantenimientos)
+    function hasRegistroGacetaAreaPermiso() {
+      let userData = getUserDoc(request.auth.uid);
+      return 'permisos' in userData
+        && userData.permisos is map
+        && 'areas' in userData.permisos
+        && userData.permisos.areas is list
+        && 'registro_gaceta' in userData.permisos.areas
+        && (
+          !('modulosBloqueados' in userData.permisos)
+          || !(userData.permisos.modulosBloqueados is list)
+          || !('registro_gaceta' in userData.permisos.modulosBloqueados)
+        );
+    }
+
+    function canAccessRegistroGaceta() {
+      return isSuperAdmin()
+        || isSuperAdminUserDoc()
+        || (
+          isUserActiveVerified()
+          && hasRegistroGacetaAreaPermiso()
+        );
     }
 
     function isValidStringField(mapData, field, maxLen) {
@@ -775,6 +860,130 @@ service cloud.firestore {
         && (!('fechaRevision' in data) || data.fechaRevision is timestamp);
     }
 
+    function isValidGacetaNumberField(data, field) {
+      return field in data
+        && data[field] is number
+        && data[field] > 0
+        && data[field] <= 9999999;
+    }
+
+    function isValidOptionalGacetaFechaMs(data, field) {
+      return !(field in data)
+        || (
+          data[field] is number
+          && data[field] >= -86400000000000
+          && data[field] <= 99999999999999
+        );
+    }
+
+    function isValidOptionalActualizadoPorUid(data) {
+      return !('actualizadoPorUid' in data)
+        || (
+          isAuthenticated()
+          && data.actualizadoPorUid is string
+          && data.actualizadoPorUid.size() > 0
+          && data.actualizadoPorUid.size() <= 128
+          && data.actualizadoPorUid == request.auth.uid
+        );
+    }
+
+    function isValidOptionalTimestampField(data, field) {
+      return !(field in data)
+        || data[field] is timestamp;
+    }
+
+    function isOptionalFieldImmutableOnUpdate(field) {
+      return !(field in resource.data)
+        || (field in request.resource.data && request.resource.data[field] == resource.data[field]);
+    }
+
+    function isValidGacetaEdicion(data) {
+      return data.keys().hasOnly([
+          'noGaceta', 'fechaPublicacionIso', 'fechaPublicacionMs', 'observaciones',
+          'usuarioResponsable', 'actualizadoPorUid', 'fechaCreacion', 'fechaModificacion'
+        ])
+        && data.keys().hasAll([
+          'noGaceta', 'usuarioResponsable', 'fechaModificacion'
+        ])
+        && isValidGacetaNumberField(data, 'noGaceta')
+        && isValidStringField(data, 'fechaPublicacionIso', 20)
+        && isValidOptionalGacetaFechaMs(data, 'fechaPublicacionMs')
+        && isValidStringField(data, 'observaciones', 2000)
+        && isValidRequiredStringField(data, 'usuarioResponsable', 150)
+        && isValidOptionalActualizadoPorUid(data)
+        && isValidOptionalTimestampField(data, 'fechaCreacion')
+        && data.fechaModificacion is timestamp;
+    }
+
+    function isValidGacetaPublicacion(data) {
+      return data.keys().hasOnly([
+          'gacetaId', 'noGaceta', 'fechaPublicacionIso', 'fechaPublicacionMs',
+          'noPublicacion', 'tipoPublicacionId', 'tipoPublicacionNombre',
+          'institucionId', 'institucionNombre', 'resumen',
+          'usuarioResponsable', 'actualizadoPorUid', 'fechaCreacion', 'fechaModificacion'
+        ])
+        && data.keys().hasAll([
+          'gacetaId', 'noGaceta', 'noPublicacion', 'tipoPublicacionNombre',
+          'institucionNombre', 'resumen', 'usuarioResponsable', 'fechaModificacion'
+        ])
+        && isValidRequiredStringField(data, 'gacetaId', 128)
+        && isValidGacetaNumberField(data, 'noGaceta')
+        && isValidStringField(data, 'fechaPublicacionIso', 20)
+        && isValidOptionalGacetaFechaMs(data, 'fechaPublicacionMs')
+        && isValidRequiredStringField(data, 'noPublicacion', 120)
+        && isValidStringField(data, 'tipoPublicacionId', 128)
+        && isValidRequiredStringField(data, 'tipoPublicacionNombre', 200)
+        && isValidStringField(data, 'institucionId', 128)
+        && isValidRequiredStringField(data, 'institucionNombre', 300)
+        && isValidRequiredStringField(data, 'resumen', 10000)
+        && isValidRequiredStringField(data, 'usuarioResponsable', 150)
+        && isValidOptionalActualizadoPorUid(data)
+        && isValidOptionalTimestampField(data, 'fechaCreacion')
+        && data.fechaModificacion is timestamp;
+    }
+
+    function isValidGacetaTipoInstitucion(data) {
+      return data.keys().hasOnly([
+          'descripcionTipoInstitucion', 'usuarioResponsable', 'actualizadoPorUid', 'fechaModificacion'
+        ])
+        && data.keys().hasAll([
+          'descripcionTipoInstitucion', 'usuarioResponsable', 'fechaModificacion'
+        ])
+        && isValidRequiredStringField(data, 'descripcionTipoInstitucion', 200)
+        && isValidRequiredStringField(data, 'usuarioResponsable', 150)
+        && isValidOptionalActualizadoPorUid(data)
+        && data.fechaModificacion is timestamp;
+    }
+
+    function isValidGacetaInstitucion(data) {
+      return data.keys().hasOnly([
+          'descripcionInstitucion', 'tipoInstitucionId', 'tipoInstitucionNombre',
+          'usuarioResponsable', 'actualizadoPorUid', 'fechaModificacion'
+        ])
+        && data.keys().hasAll([
+          'descripcionInstitucion', 'usuarioResponsable', 'fechaModificacion'
+        ])
+        && isValidRequiredStringField(data, 'descripcionInstitucion', 300)
+        && isValidStringField(data, 'tipoInstitucionId', 128)
+        && isValidStringField(data, 'tipoInstitucionNombre', 200)
+        && isValidRequiredStringField(data, 'usuarioResponsable', 150)
+        && isValidOptionalActualizadoPorUid(data)
+        && data.fechaModificacion is timestamp;
+    }
+
+    function isValidGacetaTipoPublicacion(data) {
+      return data.keys().hasOnly([
+          'descripcionTipoPublicacion', 'usuarioResponsable', 'actualizadoPorUid', 'fechaModificacion'
+        ])
+        && data.keys().hasAll([
+          'descripcionTipoPublicacion', 'usuarioResponsable', 'fechaModificacion'
+        ])
+        && isValidRequiredStringField(data, 'descripcionTipoPublicacion', 200)
+        && isValidRequiredStringField(data, 'usuarioResponsable', 150)
+        && isValidOptionalActualizadoPorUid(data)
+        && data.fechaModificacion is timestamp;
+    }
+
     // Permitir lectura pública a 'usuarios' para buscar el correo por username durante el login
     match /usuarios/{userId} {
       allow read: if true;
@@ -985,6 +1194,49 @@ service cloud.firestore {
                     && request.resource.data.fechaEnvio == resource.data.fechaEnvio;
       allow delete: if isNathalyOrtiz();
     }
+
+    // Registro La Gaceta (Sección A + Mantenimientos):
+    // Acceso restringido a Super Admin o usuarios activos verificados con área 'registro_gaceta'
+    match /gaceta_registro_ediciones/{gacetaId} {
+      allow read: if canAccessRegistroGaceta();
+      allow create: if canAccessRegistroGaceta()
+                    && isValidGacetaEdicion(request.resource.data);
+      allow update: if canAccessRegistroGaceta()
+                    && isValidGacetaEdicion(request.resource.data)
+                    && isOptionalFieldImmutableOnUpdate('fechaCreacion');
+      allow delete: if canAccessRegistroGaceta();
+    }
+
+    match /gaceta_registro_publicaciones/{pubId} {
+      allow read: if canAccessRegistroGaceta();
+      allow create: if canAccessRegistroGaceta()
+                    && isValidGacetaPublicacion(request.resource.data);
+      allow update: if canAccessRegistroGaceta()
+                    && isValidGacetaPublicacion(request.resource.data)
+                    && isOptionalFieldImmutableOnUpdate('fechaCreacion');
+      allow delete: if canAccessRegistroGaceta();
+    }
+
+    match /gaceta_registro_tipos_institucion/{tipoInstId} {
+      allow read: if canAccessRegistroGaceta();
+      allow create, update: if canAccessRegistroGaceta()
+                            && isValidGacetaTipoInstitucion(request.resource.data);
+      allow delete: if canAccessRegistroGaceta();
+    }
+
+    match /gaceta_registro_instituciones/{instId} {
+      allow read: if canAccessRegistroGaceta();
+      allow create, update: if canAccessRegistroGaceta()
+                            && isValidGacetaInstitucion(request.resource.data);
+      allow delete: if canAccessRegistroGaceta();
+    }
+
+    match /gaceta_registro_tipos_publicacion/{tipoPubId} {
+      allow read: if canAccessRegistroGaceta();
+      allow create, update: if canAccessRegistroGaceta()
+                            && isValidGacetaTipoPublicacion(request.resource.data);
+      allow delete: if canAccessRegistroGaceta();
+    }
     
     // Para todas las demás colecciones (cotizaciones, bitacora_global, etc.)
     // Se excluyen las colecciones con reglas explícitas endurecidas para que el wildcard no las anule (vía OR)
@@ -997,7 +1249,12 @@ service cloud.firestore {
           'control_ventas_delegaciones',
           'vb_ordenes_solicitudes',
           'vb_ordenes_produccion',
-          'vb_ordenes_consulta'
+          'vb_ordenes_consulta',
+          'gaceta_registro_ediciones',
+          'gaceta_registro_publicaciones',
+          'gaceta_registro_tipos_institucion',
+          'gaceta_registro_instituciones',
+          'gaceta_registro_tipos_publicacion'
         ]);
     }
   }

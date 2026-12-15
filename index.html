@@ -653,6 +653,12 @@
                 <p>Búsqueda pública de publicaciones del Diario Oficial La Gaceta por número, fecha, institución, tipo o resumen, con respaldo PDF.</p>
             </div>
 
+            <div class="card area-card" data-area="registro_gaceta" id="cardRegistroGacetaMain" onclick="window.location.href='views/registro_gaceta.html'" style="border-top: 4px solid #0f766e; display: none;">
+                <div class="icon">🖋️</div>
+                <h2>Registro La Gaceta (Admin)</h2>
+                <p>Alta, edición y mantenimiento de Ediciones de Gaceta, Publicaciones Sección A y Catálogos (acceso por privilegio o Super Admin).</p>
+            </div>
+
             <div class="card area-card" data-area="mesa_ayuda" id="cardMesaAyudaMain" onclick="window.location.href='views/mesa_ayuda.html?v=1'" style="border-top: 4px solid #10b981; display: none;">
                 <div class="icon">🎧</div>
                 <h2>Mesa de Ayuda (Helpdesk)</h2>
@@ -1420,7 +1426,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js?v=2"></script>
-    <script src="js/rbac-enag.js?v=3"></script>
+    <script src="js/rbac-enag.js?v=6"></script>
 
     <script>
         function aplicarRestriccionesModulosPortal(user, data) {
