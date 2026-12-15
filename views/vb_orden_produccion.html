@@ -2491,24 +2491,82 @@
             return null;
         }
 
-        function escribirCampoPDF(doc, x, y, etiqueta, valor, maxW) {
-            const valStr = String(valor || '').trim();
-            if (!valStr) return y;
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(9.5);
-            doc.setTextColor(30, 41, 59);
-            doc.text(etiqueta, x, y);
-            const lblW = doc.getTextWidth(etiqueta + ' ');
-            doc.setFont('helvetica', 'normal');
-            doc.setTextColor(15, 23, 42);
+        function textoSeguroPDF(txt) {
+            return String(txt || '')
+                .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
 
-            if (lblW + doc.getTextWidth(valStr) <= maxW) {
-                doc.text(valStr, x + lblW, y);
-                return y + 5.5;
+        async function cargarAssetPngDirecto(ruta) {
+            try {
+                const res = await fetch(encodeURI(ruta));
+                if (!res.ok) return null;
+                const blob = await res.blob();
+                return await new Promise((resolve) => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(r.result);
+                    r.onerror = () => resolve(null);
+                    r.readAsDataURL(blob);
+                });
+            } catch (e) {
+                return null;
             }
-            const lines = doc.splitTextToSize(valStr, maxW - 4);
-            doc.text(lines, x + 3, y + 4.8);
-            return y + 4.8 + (lines.length * 4.5) + 1.5;
+        }
+
+        function dibujarEncabezadoSeccionPDF(doc, x, y, width, titulo) {
+            doc.setFillColor(0, 33, 71);
+            doc.rect(x, y, width, 6.8, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.4);
+            doc.setTextColor(255, 255, 255);
+            doc.text(textoSeguroPDF(titulo), x + 3, y + 4.6);
+            return y + 6.8;
+        }
+
+        function medirAltoCeldaPDF(doc, label, value, cellW) {
+            const valStr = textoSeguroPDF(value) || '-';
+            const innerW = Math.max(20, cellW - 5);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.8);
+            const lines = doc.splitTextToSize(valStr, innerW);
+            return Math.max(10.5, 5.2 + lines.length * 4 + 2);
+        }
+
+        function dibujarCeldaTablaPDF(doc, x, y, width, height, label, value) {
+            doc.setDrawColor(203, 213, 225);
+            doc.setLineWidth(0.25);
+            doc.rect(x, y, width, height);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7);
+            doc.setTextColor(71, 85, 105);
+            doc.text(textoSeguroPDF(label).toUpperCase(), x + 2.5, y + 3.6);
+
+            const valStr = textoSeguroPDF(value) || '-';
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.8);
+            doc.setTextColor(15, 23, 42);
+            const lines = doc.splitTextToSize(valStr, Math.max(20, width - 5));
+            doc.text(lines, x + 2.5, y + 7.8);
+        }
+
+        function dibujarFilaDoblePDF(doc, x, y, totalW, label1, val1, label2, val2) {
+            const w1 = totalW * 0.5;
+            const w2 = totalW - w1;
+            const h = Math.max(
+                medirAltoCeldaPDF(doc, label1, val1, w1),
+                medirAltoCeldaPDF(doc, label2, val2, w2)
+            );
+            dibujarCeldaTablaPDF(doc, x, y, w1, h, label1, val1);
+            dibujarCeldaTablaPDF(doc, x + w1, y, w2, h, label2, val2);
+            return y + h;
+        }
+
+        function dibujarFilaSimplePDF(doc, x, y, totalW, label, val) {
+            const h = medirAltoCeldaPDF(doc, label, val, totalW);
+            dibujarCeldaTablaPDF(doc, x, y, totalW, h, label, val);
+            return y + h;
         }
 
         async function generarRespaldoPDF(modo = 'imprimir') {
@@ -2532,71 +2590,72 @@
                 const pageH = doc.internal.pageSize.getHeight();
                 const marginX = 16;
                 const contentW = pageW - marginX * 2;
-                let y = 12;
+                const safeBottomY = pageH - 35;
 
-                // Encabezado Institucional ENAG
-                const logoInfo = await cargarImagenParaPDF('../assets/logo.png');
-                if (logoInfo) {
-                    const ratio = logoInfo.width / (logoInfo.height || 1);
-                    const lH = 17;
-                    const lW = Math.min(42, lH * ratio);
-                    doc.addImage(logoInfo.dataUrl, logoInfo.format, marginX, y, lW, lH);
-                }
+                // Membrete oficial completo ENAG (escudo, encabezado, marca de agua y pie institucional)
+                const membreteUrl = await cargarAssetPngDirecto('../assets/Logo odoo.png');
+                const fallbackLogo = !membreteUrl ? await cargarImagenParaPDF('../assets/logo.png') : null;
+                const dibujarMembrete = () => {
+                    if (membreteUrl) {
+                        doc.addImage(membreteUrl, 'PNG', 0, 0, pageW, pageH);
+                    } else if (fallbackLogo) {
+                        const lDim = ajustarImagenEnCaja(fallbackLogo, 118, 17);
+                        doc.addImage(fallbackLogo.dataUrl, fallbackLogo.format, (pageW - lDim.w) / 2, 10, lDim.w, lDim.h);
+                    }
+                };
+                dibujarMembrete();
+                const origAddPage = doc.addPage.bind(doc);
+                doc.addPage = function (...args) {
+                    const out = origAddPage(...args);
+                    dibujarMembrete();
+                    return out;
+                };
 
+                // Título principal debajo del membrete oficial (y=39mm)
+                let y = 41.5;
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(12);
+                doc.setFontSize(13.5);
                 doc.setTextColor(0, 33, 71);
-                doc.text('EMPRESA NACIONAL DE ARTES GRÁFICAS (ENAG)', pageW / 2 + 12, y + 5.5, { align: 'center' });
+                doc.text('CONSTANCIA DE VISTO BUENO DEL CLIENTE', pageW / 2, y, { align: 'center' });
+                y += 5.5;
 
-                doc.setFontSize(10);
+                const refsArr = [`ORDEN DE COMPRA #${textoSeguroPDF(item.numeroOP)}`];
+                if (item.numeroF01) refsArr.push(`F01: ${textoSeguroPDF(item.numeroF01)}`);
+                if (item.numeroCotizacion) refsArr.push(`COTIZACION: ${textoSeguroPDF(item.numeroCotizacion)}`);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.2);
                 doc.setTextColor(2, 132, 199);
-                doc.text('RESPALDO OFICIAL DE VISTO BUENO DEL CLIENTE', pageW / 2 + 12, y + 11, { align: 'center' });
+                doc.text(refsArr.join('   |   '), pageW / 2, y, { align: 'center' });
+                y += 4.6;
 
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(8);
+                doc.setFontSize(7.8);
                 doc.setTextColor(100, 116, 139);
+                const emisionTxt = new Date().toLocaleString('es-HN', { dateStyle: 'short', timeStyle: 'short' });
                 doc.text(
-                    `Comprobante: ${String(item.id || '').slice(0, 12).toUpperCase()}  |  Emisión: ${new Date().toLocaleString('es-HN', { dateStyle: 'short', timeStyle: 'short' })}`,
-                    pageW / 2 + 12,
-                    y + 16,
+                    textoSeguroPDF(`Comprobante: ${String(item.id || '').slice(0, 12).toUpperCase()}   |   Fecha de emision: ${emisionTxt}`),
+                    pageW / 2,
+                    y,
                     { align: 'center' }
                 );
+                y += 3.2;
 
-                y = 33;
                 doc.setDrawColor(0, 33, 71);
-                doc.setLineWidth(0.7);
+                doc.setLineWidth(0.55);
                 doc.line(marginX, y, pageW - marginX, y);
-                y += 7;
+                y += 5;
 
-                // Sección 1: Referencias de la Orden
-                doc.setFillColor(241, 245, 249);
-                doc.roundedRect(marginX, y, contentW, 7, 1.5, 1.5, 'F');
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(9.5);
-                doc.setTextColor(0, 33, 71);
-                doc.text('1. DATOS DE LA ORDEN Y REFERENCIAS', marginX + 3, y + 4.8);
-                y += 11;
+                // Sección 1: Datos de la Orden y Cliente
+                y = dibujarEncabezadoSeccionPDF(doc, marginX, y, contentW, '1. DATOS DE LA ORDEN Y REFERENCIAS');
+                y = dibujarFilaDoblePDF(doc, marginX, y, contentW, 'N° de Orden de Compra (O.C.)', `#${item.numeroOP || ''}`, 'N° de F01', item.numeroF01 || 'No especificado');
+                y = dibujarFilaDoblePDF(doc, marginX, y, contentW, 'N° de Cotizacion', item.numeroCotizacion || 'No especificado', 'Origen de envio', item.origen === 'movil_link' ? 'Enlace movil oficial ENAG' : 'Formulario movil directo');
+                y = dibujarFilaSimplePDF(doc, marginX, y, contentW, 'Cliente / Empresa / Institucion', item.cliente);
+                if (item.descripcionTrabajo) {
+                    y = dibujarFilaSimplePDF(doc, marginX, y, contentW, 'Descripcion del Trabajo', item.descripcionTrabajo);
+                }
+                y += 4;
 
-                y = escribirCampoPDF(doc, marginX + 2, y, 'N° de Orden de Compra (O.C.):', `#${item.numeroOP || ''}`, contentW - 4);
-                y = escribirCampoPDF(doc, marginX + 2, y, 'N° de F01:', item.numeroF01, contentW - 4);
-                y = escribirCampoPDF(doc, marginX + 2, y, 'N° de Cotización:', item.numeroCotizacion, contentW - 4);
-                y = escribirCampoPDF(doc, marginX + 2, y, 'Cliente / Empresa / Institución:', item.cliente, contentW - 4);
-                y = escribirCampoPDF(doc, marginX + 2, y, 'Descripción del Trabajo:', item.descripcionTrabajo, contentW - 4);
-                y += 3;
-
-                // Sección 2: Respuesta y Autorización del Cliente
-                doc.setFillColor(241, 245, 249);
-                doc.roundedRect(marginX, y, contentW, 7, 1.5, 1.5, 'F');
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(9.5);
-                doc.setTextColor(0, 33, 71);
-                doc.text('2. AUTORIZACIÓN Y DECISIÓN DEL CLIENTE', marginX + 3, y + 4.8);
-                y += 11;
-
-                y = escribirCampoPDF(doc, marginX + 2, y, 'Autorizado por:', item.autorizadoPorNombre, contentW - 4);
-                y = escribirCampoPDF(doc, marginX + 2, y, 'Teléfono / WhatsApp:', item.telefonoContacto, contentW - 4);
-                y = escribirCampoPDF(doc, marginX + 2, y, 'Fecha y hora de respuesta:', formatearFecha(item.fechaEnvio), contentW - 4);
-
+                // Franja de Decisión del Cliente
                 const aprobado = item.decisionCliente === 'Aprobado';
                 if (aprobado) {
                     doc.setFillColor(220, 252, 231);
@@ -2605,123 +2664,137 @@
                     doc.setFillColor(254, 243, 199);
                     doc.setDrawColor(217, 119, 6);
                 }
-                doc.roundedRect(marginX + 2, y, contentW - 4, 8.5, 1.5, 1.5, 'FD');
+                doc.setLineWidth(0.45);
+                doc.roundedRect(marginX, y, contentW, 9.5, 1.5, 1.5, 'FD');
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(9.5);
+                doc.setFontSize(9.4);
                 doc.setTextColor(aprobado ? 6 : 146, aprobado ? 95 : 64, aprobado ? 70 : 14);
                 doc.text(
-                    aprobado ? 'DECISIÓN DEL CLIENTE: VISTO BUENO APROBADO PARA IMPRIMIR' : 'DECISIÓN DEL CLIENTE: SOLICITA AJUSTES / CON OBSERVACIONES',
-                    marginX + 5,
-                    y + 5.7
+                    aprobado
+                        ? 'DECISION DEL CLIENTE: VISTO BUENO APROBADO PARA IMPRIMIR'
+                        : 'DECISION DEL CLIENTE: SOLICITA AJUSTES / CON OBSERVACIONES',
+                    pageW / 2,
+                    y + 6.2,
+                    { align: 'center' }
                 );
-                y += 12.5;
+                y += 13;
 
-                y = escribirCampoPDF(doc, marginX + 2, y, 'Observaciones del cliente:', item.observacionesCliente, contentW - 4);
-                y += 3;
-
-                // Sección 3: Validación Interna ENAG
-                doc.setFillColor(241, 245, 249);
-                doc.roundedRect(marginX, y, contentW, 7, 1.5, 1.5, 'F');
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(9.5);
-                doc.setTextColor(0, 33, 71);
-                doc.text('3. CONTROL Y VALIDACIÓN INTERNA ENAG', marginX + 3, y + 4.8);
-                y += 11;
-
-                y = escribirCampoPDF(doc, marginX + 2, y, 'Estado de revisión:', item.estadoRevision || 'Pendiente', contentW - 4);
-                y = escribirCampoPDF(doc, marginX + 2, y, 'Revisado por:', item.revisadoPor ? `${item.revisadoPor} (${formatearFecha(item.fechaRevision)})` : 'Pendiente de validación interna', contentW - 4);
-                y = escribirCampoPDF(doc, marginX + 2, y, 'Nota de revisión ENAG:', item.comentarioRevision, contentW - 4);
+                // Sección 2: Autorización y Validación ENAG
+                y = dibujarEncabezadoSeccionPDF(doc, marginX, y, contentW, '2. AUTORIZACION DEL CLIENTE Y VALIDACION ENAG');
+                y = dibujarFilaDoblePDF(doc, marginX, y, contentW, 'Autorizado por', item.autorizadoPorNombre, 'Telefono / WhatsApp', item.telefonoContacto || 'No proporcionado');
+                y = dibujarFilaDoblePDF(doc, marginX, y, contentW, 'Fecha respuesta cliente', formatearFecha(item.fechaEnvio), 'Estado revision ENAG', item.estadoRevision || 'Pendiente');
+                y = dibujarFilaSimplePDF(doc, marginX, y, contentW, 'Observaciones del cliente', item.observacionesCliente || 'Sin observaciones adicionales.');
+                if (item.revisadoPor || item.comentarioRevision) {
+                    y = dibujarFilaSimplePDF(
+                        doc,
+                        marginX,
+                        y,
+                        contentW,
+                        'Revision Jefa de Ventas',
+                        `${item.revisadoPor || 'nortiz'}${item.fechaRevision ? ' (' + formatearFecha(item.fechaRevision) + ')' : ''}${item.comentarioRevision ? ' — ' + item.comentarioRevision : ''}`
+                    );
+                }
                 y += 5;
 
-                // Bloque de Firma del Cliente + Validación ENAG + QR
-                if (y + 54 > pageH - 18) {
+                // Sección 3: Tarjetas de Firma y Sello del Cliente + Validación ENAG + QR
+                const sigBoxH = 47;
+                if (y + sigBoxH > safeBottomY) {
                     doc.addPage();
-                    y = 18;
+                    y = 40;
                 }
 
                 const sigBoxY = y;
-                const sigBoxH = 46;
-                const cliBoxW = 86;
-                const enagBoxX = marginX + cliBoxW + 5;
-                const enagBoxW = 55;
-                const qrBoxX = enagBoxX + enagBoxW + 5;
+                const cliBoxW = 90;
+                const gapBoxes = 4;
+                const enagBoxX = marginX + cliBoxW + gapBoxes;
+                const enagBoxW = 54;
+                const qrBoxX = enagBoxX + enagBoxW + gapBoxes;
                 const qrBoxW = pageW - marginX - qrBoxX;
 
-                // Recuadro Firma y Sello Cliente
-                doc.setDrawColor(148, 163, 184);
-                doc.setLineWidth(0.35);
-                doc.roundedRect(marginX, sigBoxY, cliBoxW, sigBoxH, 2, 2);
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(7.8);
-                doc.setTextColor(0, 33, 71);
-                doc.text('FIRMA Y SELLO DEL CLIENTE', marginX + cliBoxW / 2, sigBoxY + 5, { align: 'center' });
+                // Helper local para tarjeta con encabezado limpio y fondo blanco sólido
+                const dibujarMarcoTarjetaFirma = (bx, bw, tituloTarjeta) => {
+                    doc.setFillColor(255, 255, 255);
+                    doc.setDrawColor(148, 163, 184);
+                    doc.setLineWidth(0.35);
+                    doc.rect(bx, sigBoxY, bw, sigBoxH, 'FD');
+                    doc.setFillColor(0, 33, 71);
+                    doc.rect(bx, sigBoxY, bw, 5.8, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(7.2);
+                    doc.setTextColor(255, 255, 255);
+                    doc.text(tituloTarjeta, bx + bw / 2, sigBoxY + 4, { align: 'center' });
+                };
+
+                // Tarjeta 1: Firma y Sello del Cliente
+                dibujarMarcoTarjetaFirma(marginX, cliBoxW, 'FIRMA Y SELLO DEL CLIENTE');
 
                 const firmaInfo = media.firmaData ? await cargarImagenParaPDF(media.firmaData) : null;
                 const selloInfo = media.selloData ? await cargarImagenParaPDF(media.selloData) : null;
                 if (firmaInfo && selloInfo) {
-                    const fDim = ajustarImagenEnCaja(firmaInfo, 46, 23);
-                    const sDim = ajustarImagenEnCaja(selloInfo, 30, 23);
-                    doc.addImage(firmaInfo.dataUrl, firmaInfo.format, marginX + 3 + (46 - fDim.w) / 2, sigBoxY + 7.5 + (23 - fDim.h) / 2, fDim.w, fDim.h);
-                    doc.addImage(selloInfo.dataUrl, selloInfo.format, marginX + 52 + (30 - sDim.w) / 2, sigBoxY + 7.5 + (23 - sDim.h) / 2, sDim.w, sDim.h);
+                    const fDim = ajustarImagenEnCaja(firmaInfo, 48, 24);
+                    const sDim = ajustarImagenEnCaja(selloInfo, 32, 24);
+                    doc.addImage(firmaInfo.dataUrl, firmaInfo.format, marginX + 3 + (48 - fDim.w) / 2, sigBoxY + 7.5 + (24 - fDim.h) / 2, fDim.w, fDim.h);
+                    doc.addImage(selloInfo.dataUrl, selloInfo.format, marginX + 54 + (32 - sDim.w) / 2, sigBoxY + 7.5 + (24 - sDim.h) / 2, sDim.w, sDim.h);
                 } else if (firmaInfo || selloInfo) {
                     const unica = firmaInfo || selloInfo;
-                    const uDim = ajustarImagenEnCaja(unica, cliBoxW - 10, 24);
-                    doc.addImage(unica.dataUrl, unica.format, marginX + (cliBoxW - uDim.w) / 2, sigBoxY + 7 + (24 - uDim.h) / 2, uDim.w, uDim.h);
+                    const uDim = ajustarImagenEnCaja(unica, cliBoxW - 10, 24.5);
+                    doc.addImage(unica.dataUrl, unica.format, marginX + (cliBoxW - uDim.w) / 2, sigBoxY + 7.2 + (24.5 - uDim.h) / 2, uDim.w, uDim.h);
                 } else {
                     doc.setFont('helvetica', 'italic');
-                    doc.setFontSize(8);
+                    doc.setFontSize(7.8);
                     doc.setTextColor(148, 163, 184);
                     doc.text('Sin firma digital registrada', marginX + cliBoxW / 2, sigBoxY + 21, { align: 'center' });
                 }
 
                 doc.setDrawColor(71, 85, 105);
-                doc.line(marginX + 8, sigBoxY + 34, marginX + cliBoxW - 8, sigBoxY + 34);
+                doc.setLineWidth(0.3);
+                doc.line(marginX + 7, sigBoxY + 35, marginX + cliBoxW - 7, sigBoxY + 35);
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(7.8);
+                doc.setFontSize(7.6);
                 doc.setTextColor(15, 23, 42);
-                doc.text(String(item.autorizadoPorNombre || 'Cliente').slice(0, 38), marginX + cliBoxW / 2, sigBoxY + 38.5, { align: 'center' });
+                doc.text(textoSeguroPDF(item.autorizadoPorNombre || 'Cliente').slice(0, 40), marginX + cliBoxW / 2, sigBoxY + 39.2, { align: 'center' });
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(7);
+                doc.setFontSize(6.8);
                 doc.setTextColor(100, 116, 139);
-                doc.text('Nombre y Firma de Autorización', marginX + cliBoxW / 2, sigBoxY + 42.5, { align: 'center' });
+                doc.text('Nombre, Firma y Sello Autorizado', marginX + cliBoxW / 2, sigBoxY + 43.2, { align: 'center' });
 
-                // Recuadro Revisión ENAG
-                doc.setDrawColor(148, 163, 184);
-                doc.roundedRect(enagBoxX, sigBoxY, enagBoxW, sigBoxH, 2, 2);
+                // Tarjeta 2: Validación ENAG
+                dibujarMarcoTarjetaFirma(enagBoxX, enagBoxW, 'VALIDACION ENAG');
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(7.8);
-                doc.setTextColor(0, 33, 71);
-                doc.text('REVISIÓN ENAG', enagBoxX + enagBoxW / 2, sigBoxY + 5, { align: 'center' });
-
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(8.5);
-                doc.setTextColor(15, 23, 42);
-                doc.text(String(item.estadoRevision || 'Pendiente').slice(0, 26), enagBoxX + enagBoxW / 2, sigBoxY + 19, { align: 'center' });
+                doc.setFontSize(8.2);
+                const estRevStr = textoSeguroPDF(item.estadoRevision || 'Pendiente');
+                if (estRevStr.includes('Validado')) {
+                    doc.setTextColor(5, 150, 105);
+                } else if (estRevStr.includes('Rechazado')) {
+                    doc.setTextColor(220, 38, 38);
+                } else {
+                    doc.setTextColor(217, 119, 6);
+                }
+                doc.text(estRevStr.slice(0, 26), enagBoxX + enagBoxW / 2, sigBoxY + 21, { align: 'center' });
 
                 doc.setDrawColor(71, 85, 105);
-                doc.line(enagBoxX + 6, sigBoxY + 34, enagBoxX + enagBoxW - 6, sigBoxY + 34);
+                doc.line(enagBoxX + 6, sigBoxY + 35, enagBoxX + enagBoxW - 6, sigBoxY + 35);
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(7.5);
+                doc.setFontSize(7.4);
                 doc.setTextColor(15, 23, 42);
-                doc.text(String(item.revisadoPor || 'Jefa de Ventas (nortiz)').slice(0, 28), enagBoxX + enagBoxW / 2, sigBoxY + 38.5, { align: 'center' });
+                doc.text(textoSeguroPDF(item.revisadoPor || 'Jefa de Ventas (nortiz)').slice(0, 28), enagBoxX + enagBoxW / 2, sigBoxY + 39.2, { align: 'center' });
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(7);
+                doc.setFontSize(6.8);
                 doc.setTextColor(100, 116, 139);
-                doc.text('Control Comercial ENAG', enagBoxX + enagBoxW / 2, sigBoxY + 42.5, { align: 'center' });
+                doc.text('Control Comercial ENAG', enagBoxX + enagBoxW / 2, sigBoxY + 43.2, { align: 'center' });
 
-                // Recuadro QR de Verificación
-                doc.setDrawColor(148, 163, 184);
-                doc.roundedRect(qrBoxX, sigBoxY, qrBoxW, sigBoxH, 2, 2);
+                // Tarjeta 3: QR de Verificación
+                dibujarMarcoTarjetaFirma(qrBoxX, qrBoxW, 'VERIFICAR QR');
                 const qrRaw = crearQrDataUrlParaPDF(`${BASE_URL_PUBLICA}?consulta=${item.id}`);
                 const qrInfo = qrRaw ? await cargarImagenParaPDF(qrRaw) : null;
                 if (qrInfo) {
                     const qrSize = Math.min(28, qrBoxW - 4);
-                    doc.addImage(qrInfo.dataUrl, qrInfo.format, qrBoxX + (qrBoxW - qrSize) / 2, sigBoxY + 6.5, qrSize, qrSize);
+                    doc.addImage(qrInfo.dataUrl, qrInfo.format, qrBoxX + (qrBoxW - qrSize) / 2, sigBoxY + 8.5, qrSize, qrSize);
                 }
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(6.8);
-                doc.setTextColor(71, 85, 105);
-                doc.text('Verificar QR', qrBoxX + qrBoxW / 2, sigBoxY + 40, { align: 'center' });
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(6.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text('Escanear validez', qrBoxX + qrBoxW / 2, sigBoxY + 42.5, { align: 'center' });
 
                 // Hoja anexa con imágenes si existen muestras ENAG o adjunto cliente
                 const anexos = [];
@@ -2730,61 +2803,64 @@
                 }
                 (media.imagenesEnlace || []).forEach((img, idx) => {
                     if (img && esDataUrlImagenSegura(img.data)) {
-                        anexos.push({ titulo: `Muestra ENAG #${idx + 1}: ${img.nombre || ''}`.trim(), data: img.data });
+                        anexos.push({ titulo: textoSeguroPDF(`Muestra ENAG #${idx + 1}: ${img.nombre || ''}`), data: img.data });
                     }
                 });
 
                 if (anexos.length > 0) {
                     doc.addPage();
-                    let ay = 16;
+                    let ay = 41.5;
                     doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(11);
+                    doc.setFontSize(12);
                     doc.setTextColor(0, 33, 71);
-                    doc.text(`ANEXO VISUAL — O.C. #${item.numeroOP || ''}`, marginX, ay);
-                    ay += 6;
-                    doc.setDrawColor(203, 213, 225);
+                    doc.text(textoSeguroPDF(`ANEXO VISUAL — O.C. #${item.numeroOP || ''}`), pageW / 2, ay, { align: 'center' });
+                    ay += 5;
+                    doc.setDrawColor(0, 33, 71);
+                    doc.setLineWidth(0.5);
                     doc.line(marginX, ay, pageW - marginX, ay);
                     ay += 6;
 
                     for (const ax of anexos) {
                         const imgInfo = await cargarImagenParaPDF(ax.data);
                         if (!imgInfo) continue;
-                        const maxImgW = contentW;
-                        const maxImgH = 95;
-                        const ratioImg = imgInfo.width / (imgInfo.height || 1);
-                        let drawW = maxImgW;
-                        let drawH = drawW / ratioImg;
-                        if (drawH > maxImgH) {
-                            drawH = maxImgH;
-                            drawW = drawH * ratioImg;
-                        }
-                        if (ay + drawH + 14 > pageH - 18) {
+                        const innerImgW = contentW - 6;
+                        const maxImgH = 82;
+                        const dimAx = ajustarImagenEnCaja(imgInfo, innerImgW, maxImgH);
+                        const boxH = dimAx.h + 11;
+                        if (ay + boxH > safeBottomY) {
                             doc.addPage();
-                            ay = 18;
+                            ay = 41.5;
                         }
+                        doc.setFillColor(255, 255, 255);
+                        doc.setDrawColor(203, 213, 225);
+                        doc.setLineWidth(0.3);
+                        doc.rect(marginX, ay, contentW, boxH, 'FD');
+                        doc.setFillColor(241, 245, 249);
+                        doc.rect(marginX, ay, contentW, 6.2, 'F');
                         doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(8.8);
-                        doc.setTextColor(30, 41, 59);
-                        doc.text(ax.titulo.slice(0, 90), marginX, ay);
-                        ay += 3;
-                        doc.addImage(imgInfo.dataUrl, imgInfo.format, marginX + (contentW - drawW) / 2, ay, drawW, drawH);
-                        ay += drawH + 8;
+                        doc.setFontSize(8.2);
+                        doc.setTextColor(0, 33, 71);
+                        doc.text(textoSeguroPDF(ax.titulo).slice(0, 88), marginX + 3, ay + 4.3);
+                        doc.addImage(imgInfo.dataUrl, imgInfo.format, marginX + (contentW - dimAx.w) / 2, ay + 8.5, dimAx.w, dimAx.h);
+                        ay += boxH + 5;
                     }
                 }
 
-                // Sello obligatorio ENAG en todas las páginas
-                const generadoPor = (perfilActual && (perfilActual.nombre || perfilActual.usuario))
+                // Pie obligatorio ENAG limpio encima de la línea institucional (y = pageH - 29mm)
+                const generadoPor = textoSeguroPDF(
+                    (perfilActual && (perfilActual.nombre || perfilActual.usuario))
                     || localStorage.getItem('enag_username')
                     || (usuarioActual && usuarioActual.email)
-                    || 'Usuario ENAG';
+                    || 'Usuario ENAG'
+                );
                 const totalPags = doc.internal.getNumberOfPages();
                 for (let p = 1; p <= totalPags; p++) {
                     doc.setPage(p);
                     doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(8);
+                    doc.setFontSize(7.8);
                     doc.setTextColor(100, 116, 139);
-                    doc.text(`Documento generado por: ${generadoPor}`, marginX, pageH - 10);
-                    doc.text(`Página ${p} de ${totalPags}`, pageW - marginX, pageH - 10, { align: 'right' });
+                    doc.text(`Documento generado por: ${generadoPor}`, marginX, pageH - 29);
+                    doc.text(`Pagina ${p} de ${totalPags}`, pageW - marginX, pageH - 29, { align: 'right' });
                 }
 
                 const opSafe = String(item.numeroOP || item.id).replace(/[^a-zA-Z0-9_-]/g, '_');
