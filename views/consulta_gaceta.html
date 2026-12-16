@@ -198,10 +198,36 @@
             grid-column: 1 / -1;
         }
 
+        .range-group-box {
+            grid-column: span 2;
+            background: #f0f9ff;
+            border: 1.5px solid #bae6fd;
+            border-radius: 12px;
+            padding: 8px 11px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .range-group-title {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #0369a1;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .range-inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
         @media (max-width: 1020px) {
             .filters-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
+            .range-group-box,
             .field-resumen {
                 grid-column: 1 / -1;
             }
@@ -211,8 +237,12 @@
             .filters-grid {
                 grid-template-columns: 1fr;
             }
+            .range-group-box,
             .field-resumen {
                 grid-column: auto;
+            }
+            .range-inputs-grid {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -816,32 +846,44 @@
 
                     <!-- Col 3 / Fila 1 -->
                     <div class="form-field">
-                        <label for="dateFiltroFechaPublicacion">Fecha de Publicación (exacta)</label>
+                        <label for="dateFiltroFechaPublicacion">Fecha exacta (un solo día)</label>
                         <div class="input-wrap">
-                            <input type="date" id="dateFiltroFechaPublicacion" class="form-control" onchange="syncClearBtn(this, 'clrFecha')">
+                            <input type="date" id="dateFiltroFechaPublicacion" class="form-control" onchange="onCambioFechaExacta(this)">
                             <button type="button" id="clrFecha" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroFechaPublicacion', 'clrFecha')" title="Limpiar">✕</button>
                         </div>
                     </div>
 
                     <!-- Col 4 / Fila 1 -->
                     <div class="form-field">
-                        <label for="dateFiltroDesde">Fecha desde</label>
+                        <label for="txtPublicacionNumFiltro">Número de Publicación</label>
                         <div class="input-wrap">
-                            <input type="date" id="dateFiltroDesde" class="form-control" onchange="syncClearBtn(this, 'clrFechaDesde')">
-                            <button type="button" id="clrFechaDesde" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroDesde', 'clrFechaDesde')" title="Limpiar">✕</button>
+                            <input type="text" id="txtPublicacionNumFiltro" class="form-control has-clear" placeholder="Ej. LPN-010-2024 o S/N" oninput="syncClearBtn(this, 'clrNumPub')">
+                            <button type="button" id="clrNumPub" class="btn-clear-input" onclick="limpiarInputSimple('txtPublicacionNumFiltro', 'clrNumPub')" title="Limpiar">✕</button>
                         </div>
                     </div>
 
-                    <!-- Col 1 / Fila 2 -->
-                    <div class="form-field">
-                        <label for="dateFiltroHasta">Fecha hasta</label>
-                        <div class="input-wrap">
-                            <input type="date" id="dateFiltroHasta" class="form-control" onchange="syncClearBtn(this, 'clrFechaHasta')">
-                            <button type="button" id="clrFechaHasta" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroHasta', 'clrFechaHasta')" title="Limpiar">✕</button>
+                    <!-- Col 1-2 / Fila 2: Rango agrupado lado a lado -->
+                    <div class="range-group-box">
+                        <div class="range-group-title">📅 Rango personalizado de fechas</div>
+                        <div class="range-inputs-grid">
+                            <div class="form-field">
+                                <label for="dateFiltroDesde">Desde</label>
+                                <div class="input-wrap">
+                                    <input type="date" id="dateFiltroDesde" class="form-control" onchange="onCambioRangoFechas(this, 'clrFechaDesde')">
+                                    <button type="button" id="clrFechaDesde" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroDesde', 'clrFechaDesde')" title="Limpiar">✕</button>
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <label for="dateFiltroHasta">Hasta</label>
+                                <div class="input-wrap">
+                                    <input type="date" id="dateFiltroHasta" class="form-control" onchange="onCambioRangoFechas(this, 'clrFechaHasta')">
+                                    <button type="button" id="clrFechaHasta" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroHasta', 'clrFechaHasta')" title="Limpiar">✕</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Col 2 / Fila 2 -->
+                    <!-- Col 3 / Fila 2 -->
                     <div class="form-field" id="wrapTipoPub">
                         <label for="txtTipoPublicacion">Tipo de publicación</label>
                         <div class="input-wrap">
@@ -851,7 +893,7 @@
                         <div id="listTipo" class="combo-list"></div>
                     </div>
 
-                    <!-- Col 3 / Fila 2 -->
+                    <!-- Col 4 / Fila 2 -->
                     <div class="form-field" id="wrapInstitucion">
                         <label for="txtInstitucion">Institución</label>
                         <div class="input-wrap">
@@ -859,15 +901,6 @@
                             <button type="button" id="clrInst" class="btn-clear-input" onclick="limpiarCombo('inst')" title="Limpiar">✕</button>
                         </div>
                         <div id="listInst" class="combo-list"></div>
-                    </div>
-
-                    <!-- Col 4 / Fila 2 -->
-                    <div class="form-field">
-                        <label for="txtPublicacionNumFiltro">Número de Publicación</label>
-                        <div class="input-wrap">
-                            <input type="text" id="txtPublicacionNumFiltro" class="form-control has-clear" placeholder="Ej. LPN-010-2024 o S/N" oninput="syncClearBtn(this, 'clrNumPub')">
-                            <button type="button" id="clrNumPub" class="btn-clear-input" onclick="limpiarInputSimple('txtPublicacionNumFiltro', 'clrNumPub')" title="Limpiar">✕</button>
-                        </div>
                     </div>
 
                     <!-- Fila 3 (ancho completo) -->
@@ -1094,6 +1127,15 @@
 
             const desdeIso = (document.getElementById('dateFiltroDesde')?.value || '').trim();
             const hastaIso = (document.getElementById('dateFiltroHasta')?.value || '').trim();
+            const fechaExactaIso = (document.getElementById('dateFiltroFechaPublicacion')?.value || '').trim();
+
+            if (fechaExactaIso && (desdeIso || hastaIso)) {
+                return {
+                    valid: false,
+                    msg: 'Usa "Fecha exacta" O el rango "Desde / Hasta" (no ambos al mismo tiempo)',
+                    focusId: 'dateFiltroDesde'
+                };
+            }
 
             if (desdeIso && hastaIso && desdeIso > hastaIso) {
                 return { valid: false, msg: 'La fecha "Desde" no puede ser mayor que "Hasta"', focusId: 'dateFiltroDesde' };
@@ -1445,19 +1487,23 @@
                 return;
             }
 
-            listEl.innerHTML = filtrados.map((it, idx) => {
+            listEl.innerHTML = filtrados.map((it) => {
                 const label = String(it[labelKey] || '').trim();
                 const idVal = cual === 'tipo' ? it.idTipoPublicacion : it.idInstitucion;
-                const isSel = (cual === 'tipo' && selectedTipo && selectedTipo.idTipoPublicacion === idVal)
-                    || (cual === 'inst' && selectedInst && selectedInst.idInstitucion === idVal);
-                return `<div class="combo-item${isSel ? ' selected' : ''}" data-cual="${cual}" data-id="${escapeHtml(idVal)}" onmousedown="seleccionarItemCombo('${cual}', '${encodeURIComponent(String(idVal))}')">${escapeHtml(label)}</div>`;
+                const keyVal = idVal != null ? String(idVal) : ('name:' + label);
+                const isSel = (cual === 'tipo' && selectedTipo && (selectedTipo.idTipoPublicacion === idVal && selectedTipo.descripcionTipoPublicacion === it.descripcionTipoPublicacion))
+                    || (cual === 'inst' && selectedInst && (selectedInst.idInstitucion === idVal && selectedInst.descripcionInstitucion === it.descripcionInstitucion));
+                return `<div class="combo-item${isSel ? ' selected' : ''}" data-cual="${cual}" data-id="${escapeHtml(keyVal)}" onmousedown="seleccionarItemCombo('${cual}', '${encodeURIComponent(keyVal)}')">${escapeHtml(label)}</div>`;
             }).join('');
         }
 
         function seleccionarItemCombo(cual, idEncoded) {
             const idStr = decodeURIComponent(idEncoded);
             if (cual === 'tipo') {
-                const found = tiposCatalogo.find(t => String(t.idTipoPublicacion) === idStr);
+                const found = tiposCatalogo.find(t =>
+                    (t.idTipoPublicacion != null && String(t.idTipoPublicacion) === idStr)
+                    || (`name:${String(t.descripcionTipoPublicacion || '').trim()}` === idStr)
+                );
                 if (found) {
                     selectedTipo = found;
                     const inp = document.getElementById('txtTipoPublicacion');
@@ -1465,7 +1511,10 @@
                     syncClearBtn(inp, 'clrTipo');
                 }
             } else {
-                const found = institucionesCatalogo.find(i => String(i.idInstitucion) === idStr);
+                const found = institucionesCatalogo.find(i =>
+                    (i.idInstitucion != null && String(i.idInstitucion) === idStr)
+                    || (`name:${String(i.descripcionInstitucion || '').trim()}` === idStr)
+                );
                 if (found) {
                     selectedInst = found;
                     const inp = document.getElementById('txtInstitucion');
@@ -1496,6 +1545,32 @@
             const inp = document.getElementById(inputId);
             if (inp) inp.value = '';
             syncClearBtn(inp, btnId);
+        }
+
+        function onCambioFechaExacta(inputEl) {
+            syncClearBtn(inputEl, 'clrFecha');
+            if (inputEl && inputEl.value) {
+                const hadRange = Boolean(
+                    document.getElementById('dateFiltroDesde')?.value
+                    || document.getElementById('dateFiltroHasta')?.value
+                );
+                if (hadRange) {
+                    limpiarInputSimple('dateFiltroDesde', 'clrFechaDesde');
+                    limpiarInputSimple('dateFiltroHasta', 'clrFechaHasta');
+                    showToast('Modo fecha exacta activo (se limpió el rango)');
+                }
+            }
+        }
+
+        function onCambioRangoFechas(inputEl, btnId) {
+            syncClearBtn(inputEl, btnId);
+            if (inputEl && inputEl.value) {
+                const exactEl = document.getElementById('dateFiltroFechaPublicacion');
+                if (exactEl && exactEl.value) {
+                    limpiarInputSimple('dateFiltroFechaPublicacion', 'clrFecha');
+                    showToast('Modo rango personalizado activo (se limpió Fecha exacta)');
+                }
+            }
         }
 
         // ==================== CONSTRUCCIÓN DE FILTROS Y CONSULTA ====================
