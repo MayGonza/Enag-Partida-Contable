@@ -187,7 +187,7 @@
             flex-wrap: wrap;
         }
 
-        /* Grid de los 7 filtros (Año específico + 6 filtros originales) */
+        /* Grid de los 9 filtros (Rango personalizado Desde/Hasta + Año + 6 originales) */
         .filters-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -195,7 +195,7 @@
         }
 
         .field-resumen {
-            grid-column: span 2;
+            grid-column: 1 / -1;
         }
 
         @media (max-width: 1020px) {
@@ -816,7 +816,7 @@
 
                     <!-- Col 3 / Fila 1 -->
                     <div class="form-field">
-                        <label for="dateFiltroFechaPublicacion">Fecha de Publicación</label>
+                        <label for="dateFiltroFechaPublicacion">Fecha de Publicación (exacta)</label>
                         <div class="input-wrap">
                             <input type="date" id="dateFiltroFechaPublicacion" class="form-control" onchange="syncClearBtn(this, 'clrFecha')">
                             <button type="button" id="clrFecha" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroFechaPublicacion', 'clrFecha')" title="Limpiar">✕</button>
@@ -824,6 +824,24 @@
                     </div>
 
                     <!-- Col 4 / Fila 1 -->
+                    <div class="form-field">
+                        <label for="dateFiltroDesde">Fecha desde</label>
+                        <div class="input-wrap">
+                            <input type="date" id="dateFiltroDesde" class="form-control" onchange="syncClearBtn(this, 'clrFechaDesde')">
+                            <button type="button" id="clrFechaDesde" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroDesde', 'clrFechaDesde')" title="Limpiar">✕</button>
+                        </div>
+                    </div>
+
+                    <!-- Col 1 / Fila 2 -->
+                    <div class="form-field">
+                        <label for="dateFiltroHasta">Fecha hasta</label>
+                        <div class="input-wrap">
+                            <input type="date" id="dateFiltroHasta" class="form-control" onchange="syncClearBtn(this, 'clrFechaHasta')">
+                            <button type="button" id="clrFechaHasta" class="btn-clear-input" style="right: 34px;" onclick="limpiarInputSimple('dateFiltroHasta', 'clrFechaHasta')" title="Limpiar">✕</button>
+                        </div>
+                    </div>
+
+                    <!-- Col 2 / Fila 2 -->
                     <div class="form-field" id="wrapTipoPub">
                         <label for="txtTipoPublicacion">Tipo de publicación</label>
                         <div class="input-wrap">
@@ -833,7 +851,7 @@
                         <div id="listTipo" class="combo-list"></div>
                     </div>
 
-                    <!-- Col 1 / Fila 2 -->
+                    <!-- Col 3 / Fila 2 -->
                     <div class="form-field" id="wrapInstitucion">
                         <label for="txtInstitucion">Institución</label>
                         <div class="input-wrap">
@@ -843,7 +861,7 @@
                         <div id="listInst" class="combo-list"></div>
                     </div>
 
-                    <!-- Col 2 / Fila 2 -->
+                    <!-- Col 4 / Fila 2 -->
                     <div class="form-field">
                         <label for="txtPublicacionNumFiltro">Número de Publicación</label>
                         <div class="input-wrap">
@@ -852,7 +870,7 @@
                         </div>
                     </div>
 
-                    <!-- Col 3-4 / Fila 2 -->
+                    <!-- Fila 3 (ancho completo) -->
                     <div class="form-field field-resumen">
                         <label for="txtFiltroResumen">Resumen</label>
                         <div class="input-wrap">
@@ -973,6 +991,7 @@
         let firstResultActual = 0;
         let ultimaBusquedaConFiltros = [];
         let ultimaConsultaAnio = null;
+        let ultimoRangoFechas = null;
         let ultimoCriterioConsulta = null;
         const anioBoundsCache = new Map();
         let indiceSeleccionado = -1;
@@ -1033,11 +1052,92 @@
         }
 
         function estaEnAnioHonduras(ms, anio) {
+            const { startMs, endMs } = rangoEpochAnioHonduras(anio);
+            return estaEnRangoHonduras(ms, { active: true, startMs, endMs, emptyConflict: false });
+        }
+
+        function estaEnRangoHonduras(ms, rango) {
+            if (!rango || !rango.active) return true;
+            if (rango.emptyConflict) return false;
             if (ms === null || ms === undefined || ms === '') return false;
             const n = Number(ms);
             if (!Number.isFinite(n)) return false;
-            const { startMs, endMs } = rangoEpochAnioHonduras(anio);
-            return n >= startMs && n < endMs;
+            if (rango.startMs !== null && n < rango.startMs) return false;
+            if (rango.endMs !== null && n >= rango.endMs) return false;
+            return true;
+        }
+
+        function formatearIsoLatam(iso) {
+            if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function resolverRangoFechas(opts = {}) {
+            if (opts && (opts.ignorarAnio || opts.ignorarTodo)) {
+                return { valid: true, active: false, startMs: null, endMs: null, anio: null, etiqueta: '', emptyConflict: false };
+            }
+            if (opts && opts.rangoForzado) {
+                return opts.rangoForzado;
+            }
+
+            let anio = null;
+            if (opts && opts.anioForzado !== undefined) {
+                anio = opts.anioForzado;
+            } else {
+                const parsedAnio = obtenerAnioFiltro();
+                if (!parsedAnio.valid) {
+                    return { valid: false, msg: 'Ingresa un año válido de 4 dígitos (ej. 2024)', focusId: 'txtFiltroAnio' };
+                }
+                anio = parsedAnio.anio;
+            }
+
+            const desdeIso = (document.getElementById('dateFiltroDesde')?.value || '').trim();
+            const hastaIso = (document.getElementById('dateFiltroHasta')?.value || '').trim();
+
+            if (desdeIso && hastaIso && desdeIso > hastaIso) {
+                return { valid: false, msg: 'La fecha "Desde" no puede ser mayor que "Hasta"', focusId: 'dateFiltroDesde' };
+            }
+
+            if (anio === null && !desdeIso && !hastaIso) {
+                return { valid: true, active: false, startMs: null, endMs: null, anio: null, etiqueta: '', emptyConflict: false };
+            }
+
+            let startMs = desdeIso ? fechaInputAEpochHonduras(desdeIso) : null;
+            let endMs = hastaIso ? (fechaInputAEpochHonduras(hastaIso) + 86400000) : null;
+
+            if (anio !== null) {
+                const yb = rangoEpochAnioHonduras(anio);
+                startMs = startMs !== null ? Math.max(startMs, yb.startMs) : yb.startMs;
+                endMs = endMs !== null ? Math.min(endMs, yb.endMs) : yb.endMs;
+            }
+
+            const emptyConflict = (startMs !== null && endMs !== null && startMs >= endMs);
+            let etiqueta = '';
+            if (desdeIso && hastaIso) {
+                etiqueta = `del ${formatearIsoLatam(desdeIso)} al ${formatearIsoLatam(hastaIso)}`;
+                if (anio !== null) etiqueta += ` (año ${anio})`;
+            } else if (desdeIso) {
+                etiqueta = `desde ${formatearIsoLatam(desdeIso)}`;
+                if (anio !== null) etiqueta += ` (año ${anio})`;
+            } else if (hastaIso) {
+                etiqueta = `hasta ${formatearIsoLatam(hastaIso)}`;
+                if (anio !== null) etiqueta += ` (año ${anio})`;
+            } else if (anio !== null) {
+                etiqueta = `en año ${anio}`;
+            }
+
+            return {
+                valid: true,
+                active: true,
+                startMs,
+                endMs,
+                anio,
+                desdeIso,
+                hastaIso,
+                etiqueta,
+                emptyConflict
+            };
         }
 
         function obtenerAnioFiltro() {
@@ -1454,21 +1554,24 @@
             return filters;
         }
 
-        async function buscarPorAnioConServidor(filtros, anio, offset, btnBuscar) {
-            const { startMs, endMs } = rangoEpochAnioHonduras(anio);
+        async function buscarPorRangoFechasConServidor(filtros, rango, offset, btnBuscar) {
+            if (!rango || !rango.active || rango.emptyConflict) {
+                return { rows: [], totalRango: 0 };
+            }
+            const { startMs, endMs, etiqueta } = rango;
             const orderBy = ['asc: gaceta.fechaPublicacion'];
-            const cacheKey = `${endpointRpcUrl}|${JSON.stringify(filtros)}|${anio}`;
+            const cacheKey = `${endpointRpcUrl}|${JSON.stringify(filtros)}|${startMs ?? 'min'}|${endMs ?? 'max'}`;
             const cached = anioBoundsCache.get(cacheKey);
 
             if (cached) {
                 if (cached.mode === 'directAll') {
                     return {
                         rows: cached.rows.slice(offset, offset + PAGE_SIZE),
-                        totalAnio: cached.totalAnio
+                        totalRango: cached.totalRango
                     };
                 }
-                if (cached.totalAnio <= 0 || offset >= cached.totalAnio) {
-                    return { rows: [], totalAnio: cached.totalAnio };
+                if (cached.totalRango <= 0 || offset >= cached.totalRango) {
+                    return { rows: [], totalRango: cached.totalRango };
                 }
                 const absOffset = cached.startIdx + offset;
                 const limit = Math.min(PAGE_SIZE, cached.endIdx - absOffset);
@@ -1482,13 +1585,13 @@
                     orderBy
                 );
                 const rows = (Array.isArray(pageRes.result) ? pageRes.result : [])
-                    .filter(item => estaEnAnioHonduras(item.gaceta?.fechaPublicacion, anio));
-                return { rows, totalAnio: cached.totalAnio };
+                    .filter(item => estaEnRangoHonduras(item.gaceta?.fechaPublicacion, rango));
+                return { rows, totalRango: cached.totalRango };
             }
 
-            if (btnBuscar) btnBuscar.textContent = `⏳ Ubicando ${anio}...`;
+            if (btnBuscar) btnBuscar.textContent = '⏳ Ubicando rango...';
             const statsEl = document.getElementById('lblEstadoResultados');
-            if (statsEl) statsEl.textContent = `Ubicando publicaciones del año ${anio}...`;
+            if (statsEl) statsEl.textContent = `Ubicando publicaciones ${etiqueta || 'en rango'}...`;
 
             const firstPage = await invocarRuntimeServiceRPC(
                 'com.gacetasregistrodb.data.Pubsecciona',
@@ -1503,27 +1606,27 @@
             const total = Number(firstPage.dataSetSize ?? firstRows.length);
 
             if (total === 0) {
-                anioBoundsCache.set(cacheKey, { mode: 'directAll', rows: [], totalAnio: 0 });
-                return { rows: [], totalAnio: 0 };
+                anioBoundsCache.set(cacheKey, { mode: 'directAll', rows: [], totalRango: 0 });
+                return { rows: [], totalRango: 0 };
             }
 
             if (total <= PAGE_SIZE) {
-                const matching = firstRows.filter(item => estaEnAnioHonduras(item.gaceta?.fechaPublicacion, anio));
-                anioBoundsCache.set(cacheKey, { mode: 'directAll', rows: matching, totalAnio: matching.length });
+                const matching = firstRows.filter(item => estaEnRangoHonduras(item.gaceta?.fechaPublicacion, rango));
+                anioBoundsCache.set(cacheKey, { mode: 'directAll', rows: matching, totalRango: matching.length });
                 return {
                     rows: matching.slice(offset, offset + PAGE_SIZE),
-                    totalAnio: matching.length
+                    totalRango: matching.length
                 };
             }
 
             const firstMs = firstRows[0]?.gaceta?.fechaPublicacion;
-            if (firstMs != null && Number(firstMs) >= endMs) {
-                anioBoundsCache.set(cacheKey, { mode: 'bounds', startIdx: 0, endIdx: 0, totalAnio: 0 });
-                return { rows: [], totalAnio: 0 };
+            if (endMs !== null && firstMs != null && Number(firstMs) >= endMs) {
+                anioBoundsCache.set(cacheKey, { mode: 'bounds', startIdx: 0, endIdx: 0, totalRango: 0 });
+                return { rows: [], totalRango: 0 };
             }
 
             const lastFirstMs = firstRows[firstRows.length - 1]?.gaceta?.fechaPublicacion;
-            const loInit = (lastFirstMs != null && Number(lastFirstMs) < startMs) ? firstRows.length : 0;
+            const loInit = (startMs !== null && lastFirstMs != null && Number(lastFirstMs) < startMs) ? firstRows.length : 0;
 
             async function lowerBound(targetMs, loStart, hiStart) {
                 let lo = loStart;
@@ -1546,17 +1649,19 @@
                 return lo;
             }
 
-            const startPromise = (firstMs != null && Number(firstMs) >= startMs)
+            const startPromise = (startMs === null || (firstMs != null && Number(firstMs) >= startMs))
                 ? Promise.resolve(0)
                 : lowerBound(startMs, loInit, total);
-            const endPromise = lowerBound(endMs, loInit, total);
+            const endPromise = (endMs === null)
+                ? Promise.resolve(total)
+                : lowerBound(endMs, loInit, total);
             const [startIdx, endIdx] = await Promise.all([startPromise, endPromise]);
 
-            const totalAnio = Math.max(0, endIdx - startIdx);
-            anioBoundsCache.set(cacheKey, { mode: 'bounds', startIdx, endIdx, totalAnio });
+            const totalRango = Math.max(0, endIdx - startIdx);
+            anioBoundsCache.set(cacheKey, { mode: 'bounds', startIdx, endIdx, totalRango });
 
-            if (totalAnio === 0 || offset >= totalAnio) {
-                return { rows: [], totalAnio };
+            if (totalRango === 0 || offset >= totalRango) {
+                return { rows: [], totalRango };
             }
 
             const absOffset = startIdx + offset;
@@ -1564,8 +1669,8 @@
             if (absOffset + limit <= firstRows.length) {
                 return {
                     rows: firstRows.slice(absOffset, absOffset + limit)
-                        .filter(item => estaEnAnioHonduras(item.gaceta?.fechaPublicacion, anio)),
-                    totalAnio
+                        .filter(item => estaEnRangoHonduras(item.gaceta?.fechaPublicacion, rango)),
+                    totalRango
                 };
             }
 
@@ -1579,26 +1684,24 @@
                 orderBy
             );
             const rows = (Array.isArray(pageRes.result) ? pageRes.result : [])
-                .filter(item => estaEnAnioHonduras(item.gaceta?.fechaPublicacion, anio));
-            return { rows, totalAnio };
+                .filter(item => estaEnRangoHonduras(item.gaceta?.fechaPublicacion, rango));
+            return { rows, totalRango };
         }
 
-        function obtenerCriteriosActuales(opts = {}) {
+        function obtenerCriteriosActuales(opts = {}, rangoResuelto = null) {
             if (opts && opts.criteriosForzados) {
                 return opts.criteriosForzados;
             }
             if (opts && opts.ignorarTodo) {
-                return { numGaceta: null, anio: null, fechaIso: '', tipoTxt: '', numPubTxt: '', instTxt: '', resumenTxt: '', ignorarTodo: true };
+                return { numGaceta: null, anio: null, rango: { active: false }, fechaIso: '', tipoTxt: '', numPubTxt: '', instTxt: '', resumenTxt: '', ignorarTodo: true };
             }
             const numRaw = (document.getElementById('txtFiltroNumGaceta')?.value || '').replace(/[^\d]/g, '');
             const numGaceta = numRaw ? parseInt(numRaw, 10) : null;
-            const parsedAnio = obtenerAnioFiltro();
-            const anio = (opts && opts.ignorarAnio)
-                ? null
-                : (opts && opts.anioForzado !== undefined ? opts.anioForzado : (parsedAnio.valid ? parsedAnio.anio : null));
+            const rango = rangoResuelto || resolverRangoFechas(opts);
             return {
                 numGaceta,
-                anio,
+                anio: rango && rango.active ? rango.anio : null,
+                rango,
                 fechaIso: (document.getElementById('dateFiltroFechaPublicacion')?.value || '').trim(),
                 tipoTxt: (document.getElementById('txtTipoPublicacion')?.value || '').trim(),
                 numPubTxt: (document.getElementById('txtPublicacionNumFiltro')?.value || '').trim(),
@@ -1639,7 +1742,11 @@
 
                 if (!criterios.ignorarTodo) {
                     if (criterios.numGaceta !== null && Number(item.gaceta.noGaceta) !== Number(criterios.numGaceta)) return;
-                    if (criterios.anio !== null && !estaEnAnioHonduras(fechaMs, criterios.anio)) return;
+                    if (criterios.rango && criterios.rango.active) {
+                        if (!estaEnRangoHonduras(fechaMs, criterios.rango)) return;
+                    } else if (criterios.anio !== null && !estaEnAnioHonduras(fechaMs, criterios.anio)) {
+                        return;
+                    }
                     if (criterios.fechaIso && fechaIso !== criterios.fechaIso) return;
                     if (criterios.tipoTxt && !String(item.tipopublicacion.descripcionTipoPublicacion || '').toLowerCase().includes(criterios.tipoTxt.toLowerCase())) return;
                     if (criterios.numPubTxt && !String(item.noPublicacion || '').toLowerCase().includes(criterios.numPubTxt.toLowerCase())) return;
@@ -1659,19 +1766,11 @@
             }
             cerrarTodosCombos();
 
-            let anio = null;
-            if (opts && (opts.ignorarAnio || opts.ignorarTodo)) {
-                anio = null;
-            } else if (opts && opts.anioForzado !== undefined) {
-                anio = opts.anioForzado;
-            } else {
-                const parsedAnio = obtenerAnioFiltro();
-                if (!parsedAnio.valid) {
-                    showToast('Ingresa un año válido de 4 dígitos (ej. 2024)');
-                    document.getElementById('txtFiltroAnio')?.focus();
-                    return;
-                }
-                anio = parsedAnio.anio;
+            const rango = resolverRangoFechas(opts);
+            if (!rango.valid) {
+                showToast(rango.msg);
+                if (rango.focusId) document.getElementById(rango.focusId)?.focus();
+                return;
             }
 
             const btnBuscar = document.getElementById('btnBuscarGaceta');
@@ -1680,15 +1779,19 @@
             if (btnTodas) btnTodas.disabled = true;
 
             const filtros = (opts && opts.ignorarTodo) ? [] : (Array.isArray(filtrosExplicitos) ? filtrosExplicitos : construirFiltrosRPC());
-            const criterios = obtenerCriteriosActuales(opts);
+            const criterios = obtenerCriteriosActuales(opts, rango);
             ultimaBusquedaConFiltros = filtros;
-            ultimaConsultaAnio = anio;
+            ultimaConsultaAnio = rango.active ? rango.anio : null;
+            ultimoRangoFechas = rango.active ? rango : null;
             ultimoCriterioConsulta = criterios;
             firstResultActual = Math.max(0, Number(offset || 0));
 
             try {
-                const rpcPromise = (anio !== null)
-                    ? buscarPorAnioConServidor(filtros, anio, firstResultActual, btnBuscar)
+                const rpcPromise = (rango.active)
+                    ? buscarPorRangoFechasConServidor(filtros, rango, firstResultActual, btnBuscar).then(r => ({
+                        rows: r.rows,
+                        totalAnio: r.totalRango
+                    }))
                     : invocarRuntimeServiceRPC(
                         'com.gacetasregistrodb.data.Pubsecciona',
                         ['institucion', 'gaceta', 'tipopublicacion'],
@@ -1757,7 +1860,7 @@
             document.getElementById('formFiltrosGaceta').reset();
             selectedTipo = null;
             selectedInst = null;
-            ['clrGaceta', 'clrAnio', 'clrTipo', 'clrInst', 'clrFecha', 'clrNumPub', 'clrResumen'].forEach(id => {
+            ['clrGaceta', 'clrAnio', 'clrTipo', 'clrInst', 'clrFecha', 'clrFechaDesde', 'clrFechaHasta', 'clrNumPub', 'clrResumen'].forEach(id => {
                 document.getElementById(id)?.classList.remove('visible');
             });
             document.getElementById('txtFiltroRapidoLocal').value = '';
@@ -1768,6 +1871,7 @@
             countFirestoreEnVista = 0;
             firstResultActual = 0;
             ultimaConsultaAnio = null;
+            ultimoRangoFechas = null;
             ultimoCriterioConsulta = null;
             anioBoundsCache.clear();
             indiceSeleccionado = -1;
@@ -1781,8 +1885,8 @@
             const nuevoOffset = Math.max(0, firstResultActual + (delta * PAGE_SIZE));
             if (nuevoOffset >= totalRpcActual && totalRpcActual > 0) return;
             ejecutarBusquedaGaceta(null, nuevoOffset, ultimaBusquedaConFiltros, {
-                ignorarAnio: ultimaConsultaAnio == null,
-                anioForzado: ultimaConsultaAnio,
+                ignorarAnio: !ultimoRangoFechas,
+                rangoForzado: ultimoRangoFechas,
                 criteriosForzados: ultimoCriterioConsulta
             });
         }
@@ -1889,15 +1993,17 @@
             }
 
             if (stats) {
-                const anioTag = ultimaConsultaAnio !== null ? ` en año ${ultimaConsultaAnio}` : '';
+                const rangoTag = (ultimoRangoFechas && ultimoRangoFechas.etiqueta)
+                    ? ` ${ultimoRangoFechas.etiqueta}`
+                    : (ultimaConsultaAnio !== null ? ` en año ${ultimaConsultaAnio}` : '');
                 if (countFirestoreEnVista > 0 && countRpcEnVista > 0) {
-                    stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones (${countFirestoreEnVista} en Firebase + ${countRpcEnVista.toLocaleString('es-HN')} de ${totalRpcActual.toLocaleString('es-HN')} en historial${anioTag})`;
+                    stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones (${countFirestoreEnVista} en Firebase + ${countRpcEnVista.toLocaleString('es-HN')} de ${totalRpcActual.toLocaleString('es-HN')} en historial${rangoTag})`;
                 } else if (countFirestoreEnVista > 0 && countRpcEnVista === 0) {
-                    stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones (Firebase ENAG${anioTag})`;
+                    stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones (Firebase ENAG${rangoTag})`;
                 } else {
                     const totalTxt = totalRpcActual > resultadosActuales.length
-                        ? ` (de ${totalRpcActual.toLocaleString('es-HN')} totales${anioTag || ' en servidor'})`
-                        : (anioTag ? ` (${anioTag.trim()})` : '');
+                        ? ` (de ${totalRpcActual.toLocaleString('es-HN')} totales${rangoTag || ' en servidor'})`
+                        : (rangoTag ? ` (${rangoTag.trim()})` : '');
                     stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones${totalTxt}`;
                 }
             }
