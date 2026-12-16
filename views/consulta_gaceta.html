@@ -589,6 +589,19 @@
             border-radius: 999px;
         }
 
+        .badge-firebase {
+            display: inline-block;
+            margin-left: 5px;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+            vertical-align: middle;
+        }
+
         .empty-state {
             text-align: center;
             padding: 36px 16px;
@@ -954,9 +967,13 @@
 
         let resultadosActuales = [];
         let totalServidorActual = 0;
+        let totalRpcActual = 0;
+        let countRpcEnVista = 0;
+        let countFirestoreEnVista = 0;
         let firstResultActual = 0;
         let ultimaBusquedaConFiltros = [];
         let ultimaConsultaAnio = null;
+        let ultimoCriterioConsulta = null;
         const anioBoundsCache = new Map();
         let indiceSeleccionado = -1;
         let detalleActual = null;
@@ -1174,29 +1191,108 @@
             return `<strong>⚠️ Error al consultar el servicio de La Gaceta:</strong> ${escapeHtml(msg)}`;
         }
 
+        function timestampMsDesdeDoc(val, fallbackIso) {
+            if (val != null && typeof val === 'number' && Number.isFinite(val)) return val;
+            if (val && typeof val.toMillis === 'function') return val.toMillis();
+            if (val && typeof val.seconds === 'number') return val.seconds * 1000;
+            if (fallbackIso) return fechaInputAEpochHonduras(fallbackIso);
+            return null;
+        }
+
+        function epochAIsoHonduras(ms) {
+            const n = Number(ms);
+            if (!Number.isFinite(n)) return '';
+            try {
+                const parts = new Date(n).toLocaleDateString('en-CA', { timeZone: 'America/Tegucigalpa' });
+                return /^\d{4}-\d{2}-\d{2}$/.test(parts) ? parts : '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function combinarCatalogos(rpcLista, fsLista, keyField) {
+            const map = new Map();
+            (rpcLista || []).forEach(item => {
+                const k = String(item && item[keyField] || '').trim().toLowerCase();
+                if (k && !map.has(k)) map.set(k, item);
+            });
+            (fsLista || []).forEach(item => {
+                const k = String(item && item[keyField] || '').trim().toLowerCase();
+                if (k && !map.has(k)) map.set(k, item);
+            });
+            return Array.from(map.values()).sort((a, b) =>
+                String(a[keyField] || '').localeCompare(String(b[keyField] || ''), 'es')
+            );
+        }
+
+        async function cargarCatalogosFirestore() {
+            if (typeof dbFirestore === 'undefined' || !dbFirestore) {
+                return { tiposFs: [], instsFs: [] };
+            }
+            const [snapTipos, snapInsts] = await Promise.all([
+                dbFirestore.collection('gaceta_registro_tipos_publicacion').get(),
+                dbFirestore.collection('gaceta_registro_instituciones').get()
+            ]);
+            const tiposFs = [];
+            snapTipos.forEach(doc => {
+                const d = doc.data() || {};
+                if (d.descripcionTipoPublicacion) {
+                    tiposFs.push({ descripcionTipoPublicacion: String(d.descripcionTipoPublicacion).trim(), _soloFirestore: true });
+                }
+            });
+            const instsFs = [];
+            snapInsts.forEach(doc => {
+                const d = doc.data() || {};
+                if (d.descripcionInstitucion) {
+                    instsFs.push({ descripcionInstitucion: String(d.descripcionInstitucion).trim(), _soloFirestore: true });
+                }
+            });
+            return { tiposFs, instsFs };
+        }
+
         async function cargarCatalogosIniciales() {
             const lbl = document.getElementById('catalogosConteoLbl');
             const connStat = document.getElementById('connCatalogStatus');
             if (lbl) lbl.textContent = 'Cargando catálogos de La Gaceta...';
 
-            try {
-                const [tipos, insts] = await Promise.all([
+            const [rpcRes, fsRes] = await Promise.allSettled([
+                Promise.all([
                     leerCatalogoCompleto('com.gacetasregistrodb.data.Tipopublicacion'),
                     leerCatalogoCompleto('com.gacetasregistrodb.data.Institucion')
-                ]);
-                tiposCatalogo = tipos;
-                institucionesCatalogo = insts;
+                ]),
+                cargarCatalogosFirestore()
+            ]);
+
+            const fsOk = fsRes.status === 'fulfilled';
+            const tiposFs = fsOk ? fsRes.value.tiposFs : [];
+            const instsFs = fsOk ? fsRes.value.instsFs : [];
+
+            if (rpcRes.status === 'fulfilled') {
+                const [tiposRpc, instsRpc] = rpcRes.value;
+                tiposCatalogo = combinarCatalogos(tiposRpc, tiposFs, 'descripcionTipoPublicacion');
+                institucionesCatalogo = combinarCatalogos(instsRpc, instsFs, 'descripcionInstitucion');
                 mostrarBannerEstado('', '');
-                const txt = `✅ Catálogos en vivo: ${tiposCatalogo.length} tipos • ${institucionesCatalogo.length} instituciones`;
+                const suf = (tiposFs.length || instsFs.length) ? ' (ENAG + Firebase)' : '';
+                const txt = `✅ Catálogos en vivo: ${tiposCatalogo.length} tipos • ${institucionesCatalogo.length} instituciones${suf}`;
                 if (lbl) lbl.textContent = txt;
                 if (connStat) connStat.textContent = txt;
-            } catch (err) {
-                console.warn('Error cargando catálogos Gaceta:', err);
-                tiposCatalogo = [];
-                institucionesCatalogo = [];
-                if (lbl) lbl.textContent = '⚠️ Sin conexión directa a catálogos';
-                if (connStat) connStat.textContent = 'Error de conexión: ' + (err.message || err);
-                mostrarBannerEstado('warn', construirBannerErrorConexion(err));
+            } else {
+                const err = rpcRes.reason;
+                console.warn('Error cargando catálogos Gaceta RPC:', err);
+                if (tiposFs.length > 0 || instsFs.length > 0) {
+                    tiposCatalogo = combinarCatalogos([], tiposFs, 'descripcionTipoPublicacion');
+                    institucionesCatalogo = combinarCatalogos([], instsFs, 'descripcionInstitucion');
+                    const txt = `⚠️ Solo catálogos Firebase (${tiposCatalogo.length} tipos • ${institucionesCatalogo.length} inst.)`;
+                    if (lbl) lbl.textContent = txt;
+                    if (connStat) connStat.textContent = 'Historial externo sin conexión; Firebase activo.';
+                    mostrarBannerEstado('warn', `${construirBannerErrorConexion(err)}<br><span style="font-size:0.8rem;">• <strong>Firebase activo:</strong> siguen disponibles los catálogos y registros propios de Firebase.</span>`);
+                } else {
+                    tiposCatalogo = [];
+                    institucionesCatalogo = [];
+                    if (lbl) lbl.textContent = '⚠️ Sin conexión directa a catálogos';
+                    if (connStat) connStat.textContent = 'Error de conexión: ' + ((err && err.message) || err);
+                    mostrarBannerEstado('warn', construirBannerErrorConexion(err));
+                }
             }
         }
 
@@ -1487,6 +1583,76 @@
             return { rows, totalAnio };
         }
 
+        function obtenerCriteriosActuales(opts = {}) {
+            if (opts && opts.criteriosForzados) {
+                return opts.criteriosForzados;
+            }
+            if (opts && opts.ignorarTodo) {
+                return { numGaceta: null, anio: null, fechaIso: '', tipoTxt: '', numPubTxt: '', instTxt: '', resumenTxt: '', ignorarTodo: true };
+            }
+            const numRaw = (document.getElementById('txtFiltroNumGaceta')?.value || '').replace(/[^\d]/g, '');
+            const numGaceta = numRaw ? parseInt(numRaw, 10) : null;
+            const parsedAnio = obtenerAnioFiltro();
+            const anio = (opts && opts.ignorarAnio)
+                ? null
+                : (opts && opts.anioForzado !== undefined ? opts.anioForzado : (parsedAnio.valid ? parsedAnio.anio : null));
+            return {
+                numGaceta,
+                anio,
+                fechaIso: (document.getElementById('dateFiltroFechaPublicacion')?.value || '').trim(),
+                tipoTxt: (document.getElementById('txtTipoPublicacion')?.value || '').trim(),
+                numPubTxt: (document.getElementById('txtPublicacionNumFiltro')?.value || '').trim(),
+                instTxt: (document.getElementById('txtInstitucion')?.value || '').trim(),
+                resumenTxt: (document.getElementById('txtFiltroResumen')?.value || '').trim(),
+                ignorarTodo: false
+            };
+        }
+
+        async function consultarPublicacionesFirestore(criterios) {
+            if (typeof dbFirestore === 'undefined' || !dbFirestore) return [];
+            const snap = await dbFirestore.collection('gaceta_registro_publicaciones').get();
+            const out = [];
+            snap.forEach(doc => {
+                const d = doc.data() || {};
+                const fechaMs = timestampMsDesdeDoc(d.fechaPublicacionMs, d.fechaPublicacionIso);
+                const fechaIso = d.fechaPublicacionIso || epochAIsoHonduras(fechaMs);
+                const modMs = timestampMsDesdeDoc(d.fechaModificacion, '');
+                const item = {
+                    _origen: 'firebase',
+                    _docId: doc.id,
+                    idPubSeccionA: `FB-${doc.id.slice(0, 8)}`,
+                    noPublicacion: d.noPublicacion || '',
+                    resumen: d.resumen || '',
+                    usuarioResponsable: d.usuarioResponsable || '-',
+                    fechaModificacion: modMs,
+                    gaceta: {
+                        noGaceta: Number(d.noGaceta || 0),
+                        fechaPublicacion: fechaMs
+                    },
+                    tipopublicacion: {
+                        descripcionTipoPublicacion: d.tipoPublicacionNombre || '-'
+                    },
+                    institucion: {
+                        descripcionInstitucion: d.institucionNombre || '-'
+                    }
+                };
+
+                if (!criterios.ignorarTodo) {
+                    if (criterios.numGaceta !== null && Number(item.gaceta.noGaceta) !== Number(criterios.numGaceta)) return;
+                    if (criterios.anio !== null && !estaEnAnioHonduras(fechaMs, criterios.anio)) return;
+                    if (criterios.fechaIso && fechaIso !== criterios.fechaIso) return;
+                    if (criterios.tipoTxt && !String(item.tipopublicacion.descripcionTipoPublicacion || '').toLowerCase().includes(criterios.tipoTxt.toLowerCase())) return;
+                    if (criterios.numPubTxt && !String(item.noPublicacion || '').toLowerCase().includes(criterios.numPubTxt.toLowerCase())) return;
+                    if (criterios.instTxt && !String(item.institucion.descripcionInstitucion || '').toLowerCase().includes(criterios.instTxt.toLowerCase())) return;
+                    if (criterios.resumenTxt && !String(item.resumen || '').toLowerCase().includes(criterios.resumenTxt.toLowerCase())) return;
+                }
+                out.push(item);
+            });
+            out.sort((a, b) => Number(b.gaceta.fechaPublicacion || 0) - Number(a.gaceta.fechaPublicacion || 0)
+                || Number(b.fechaModificacion || 0) - Number(a.fechaModificacion || 0));
+            return out;
+        }
+
         async function ejecutarBusquedaGaceta(event, offset = 0, filtrosExplicitos = null, opts = {}) {
             if (event && typeof event.preventDefault === 'function') {
                 event.preventDefault();
@@ -1494,7 +1660,7 @@
             cerrarTodosCombos();
 
             let anio = null;
-            if (opts && opts.ignorarAnio) {
+            if (opts && (opts.ignorarAnio || opts.ignorarTodo)) {
                 anio = null;
             } else if (opts && opts.anioForzado !== undefined) {
                 anio = opts.anioForzado;
@@ -1513,34 +1679,64 @@
             if (btnBuscar) { btnBuscar.disabled = true; btnBuscar.textContent = '⏳ Buscando...'; }
             if (btnTodas) btnTodas.disabled = true;
 
-            const filtros = Array.isArray(filtrosExplicitos) ? filtrosExplicitos : construirFiltrosRPC();
+            const filtros = (opts && opts.ignorarTodo) ? [] : (Array.isArray(filtrosExplicitos) ? filtrosExplicitos : construirFiltrosRPC());
+            const criterios = obtenerCriteriosActuales(opts);
             ultimaBusquedaConFiltros = filtros;
             ultimaConsultaAnio = anio;
+            ultimoCriterioConsulta = criterios;
             firstResultActual = Math.max(0, Number(offset || 0));
 
             try {
-                if (anio !== null) {
-                    const { rows, totalAnio } = await buscarPorAnioConServidor(filtros, anio, firstResultActual, btnBuscar);
-                    resultadosActuales = rows;
-                    totalServidorActual = totalAnio;
-                } else {
-                    const data = await invocarRuntimeServiceRPC(
+                const rpcPromise = (anio !== null)
+                    ? buscarPorAnioConServidor(filtros, anio, firstResultActual, btnBuscar)
+                    : invocarRuntimeServiceRPC(
                         'com.gacetasregistrodb.data.Pubsecciona',
                         ['institucion', 'gaceta', 'tipopublicacion'],
                         filtros,
                         'anywhere',
                         PAGE_SIZE,
                         firstResultActual
-                    );
-                    resultadosActuales = Array.isArray(data.result) ? data.result : [];
-                    totalServidorActual = Number(data.dataSetSize ?? resultadosActuales.length);
+                    ).then(data => ({
+                        rows: Array.isArray(data.result) ? data.result : [],
+                        totalAnio: Number(data.dataSetSize ?? (Array.isArray(data.result) ? data.result.length : 0))
+                    }));
+
+                const fsPromise = (firstResultActual === 0 && !(opts && opts.omitirFirestore))
+                    ? consultarPublicacionesFirestore(criterios)
+                    : Promise.resolve([]);
+
+                const [fsSettled, rpcSettled] = await Promise.allSettled([fsPromise, rpcPromise]);
+                const fsRows = fsSettled.status === 'fulfilled' ? fsSettled.value : [];
+                if (fsSettled.status === 'rejected') {
+                    console.warn('Error consultando Firestore Gaceta:', fsSettled.reason);
+                }
+
+                if (rpcSettled.status === 'rejected') {
+                    if (fsRows.length > 0) {
+                        resultadosActuales = fsRows;
+                        countFirestoreEnVista = fsRows.length;
+                        countRpcEnVista = 0;
+                        totalRpcActual = 0;
+                        totalServidorActual = fsRows.length;
+                        mostrarBannerEstado('warn', `${construirBannerErrorConexion(rpcSettled.reason)}<br><span style="font-size:0.8rem;">• Mostrando <strong>${fsRows.length}</strong> registro(s) propios en Firebase Firestore.</span>`);
+                    } else {
+                        throw rpcSettled.reason;
+                    }
+                } else {
+                    const rpcRows = rpcSettled.value.rows || [];
+                    const rpcTotal = Number(rpcSettled.value.totalAnio ?? rpcRows.length);
+                    countFirestoreEnVista = fsRows.length;
+                    countRpcEnVista = rpcRows.length;
+                    totalRpcActual = rpcTotal;
+                    resultadosActuales = fsRows.length > 0 ? [...fsRows, ...rpcRows] : rpcRows;
+                    totalServidorActual = rpcTotal + fsRows.length;
+                    mostrarBannerEstado('', '');
                 }
 
                 indiceSeleccionado = resultadosActuales.length > 0 ? 0 : -1;
                 sortState = { col: '', dir: 'asc' };
                 actualizarIconosOrden();
 
-                mostrarBannerEstado('', '');
                 renderizarTablaGaceta();
                 actualizarPaginacionUI();
             } catch (err) {
@@ -1554,7 +1750,7 @@
         }
 
         function mostrarTodasPublicaciones() {
-            return ejecutarBusquedaGaceta(null, 0, [], { ignorarAnio: true });
+            return ejecutarBusquedaGaceta(null, 0, null, { ignorarAnio: true, ignorarTodo: true });
         }
 
         function limpiarTodoGaceta() {
@@ -1567,8 +1763,12 @@
             document.getElementById('txtFiltroRapidoLocal').value = '';
             resultadosActuales = [];
             totalServidorActual = 0;
+            totalRpcActual = 0;
+            countRpcEnVista = 0;
+            countFirestoreEnVista = 0;
             firstResultActual = 0;
             ultimaConsultaAnio = null;
+            ultimoCriterioConsulta = null;
             anioBoundsCache.clear();
             indiceSeleccionado = -1;
             sortState = { col: '', dir: 'asc' };
@@ -1579,10 +1779,11 @@
 
         function cambiarPaginaServidor(delta) {
             const nuevoOffset = Math.max(0, firstResultActual + (delta * PAGE_SIZE));
-            if (nuevoOffset >= totalServidorActual && totalServidorActual > 0) return;
+            if (nuevoOffset >= totalRpcActual && totalRpcActual > 0) return;
             ejecutarBusquedaGaceta(null, nuevoOffset, ultimaBusquedaConFiltros, {
                 ignorarAnio: ultimaConsultaAnio == null,
-                anioForzado: ultimaConsultaAnio
+                anioForzado: ultimaConsultaAnio,
+                criteriosForzados: ultimoCriterioConsulta
             });
         }
 
@@ -1593,17 +1794,18 @@
             const next = document.getElementById('btnPagNext');
             if (!row) return;
 
-            if (resultadosActuales.length === 0 || totalServidorActual <= PAGE_SIZE) {
+            if (resultadosActuales.length === 0 || totalRpcActual <= PAGE_SIZE) {
                 row.style.display = 'none';
                 return;
             }
 
             const inicio = firstResultActual + 1;
-            const fin = firstResultActual + resultadosActuales.length;
+            const fin = firstResultActual + countRpcEnVista;
             row.style.display = 'flex';
-            if (lbl) lbl.textContent = `Página actual: registros ${inicio.toLocaleString('es-HN')} - ${fin.toLocaleString('es-HN')} de ${totalServidorActual.toLocaleString('es-HN')}`;
+            const fbExtra = countFirestoreEnVista > 0 ? ` (+ ${countFirestoreEnVista} en Firebase)` : '';
+            if (lbl) lbl.textContent = `Página actual: registros ${inicio.toLocaleString('es-HN')} - ${fin.toLocaleString('es-HN')} de ${totalRpcActual.toLocaleString('es-HN')}${fbExtra}`;
             if (prev) prev.disabled = firstResultActual <= 0;
-            if (next) next.disabled = fin >= totalServidorActual;
+            if (next) next.disabled = fin >= totalRpcActual;
         }
 
         // ==================== ORDENAMIENTO, FILTRO RÁPIDO Y TABLA ====================
@@ -1688,10 +1890,16 @@
 
             if (stats) {
                 const anioTag = ultimaConsultaAnio !== null ? ` en año ${ultimaConsultaAnio}` : '';
-                const totalTxt = totalServidorActual > resultadosActuales.length
-                    ? ` (de ${totalServidorActual.toLocaleString('es-HN')} totales${anioTag || ' en servidor'})`
-                    : (anioTag ? ` (${anioTag.trim()})` : '');
-                stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones${totalTxt}`;
+                if (countFirestoreEnVista > 0 && countRpcEnVista > 0) {
+                    stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones (${countFirestoreEnVista} en Firebase + ${countRpcEnVista.toLocaleString('es-HN')} de ${totalRpcActual.toLocaleString('es-HN')} en historial${anioTag})`;
+                } else if (countFirestoreEnVista > 0 && countRpcEnVista === 0) {
+                    stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones (Firebase ENAG${anioTag})`;
+                } else {
+                    const totalTxt = totalRpcActual > resultadosActuales.length
+                        ? ` (de ${totalRpcActual.toLocaleString('es-HN')} totales${anioTag || ' en servidor'})`
+                        : (anioTag ? ` (${anioTag.trim()})` : '');
+                    stats.textContent = `Mostrando ${filas.length.toLocaleString('es-HN')} publicaciones${totalTxt}`;
+                }
             }
 
             tbody.innerHTML = filas.map((it, idx) => {
@@ -1702,8 +1910,9 @@
                 const inst = it.institucion?.descripcionInstitucion || '-';
                 const res = it.resumen || '';
                 const selClass = idx === indiceSeleccionado ? ' class="selected"' : '';
+                const fbBadge = it._origen === 'firebase' ? ' <span class="badge-firebase" title="Registrado en Portal ENAG (Firebase)">Firebase</span>' : '';
                 return `<tr${selClass} onclick="seleccionarYVerFila(${idx}, event)" ondblclick="abrirDetalleIndice(${idx})">
-                    <td class="c-center"><span class="gaceta-badge">${escapeHtml(noGac)}</span></td>
+                    <td class="c-center"><span class="gaceta-badge">${escapeHtml(noGac)}</span>${fbBadge}</td>
                     <td class="c-center">${escapeHtml(fecha)}</td>
                     <td class="c-wrap-center"><span class="tipo-badge">${escapeHtml(tipo)}</span></td>
                     <td class="c-wrap-center">${escapeHtml(noPub)}</td>

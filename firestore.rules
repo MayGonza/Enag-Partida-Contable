@@ -157,8 +157,9 @@ service cloud.firestore {
     //   - fechaRevision: timestamp (optional; absent on public create)
     //
     // Collection: /gaceta_registro_ediciones/{gacetaId}
-    // Access: solo Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
-    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados
+    // Access: public read (read: if true para Consulta La Gaceta /gaceta);
+    //         writes (create, update, delete) solo para Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
+    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados (canAccessRegistroGaceta())
     // Fields:
     //   - noGaceta: number (required, > 0 && <= 9999999)
     //   - fechaPublicacionIso: string (optional, 0..20 chars)
@@ -170,8 +171,9 @@ service cloud.firestore {
     //   - fechaModificacion: timestamp (required)
     //
     // Collection: /gaceta_registro_publicaciones/{pubId}
-    // Access: solo Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
-    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados
+    // Access: public read (read: if true para Consulta La Gaceta /gaceta);
+    //         writes (create, update, delete) solo para Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
+    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados (canAccessRegistroGaceta())
     // Fields:
     //   - gacetaId: string (required, 1..128 chars)
     //   - noGaceta: number (required, > 0 && <= 9999999)
@@ -198,8 +200,9 @@ service cloud.firestore {
     //   - fechaModificacion: timestamp (required)
     //
     // Collection: /gaceta_registro_instituciones/{instId}
-    // Access: solo Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
-    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados
+    // Access: public read (read: if true para Consulta La Gaceta /gaceta);
+    //         writes (create, update, delete) solo para Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
+    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados (canAccessRegistroGaceta())
     // Fields:
     //   - descripcionInstitucion: string (required, 1..300 chars)
     //   - tipoInstitucionId: string (optional, 0..128 chars)
@@ -209,8 +212,9 @@ service cloud.firestore {
     //   - fechaModificacion: timestamp (required)
     //
     // Collection: /gaceta_registro_tipos_publicacion/{tipoPubId}
-    // Access: solo Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
-    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados
+    // Access: public read (read: if true para Consulta La Gaceta /gaceta);
+    //         writes (create, update, delete) solo para Super Admin (isSuperAdmin() / isSuperAdminUserDoc()) o usuarios activos verificados
+    //         con permiso 'registro_gaceta' en permisos.areas y no bloqueado en permisos.modulosBloqueados (canAccessRegistroGaceta())
     // Fields:
     //   - descripcionTipoPublicacion: string (required, 1..200 chars)
     //   - usuarioResponsable: string (required, 1..150 chars)
@@ -1195,10 +1199,11 @@ service cloud.firestore {
       allow delete: if isNathalyOrtiz();
     }
 
-    // Registro La Gaceta (Sección A + Mantenimientos):
-    // Acceso restringido a Super Admin o usuarios activos verificados con área 'registro_gaceta'
+    // Registro La Gaceta (Sección A + Mantenimientos) y Consulta Pública (/gaceta):
+    // Lectura pública (read: if true) para ediciones, publicaciones, instituciones y tipos de publicación;
+    // lectura de tipos de institución y todas las escrituras restringidas a canAccessRegistroGaceta()
     match /gaceta_registro_ediciones/{gacetaId} {
-      allow read: if canAccessRegistroGaceta();
+      allow read: if true;
       allow create: if canAccessRegistroGaceta()
                     && isValidGacetaEdicion(request.resource.data);
       allow update: if canAccessRegistroGaceta()
@@ -1208,7 +1213,7 @@ service cloud.firestore {
     }
 
     match /gaceta_registro_publicaciones/{pubId} {
-      allow read: if canAccessRegistroGaceta();
+      allow read: if true;
       allow create: if canAccessRegistroGaceta()
                     && isValidGacetaPublicacion(request.resource.data);
       allow update: if canAccessRegistroGaceta()
@@ -1225,14 +1230,14 @@ service cloud.firestore {
     }
 
     match /gaceta_registro_instituciones/{instId} {
-      allow read: if canAccessRegistroGaceta();
+      allow read: if true;
       allow create, update: if canAccessRegistroGaceta()
                             && isValidGacetaInstitucion(request.resource.data);
       allow delete: if canAccessRegistroGaceta();
     }
 
     match /gaceta_registro_tipos_publicacion/{tipoPubId} {
-      allow read: if canAccessRegistroGaceta();
+      allow read: if true;
       allow create, update: if canAccessRegistroGaceta()
                             && isValidGacetaTipoPublicacion(request.resource.data);
       allow delete: if canAccessRegistroGaceta();
