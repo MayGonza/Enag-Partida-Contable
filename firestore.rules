@@ -324,184 +324,26 @@ service cloud.firestore {
     }
 
     // Lectura segura de overrides booleanos en userData.permisos.ventas
-    function hasVentasOverridesMap(userData) {
-      return 'permisos' in userData
-        && userData.permisos is map
-        && 'ventas' in userData.permisos
-        && userData.permisos.ventas is map;
-    }
-
-    function hasVentasOverride(userData, key, val) {
-      return hasVentasOverridesMap(userData)
-        && key in userData.permisos.ventas
-        && userData.permisos.ventas[key] is bool
-        && userData.permisos.ventas[key] == val;
-    }
-
-    function hasVentasKeyBool(hasOvMap, userData, key) {
-      return hasOvMap
-        && key in userData.permisos.ventas
-        && userData.permisos.ventas[key] is bool;
-    }
-
-    function getRolVentasFromUserData(userData) {
-      return ('rolVentas' in userData && userData.rolVentas is string)
-        ? userData.rolVentas
-        : '';
-    }
-
-    function canCreateExpedienteFromUserData(userData) {
-      return !hasVentasOverride(userData, 'crearExpedientes', false);
-    }
-
-    function canEditGestionComercialFromUserData(userData) {
-      let hasOvMap = hasVentasOverridesMap(userData);
-      return hasVentasKeyBool(hasOvMap, userData, 'editarGestionComercial')
-        ? userData.permisos.ventas.editarGestionComercial
-        : (
-          getRolVentasFromUserData(userData) in ['jefe_ventas', 'jefe_cotizaciones', 'ejecutivo_ventas']
-          || isAsistenteVentasDelegado()
-        );
-    }
-
-    function canEditCotizadorYMontosFromUserData(userData) {
-      let hasOvMap = hasVentasOverridesMap(userData);
-      return hasVentasKeyBool(hasOvMap, userData, 'editarCotizadorYMontos')
-        ? userData.permisos.ventas.editarCotizadorYMontos
-        : getRolVentasFromUserData(userData) in ['jefe_ventas', 'jefe_cotizaciones'];
-    }
-
-    function canVerifyDocumentalFromUserData(userData) {
-      let hasOvMap = hasVentasOverridesMap(userData);
-      return hasVentasKeyBool(hasOvMap, userData, 'verificarDocumental')
-        ? userData.permisos.ventas.verificarDocumental
-        : getRolVentasFromUserData(userData) in ['jefe_ventas', 'asistente_ventas'];
-    }
-
-    function canEditDisenoVBFromUserData(userData) {
-      let hasOvMap = hasVentasOverridesMap(userData);
-      return hasVentasKeyBool(hasOvMap, userData, 'editarDisenoVB')
-        ? userData.permisos.ventas.editarDisenoVB
-        : getRolVentasFromUserData(userData) in ['jefe_ventas', 'asistente_ventas'];
-    }
-
-    function canEditFacturacionFromUserData(userData) {
-      let hasOvMap = hasVentasOverridesMap(userData);
-      return hasVentasKeyBool(hasOvMap, userData, 'editarFacturacion')
-        ? userData.permisos.ventas.editarFacturacion
-        : getRolVentasFromUserData(userData) == 'jefe_ventas';
-    }
-
-    function canRegisterIncidenciasFromUserData(userData) {
-      let hasOvMap = hasVentasOverridesMap(userData);
-      return hasVentasKeyBool(hasOvMap, userData, 'registrarIncidencias')
-        ? userData.permisos.ventas.registrarIncidencias
-        : getRolVentasFromUserData(userData) in ['jefe_ventas', 'jefe_cotizaciones', 'ejecutivo_ventas', 'asistente_ventas'];
-    }
-
-    function canDeleteExpedientesFromUserData(userData) {
-      let hasOvMap = hasVentasOverridesMap(userData);
-      return hasVentasKeyBool(hasOvMap, userData, 'eliminarRegistros')
-        ? userData.permisos.ventas.eliminarRegistros
-        : getRolVentasFromUserData(userData) == 'jefe_ventas';
-    }
-
-    // Capacidades granulares de Ventas / Expedientes (overrides + rolVentas por defecto)
-    function canCreateExpedienteVentas() {
-      return isSuperAdmin()
-        || (
-          isUserActiveVerified()
-          && (
-            ('rol' in getUserDoc(request.auth.uid) && getUserDoc(request.auth.uid).rol == 'super_admin')
-            || (
-              isModuloVentasNoBloqueado(getUserDoc(request.auth.uid))
-              && canCreateExpedienteFromUserData(getUserDoc(request.auth.uid))
-            )
-          )
-        );
-    }
-
-    function canEditGestionComercialVentas() {
-      return isSuperAdmin()
-        || (
-          isUserActiveVerified()
-          && (
-            ('rol' in getUserDoc(request.auth.uid) && getUserDoc(request.auth.uid).rol == 'super_admin')
-            || (
-              isModuloVentasNoBloqueado(getUserDoc(request.auth.uid))
-              && canEditGestionComercialFromUserData(getUserDoc(request.auth.uid))
-            )
-          )
-        );
-    }
-
-    function canEditCotizadorYMontosVentas() {
-      return isSuperAdmin()
-        || (
-          isUserActiveVerified()
-          && (
-            ('rol' in getUserDoc(request.auth.uid) && getUserDoc(request.auth.uid).rol == 'super_admin')
-            || (
-              isModuloVentasNoBloqueado(getUserDoc(request.auth.uid))
-              && canEditCotizadorYMontosFromUserData(getUserDoc(request.auth.uid))
-            )
-          )
-        );
-    }
-
-    function canVerifyDocumentalVentas() {
-      return isSuperAdmin()
-        || (
-          isUserActiveVerified()
-          && (
-            ('rol' in getUserDoc(request.auth.uid) && getUserDoc(request.auth.uid).rol == 'super_admin')
-            || (
-              isModuloVentasNoBloqueado(getUserDoc(request.auth.uid))
-              && canVerifyDocumentalFromUserData(getUserDoc(request.auth.uid))
-            )
-          )
-        );
-    }
-
-    function canEditDisenoVBVentas() {
-      return isSuperAdmin()
-        || (
-          isUserActiveVerified()
-          && (
-            ('rol' in getUserDoc(request.auth.uid) && getUserDoc(request.auth.uid).rol == 'super_admin')
-            || (
-              isModuloVentasNoBloqueado(getUserDoc(request.auth.uid))
-              && canEditDisenoVBFromUserData(getUserDoc(request.auth.uid))
-            )
-          )
-        );
-    }
-
-    function canEditFacturacionVentas() {
-      return isSuperAdmin()
-        || (
-          isUserActiveVerified()
-          && (
-            ('rol' in getUserDoc(request.auth.uid) && getUserDoc(request.auth.uid).rol == 'super_admin')
-            || (
-              isModuloVentasNoBloqueado(getUserDoc(request.auth.uid))
-              && canEditFacturacionFromUserData(getUserDoc(request.auth.uid))
-            )
-          )
-        );
+    function ventasPerm(vMap, key, defaultVal) {
+      return (key in vMap && vMap[key] is bool) ? vMap[key] : defaultVal;
     }
 
     function canRegisterIncidenciasVentas() {
       return isSuperAdmin()
         || (
           isUserActiveVerified()
-          && (
-            ('rol' in getUserDoc(request.auth.uid) && getUserDoc(request.auth.uid).rol == 'super_admin')
-            || (
-              isModuloVentasNoBloqueado(getUserDoc(request.auth.uid))
-              && canRegisterIncidenciasFromUserData(getUserDoc(request.auth.uid))
-            )
-          )
+          && canRegisterIncidenciasWithUserData(getUserDoc(request.auth.uid))
+        );
+    }
+
+    function canRegisterIncidenciasWithUserData(u) {
+      let perm = u.get('permisos', {});
+      let vMap = (perm is map && perm.get('ventas', {}) is map) ? perm.get('ventas', {}) : {};
+      let rv = u.get('rolVentas', '');
+      return u.get('rol', '') == 'super_admin'
+        || (
+          isModuloVentasNoBloqueado(u)
+          && ventasPerm(vMap, 'registrarIncidencias', rv in ['jefe_ventas', 'jefe_cotizaciones', 'ejecutivo_ventas', 'asistente_ventas'])
         );
     }
 
@@ -509,13 +351,18 @@ service cloud.firestore {
       return isSuperAdmin()
         || (
           isUserActiveVerified()
-          && (
-            ('rol' in getUserDoc(request.auth.uid) && getUserDoc(request.auth.uid).rol == 'super_admin')
-            || (
-              isModuloVentasNoBloqueado(getUserDoc(request.auth.uid))
-              && canDeleteExpedientesFromUserData(getUserDoc(request.auth.uid))
-            )
-          )
+          && canDeleteExpedientesWithUserData(getUserDoc(request.auth.uid))
+        );
+    }
+
+    function canDeleteExpedientesWithUserData(u) {
+      let perm = u.get('permisos', {});
+      let vMap = (perm is map && perm.get('ventas', {}) is map) ? perm.get('ventas', {}) : {};
+      let rv = u.get('rolVentas', '');
+      return u.get('rol', '') == 'super_admin'
+        || (
+          isModuloVentasNoBloqueado(u)
+          && ventasPerm(vMap, 'eliminarRegistros', rv == 'jefe_ventas')
         );
     }
 
@@ -722,15 +569,10 @@ service cloud.firestore {
           'cotizacionAceptada', 'cambiosPrecioRevisados',
           'responsableVerificacion', 'fechaVerificacion', 'observacionesDoc'
         ])
-        && isValidStringField(checklist, 'ocOficio', 60)
-        && isValidStringField(checklist, 'f01', 60)
-        && isValidStringField(checklist, 'arteDigital', 60)
-        && isValidStringField(checklist, 'vbFirmado', 60)
-        && isValidStringField(checklist, 'cotizacionAceptada', 60)
-        && isValidStringField(checklist, 'cambiosPrecioRevisados', 60)
-        && isValidStringField(checklist, 'responsableVerificacion', 150)
-        && isValidStringField(checklist, 'fechaVerificacion', 20)
-        && isValidStringField(checklist, 'observacionesDoc', 1000);
+        && checklist.get('responsableVerificacion', '') is string
+        && checklist.get('responsableVerificacion', '').size() <= 150
+        && checklist.get('observacionesDoc', '') is string
+        && checklist.get('observacionesDoc', '').size() <= 1000;
     }
 
     function isValidDisenoVB(diseno) {
@@ -741,19 +583,10 @@ service cloud.firestore {
           'estadoVB', 'fechaUltimoEnvio', 'fechaAprobacion', 'responsableDiseno',
           'incidenciaDiseno'
         ])
-        && isValidStringField(diseno, 'itemsArtes', 500)
-        && isValidStringField(diseno, 'complejidad', 60)
-        && isValidStringField(diseno, 'fechaSolicitudDiseno', 20)
-        && isValidStringField(diseno, 'fechaCompromiso', 20)
-        && isValidStringField(diseno, 'artesEntregados', 150)
-        && isValidStringField(diseno, 'fechaEntregaCompleta', 20)
-        && isValidStringField(diseno, 'versionActual', 40)
-        && isValidStringField(diseno, 'vbAprobadosTotal', 60)
-        && isValidStringField(diseno, 'estadoVB', 80)
-        && isValidStringField(diseno, 'fechaUltimoEnvio', 20)
-        && isValidStringField(diseno, 'fechaAprobacion', 20)
-        && isValidStringField(diseno, 'responsableDiseno', 150)
-        && isValidStringField(diseno, 'incidenciaDiseno', 1000);
+        && diseno.get('itemsArtes', '') is string
+        && diseno.get('itemsArtes', '').size() <= 500
+        && diseno.get('incidenciaDiseno', '') is string
+        && diseno.get('incidenciaDiseno', '').size() <= 1000;
     }
 
     function isValidControlOP(opData) {
@@ -763,15 +596,8 @@ service cloud.firestore {
           'fechaPrevistaEntrega', 'avanceProduccion', 'entregaEfectiva',
           'fuenteInfo', 'observacionOP'
         ])
-        && isValidStringField(opData, 'numeroOP', 100)
-        && isValidStringField(opData, 'numeroOPTexto', 100)
-        && isValidStringField(opData, 'situacionOP', 100)
-        && isValidStringField(opData, 'fechaIngresoOP', 20)
-        && isValidStringField(opData, 'fechaPrevistaEntrega', 20)
-        && isValidStringField(opData, 'avanceProduccion', 150)
-        && isValidStringField(opData, 'entregaEfectiva', 20)
-        && isValidStringField(opData, 'fuenteInfo', 100)
-        && isValidStringField(opData, 'observacionOP', 1000);
+        && opData.get('observacionOP', '') is string
+        && opData.get('observacionOP', '').size() <= 1000;
     }
 
     function isValidContactoExpediente(contacto) {
@@ -780,15 +606,13 @@ service cloud.firestore {
           'telefonoCorreo', 'fechaEntrega', 'diasHabiles',
           'fechaVencimiento', 'estadoVencimiento'
         ])
-        && isValidStringField(contacto, 'telefonoCorreo', 200)
-        && isValidStringField(contacto, 'fechaEntrega', 20)
+        && contacto.get('telefonoCorreo', '') is string
+        && contacto.get('telefonoCorreo', '').size() <= 200
         && (
           !('diasHabiles' in contacto)
           || (contacto.diasHabiles is number && contacto.diasHabiles >= 0 && contacto.diasHabiles <= 3650)
           || (contacto.diasHabiles is string && contacto.diasHabiles.size() <= 20)
-        )
-        && isValidStringField(contacto, 'fechaVencimiento', 20)
-        && isValidStringField(contacto, 'estadoVencimiento', 40);
+        );
     }
 
     function isValidExpedienteVentas(data) {
@@ -805,30 +629,16 @@ service cloud.firestore {
         && data.idExpediente is string
         && data.idExpediente.size() > 0
         && data.idExpediente.size() <= 80
-        && isValidStringField(data, 'cotizacionOdoo', 80)
-        && isValidStringField(data, 'fechaSolicitud', 20)
-        && isValidStringField(data, 'tipoCliente', 40)
-        && isValidStringField(data, 'cliente', 250)
-        && isValidStringField(data, 'descripcion', 3000)
-        && isValidStringField(data, 'fechaEntregaCotizacion', 20)
-        && isValidStringField(data, 'fechaCotizacion', 20)
-        && isValidStringField(data, 'asesor', 150)
-        && isValidStringField(data, 'cotizador', 150)
+        && data.get('cliente', '') is string && data.get('cliente', '').size() <= 250
+        && data.get('descripcion', '') is string && data.get('descripcion', '').size() <= 3000
         && isValidNonNegNumberField(data, 'montoCotizado')
         && isValidNonNegNumberField(data, 'montoFacturado')
-        && isValidStringField(data, 'estadoComercial', 60)
-        && isValidStringField(data, 'numeroFactura', 80)
-        && isValidStringField(data, 'etapaOperativa', 60)
-        && isValidStringField(data, 'prioridad', 30)
-        && isValidStringField(data, 'proximaGestion', 300)
-        && isValidStringField(data, 'fechaProximaGestion', 20)
-        && isValidStringField(data, 'rutaExpedienteDigital', 500)
-        && isValidStringField(data, 'observaciones', 5000)
+        && data.get('observaciones', '') is string && data.get('observaciones', '').size() <= 5000
+        && data.get('rutaExpedienteDigital', '') is string && data.get('rutaExpedienteDigital', '').size() <= 500
         && (!('checklistDocumental' in data) || isValidChecklistDocumental(data.checklistDocumental))
         && (!('disenoVB' in data) || isValidDisenoVB(data.disenoVB))
         && (!('controlOP' in data) || isValidControlOP(data.controlOP))
         && (!('contacto' in data) || isValidContactoExpediente(data.contacto))
-        && isValidStringField(data, 'actualizadoPor', 150)
         && data.fechaActualizacion is timestamp;
     }
 
@@ -836,15 +646,15 @@ service cloud.firestore {
       return !('checklistDocumental' in d)
         || (
           d.checklistDocumental is map
-          && (!('ocOficio' in d.checklistDocumental) || d.checklistDocumental.ocOficio in ['', 'Pendiente'])
-          && (!('f01' in d.checklistDocumental) || d.checklistDocumental.f01 in ['', 'Pendiente'])
-          && (!('arteDigital' in d.checklistDocumental) || d.checklistDocumental.arteDigital in ['', 'Pendiente'])
-          && (!('vbFirmado' in d.checklistDocumental) || d.checklistDocumental.vbFirmado in ['', 'Pendiente'])
-          && (!('cotizacionAceptada' in d.checklistDocumental) || d.checklistDocumental.cotizacionAceptada in ['', 'Pendiente'])
-          && (!('cambiosPrecioRevisados' in d.checklistDocumental) || d.checklistDocumental.cambiosPrecioRevisados in ['', 'Pendiente'])
-          && (!('responsableVerificacion' in d.checklistDocumental) || d.checklistDocumental.responsableVerificacion == '')
-          && (!('fechaVerificacion' in d.checklistDocumental) || d.checklistDocumental.fechaVerificacion == '')
-          && (!('observacionesDoc' in d.checklistDocumental) || d.checklistDocumental.observacionesDoc == '')
+          && d.checklistDocumental.get('ocOficio', '') in ['', 'Pendiente']
+          && d.checklistDocumental.get('f01', '') in ['', 'Pendiente']
+          && d.checklistDocumental.get('arteDigital', '') in ['', 'Pendiente']
+          && d.checklistDocumental.get('vbFirmado', '') in ['', 'Pendiente']
+          && d.checklistDocumental.get('cotizacionAceptada', '') in ['', 'Pendiente']
+          && d.checklistDocumental.get('cambiosPrecioRevisados', '') in ['', 'Pendiente']
+          && d.checklistDocumental.get('responsableVerificacion', '') == ''
+          && d.checklistDocumental.get('fechaVerificacion', '') == ''
+          && d.checklistDocumental.get('observacionesDoc', '') == ''
         );
     }
 
@@ -852,71 +662,97 @@ service cloud.firestore {
       return !('disenoVB' in d)
         || (
           d.disenoVB is map
-          && (!('itemsArtes' in d.disenoVB) || d.disenoVB.itemsArtes == '')
-          && (!('complejidad' in d.disenoVB) || d.disenoVB.complejidad == '')
-          && (!('fechaSolicitudDiseno' in d.disenoVB) || d.disenoVB.fechaSolicitudDiseno == '')
-          && (!('fechaCompromiso' in d.disenoVB) || d.disenoVB.fechaCompromiso == '')
-          && (!('artesEntregados' in d.disenoVB) || d.disenoVB.artesEntregados == '')
-          && (!('fechaEntregaCompleta' in d.disenoVB) || d.disenoVB.fechaEntregaCompleta == '')
-          && (!('versionActual' in d.disenoVB) || d.disenoVB.versionActual == '')
-          && (!('vbAprobadosTotal' in d.disenoVB) || d.disenoVB.vbAprobadosTotal == '')
-          && (!('estadoVB' in d.disenoVB) || d.disenoVB.estadoVB == '')
-          && (!('fechaUltimoEnvio' in d.disenoVB) || d.disenoVB.fechaUltimoEnvio == '')
-          && (!('fechaAprobacion' in d.disenoVB) || d.disenoVB.fechaAprobacion == '')
-          && (!('responsableDiseno' in d.disenoVB) || d.disenoVB.responsableDiseno == '')
-          && (!('incidenciaDiseno' in d.disenoVB) || d.disenoVB.incidenciaDiseno == '')
+          && d.disenoVB.get('itemsArtes', '') == ''
+          && d.disenoVB.get('complejidad', '') == ''
+          && d.disenoVB.get('fechaSolicitudDiseno', '') == ''
+          && d.disenoVB.get('fechaCompromiso', '') == ''
+          && d.disenoVB.get('artesEntregados', '') == ''
+          && d.disenoVB.get('fechaEntregaCompleta', '') == ''
+          && d.disenoVB.get('versionActual', '') == ''
+          && d.disenoVB.get('vbAprobadosTotal', '') == ''
+          && d.disenoVB.get('estadoVB', '') == ''
+          && d.disenoVB.get('fechaUltimoEnvio', '') == ''
+          && d.disenoVB.get('fechaAprobacion', '') == ''
+          && d.disenoVB.get('responsableDiseno', '') == ''
+          && d.disenoVB.get('incidenciaDiseno', '') == ''
         );
     }
 
+    function canCreateExpedienteWithUserData(u, d) {
+      let perm = u.get('permisos', {});
+      let vMap = (perm is map && perm.get('ventas', {}) is map) ? perm.get('ventas', {}) : {};
+      let rv = u.get('rolVentas', '');
+      return u.get('activo', true) != false && (
+        u.get('rol', '') == 'super_admin'
+        || (
+          isModuloVentasNoBloqueado(u)
+          && ventasPerm(vMap, 'crearExpedientes', true)
+          && (ventasPerm(vMap, 'editarCotizadorYMontos', rv in ['jefe_ventas', 'jefe_cotizaciones']) || (d.get('asesor', '') == '' && d.get('cotizador', '') == '' && d.get('montoCotizado', 0) == 0))
+          && (ventasPerm(vMap, 'editarFacturacion', rv == 'jefe_ventas') || (d.get('montoFacturado', 0) == 0 && d.get('numeroFactura', '') == ''))
+          && (ventasPerm(vMap, 'verificarDocumental', rv in ['jefe_ventas', 'asistente_ventas']) || isChecklistUnverifiedOnCreate(d))
+          && (ventasPerm(vMap, 'editarDisenoVB', rv in ['jefe_ventas', 'asistente_ventas']) || isDisenoEmptyOnCreate(d))
+        )
+      );
+    }
+
     function canCreateExpedienteByVentasRole(d) {
-      return canCreateExpedienteVentas()
-        && (
-          (
-            (!('asesor' in d) || d.asesor == '')
-            && (!('cotizador' in d) || d.cotizador == '')
-            && (!('montoCotizado' in d) || d.montoCotizado == 0)
+      return isSuperAdmin()
+        || (
+          isAuthenticated()
+          && request.auth.token.get('email_verified', false) == true
+          && userDocExists(request.auth.uid)
+          && canCreateExpedienteWithUserData(getUserDoc(request.auth.uid), d)
+        );
+    }
+
+    function canUpdateExpedienteWithUserData(u) {
+      let perm = u.get('permisos', {});
+      let vMap = (perm is map && perm.get('ventas', {}) is map) ? perm.get('ventas', {}) : {};
+      let rv = u.get('rolVentas', '');
+      let ch = request.resource.data.diff(resource.data).affectedKeys();
+      let canCot = ventasPerm(vMap, 'editarCotizadorYMontos', rv in ['jefe_ventas', 'jefe_cotizaciones']);
+      let canFact = ventasPerm(vMap, 'editarFacturacion', rv == 'jefe_ventas');
+      let canDoc = ventasPerm(vMap, 'verificarDocumental', rv in ['jefe_ventas', 'asistente_ventas']);
+      let canDis = ventasPerm(vMap, 'editarDisenoVB', rv in ['jefe_ventas', 'asistente_ventas']);
+      return u.get('activo', true) != false && (
+        u.get('rol', '') == 'super_admin'
+        || (
+          isModuloVentasNoBloqueado(u)
+          && (
+            ventasPerm(vMap, 'editarGestionComercial', rv in ['jefe_ventas', 'jefe_cotizaciones', 'ejecutivo_ventas'] || isAsistenteVentasDelegado())
+            || (
+              ch.hasOnly([
+                'asesor', 'cotizador', 'montoCotizado',
+                'montoFacturado', 'numeroFactura',
+                'checklistDocumental', 'disenoVB',
+                'actualizadoPor', 'fechaActualizacion'
+              ])
+              && (
+                ch.hasAny([
+                  'asesor', 'cotizador', 'montoCotizado',
+                  'montoFacturado', 'numeroFactura',
+                  'checklistDocumental', 'disenoVB'
+                ])
+                || canDoc || canDis || canCot || canFact
+              )
+            )
           )
-          || canEditCotizadorYMontosVentas()
+          && (!ch.hasAny(['asesor', 'cotizador', 'montoCotizado']) || canCot)
+          && (!ch.hasAny(['montoFacturado', 'numeroFactura']) || canFact)
+          && (!ch.hasAny(['checklistDocumental']) || canDoc)
+          && (!ch.hasAny(['disenoVB']) || canDis)
         )
-        && (
-          (
-            (!('montoFacturado' in d) || d.montoFacturado == 0)
-            && (!('numeroFactura' in d) || d.numeroFactura == '')
-          )
-          || canEditFacturacionVentas()
-        )
-        && (isChecklistUnverifiedOnCreate(d) || canVerifyDocumentalVentas())
-        && (isDisenoEmptyOnCreate(d) || canEditDisenoVBVentas());
+      );
     }
 
     function canUpdateExpedienteByVentasRole() {
-      let changed = request.resource.data.diff(resource.data).affectedKeys();
-      return (
-        canEditGestionComercialVentas()
+      return isSuperAdmin()
         || (
-          changed.hasOnly([
-            'asesor', 'cotizador', 'montoCotizado',
-            'montoFacturado', 'numeroFactura',
-            'checklistDocumental', 'disenoVB',
-            'actualizadoPor', 'fechaActualizacion'
-          ])
-          && (
-            changed.hasAny([
-              'asesor', 'cotizador', 'montoCotizado',
-              'montoFacturado', 'numeroFactura',
-              'checklistDocumental', 'disenoVB'
-            ])
-            || canVerifyDocumentalVentas()
-            || canEditDisenoVBVentas()
-            || canEditCotizadorYMontosVentas()
-            || canEditFacturacionVentas()
-          )
-        )
-      )
-      && (!changed.hasAny(['asesor', 'cotizador', 'montoCotizado']) || canEditCotizadorYMontosVentas())
-      && (!changed.hasAny(['montoFacturado', 'numeroFactura']) || canEditFacturacionVentas())
-      && (!changed.hasAny(['checklistDocumental']) || canVerifyDocumentalVentas())
-      && (!changed.hasAny(['disenoVB']) || canEditDisenoVBVentas());
+          isAuthenticated()
+          && request.auth.token.get('email_verified', false) == true
+          && userDocExists(request.auth.uid)
+          && canUpdateExpedienteWithUserData(getUserDoc(request.auth.uid))
+        );
     }
 
     function isValidIncidenciaVentas(data) {
