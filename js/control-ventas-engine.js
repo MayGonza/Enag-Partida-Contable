@@ -153,6 +153,17 @@
         return `${d}/${m}/${y}`;
     }
 
+    /** Suma días calendario exactos sin desfase de zona horaria. */
+    function sumarDiasCalendario(fechaIso, dias) {
+        const clean = parseFechaISO(fechaIso);
+        const n = parseInt(dias, 10);
+        if (!clean || !Number.isInteger(n)) return '';
+        const [y, m, d] = clean.split('-').map(Number);
+        const cursor = new Date(y, m - 1, d);
+        cursor.setDate(cursor.getDate() + n);
+        return `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+    }
+
     /** Equivalente exacto a la fórmula WORKDAY(start, days) de Excel (lunes a viernes). */
     function sumarDiasHabiles(fechaIso, dias) {
         const clean = parseFechaISO(fechaIso);
@@ -307,8 +318,34 @@
             }
         }
 
+        // Próxima gestión automática: 3 días después de la fecha de registro (fechaSolicitud) si no se indicó otra
+        const fechaSolicitudIso = parseFechaISO(exp.fechaSolicitud);
+        const fechaProximaGestion = parseFechaISO(exp.fechaProximaGestion)
+            || (fechaSolicitudIso ? sumarDiasCalendario(fechaSolicitudIso, 3) : '');
+
+        const expedienteCerradoGestion = (
+            estadoNorm === 'cancelada' ||
+            estadoNorm === 'rechazada' ||
+            etapaNorm === 'ejecutada'
+        );
+
+        let estadoProximaGestion = 'SIN_FECHA';
+        if (fechaProximaGestion && hoyIso) {
+            if (expedienteCerradoGestion) {
+                estadoProximaGestion = 'CERRADO';
+            } else if (fechaProximaGestion === hoyIso) {
+                estadoProximaGestion = 'HOY';
+            } else if (fechaProximaGestion < hoyIso) {
+                estadoProximaGestion = 'VENCIDA';
+            } else {
+                estadoProximaGestion = 'PROXIMA';
+            }
+        }
+
         return {
             ...exp,
+            fechaSolicitud: fechaSolicitudIso || exp.fechaSolicitud || '',
+            fechaProximaGestion,
             estadoComercial,
             etapaOperativa,
             tipoCliente,
@@ -370,7 +407,9 @@
                 esSubsanar,
                 requiereDiseno,
                 fechaVencimiento,
-                estadoVencimiento
+                estadoVencimiento,
+                fechaProximaGestion,
+                estadoProximaGestion
             }
         };
     }
@@ -1029,6 +1068,7 @@
         formatLempiras,
         parseFechaISO,
         formatearFechaCorta,
+        sumarDiasCalendario,
         sumarDiasHabiles,
         extraerOPDesdeTexto,
         calcularSituacionOP,

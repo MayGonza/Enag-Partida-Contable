@@ -393,6 +393,65 @@
             color: #065f46;
         }
 
+        .alerta-prox-banner {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 2px solid #f59e0b;
+            border-left: 6px solid #d97706;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.14);
+        }
+
+        .alerta-prox-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .alerta-prox-title {
+            font-weight: 800;
+            color: #92400e;
+            font-size: 0.98rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alerta-prox-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 8px;
+        }
+
+        .alerta-prox-item {
+            background: #ffffff;
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            padding: 9px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+        }
+
+        .alerta-prox-item.vencida {
+            border-color: #fca5a5;
+            background: #fff5f5;
+        }
+
+        tr.row-alerta-hoy {
+            background: #fffbeb !important;
+        }
+
+        tr.row-alerta-hoy:hover {
+            background: #fef3c7 !important;
+        }
+
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
@@ -627,6 +686,8 @@
             style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
             <span>⏳ Verificando perfil y privilegios de Ventas...</span>
         </div>
+
+        <div id="bannerAlertaProximaGestion" class="alerta-prox-banner" style="display:none;"></div>
 
         <div class="kpi-strip">
             <div class="kpi-card">
@@ -990,7 +1051,8 @@
                         </div>
                         <div class="field"><label>N.º Cotización Odoo</label><input type="text" id="mOdoo"
                                 placeholder="Ej. 32307"></div>
-                        <div class="field"><label>Fecha Solicitud</label><input type="date" id="mFechaSol"></div>
+                        <div class="field"><label>Fecha Solicitud</label><input type="date" id="mFechaSol"
+                                oninput="alCambiarFechaSolicitudModal()"></div>
                         <div class="field"><label>Tipo de Cliente</label><select id="mTipoCliente"></select></div>
                         <div class="field full"><label>Cliente / Institución *</label><input type="text" id="mCliente"
                                 required placeholder="Nombre completo de la institución o empresa"></div>
@@ -1021,7 +1083,9 @@
                         <div class="field"><label>Prioridad</label><select id="mPrioridad"></select></div>
                         <div class="field"><label>Próxima Gestión</label><input type="text" id="mProximaGestion"
                                 placeholder="Ej. Contactar al cliente"></div>
-                        <div class="field"><label>Fecha Próxima Gestión</label><input type="date" id="mFechaProxima">
+                        <div class="field"><label>Fecha Próxima Gestión <small
+                                    style="color:#0284c7; font-weight:600;">(Auto +3 días)</small></label><input
+                                type="date" id="mFechaProxima" oninput="marcarFechaProximaManual()">
                         </div>
                         <div class="field"><label>Ruta Expediente Digital</label><input type="text" id="mRutaDigital"
                                 placeholder="URL o carpeta compartida"></div>
@@ -1239,7 +1303,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js?v=2"></script>
     <script src="../js/rbac-enag.js?v=7"></script>
-    <script src="../js/control-ventas-engine.js?v=1"></script>
+    <script src="../js/control-ventas-engine.js?v=2"></script>
     <script src="../js/portal-header.js?v=2"></script>
 
     <script>
@@ -1258,6 +1322,9 @@
         let currentDelegacionData = null;
         let delegacionesMap = new Map();
         let usuariosVentasLista = [];
+        let filtroSoloProximaGestion = ''; // '' | 'HOY' | 'VENCIDA'
+        let fechaProximaEditadaManual = false;
+        let alertaProximaMostradaEnSesion = false;
         let permVentas = (typeof ENAG_RBAC !== 'undefined' && ENAG_RBAC.obtenerPermisosVentas)
             ? ENAG_RBAC.obtenerPermisosVentas(null, null, null)
             : {};
@@ -1402,6 +1469,7 @@
                 if (etapa !== 'TODOS' && CV.normalizarTexto(e.etapaOperativa) !== CV.normalizarTexto(etapa)) return false;
                 if (asesor !== 'TODOS' && CV.normalizarTexto(e.asesor).toUpperCase() !== CV.normalizarTexto(asesor).toUpperCase()) return false;
                 if (prio !== 'TODOS' && CV.normalizarTexto(e.prioridad) !== CV.normalizarTexto(prio)) return false;
+                if (filtroSoloProximaGestion && e._calc.estadoProximaGestion !== filtroSoloProximaGestion) return false;
                 if (!q) return true;
                 const haystack = CV.normalizarTexto([
                     e.idExpediente, e.cotizacionOdoo, e.cliente, e.descripcion,
@@ -1435,7 +1503,106 @@
             return 'pill-info';
         }
 
+        function alternarFiltroProximaGestion(tipo) {
+            filtroSoloProximaGestion = (filtroSoloProximaGestion === tipo) ? '' : tipo;
+            renderizarTodo();
+            const tabMatrizBtn = document.querySelector('.tab-btn');
+            if (filtroSoloProximaGestion && tabMatrizBtn) {
+                cambiarTab('matriz', tabMatrizBtn);
+            }
+        }
+
+        function actualizarAlertasProximaGestion() {
+            const banner = document.getElementById('bannerAlertaProximaGestion');
+            if (!banner) return;
+
+            const hoyIso = CV.parseFechaISO(new Date());
+            const todosEval = expedientesRaw.map(e => CV.evaluarExpediente(e, hoyIso));
+            const deHoy = todosEval.filter(e => e._calc.estadoProximaGestion === 'HOY');
+            const vencidas = todosEval.filter(e => e._calc.estadoProximaGestion === 'VENCIDA');
+
+            if (deHoy.length === 0 && vencidas.length === 0) {
+                banner.style.display = 'none';
+                banner.innerHTML = '';
+                return;
+            }
+
+            const btnHoyActivo = filtroSoloProximaGestion === 'HOY';
+            const btnVencActivo = filtroSoloProximaGestion === 'VENCIDA';
+
+            const tarjetasHtml = deHoy.slice(0, 8).map(e => `
+                <div class="alerta-prox-item">
+                    <div style="min-width:0;">
+                        <div><strong style="color:#92400e;">${escapeHTML(e.idExpediente)}</strong> — <strong>${escapeHTML(e.cliente || 'Sin cliente')}</strong></div>
+                        <div style="color:#64748b; font-size:0.78rem; margin-top:2px;">
+                            ${escapeHTML(e.proximaGestion || 'Dar seguimiento comercial')} • Asesor: ${escapeHTML(e.asesor || 'Sin asignar')}
+                        </div>
+                    </div>
+                    <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}')" style="white-space:nowrap;">✏️ Atender</button>
+                </div>
+            `).join('');
+
+            const extraHoy = deHoy.length > 8
+                ? `<div style="margin-top:8px; font-size:0.8rem; color:#92400e; font-weight:700;">... y ${deHoy.length - 8} expediente(s) más programados para hoy.</div>`
+                : '';
+
+            banner.style.display = 'block';
+            banner.innerHTML = `
+                <div class="alerta-prox-head">
+                    <div class="alerta-prox-title">
+                        <span>🔔</span>
+                        <span>
+                            ${deHoy.length > 0
+                                ? `ALERTA DE PRÓXIMA GESTIÓN PARA HOY (${escapeHTML(CV.formatearFechaCorta(hoyIso))}): ${deHoy.length} expediente(s) requieren seguimiento hoy`
+                                : `Seguimiento pendiente: ${vencidas.length} expediente(s) con fecha de próxima gestión vencida`}
+                        </span>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        ${deHoy.length > 0 ? `<button type="button" class="btn ${btnHoyActivo ? 'btn-primary' : 'btn-warn'}" style="padding:6px 12px; font-size:0.8rem;" onclick="alternarFiltroProximaGestion('HOY')">${btnHoyActivo ? '✕ Quitar filtro HOY' : `🔍 Ver solo los de HOY (${deHoy.length})`}</button>` : ''}
+                        ${vencidas.length > 0 ? `<button type="button" class="btn ${btnVencActivo ? 'btn-primary' : 'btn-outline'}" style="padding:6px 12px; font-size:0.8rem; border-color:#f87171; color:${btnVencActivo ? '#fff' : '#b91c1c'};" onclick="alternarFiltroProximaGestion('VENCIDA')">${btnVencActivo ? '✕ Quitar filtro vencidas' : `⚠️ Vencidas (${vencidas.length})`}</button>` : ''}
+                    </div>
+                </div>
+                ${deHoy.length > 0 ? `<div class="alerta-prox-list">${tarjetasHtml}</div>${extraHoy}` : ''}
+            `;
+
+            // Alerta emergente única por sesión el día de la próxima gestión
+            const sessKey = `enag_alerta_prox_gestion_${hoyIso}`;
+            if (deHoy.length > 0 && !alertaProximaMostradaEnSesion && !sessionStorage.getItem(sessKey)) {
+                alertaProximaMostradaEnSesion = true;
+                try { sessionStorage.setItem(sessKey, '1'); } catch (_) {}
+
+                const resumenLista = deHoy.slice(0, 5)
+                    .map(e => `• ${e.idExpediente} — ${e.cliente || 'Sin cliente'}${e.proximaGestion ? ' (' + e.proximaGestion + ')' : ''}`)
+                    .join('\n');
+                const masTxt = deHoy.length > 5 ? `\n... y ${deHoy.length - 5} expediente(s) más.` : '';
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: `🔔 Próxima Gestión Programada para HOY`,
+                        html: `<div style="text-align:left; font-size:0.9rem; line-height:1.55;">
+                            <p style="margin:0 0 8px;">Tienes <strong>${deHoy.length} expediente(s)</strong> cuya fecha de próxima gestión es <strong>hoy (${escapeHTML(CV.formatearFechaCorta(hoyIso))})</strong>:</p>
+                            <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:10px 12px; max-height:180px; overflow-y:auto;">
+                                ${deHoy.slice(0, 6).map(e => `<div style="margin-bottom:4px;"><strong>${escapeHTML(e.idExpediente)}</strong> — ${escapeHTML(e.cliente || 'Sin cliente')}${e.proximaGestion ? ` <small style="color:#64748b;">(${escapeHTML(e.proximaGestion)})</small>` : ''}</div>`).join('')}
+                                ${deHoy.length > 6 ? `<div style="color:#92400e; font-weight:700;">... y ${deHoy.length - 6} más.</div>` : ''}
+                            </div>
+                        </div>`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: '🔍 Ver expedientes de hoy',
+                        cancelButtonText: 'Entendido'
+                    }).then(res => {
+                        if (res.isConfirmed && filtroSoloProximaGestion !== 'HOY') {
+                            alternarFiltroProximaGestion('HOY');
+                        }
+                    });
+                } else {
+                    alert(`🔔 ALERTA DE PRÓXIMA GESTIÓN HOY (${CV.formatearFechaCorta(hoyIso)}):\n\nTienes ${deHoy.length} expediente(s) programados para hoy:\n${resumenLista}${masTxt}`);
+                }
+            }
+        }
+
         function renderizarTodo() {
+            actualizarAlertasProximaGestion();
             const exps = obtenerFiltrados();
             const incs = obtenerIncidenciasFiltradas();
             const tab = CV.calcularTablero(exps, incs);
@@ -1623,9 +1790,19 @@
                     ? `<button type="button" class="btn-xs del" onclick="eliminarExpediente('${escapeHTML(e.docId)}')">🗑️</button>`
                     : '';
 
+                let proxBadgeHtml = '';
+                if (e._calc.estadoProximaGestion === 'HOY') {
+                    tr.className = 'row-alerta-hoy';
+                    proxBadgeHtml = `<br><span class="pill pill-warn" style="margin-top:3px; border:1px solid #f59e0b;">🔔 Gestión HOY</span>`;
+                } else if (e._calc.estadoProximaGestion === 'VENCIDA') {
+                    proxBadgeHtml = `<br><span class="pill pill-danger" style="margin-top:3px;">⚠️ Próx: ${escapeHTML(CV.formatearFechaCorta(e.fechaProximaGestion))}</span>`;
+                } else if (e.fechaProximaGestion && e._calc.estadoProximaGestion === 'PROXIMA') {
+                    proxBadgeHtml = `<br><small style="color:#0369a1; font-weight:600;">📅 Próx: ${escapeHTML(CV.formatearFechaCorta(e.fechaProximaGestion))}</small>`;
+                }
+
                 tr.innerHTML = `
                     <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small style="color:#64748b;">Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
-                    <td style="white-space:nowrap;">${escapeHTML(CV.formatearFechaCorta(e.fechaSolicitud))}</td>
+                    <td style="white-space:nowrap;">${escapeHTML(CV.formatearFechaCorta(e.fechaSolicitud))}${proxBadgeHtml}</td>
                     <td><strong>${escapeHTML(e.cliente)}</strong><br><span class="pill pill-muted">${escapeHTML(e.tipoCliente)}</span></td>
                     <td style="max-width:240px;">${escapeHTML(e.descripcion)}</td>
                     <td>${escapeHTML(e.asesor || 'Por asignar')}<br><small style="color:#64748b;">Cot: ${escapeHTML(e.cotizador || '-')}</small></td>
@@ -1974,8 +2151,24 @@
             if (p) p.classList.add('active');
         }
 
+        function alCambiarFechaSolicitudModal() {
+            const fechaSol = document.getElementById('mFechaSol')?.value || '';
+            const inpProx = document.getElementById('mFechaProxima');
+            if (inpProx && fechaSol && (!fechaProximaEditadaManual || !inpProx.value)) {
+                inpProx.value = CV.sumarDiasCalendario(fechaSol, 3);
+            }
+            actualizarPreviewModal();
+        }
+
+        function marcarFechaProximaManual() {
+            fechaProximaEditadaManual = Boolean(document.getElementById('mFechaProxima')?.value);
+            actualizarPreviewModal();
+        }
+
         function actualizarPreviewModal() {
             const draft = {
+                fechaSolicitud: document.getElementById('mFechaSol').value,
+                fechaProximaGestion: document.getElementById('mFechaProxima').value,
                 estadoComercial: document.getElementById('mEstadoCom').value,
                 etapaOperativa: document.getElementById('mEtapaOp').value,
                 fechaEntregaCotizacion: document.getElementById('mFechaEntregaCot').value,
@@ -1997,6 +2190,7 @@
             const ev = CV.evaluarExpediente(draft);
             document.getElementById('autoPreviewModal').innerHTML = `
                 <span>📑 Doc. Pre-OP: <strong>${escapeHTML(ev._calc.estadoDocumental)}</strong></span>
+                <span>🔔 Próxima gestión: <strong>${escapeHTML(CV.formatearFechaCorta(ev.fechaProximaGestion))}</strong></span>
                 <span>🏭 OP detectada: <strong>${escapeHTML(ev._calc.opNumero || 'Ninguna')}</strong> (${escapeHTML(ev._calc.situacionOP)})</span>
                 <span>⏱️ Vencimiento hábil: <strong>${escapeHTML(CV.formatearFechaCorta(ev._calc.fechaVencimiento))}</strong></span>
                 <span>🔧 Subsanación: <strong>${ev._calc.esSubsanar ? 'Sí' : 'No'}</strong></span>
@@ -2030,11 +2224,13 @@
             document.getElementById('modalExpTitulo').textContent = exp ? `✏️ Expediente ${exp.idExpediente}` : '➕ Nuevo Expediente de Control';
 
             const hoy = CV.parseFechaISO(new Date());
+            fechaProximaEditadaManual = Boolean(exp && exp.fechaProximaGestion);
             const e = exp ? CV.evaluarExpediente(exp) : CV.evaluarExpediente({
                 idExpediente: CV.generarSiguienteIdExpediente(expedientesRaw, hoy),
                 fechaSolicitud: hoy,
                 fechaEntregaCotizacion: hoy,
-                fechaCotizacion: hoy
+                fechaCotizacion: hoy,
+                fechaProximaGestion: CV.sumarDiasCalendario(hoy, 3)
             });
 
             document.getElementById('mIdExpediente').value = e.idExpediente || '';
@@ -2315,9 +2511,11 @@
             }
 
             if (canWriteBasico) {
+                const fechaSolVal = document.getElementById('mFechaSol').value || CV.parseFechaISO(new Date());
+                const fechaProxVal = document.getElementById('mFechaProxima').value || CV.sumarDiasCalendario(fechaSolVal, 3);
                 Object.assign(payload, {
                     cotizacionOdoo: document.getElementById('mOdoo').value.trim(),
-                    fechaSolicitud: document.getElementById('mFechaSol').value,
+                    fechaSolicitud: fechaSolVal,
                     tipoCliente: document.getElementById('mTipoCliente').value,
                     cliente: document.getElementById('mCliente').value.trim(),
                     descripcion: document.getElementById('mDescripcion').value.trim(),
@@ -2327,7 +2525,7 @@
                     etapaOperativa: document.getElementById('mEtapaOp').value,
                     prioridad: document.getElementById('mPrioridad').value,
                     proximaGestion: document.getElementById('mProximaGestion').value.trim(),
-                    fechaProximaGestion: document.getElementById('mFechaProxima').value,
+                    fechaProximaGestion: fechaProxVal,
                     rutaExpedienteDigital: document.getElementById('mRutaDigital').value.trim(),
                     observaciones: document.getElementById('mObservaciones').value.trim(),
                     controlOP: {
@@ -2638,6 +2836,7 @@
                 estadoComercial: estadoMap,
                 prioridad: 'Media',
                 etapaOperativa: estadoMap === 'Aceptada' ? 'Documentación pendiente' : 'Sin iniciar',
+                fechaProximaGestion: CV.sumarDiasCalendario(fechaIso, 3),
                 contacto: { telefonoCorreo: info.contacto || '', fechaEntrega: fechaIso, diasHabiles: '' },
                 controlOP: { fuenteInfo: 'Cotizador ENAG' },
                 actualizadoPor: obtenerNombreOperadorVentas(),
