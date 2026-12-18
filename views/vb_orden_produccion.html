@@ -1033,6 +1033,7 @@
                 <div id="enviarContenidoWrap">
                 <div class="card">
                     <h2 class="card-title">📲 Generar Link por O.C. / F01 / Cotización</h2>
+                    <div id="bannerPrefillExpediente" class="alert-msg alert-ok" style="display: none; line-height: 1.45;"></div>
                     <p style="margin: 0 0 12px; font-size: 0.84rem; color: var(--muted);">
                         Crea un enlace móvil con datos e imágenes de muestra para que el cliente revise, apruebe y adjunte observaciones sin necesidad de clave.
                     </p>
@@ -3213,12 +3214,33 @@
         async function cargarEstadoInicialPorParametros() {
             const params = new URLSearchParams(window.location.search);
             const solId = (params.get('id') || '').trim();
-            const opParam = (params.get('oc') || params.get('op') || '').trim();
-            const f01Param = (params.get('f01') || '').trim();
-            const cotParam = (params.get('cot') || params.get('cotizacion') || '').trim();
-            const cliParam = (params.get('cliente') || '').trim();
+            const expParam = (params.get('exp') || params.get('expediente') || '').trim();
+            let opParam = (params.get('oc') || params.get('op') || '').trim();
+            let f01Param = (params.get('f01') || '').trim();
+            let cotParam = (params.get('cot') || params.get('cotizacion') || '').trim();
+            let cliParam = (params.get('cliente') || '').trim();
+            let trabajoParam = (params.get('trabajo') || params.get('desc') || '').trim();
+            let telParam = (params.get('tel') || params.get('telefono') || '').trim();
             const consultaId = (params.get('consulta') || '').trim();
             const tabParam = (params.get('tab') || '').trim().toLowerCase();
+
+            // Recuperar detalle completo desde localStorage si viene desde un expediente de Control de Ventas
+            if (expParam) {
+                try {
+                    const rawPrefill = localStorage.getItem('enag_vb_prefill_exp');
+                    if (rawPrefill) {
+                        const pf = JSON.parse(rawPrefill);
+                        if (pf && pf.exp === expParam && (!pf.ts || (Date.now() - pf.ts) < 600000)) {
+                            if (!opParam && pf.oc) opParam = String(pf.oc).trim();
+                            if (!f01Param && pf.f01) f01Param = String(pf.f01).trim();
+                            if (!cotParam && pf.cot) cotParam = String(pf.cot).trim();
+                            if (!cliParam && pf.cliente) cliParam = String(pf.cliente).trim();
+                            if (pf.trabajo) trabajoParam = String(pf.trabajo).trim();
+                            if (!telParam && pf.tel) telParam = String(pf.tel).trim();
+                        }
+                    }
+                } catch (e) {}
+            }
 
             if (consultaId && typeof dbFirestore !== 'undefined') {
                 try {
@@ -3303,6 +3325,21 @@
                     document.getElementById('vbClienteNombre').value = cliParam;
                     document.getElementById('genCliente').value = cliParam;
                 }
+                if (trabajoParam) {
+                    document.getElementById('vbTrabajoDesc').value = trabajoParam.slice(0, 300);
+                    document.getElementById('genTrabajo').value = trabajoParam.slice(0, 1500);
+                }
+                if (telParam) {
+                    document.getElementById('vbTelefono').value = telParam.slice(0, 40);
+                    document.getElementById('genTelefono').value = telParam.slice(0, 40);
+                }
+                if (expParam) {
+                    const bannerExp = document.getElementById('bannerPrefillExpediente');
+                    if (bannerExp) {
+                        bannerExp.innerHTML = `📋 <strong>Datos jalados desde Expediente ${escapeHtml(expParam)}</strong> (${escapeHtml(cliParam || 'Cliente')}). Revisa los campos, adjunta las imágenes de muestra si deseas y presiona <strong>"Crear Link y QR para Cliente"</strong>.`;
+                        bannerExp.style.display = 'block';
+                    }
+                }
             }
 
             if (tabParam === 'revision') {
@@ -3329,7 +3366,9 @@
                 actualizarVistasAutenticacion();
                 const params = new URLSearchParams(window.location.search);
                 const tabParam = (params.get('tab') || '').toLowerCase();
-                if (!tabParam && !params.get('id') && !params.get('oc') && !params.get('op') && puedeVerBandejaVB) {
+                if (tabParam === 'enviar' && usuarioActual && usuarioActual.emailVerified) {
+                    cargarEnlacesRecientes();
+                } else if (!tabParam && !params.get('id') && !params.get('oc') && !params.get('op') && puedeVerBandejaVB) {
                     cambiarPestana('revision');
                 }
             });

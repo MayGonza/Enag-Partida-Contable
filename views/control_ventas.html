@@ -382,6 +382,17 @@
             background: #fef2f2;
         }
 
+        .btn-xs.vb {
+            background: #ecfdf5;
+            color: #047857;
+            border-color: #6ee7b7;
+        }
+
+        .btn-xs.vb:hover {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
@@ -1098,6 +1109,10 @@
                 </div>
 
                 <div class="modal-footer">
+                    <button type="button" class="btn btn-excel" id="btnEnviarVBModal"
+                        onclick="enviarVistoBuenoDesdeModal()" style="margin-right:auto; display:none;"
+                        title="Abrir Visto Bueno con todos los datos de este expediente precargados">📲 Enviar Visto
+                        Bueno</button>
                     <button type="button" class="btn btn-outline"
                         onclick="cerrarModal('modalExpediente')">Cancelar</button>
                     <button type="submit" class="btn btn-primary" id="btnGuardarExp">💾 Guardar Expediente</button>
@@ -1622,6 +1637,7 @@
                     <td><span class="pill ${prioCls}">${escapeHTML(e.prioridad)}</span></td>
                     <td style="white-space:nowrap;">
                         <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','${defaultModalTab}')" title="${canOpenModal ? 'Editar / Gestionar según rol' : 'Ver detalle (solo lectura)'}">${canOpenModal ? '✏️' : '👁️'}</button>
+                        <button type="button" class="btn-xs vb" onclick="enviarVistoBuenoDesdeExpediente('${escapeHTML(e.docId)}')" title="Enviar Visto Bueno al cliente con los datos de este expediente">📲 V.B.</button>
                         ${delBtnHtml}
                     </td>
                 `;
@@ -1681,7 +1697,10 @@
                     <td>v${escapeHTML(g.versionActual || '-')} • VB: ${escapeHTML(g.vbAprobadosTotal || '-')}</td>
                     <td><span class="pill ${cls}">${escapeHTML(g.estadoVB || 'Sin definir')}</span></td>
                     <td>${escapeHTML(g.responsableDiseno || '-')}<br><small style="color:#64748b;">${escapeHTML(g.incidenciaDiseno || '')}</small></td>
-                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','diseno')" title="${permVentas.puedeEditarDisenoVB ? 'Editar Diseño y V.B.' : 'Ver Diseño y V.B. (solo lectura)'}">${permVentas.puedeEditarDisenoVB ? '✏️' : '👁️'}</button></td>
+                    <td style="white-space:nowrap;">
+                        <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','diseno')" title="${permVentas.puedeEditarDisenoVB ? 'Editar Diseño y V.B.' : 'Ver Diseño y V.B. (solo lectura)'}">${permVentas.puedeEditarDisenoVB ? '✏️' : '👁️'}</button>
+                        <button type="button" class="btn-xs vb" onclick="enviarVistoBuenoDesdeExpediente('${escapeHTML(e.docId)}')" title="Enviar Visto Bueno al cliente con los datos de este expediente">📲 V.B.</button>
+                    </td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -2120,6 +2139,11 @@
             btnGuardar.style.display = puedeGuardar ? '' : 'none';
             btnGuardar.disabled = !puedeGuardar;
 
+            const btnVBModal = document.getElementById('btnEnviarVBModal');
+            if (btnVBModal) {
+                btnVBModal.style.display = isEdit ? 'inline-flex' : 'none';
+            }
+
             const tabObjetivo = startTab || (!canWriteBasico && canDoc ? 'documental' : (!canWriteBasico && canDiseno ? 'diseno' : 'comercial'));
             const tabIdx = tabObjetivo === 'documental' ? 1 : (tabObjetivo === 'diseno' ? 2 : (tabObjetivo === 'op' ? 3 : 0));
             const firstTabBtn = document.querySelectorAll('.modal-subtab-btn')[tabIdx];
@@ -2130,6 +2154,126 @@
 
         function cerrarModal(id) {
             document.getElementById(id).classList.remove('active');
+        }
+
+        function extraerTelefonoContactoVB(rawContacto) {
+            const txt = String(rawContacto || '').trim();
+            if (!txt) return '';
+            const sinCorreo = txt.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, ' ').trim();
+            const mTel = sinCorreo.match(/(?:\+?504[\s-]*)?\d{4}[\s-]?\d{4}/);
+            if (mTel) return mTel[0].trim();
+            const digitos = sinCorreo.replace(/[^\d+\s-]/g, '').trim();
+            return digitos.replace(/\D/g, '').length >= 8 ? digitos.slice(0, 40) : '';
+        }
+
+        function extraerReferenciaPatronVB(textos, regex) {
+            for (const t of textos) {
+                const s = String(t || '');
+                const m = s.match(regex);
+                if (m && m[1]) return m[1].trim();
+            }
+            return '';
+        }
+
+        function abrirVistoBuenoConDatos(datos) {
+            const payload = {
+                exp: String(datos.exp || '').trim().slice(0, 80),
+                oc: String(datos.oc || '').trim().slice(0, 60),
+                f01: String(datos.f01 || '').trim().slice(0, 60),
+                cot: String(datos.cot || '').trim().slice(0, 60),
+                cliente: String(datos.cliente || '').trim().slice(0, 200),
+                trabajo: String(datos.trabajo || '').trim().slice(0, 1500),
+                tel: String(datos.tel || '').trim().slice(0, 40),
+                ts: Date.now()
+            };
+
+            try {
+                localStorage.setItem('enag_vb_prefill_exp', JSON.stringify(payload));
+            } catch (e) {}
+
+            const params = new URLSearchParams();
+            params.set('tab', 'enviar');
+            if (payload.exp) params.set('exp', payload.exp);
+            if (payload.oc) params.set('oc', payload.oc);
+            if (payload.f01) params.set('f01', payload.f01);
+            if (payload.cot) params.set('cot', payload.cot);
+            if (payload.cliente) params.set('cliente', payload.cliente);
+            if (payload.trabajo) params.set('trabajo', payload.trabajo.slice(0, 400));
+            if (payload.tel) params.set('tel', payload.tel);
+
+            const url = `vb_orden_produccion.html?${params.toString()}`;
+            window.open(url, '_blank');
+        }
+
+        function enviarVistoBuenoDesdeExpediente(docId) {
+            const raw = expedientesRaw.find(item => item.docId === docId);
+            if (!raw) {
+                alert('No se encontró el expediente seleccionado.');
+                return;
+            }
+            const e = CV.evaluarExpediente(raw);
+            const textosRef = [
+                e.checklistDocumental?.observacionesDoc,
+                e.observaciones,
+                e.controlOP?.observacionOP
+            ];
+
+            const ocDetectada = extraerReferenciaPatronVB(textosRef, /\b(?:O\.?\s*C\.?|OC)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/i);
+            const f01Detectado = extraerReferenciaPatronVB(textosRef, /\b(?:F[\s\-]?01)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/i);
+            const opVal = String(e.controlOP?.numeroOPTexto || e.controlOP?.numeroOP || e._calc?.opNumero || '').trim();
+            const ocFinal = ocDetectada || opVal || String(e.idExpediente || '').trim();
+
+            const cotRaw = String(e.cotizacionOdoo || '').trim();
+            const cotFinal = /^(n\/a|na|-|pendiente)$/i.test(cotRaw) ? '' : cotRaw;
+
+            const descBase = String(e.descripcion || '').trim();
+            const itemsArtes = String(e.disenoVB?.itemsArtes || '').trim();
+            let trabajo = descBase;
+            if (itemsArtes && CV.normalizarTexto(itemsArtes) !== CV.normalizarTexto(descBase)) {
+                trabajo = trabajo ? `${trabajo} — Artes: ${itemsArtes}` : itemsArtes;
+            }
+
+            abrirVistoBuenoConDatos({
+                exp: e.idExpediente || docId,
+                oc: ocFinal,
+                f01: f01Detectado,
+                cot: cotFinal,
+                cliente: e.cliente || '',
+                trabajo,
+                tel: extraerTelefonoContactoVB(e.contacto?.telefonoCorreo)
+            });
+        }
+
+        function enviarVistoBuenoDesdeModal() {
+            const idExp = document.getElementById('mIdExpediente')?.value.trim() || '';
+            const cotRaw = document.getElementById('mOdoo')?.value.trim() || '';
+            const cotFinal = /^(n\/a|na|-|pendiente)$/i.test(cotRaw) ? '' : cotRaw;
+            const cliente = document.getElementById('mCliente')?.value.trim() || '';
+            const descBase = document.getElementById('mDescripcion')?.value.trim() || '';
+            const itemsArtes = document.getElementById('gItems')?.value.trim() || '';
+            const opVal = document.getElementById('oNumOP')?.value.trim() || '';
+            const textosRef = [
+                document.getElementById('dObs')?.value,
+                document.getElementById('mObservaciones')?.value,
+                document.getElementById('oObs')?.value
+            ];
+            const ocDetectada = extraerReferenciaPatronVB(textosRef, /\b(?:O\.?\s*C\.?|OC)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/i);
+            const f01Detectado = extraerReferenciaPatronVB(textosRef, /\b(?:F[\s\-]?01)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/i);
+
+            let trabajo = descBase;
+            if (itemsArtes && CV.normalizarTexto(itemsArtes) !== CV.normalizarTexto(descBase)) {
+                trabajo = trabajo ? `${trabajo} — Artes: ${itemsArtes}` : itemsArtes;
+            }
+
+            abrirVistoBuenoConDatos({
+                exp: idExp,
+                oc: ocDetectada || opVal || idExp,
+                f01: f01Detectado,
+                cot: cotFinal,
+                cliente,
+                trabajo,
+                tel: extraerTelefonoContactoVB(document.getElementById('cContacto')?.value)
+            });
         }
 
         async function guardarExpediente(event) {
