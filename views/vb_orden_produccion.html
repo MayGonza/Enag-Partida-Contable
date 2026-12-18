@@ -826,6 +826,56 @@
         .toast-mob.show {
             transform: translateX(-50%) translateY(0);
         }
+
+        .pdf-thumb-box {
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 1px solid #fecaca;
+        }
+
+        .pdf-thumb-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+        }
+
+        .pdf-thumb-actions {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .pdf-act-btn {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #002147;
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .pdf-act-btn:hover {
+            background: #e0f2fe;
+            border-color: #0284c7;
+        }
     </style>
 </head>
 
@@ -865,7 +915,7 @@
                         <div class="op-meta-line"><strong>Cliente:</strong> <span id="bannerOpCliente">-</span></div>
                         <div class="op-meta-line" id="bannerOpDescWrap" style="display: none;"><strong>Trabajo:</strong> <span id="bannerOpDesc">-</span></div>
                         <div id="bannerOpImagenesWrap" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #93c5fd;">
-                            <div style="font-size: 0.8rem; font-weight: 800; color: #002147;">🖼️ Arte / Muestra enviada por ENAG (toca para ampliar):</div>
+                            <div style="font-size: 0.8rem; font-weight: 800; color: #002147;">📎 Arte / Muestra enviada por ENAG (toca para ampliar o abrir PDF):</div>
                             <div id="bannerOpImagenesGrid" class="img-gallery-grid"></div>
                         </div>
                     </div>
@@ -926,17 +976,21 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Adjuntar imagen (Opcional — foto o captura)</label>
+                            <label>Adjuntar imagen o documento PDF (Opcional — foto, captura o PDF)</label>
                             <div class="upload-box" id="uploadBox" onclick="document.getElementById('vbInputImagen').click()">
-                                <div class="upload-btn-fake">📷 Tomar Foto o Adjuntar Imagen</div>
-                                <div style="font-size: 0.76rem; color: #64748b; margin-top: 6px;">Se optimiza automáticamente desde tu celular (JPG/PNG)</div>
+                                <div class="upload-btn-fake">📎 Tomar Foto o Adjuntar Imagen / PDF</div>
+                                <div style="font-size: 0.76rem; color: #64748b; margin-top: 6px;">Admite JPG, PNG, WebP (se optimizan automáticamente) o PDF (máx. 700 KB)</div>
                             </div>
-                            <input type="file" id="vbInputImagen" accept="image/*" hidden onchange="procesarImagenSeleccionada(event)">
-                            <div id="vbImgProcesando" style="display: none; font-size: 0.8rem; color: #0284c7; font-weight: 700; margin-top: 6px;">⏳ Optimizando imagen para envío rápido...</div>
+                            <input type="file" id="vbInputImagen" accept="image/*,application/pdf,.pdf" hidden onchange="procesarImagenSeleccionada(event)">
+                            <div id="vbImgProcesando" style="display: none; font-size: 0.8rem; color: #0284c7; font-weight: 700; margin-top: 6px;">⏳ Procesando archivo para envío rápido...</div>
                             <div id="vbImgPreviewCard" class="img-preview-card">
                                 <img id="vbImgPreviewEl" src="" alt="Vista previa adjunta">
+                                <div id="vbPdfPreviewBox" class="pdf-thumb-box" style="display: none;" onclick="abrirPdfClientePreview()">
+                                    <span class="pdf-thumb-badge">📄 DOCUMENTO PDF</span>
+                                    <div style="font-size: 0.76rem; color: #991b1b; font-weight: 700;">Toca aquí para abrir / revisar el PDF</div>
+                                </div>
                                 <div class="img-preview-meta">
-                                    <span id="vbImgInfo">imagen.jpg</span>
+                                    <span id="vbImgInfo">archivo</span>
                                     <button type="button" class="btn-danger-soft" onclick="quitarImagenAdjunta()">🗑️ Quitar</button>
                                 </div>
                             </div>
@@ -1064,16 +1118,16 @@
                             <input type="tel" id="genTelefono" class="form-control" maxlength="40" placeholder="Ej. 9999-9999">
                         </div>
                         <div class="form-group">
-                            <label>Imágenes de muestra / arte para el cliente (Opcional — máx. 6)</label>
+                            <label>Imágenes o documentos PDF de muestra / arte para el cliente (Opcional — máx. 6)</label>
                             <div class="upload-box" id="genUploadBox" onclick="document.getElementById('genInputImagenes').click()">
-                                <div class="upload-btn-fake">🖼️ Adjuntar Imágenes al Link</div>
-                                <div style="font-size: 0.76rem; color: #64748b; margin-top: 6px;">Puedes seleccionar una o varias fotos/artes (JPG, PNG, WebP)</div>
+                                <div class="upload-btn-fake">📎 Adjuntar Imágenes o PDF al Link</div>
+                                <div style="font-size: 0.76rem; color: #64748b; margin-top: 6px;">Puedes seleccionar fotos/artes (JPG, PNG, WebP) y documentos PDF (máx. 700 KB por PDF)</div>
                             </div>
-                            <input type="file" id="genInputImagenes" accept="image/*" multiple hidden onchange="procesarImagenesLink(event)">
-                            <div id="genImgProcesando" style="display: none; font-size: 0.8rem; color: #0284c7; font-weight: 700; margin-top: 6px;">⏳ Optimizando imágenes...</div>
+                            <input type="file" id="genInputImagenes" accept="image/*,application/pdf,.pdf" multiple hidden onchange="procesarImagenesLink(event)">
+                            <div id="genImgProcesando" style="display: none; font-size: 0.8rem; color: #0284c7; font-weight: 700; margin-top: 6px;">⏳ Procesando archivos...</div>
                             <div id="genImgsResumenRow" style="display: none; justify-content: space-between; align-items: center; margin-top: 8px;">
                                 <span id="genImgsConteo" style="font-size: 0.78rem; font-weight: 700; color: #002147;"></span>
-                                <button type="button" class="btn-danger-soft" onclick="quitarTodasImagenesLink()">🗑️ Quitar todas</button>
+                                <button type="button" class="btn-danger-soft" onclick="quitarTodasImagenesLink()">🗑️ Quitar todos</button>
                             </div>
                             <div id="genImgsPreviewGrid" class="img-gallery-grid" style="display: none;"></div>
                         </div>
@@ -1264,8 +1318,12 @@
     <script>
         const MAX_IMG_BYTES = 680 * 1024;
         const MAX_IMG_DATAURL_CHARS = 950000;
+        const MAX_PDF_BYTES = 700 * 1024;
+        const MAX_PDF_DATAURL_CHARS = 985000;
         const MAX_IMAGENES_LINK = 6;
         const BASE_URL_PUBLICA = 'https://sistemagestionenag.web.app/vb';
+        const pdfAdjuntosCache = new Map();
+        let pdfAdjuntoSeq = 1;
 
         let decisionSeleccionada = 'Aprobado';
         let imagenAdjunta = null; // { nombre, tipo, tamano, data }
@@ -1286,7 +1344,7 @@
         let vbUnsubscribe = null;
         let filtroRevActual = 'todos';
         let vbSeleccionado = null;
-        let vbDetalleMedia = { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenesEnlace: [] };
+        let vbDetalleMedia = { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenClienteObj: null, imagenesEnlace: [] };
         let firmaClienteTieneTrazos = false;
         let firmaPadInicializado = false;
         let deferredInstallPrompt = null;
@@ -1446,9 +1504,111 @@
             return typeof val === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(val);
         }
 
+        function esDataUrlPdfSeguro(val) {
+            return typeof val === 'string' && /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/.test(val);
+        }
+
+        function esArchivoPdf(file) {
+            if (!file) return false;
+            const tipo = String(file.type || '').toLowerCase();
+            const nombre = String(file.name || '').toLowerCase();
+            return tipo === 'application/pdf' || nombre.endsWith('.pdf');
+        }
+
+        async function procesarPdfAdjunto(file) {
+            if (!esArchivoPdf(file)) {
+                throw new Error(`El archivo "${file.name || 'seleccionado'}" no es un PDF válido.`);
+            }
+            if (file.size > MAX_PDF_BYTES) {
+                throw new Error(`El PDF "${file.name}" pesa ${formatearTamano(file.size)} y supera el máximo permitido de ${formatearTamano(MAX_PDF_BYTES)} por documento.`);
+            }
+            const rawUrl = await leerComoDataURL(file);
+            let data = String(rawUrl || '');
+            if (data.startsWith('data:application/octet-stream;base64,')) {
+                data = data.replace('data:application/octet-stream;base64,', 'data:application/pdf;base64,');
+            }
+            if (!esDataUrlPdfSeguro(data)) {
+                throw new Error(`No se pudo validar el formato PDF de "${file.name || 'archivo'}".`);
+            }
+            const tamano = calcularBytesDataUrl(data);
+            if (tamano <= 0 || tamano > 950000 || data.length > MAX_PDF_DATAURL_CHARS) {
+                throw new Error(`El PDF "${file.name}" excede el límite de almacenamiento por archivo (máx. 700 KB).`);
+            }
+            const baseName = String(file.name || 'documento_vb.pdf').slice(0, 175);
+            return {
+                nombre: baseName.toLowerCase().endsWith('.pdf') ? baseName : (baseName + '.pdf').slice(0, 175),
+                tipo: 'application/pdf',
+                tamano,
+                data
+            };
+        }
+
+        function registrarPdfEnCache(item) {
+            const key = 'pdf_' + (pdfAdjuntoSeq++);
+            pdfAdjuntosCache.set(key, {
+                nombre: item.nombre || 'documento_vb.pdf',
+                data: item.data
+            });
+            return key;
+        }
+
+        function dataUrlPdfABlob(dataUrl) {
+            const idx = dataUrl.indexOf(',');
+            const b64 = idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
+            const bin = atob(b64);
+            const len = bin.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+            return new Blob([bytes], { type: 'application/pdf' });
+        }
+
+        function abrirPdfDesdeCache(key) {
+            const entry = pdfAdjuntosCache.get(key);
+            if (!entry || !esDataUrlPdfSeguro(entry.data)) {
+                showToast('No se pudo abrir el documento PDF');
+                return;
+            }
+            try {
+                const blob = dataUrlPdfABlob(entry.data);
+                const blobUrl = URL.createObjectURL(blob);
+                const win = window.open(blobUrl, '_blank');
+                if (!win) {
+                    descargarPdfDesdeCache(key);
+                } else {
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+                }
+            } catch (e) {
+                descargarPdfDesdeCache(key);
+            }
+        }
+
+        function descargarPdfDesdeCache(key) {
+            const entry = pdfAdjuntosCache.get(key);
+            if (!entry || !esDataUrlPdfSeguro(entry.data)) return;
+            try {
+                const blob = dataUrlPdfABlob(entry.data);
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = entry.nombre || 'documento_vb.pdf';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+            } catch (e) {
+                showToast('Error al descargar el PDF');
+            }
+        }
+
+        function abrirPdfClientePreview() {
+            if (!imagenAdjunta || !esDataUrlPdfSeguro(imagenAdjunta.data)) return;
+            const key = registrarPdfEnCache(imagenAdjunta);
+            abrirPdfDesdeCache(key);
+        }
+
         function renderizarGaleriaImagenes(containerEl, imagenes, emptyHtml = '', onRemoveFnName = '') {
             if (!containerEl) return;
-            const validas = (imagenes || []).filter(it => it && esDataUrlImagenSegura(it.data));
+            const validas = (imagenes || []).filter(it => it && (esDataUrlImagenSegura(it.data) || esDataUrlPdfSeguro(it.data)));
             if (validas.length === 0) {
                 if (emptyHtml) {
                     containerEl.classList.remove('single-col');
@@ -1462,14 +1622,33 @@
             }
             containerEl.classList.toggle('single-col', validas.length === 1 && !onRemoveFnName);
             containerEl.style.display = 'grid';
-            containerEl.innerHTML = validas.map((img, idx) => {
-                const tamTxt = img.tamano ? formatearTamano(img.tamano) : '';
-                const labelTxt = img.nombre || `Imagen ${idx + 1}`;
+            containerEl.innerHTML = validas.map((adj, idx) => {
+                const tamTxt = adj.tamano ? formatearTamano(adj.tamano) : '';
+                const esPdf = adj.tipo === 'application/pdf' || esDataUrlPdfSeguro(adj.data);
+                const labelTxt = adj.nombre || (esPdf ? `Documento ${idx + 1}.pdf` : `Imagen ${idx + 1}`);
                 const btnQuitar = onRemoveFnName
                     ? `<button type="button" class="btn-danger-soft" style="padding:3px 7px; font-size:0.72rem;" onclick="${onRemoveFnName}(${idx})">✕</button>`
                     : (tamTxt ? `<span>${escapeHtml(tamTxt)}</span>` : '');
+
+                if (esPdf) {
+                    const pdfKey = registrarPdfEnCache(adj);
+                    return `<div class="img-thumb-card">
+                        <div class="pdf-thumb-box" onclick="abrirPdfDesdeCache('${pdfKey}')">
+                            <span class="pdf-thumb-badge">📄 PDF</span>
+                            <div class="pdf-thumb-actions" onclick="event.stopPropagation()">
+                                <button type="button" class="pdf-act-btn" onclick="abrirPdfDesdeCache('${pdfKey}')">👁️ Abrir</button>
+                                <button type="button" class="pdf-act-btn" onclick="descargarPdfDesdeCache('${pdfKey}')">⬇️</button>
+                            </div>
+                        </div>
+                        <div class="img-thumb-meta">
+                            <span class="img-thumb-name" title="${escapeHtml(labelTxt)}">${escapeHtml(labelTxt)}</span>
+                            ${btnQuitar}
+                        </div>
+                    </div>`;
+                }
+
                 return `<div class="img-thumb-card">
-                    <img src="${img.data}" alt="${escapeHtml(labelTxt)}" onclick="abrirZoomDesdeGaleria(this)">
+                    <img src="${adj.data}" alt="${escapeHtml(labelTxt)}" onclick="abrirZoomDesdeGaleria(this)">
                     <div class="img-thumb-meta">
                         <span class="img-thumb-name" title="${escapeHtml(labelTxt)}">${escapeHtml(labelTxt)}</span>
                         ${btnQuitar}
@@ -1532,20 +1711,62 @@
             if (cardEl) cardEl.style.display = 'none';
         }
 
-        function procesarImagenSeleccionada(event) {
-            return seleccionarImagenUnica(event, {
-                procId: 'vbImgProcesando',
-                previewImgId: 'vbImgPreviewEl',
-                infoId: 'vbImgInfo',
-                previewCardId: 'vbImgPreviewCard',
-                toastMsg: 'Imagen optimizada y lista para enviar',
-                onSuccess: (img) => { imagenAdjunta = img; },
-                onClear: () => { imagenAdjunta = null; }
-            });
+        async function procesarImagenSeleccionada(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+
+            const proc = document.getElementById('vbImgProcesando');
+            const alertEl = document.getElementById('clienteFormAlert');
+            const imgEl = document.getElementById('vbImgPreviewEl');
+            const pdfBox = document.getElementById('vbPdfPreviewBox');
+            const cardEl = document.getElementById('vbImgPreviewCard');
+            const infoEl = document.getElementById('vbImgInfo');
+
+            if (alertEl) alertEl.style.display = 'none';
+            if (proc) proc.style.display = 'block';
+
+            try {
+                let adjObj = null;
+                if (esArchivoPdf(file)) {
+                    adjObj = await procesarPdfAdjunto(file);
+                    imagenAdjunta = adjObj;
+                    if (imgEl) { imgEl.src = ''; imgEl.style.display = 'none'; }
+                    if (pdfBox) pdfBox.style.display = 'flex';
+                    if (infoEl) infoEl.textContent = `📄 ${adjObj.nombre} (${formatearTamano(adjObj.tamano)})`;
+                    if (cardEl) cardEl.style.display = 'block';
+                    showToast('Documento PDF adjunto y listo para enviar');
+                } else if (file.type && file.type.startsWith('image/')) {
+                    adjObj = await comprimirImagenMovil(file);
+                    imagenAdjunta = adjObj;
+                    if (pdfBox) pdfBox.style.display = 'none';
+                    if (imgEl) { imgEl.src = adjObj.data; imgEl.style.display = 'block'; }
+                    if (infoEl) infoEl.textContent = `${adjObj.nombre} (${formatearTamano(adjObj.tamano)})`;
+                    if (cardEl) cardEl.style.display = 'block';
+                    showToast('Imagen optimizada y lista para enviar');
+                } else {
+                    throw new Error('Formato no compatible. Usa imágenes (JPG, PNG, WebP) o documentos PDF.');
+                }
+            } catch (err) {
+                imagenAdjunta = null;
+                if (imgEl) { imgEl.src = ''; imgEl.style.display = 'block'; }
+                if (pdfBox) pdfBox.style.display = 'none';
+                if (cardEl) cardEl.style.display = 'none';
+                if (alertEl) {
+                    alertEl.textContent = '⚠️ ' + (err.message || 'No se pudo adjuntar el archivo.');
+                    alertEl.style.display = 'block';
+                }
+            } finally {
+                if (proc) proc.style.display = 'none';
+            }
         }
 
         function quitarImagenAdjunta() {
             imagenAdjunta = null;
+            const pdfBox = document.getElementById('vbPdfPreviewBox');
+            const imgEl = document.getElementById('vbImgPreviewEl');
+            if (pdfBox) pdfBox.style.display = 'none';
+            if (imgEl) imgEl.style.display = 'block';
             limpiarPreviewImagenUnica('vbImgPreviewEl', 'vbImgPreviewCard');
         }
 
@@ -1926,7 +2147,7 @@
             const disponibles = MAX_IMAGENES_LINK - imagenesLinkAdjuntas.length;
             if (disponibles <= 0) {
                 if (alertEl) {
-                    alertEl.textContent = `⚠️ Máximo ${MAX_IMAGENES_LINK} imágenes por enlace.`;
+                    alertEl.textContent = `⚠️ Máximo ${MAX_IMAGENES_LINK} archivos (imágenes o PDF) por enlace.`;
                     alertEl.style.display = 'block';
                 }
                 return;
@@ -1934,7 +2155,7 @@
 
             const lote = files.slice(0, disponibles);
             if (files.length > disponibles && alertEl) {
-                alertEl.textContent = `⚠️ Solo se agregaron ${disponibles} imagen(es) para no exceder el máximo de ${MAX_IMAGENES_LINK}.`;
+                alertEl.textContent = `⚠️ Solo se agregaron ${disponibles} archivo(s) para no exceder el máximo de ${MAX_IMAGENES_LINK}.`;
                 alertEl.style.display = 'block';
             }
 
@@ -1944,28 +2165,32 @@
             try {
                 for (let i = 0; i < lote.length; i++) {
                     const file = lote[i];
-                    if (procEl) procEl.textContent = `⏳ Optimizando imagen ${i + 1} de ${lote.length}...`;
-                    if (!file.type || !file.type.startsWith('image/')) {
-                        throw new Error(`El archivo "${file.name || 'seleccionado'}" no es una imagen válida.`);
+                    if (procEl) procEl.textContent = `⏳ Procesando archivo ${i + 1} de ${lote.length}...`;
+                    let optimizado = null;
+                    if (esArchivoPdf(file)) {
+                        optimizado = await procesarPdfAdjunto(file);
+                    } else if (file.type && file.type.startsWith('image/')) {
+                        optimizado = await comprimirImagenMovil(file);
+                    } else {
+                        throw new Error(`El archivo "${file.name || 'seleccionado'}" no es una imagen ni un PDF válido.`);
                     }
-                    const optimizada = await comprimirImagenMovil(file);
-                    imagenesLinkAdjuntas.push(optimizada);
+                    imagenesLinkAdjuntas.push(optimizado);
                     agregadas++;
                 }
                 renderizarPreviewImagenesLink();
                 if (agregadas > 0) {
-                    showToast(`${agregadas} imagen(es) lista(s) para el link`);
+                    showToast(`${agregadas} archivo(s) listo(s) para el link`);
                 }
             } catch (err) {
                 renderizarPreviewImagenesLink();
                 if (alertEl) {
-                    alertEl.textContent = '⚠️ ' + (err.message || 'No se pudo procesar alguna imagen.');
+                    alertEl.textContent = '⚠️ ' + (err.message || 'No se pudo procesar algún archivo.');
                     alertEl.style.display = 'block';
                 }
             } finally {
                 if (procEl) {
                     procEl.style.display = 'none';
-                    procEl.textContent = '⏳ Optimizando imágenes...';
+                    procEl.textContent = '⏳ Procesando archivos...';
                 }
             }
         }
@@ -1981,16 +2206,16 @@
                 row.style.display = 'none';
                 grid.innerHTML = '';
                 grid.style.display = 'none';
-                if (fakeBtn) fakeBtn.textContent = '🖼️ Adjuntar Imágenes al Link';
+                if (fakeBtn) fakeBtn.textContent = '📎 Adjuntar Imágenes o PDF al Link';
                 return;
             }
             if (fakeBtn) {
                 fakeBtn.textContent = imagenesLinkAdjuntas.length >= MAX_IMAGENES_LINK
                     ? `✅ Límite alcanzado (${MAX_IMAGENES_LINK}/${MAX_IMAGENES_LINK})`
-                    : `➕ Agregar más imágenes (${imagenesLinkAdjuntas.length}/${MAX_IMAGENES_LINK})`;
+                    : `➕ Agregar más imágenes o PDF (${imagenesLinkAdjuntas.length}/${MAX_IMAGENES_LINK})`;
             }
             if (conteo) {
-                conteo.textContent = `${imagenesLinkAdjuntas.length} de ${MAX_IMAGENES_LINK} imagen(es) adjunta(s)`;
+                conteo.textContent = `${imagenesLinkAdjuntas.length} de ${MAX_IMAGENES_LINK} archivo(s) adjunto(s)`;
             }
             row.style.display = 'flex';
             renderizarGaleriaImagenes(grid, imagenesLinkAdjuntas, '', 'quitarImagenLink');
@@ -2106,7 +2331,7 @@
             const imgsTxtEl = document.getElementById('linkImgsResumenTxt');
             if (imgsTxtEl) {
                 if (cantImgs > 0) {
-                    imgsTxtEl.textContent = `🖼️ Incluye ${cantImgs} imagen(es) de muestra para revisión del cliente`;
+                    imgsTxtEl.textContent = `📎 Incluye ${cantImgs} archivo(s) adjunto(s) (imágenes/PDF) para revisión del cliente`;
                     imgsTxtEl.style.display = 'block';
                 } else {
                     imgsTxtEl.style.display = 'none';
@@ -2440,10 +2665,10 @@
         }
 
         async function asegurarAdjuntosVBDetalle(item) {
-            if (!item) return { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenesEnlace: [] };
+            if (!item) return { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenClienteObj: null, imagenesEnlace: [] };
             if (vbDetalleMedia.vbId === item.id) return vbDetalleMedia;
 
-            const media = { vbId: item.id, firmaData: '', selloData: '', imagenClienteData: '', imagenesEnlace: [] };
+            const media = { vbId: item.id, firmaData: '', selloData: '', imagenClienteData: '', imagenClienteObj: null, imagenesEnlace: [] };
             if (item.solicitudId && typeof dbFirestore !== 'undefined') {
                 try {
                     const solDoc = await dbFirestore.collection('vb_ordenes_solicitudes').doc(item.solicitudId).get();
@@ -2460,13 +2685,17 @@
                     const adjSnap = await dbFirestore.collection('vb_ordenes_produccion').doc(item.id).collection('adjuntos').get();
                     adjSnap.forEach(d => {
                         const data = d.data();
-                        if (!data || !esDataUrlImagenSegura(data.data)) return;
-                        if (d.id === 'firma_cliente') {
+                        if (!data) return;
+                        const esImg = esDataUrlImagenSegura(data.data);
+                        const esPdf = esDataUrlPdfSeguro(data.data);
+                        if (!esImg && !esPdf) return;
+                        if (d.id === 'firma_cliente' && esImg) {
                             media.firmaData = data.data;
-                        } else if (d.id === 'sello_cliente') {
+                        } else if (d.id === 'sello_cliente' && esImg) {
                             media.selloData = data.data;
-                        } else if (d.id === 'imagen_cliente' || !media.imagenClienteData) {
-                            media.imagenClienteData = data.data;
+                        } else if (d.id === 'imagen_cliente' || !media.imagenClienteObj) {
+                            media.imagenClienteObj = data;
+                            if (esImg) media.imagenClienteData = data.data;
                         }
                     });
                 } catch (e) {}
@@ -2797,16 +3026,43 @@
                 doc.setTextColor(100, 116, 139);
                 doc.text('Escanear validez', qrBoxX + qrBoxW / 2, sigBoxY + 42.5, { align: 'center' });
 
-                // Hoja anexa con imágenes si existen muestras ENAG o adjunto cliente
+                // Hoja anexa con imágenes y listado de PDFs si existen muestras ENAG o adjunto cliente
                 const anexos = [];
-                if (media.imagenClienteData) {
+                const anexosPdf = [];
+                if (media.imagenClienteObj && esDataUrlPdfSeguro(media.imagenClienteObj.data)) {
+                    anexosPdf.push({
+                        origen: 'Adjunto del cliente',
+                        nombre: media.imagenClienteObj.nombre || 'documento_cliente.pdf',
+                        tamano: media.imagenClienteObj.tamano || 0
+                    });
+                } else if (media.imagenClienteData) {
                     anexos.push({ titulo: 'Imagen adjunta por el cliente', data: media.imagenClienteData });
                 }
                 (media.imagenesEnlace || []).forEach((img, idx) => {
-                    if (img && esDataUrlImagenSegura(img.data)) {
+                    if (img && esDataUrlPdfSeguro(img.data)) {
+                        anexosPdf.push({
+                            origen: `Muestra ENAG #${idx + 1}`,
+                            nombre: img.nombre || `muestra_${idx + 1}.pdf`,
+                            tamano: img.tamano || 0
+                        });
+                    } else if (img && esDataUrlImagenSegura(img.data)) {
                         anexos.push({ titulo: textoSeguroPDF(`Muestra ENAG #${idx + 1}: ${img.nombre || ''}`), data: img.data });
                     }
                 });
+
+                if (anexosPdf.length > 0) {
+                    y = sigBoxY + sigBoxH + 5;
+                    const bloquePdfH = 12 + anexosPdf.length * 6;
+                    if (y + bloquePdfH > safeBottomY) {
+                        doc.addPage();
+                        y = 41.5;
+                    }
+                    y = dibujarEncabezadoSeccionPDF(doc, marginX, y, contentW, '3. DOCUMENTOS PDF ADJUNTOS EN EXPEDIENTE DIGITAL');
+                    anexosPdf.forEach((pItem) => {
+                        const txt = `${pItem.origen}: ${pItem.nombre}${pItem.tamano ? ' (' + formatearTamano(pItem.tamano) + ')' : ''} — Archivo PDF archivado en sistema`;
+                        y = dibujarFilaSimplePDF(doc, marginX, y, contentW, pItem.origen, txt);
+                    });
+                }
 
                 if (anexos.length > 0) {
                     doc.addPage();
@@ -2915,7 +3171,7 @@
             const item = vbListaGlobal.find(x => x.id === id);
             if (!item) return;
             vbSeleccionado = item;
-            vbDetalleMedia = { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenesEnlace: [] };
+            vbDetalleMedia = { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenClienteObj: null, imagenesEnlace: [] };
 
             const modoLbl = document.getElementById('detModalModoLbl');
             if (modoLbl) modoLbl.textContent = esNathalyAutorizada ? 'REVISIÓN JEFA DE VENTAS (nortiz)' : 'SUPERVISIÓN SUPER ADMIN (SOLO LECTURA)';
@@ -3019,20 +3275,39 @@
 
             const solWrap = document.getElementById('detImagenesSolicitudWrap');
             if (solWrap && vbSeleccionado && vbSeleccionado.id === item.id && media.imagenesEnlace.length > 0) {
-                solWrap.innerHTML = `<div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">🖼️ Imágenes enviadas en el enlace por ENAG (${media.imagenesEnlace.length}):</div><div id="detImagenesSolicitudGrid" class="img-gallery-grid"></div>`;
+                solWrap.innerHTML = `<div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">📎 Archivos enviados en el enlace por ENAG (${media.imagenesEnlace.length}):</div><div id="detImagenesSolicitudGrid" class="img-gallery-grid"></div>`;
                 renderizarGaleriaImagenes(document.getElementById('detImagenesSolicitudGrid'), media.imagenesEnlace);
             }
 
             const imgWrap = document.getElementById('detImagenWrap');
             if (imgWrap && vbSeleccionado && vbSeleccionado.id === item.id && item.tieneImagen) {
-                if (media.imagenClienteData) {
+                if (media.imagenClienteObj && esDataUrlPdfSeguro(media.imagenClienteObj.data)) {
+                    const pdfKey = registrarPdfEnCache(media.imagenClienteObj);
+                    const pdfNom = media.imagenClienteObj.nombre || 'documento_cliente.pdf';
+                    const pdfTam = media.imagenClienteObj.tamano ? ` (${formatearTamano(media.imagenClienteObj.tamano)})` : '';
+                    imgWrap.innerHTML = `
+                        <div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">📄 Documento PDF adjunto por el cliente:</div>
+                        <div class="img-thumb-card">
+                            <div class="pdf-thumb-box" onclick="abrirPdfDesdeCache('${pdfKey}')">
+                                <span class="pdf-thumb-badge">📄 DOCUMENTO PDF</span>
+                                <div class="pdf-thumb-actions" onclick="event.stopPropagation()">
+                                    <button type="button" class="pdf-act-btn" onclick="abrirPdfDesdeCache('${pdfKey}')">👁️ Abrir PDF</button>
+                                    <button type="button" class="pdf-act-btn" onclick="descargarPdfDesdeCache('${pdfKey}')">⬇️ Descargar</button>
+                                </div>
+                            </div>
+                            <div class="img-thumb-meta">
+                                <span class="img-thumb-name" title="${escapeHtml(pdfNom)}">${escapeHtml(pdfNom)}${escapeHtml(pdfTam)}</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (media.imagenClienteData) {
                     imgWrap.innerHTML = `
                         <div style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:5px;">📷 Imagen adjunta por el cliente (toca para ampliar):</div>
                         <img src="${media.imagenClienteData}" alt="Adjunto VB" onclick="abrirZoomImagen(this.src)"
                             style="width:100%; max-height:280px; object-fit:contain; border-radius:12px; border:1.5px solid #cbd5e1; background:#f8fafc; cursor:zoom-in;">
                     `;
                 } else {
-                    imgWrap.innerHTML = '<div style="color:#b91c1c; font-size:0.82rem;">No se encontró la imagen adjunta del cliente.</div>';
+                    imgWrap.innerHTML = '<div style="color:#b91c1c; font-size:0.82rem;">No se encontró el archivo adjunto del cliente.</div>';
                 }
             }
         }
@@ -3040,7 +3315,7 @@
         function cerrarDetalleVB() {
             document.getElementById('modalDetalleVB').classList.remove('open');
             vbSeleccionado = null;
-            vbDetalleMedia = { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenesEnlace: [] };
+            vbDetalleMedia = { vbId: '', firmaData: '', selloData: '', imagenClienteData: '', imagenClienteObj: null, imagenesEnlace: [] };
         }
 
         function abrirZoomDesdeGaleria(imgEl) {

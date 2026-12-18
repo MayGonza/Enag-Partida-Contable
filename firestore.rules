@@ -824,7 +824,7 @@ service cloud.firestore {
         && data.nombre.size() > 0
         && data.nombre.size() <= 180
         && data.tipo is string
-        && data.tipo in ['image/jpeg', 'image/png', 'image/webp']
+        && data.tipo in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
         && data.tamano is number
         && data.tamano > 0
         && data.tamano <= 950000
@@ -880,7 +880,7 @@ service cloud.firestore {
         && data.nombre.size() > 0
         && data.nombre.size() <= 180
         && data.tipo is string
-        && data.tipo in ['image/jpeg', 'image/png', 'image/webp']
+        && data.tipo in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
         && data.tamano is number
         && data.tamano > 0
         && data.tamano <= 950000
