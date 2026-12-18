@@ -615,8 +615,11 @@
                         <label for="editUsuario">Nombre de Usuario *</label>
                         <div style="display:flex; gap:6px;">
                             <input type="text" id="editUsuario" required style="flex:1;">
-                            <button type="button" class="btn-secondary" style="padding:8px 10px; font-size:0.78rem; white-space:nowrap;"
-                                onclick="regenerarUsuarioDesdeEditNombre()" title="Generar automáticamente: 1ª letra primer nombre + primer apellido">⚡ Auto</button>
+                            <button type="button" class="btn-secondary"
+                                style="padding:8px 10px; font-size:0.78rem; white-space:nowrap;"
+                                onclick="regenerarUsuarioDesdeEditNombre()"
+                                title="Generar automáticamente: 1ª letra primer nombre + primer apellido">⚡
+                                Auto</button>
                         </div>
                     </div>
                     <div class="form-field">
@@ -638,8 +641,9 @@
                     </div>
                     <div class="form-field">
                         <label for="editRolVentas">🎯 Rol en Ventas / Comercialización</label>
-                        <select id="editRolVentas" onchange="actualizarAyudaRolVentas('edit')"></select>
-                        <small id="helpEditRolVentas" style="color:#475569; font-size:0.76rem; margin-top:4px; display:block;"></small>
+                        <select id="editRolVentas" onchange="actualizarAyudaRolVentas('edit', true)"></select>
+                        <small id="helpEditRolVentas"
+                            style="color:#475569; font-size:0.76rem; margin-top:4px; display:block;"></small>
                     </div>
                     <div class="form-field">
                         <label for="editActivo">Estado de la Cuenta</label>
@@ -655,6 +659,19 @@
                                     clave</small></span>
                         </label>
                     </div>
+                </div>
+
+                <div class="perm-section">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                        <h3 style="margin:0;">📊 Permisos en Expedientes y Ventas</h3>
+                        <button type="button" class="btn-sm" id="btnResetVentasEdit"
+                            style="background:#e2e8f0; color:#1e293b;"
+                            onclick="aplicarPresetPermisosVentasUI('edit')">↺ Predeterminado del rol</button>
+                    </div>
+                    <small style="color:#475569; display:block; margin-bottom:10px; font-size:0.78rem;">
+                        Todos los usuarios activos pueden crear expedientes de ventas por defecto. Desde aquí puede restringir la creación o habilitar permisos específicos para este usuario.
+                    </small>
+                    <div id="gridPermisosVentasEdit" class="perm-grid"></div>
                 </div>
 
                 <div class="perm-section">
@@ -694,15 +711,21 @@
                         <input type="text" id="newCargo" placeholder="Ej. Auxiliar Contable">
                     </div>
                     <div class="form-field">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px;">
-                            <label for="newUsuario" style="margin:0;">Usuario * <span style="color:#0284c7; font-size:0.75rem;">(Automático)</span></label>
-                            <label for="newUsuarioManual" style="display:inline-flex; align-items:center; gap:4px; font-weight:normal; font-size:0.76rem; color:#475569; cursor:pointer; margin:0;">
-                                <input type="checkbox" id="newUsuarioManual" onchange="alternarUsuarioManualCrear()" style="width:auto; padding:0;"> Editar manual
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px;">
+                            <label for="newUsuario" style="margin:0;">Usuario * <span
+                                    style="color:#0284c7; font-size:0.75rem;">(Automático)</span></label>
+                            <label for="newUsuarioManual"
+                                style="display:inline-flex; align-items:center; gap:4px; font-weight:normal; font-size:0.76rem; color:#475569; cursor:pointer; margin:0;">
+                                <input type="checkbox" id="newUsuarioManual" onchange="alternarUsuarioManualCrear()"
+                                    style="width:auto; padding:0;"> Editar manual
                             </label>
                         </div>
-                        <input type="text" id="newUsuario" required readonly
-                            style="background:#f1f5f9;" placeholder="Se genera automático (ej. alopez)">
-                        <small id="helpNewUsuario" style="color:#475569; font-size:0.75rem; margin-top:3px; display:block;">1ª letra del primer nombre + primer apellido</small>
+                        <input type="text" id="newUsuario" required readonly style="background:#f1f5f9;"
+                            placeholder="Se genera automático (ej. alopez)">
+                        <small id="helpNewUsuario"
+                            style="color:#475569; font-size:0.75rem; margin-top:3px; display:block;">1ª letra del primer
+                            nombre + primer apellido</small>
                     </div>
                     <div class="form-field">
                         <label for="newCorreo">Correo Institucional *</label>
@@ -726,8 +749,9 @@
                     </div>
                     <div class="form-field">
                         <label for="newRolVentas">🎯 Rol en Ventas / Comercialización</label>
-                        <select id="newRolVentas" onchange="actualizarAyudaRolVentas('new')"></select>
-                        <small id="helpNewRolVentas" style="color:#475569; font-size:0.76rem; margin-top:4px; display:block;"></small>
+                        <select id="newRolVentas" onchange="actualizarAyudaRolVentas('new', true)"></select>
+                        <small id="helpNewRolVentas"
+                            style="color:#475569; font-size:0.76rem; margin-top:4px; display:block;"></small>
                     </div>
                     <div class="form-field" style="display:flex; align-items:flex-end;">
                         <label class="perm-item" style="width:100%; margin:0;">
@@ -736,6 +760,19 @@
                                     login</small></span>
                         </label>
                     </div>
+                </div>
+
+                <div class="perm-section">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                        <h3 style="margin:0;">📊 Permisos Iniciales en Expedientes y Ventas</h3>
+                        <button type="button" class="btn-sm"
+                            style="background:#e2e8f0; color:#1e293b;"
+                            onclick="aplicarPresetPermisosVentasUI('new')">↺ Predeterminado del rol</button>
+                    </div>
+                    <small style="color:#475569; display:block; margin-bottom:10px; font-size:0.78rem;">
+                        La creación de expedientes viene habilitada por defecto. Ajuste los permisos detallados según lo que necesite para este usuario.
+                    </small>
+                    <div id="gridPermisosVentasNew" class="perm-grid"></div>
                 </div>
 
                 <div class="perm-section">
@@ -755,7 +792,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js?v=2"></script>
-    <script src="../js/rbac-enag.js?v=4"></script>
+    <script src="../js/rbac-enag.js?v=7"></script>
     <script src="../js/portal-header.js?v=2"></script>
 
     <script>
@@ -792,6 +829,8 @@
             renderCheckboxesModulos('gridAreasPermitidas', 'area');
             renderCheckboxesModulos('gridModulosBloqueados', 'block');
             renderCheckboxesModulos('gridNewAreasPermitidas', 'newarea');
+            renderCheckboxesPermisosVentas('gridPermisosVentasEdit', 'editventa');
+            renderCheckboxesPermisosVentas('gridPermisosVentasNew', 'newventa');
 
             ['editRolVentas', 'newRolVentas'].forEach(selId => {
                 const sel = document.getElementById(selId);
@@ -804,8 +843,8 @@
                     sel.appendChild(opt);
                 });
             });
-            actualizarAyudaRolVentas('edit');
-            actualizarAyudaRolVentas('new');
+            actualizarAyudaRolVentas('edit', true);
+            actualizarAyudaRolVentas('new', true);
         }
 
         function renderCheckboxesModulos(containerId, prefix) {
@@ -813,6 +852,7 @@
             if (!cont) return;
             cont.innerHTML = '';
             ENAG_RBAC.MODULOS_PERMISOS.forEach(m => {
+                if (prefix !== 'block' && m.soloBloqueo) return;
                 const lbl = document.createElement('label');
                 lbl.className = 'perm-item';
                 const onChangeAttr = (prefix === 'area' || prefix === 'newarea')
@@ -824,6 +864,57 @@
                 `;
                 cont.appendChild(lbl);
             });
+        }
+
+        function renderCheckboxesPermisosVentas(containerId, prefix) {
+            const cont = document.getElementById(containerId);
+            if (!cont) return;
+            cont.innerHTML = '';
+            (ENAG_RBAC.PERMISOS_VENTAS_CATALOGO || []).forEach(item => {
+                const lbl = document.createElement('label');
+                lbl.className = 'perm-item';
+                lbl.innerHTML = `
+                    <input type="checkbox" id="${prefix}_${item.id}" value="${item.id}">
+                    <span><strong>${escapeHTML(item.label)}</strong><small>${escapeHTML(item.desc)}</small></span>
+                `;
+                cont.appendChild(lbl);
+            });
+        }
+
+        function cargarCheckboxesPermisosVentas(prefix, rolVentas, overridesMap, esSuperBloqueado) {
+            const chkPrefix = prefix === 'new' ? 'newventa' : 'editventa';
+            const preset = ENAG_RBAC.obtenerPresetPermisosVentasPorRol(rolVentas, null);
+            const ov = (overridesMap && typeof overridesMap === 'object') ? overridesMap : {};
+            (ENAG_RBAC.PERMISOS_VENTAS_CATALOGO || []).forEach(item => {
+                const chk = document.getElementById(`${chkPrefix}_${item.id}`);
+                if (!chk) return;
+                if (esSuperBloqueado) {
+                    chk.checked = true;
+                    chk.disabled = true;
+                } else {
+                    chk.disabled = false;
+                    chk.checked = (typeof ov[item.id] === 'boolean') ? ov[item.id] : Boolean(preset[item.id]);
+                }
+            });
+        }
+
+        function aplicarPresetPermisosVentasUI(prefix) {
+            const selRolVentas = document.getElementById(prefix === 'new' ? 'newRolVentas' : 'editRolVentas');
+            const selRolSis = document.getElementById(prefix === 'new' ? 'newRol' : 'editRol');
+            const rolVentas = selRolVentas ? selRolVentas.value : '';
+            const esSuper = selRolSis ? selRolSis.value === 'super_admin' : false;
+            cargarCheckboxesPermisosVentas(prefix, rolVentas, null, esSuper);
+        }
+
+        function construirOverridesVentasUI(prefix, rolVentas, rolSistema) {
+            if (rolSistema === 'super_admin') return {};
+            const chkPrefix = prefix === 'new' ? 'newventa' : 'editventa';
+            const seleccion = {};
+            (ENAG_RBAC.PERMISOS_VENTAS_CATALOGO || []).forEach(item => {
+                const chk = document.getElementById(`${chkPrefix}_${item.id}`);
+                seleccion[item.id] = Boolean(chk && chk.checked);
+            });
+            return ENAG_RBAC.construirOverridesPermisosVentas(rolVentas, seleccion);
         }
 
         function formatearFecha(ts) {
@@ -860,7 +951,8 @@
             const suspendidos = total - activos;
             const privilegiados = usuariosLista.filter(u => {
                 const p = ENAG_RBAC.obtenerPermisosNormalizados(u);
-                return ENAG_RBAC.esSuperAdmin({ uid: u.uid, email: u.correo }, u) || p.rol !== 'estandar' || p.areas.size > 0 || p.sinPinAreas || Boolean(ENAG_RBAC.obtenerRolVentas(u));
+                const tieneCustomVentas = Object.keys(p.ventas || {}).length > 0;
+                return ENAG_RBAC.esSuperAdmin({ uid: u.uid, email: u.correo }, u) || p.rol !== 'estandar' || p.areas.size > 0 || p.sinPinAreas || Boolean(ENAG_RBAC.obtenerRolVentas(u)) || tieneCustomVentas;
             }).length;
 
             document.getElementById('kpiTotalUsuarios').textContent = total;
@@ -910,6 +1002,25 @@
                 const extrasHtml = Array.from(perm.areas).map(a => `<span class="badge badge-extra">+ ${escapeHTML(a)}</span>`).join('');
                 const blockHtml = Array.from(perm.bloqueados).map(b => `<span class="badge badge-block">- ${escapeHTML(b)}</span>`).join('');
                 const pinBadge = (!esSuper && perm.sinPinAreas) ? '<span class="badge badge-multi">🔓 Sin PIN</span>' : '';
+                const etiquetasVentasCortas = {
+                    crearExpedientes: 'Crear Exp.',
+                    editarGestionComercial: 'Editar Exp.',
+                    editarCotizadorYMontos: 'Montos/Cotiz.',
+                    verificarDocumental: 'Control Doc.',
+                    editarDisenoVB: 'Diseño/V.B.',
+                    editarFacturacion: 'Facturación',
+                    registrarIncidencias: 'Incidencias',
+                    importarExcel: 'Import. Excel',
+                    eliminarRegistros: 'Eliminar Ventas'
+                };
+                const ventasOvHtml = (!esSuper && perm.ventas)
+                    ? Object.entries(perm.ventas).map(([k, val]) => {
+                        const lbl = etiquetasVentasCortas[k] || k;
+                        return val
+                            ? `<span class="badge badge-extra" style="background:#ecfdf5; color:#065f46; border-color:#a7f3d0;">+ ${escapeHTML(lbl)}</span>`
+                            : `<span class="badge badge-block">- ${escapeHTML(lbl)}</span>`;
+                    }).join('')
+                    : '';
 
                 const tr = document.createElement('tr');
                 if (!activo) tr.className = 'row-suspended';
@@ -923,7 +1034,7 @@
                         <br><small style="color:#475569;">${escapeHTML(u.correo || 'Sin correo')}</small>
                     </td>
                     <td><span class="badge badge-depto">${escapeHTML(ENAG_RBAC.obtenerEtiquetaDepartamento(u.departamento))}</span></td>
-                    <td>${rolBadge}${rolVentasBadge}${pinBadge}<br>${extrasHtml}${blockHtml}</td>
+                    <td>${rolBadge}${rolVentasBadge}${pinBadge}<br>${extrasHtml}${blockHtml}${ventasOvHtml}</td>
                     <td>
                         <span class="badge ${activo ? 'badge-active' : 'badge-inactive'}">${activo ? '🟢 Activo' : '🔴 Suspendido'}</span>
                         <br><small style="color:#64748b;">Último acceso: ${escapeHTML(formatearFecha(u.ultimoAcceso))}</small>
@@ -968,16 +1079,19 @@
             activoSel.disabled = esSuperPrincipal;
 
             document.getElementById('editSinPinAreas').checked = perm.sinPinAreas;
+            const rvActual = ENAG_RBAC.obtenerRolVentas(u) || '';
             const selRV = document.getElementById('editRolVentas');
             if (selRV) {
-                selRV.value = ENAG_RBAC.obtenerRolVentas(u) || '';
-                actualizarAyudaRolVentas('edit');
+                selRV.value = rvActual;
+                actualizarAyudaRolVentas('edit', false);
             }
+            const esSuperBloqueado = esSuperPrincipal || rolSel.value === 'super_admin';
+            cargarCheckboxesPermisosVentas('edit', rvActual, perm.ventas, esSuperBloqueado);
 
             ENAG_RBAC.MODULOS_PERMISOS.forEach(m => {
                 const chkA = document.getElementById(`area_${m.id}`);
                 const chkB = document.getElementById(`block_${m.id}`);
-                if (chkA) chkA.checked = perm.areas.has(m.id);
+                if (chkA && !m.soloBloqueo) chkA.checked = perm.areas.has(m.id);
                 if (chkB) chkB.checked = perm.bloqueados.has(m.id);
             });
 
@@ -988,14 +1102,17 @@
             document.getElementById('modalEditarUsuario').classList.remove('active');
         }
 
-        function actualizarAyudaRolVentas(prefix) {
+        function actualizarAyudaRolVentas(prefix, aplicarPreset) {
             const sel = document.getElementById(prefix === 'new' ? 'newRolVentas' : 'editRolVentas');
             const help = document.getElementById(prefix === 'new' ? 'helpNewRolVentas' : 'helpEditRolVentas');
             if (!sel || !help) return;
             const info = (ENAG_RBAC.ROLES_VENTAS || []).find(r => r.id === sel.value);
             help.textContent = info
                 ? info.desc
-                : 'Solo lectura en Control de Ventas mientras no tenga un rol específico asignado (salvo Super Admin).';
+                : 'Todos los usuarios activos pueden crear expedientes de ventas por defecto (y usar permisos personalizados abajo).';
+            if (aplicarPreset) {
+                aplicarPresetPermisosVentasUI(prefix);
+            }
         }
 
         function actualizarAyudaRol() {
@@ -1011,6 +1128,21 @@
                 ['ti', 'mesa_ayuda', 'reporte_tecnico', 'bitacora', 'parametros'].forEach(id => {
                     const chk = document.getElementById(`area_${id}`);
                     if (chk) chk.checked = true;
+                });
+            }
+            const rv = document.getElementById('editRolVentas')?.value || '';
+            if (rol === 'super_admin') {
+                cargarCheckboxesPermisosVentas('edit', rv, null, true);
+            } else {
+                const btnReset = document.getElementById('btnResetVentasEdit');
+                if (btnReset) btnReset.disabled = false;
+                (ENAG_RBAC.PERMISOS_VENTAS_CATALOGO || []).forEach(item => {
+                    const chk = document.getElementById(`editventa_${item.id}`);
+                    if (chk && chk.disabled) {
+                        chk.disabled = false;
+                        const preset = ENAG_RBAC.obtenerPresetPermisosVentasPorRol(rv, null);
+                        chk.checked = Boolean(preset[item.id]);
+                    }
                 });
             }
         }
@@ -1060,7 +1192,7 @@
             const bloqueadosSeleccionados = [];
 
             ENAG_RBAC.MODULOS_PERMISOS.forEach(m => {
-                if (document.getElementById(`area_${m.id}`)?.checked) areasSeleccionadas.push(m.id);
+                if (!m.soloBloqueo && document.getElementById(`area_${m.id}`)?.checked) areasSeleccionadas.push(m.id);
                 if (document.getElementById(`block_${m.id}`)?.checked) bloqueadosSeleccionados.push(m.id);
             });
 
@@ -1074,6 +1206,8 @@
             }
 
             const rolVentas = document.getElementById('editRolVentas')?.value || '';
+            const ventasOverrides = esSuperPrincipal ? {} : construirOverridesVentasUI('edit', rolVentas, rolNuevo);
+            const ventasKeysTxt = Object.entries(ventasOverrides).map(([k, v]) => `${k}=${v}`).join(', ');
 
             const payload = {
                 nombre: document.getElementById('editNombre').value.trim(),
@@ -1086,7 +1220,8 @@
                 permisos: {
                     areas: areasSeleccionadas,
                     modulosBloqueados: esSuperPrincipal ? [] : bloqueadosSeleccionados,
-                    sinPinAreas: sinPinAreas
+                    sinPinAreas: sinPinAreas,
+                    ventas: ventasOverrides
                 },
                 modificadoPorAdmin: currentAdminUid,
                 fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
@@ -1099,12 +1234,12 @@
             const btn = document.getElementById('btnGuardarUsuario');
             btn.disabled = true;
             try {
-                await dbFirestore.collection('usuarios').doc(uid).set(payload, { merge: true });
+                await dbFirestore.collection('usuarios').doc(uid).update(payload);
                 if (window.registrarBitacora) {
                     await window.registrarBitacora(
                         'Administración de Usuarios',
                         'Actualizar Privilegios',
-                        `Se actualizó a ${u.correo || u.usuario}: depto=${payload.departamento}, rol=${payload.rol}, rolVentas=${payload.rolVentas || 'ninguno'}, activo=${payload.activo}, extras=[${areasSeleccionadas.join(', ')}]`
+                        `Se actualizó a ${u.correo || u.usuario}: depto=${payload.departamento}, rol=${payload.rol}, rolVentas=${payload.rolVentas || 'ninguno'}, activo=${payload.activo}, extras=[${areasSeleccionadas.join(', ')}], ventasCustom=[${ventasKeysTxt || 'predeterminado'}]`
                     );
                 }
                 cerrarModalEditar();
@@ -1250,7 +1385,7 @@
                 inpUser.style.background = '#f1f5f9';
                 inpUser.value = '';
             }
-            actualizarAyudaRolVentas('new');
+            actualizarAyudaRolVentas('new', true);
             document.getElementById('modalCrearUsuario').classList.add('active');
         }
 
@@ -1280,7 +1415,7 @@
 
             let areasSeleccionadas = [];
             ENAG_RBAC.MODULOS_PERMISOS.forEach(m => {
-                if (document.getElementById(`newarea_${m.id}`)?.checked) areasSeleccionadas.push(m.id);
+                if (!m.soloBloqueo && document.getElementById(`newarea_${m.id}`)?.checked) areasSeleccionadas.push(m.id);
             });
             if (rol === 'estandar') areasSeleccionadas = [];
 
@@ -1302,6 +1437,7 @@
                 await secondaryAuth.signOut();
 
                 const rolVentas = document.getElementById('newRolVentas')?.value || '';
+                const ventasOverrides = construirOverridesVentasUI('new', rolVentas, rol);
 
                 await dbFirestore.collection('usuarios').doc(newUid).set({
                     uid: newUid,
@@ -1316,7 +1452,8 @@
                     permisos: {
                         areas: areasSeleccionadas,
                         modulosBloqueados: [],
-                        sinPinAreas: false
+                        sinPinAreas: false,
+                        ventas: ventasOverrides
                     },
                     creadoPorAdmin: currentAdminUid,
                     fechaRegistro: firebase.firestore.FieldValue.serverTimestamp(),

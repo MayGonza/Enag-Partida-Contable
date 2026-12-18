@@ -571,8 +571,8 @@
         <div class="nav-left-group">
             <a href="../index.html" class="btn-nav btn-nav-back"><span>←</span> Volver al Portal</a>
             <span class="portal-badge">📊 Control de Ventas y Cotizaciones</span>
-            <a href="cotizaciones.html" class="btn-nav" style="background:#0284c7; color:#fff;">📄 Cotizador PDF</a>
-            <a href="orden_produccion.html" class="btn-nav" style="background:#475569; color:#fff;">🏭 Órdenes
+            <a href="cotizaciones.html" id="navLinkCotizaciones" class="btn-nav" style="background:#0284c7; color:#fff;">📄 Cotizador PDF</a>
+            <a href="orden_produccion.html" id="navLinkProduccion" class="btn-nav" style="background:#475569; color:#fff;">🏭 Órdenes
                 Producción</a>
         </div>
         <div class="nav-right-group">
@@ -1223,7 +1223,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js?v=2"></script>
-    <script src="../js/rbac-enag.js?v=3"></script>
+    <script src="../js/rbac-enag.js?v=7"></script>
     <script src="../js/control-ventas-engine.js?v=1"></script>
     <script src="../js/portal-header.js?v=2"></script>
 
@@ -1495,14 +1495,38 @@
             setBtnVis('btnExportarExcel', Boolean(p.puedeExportarReportes));
             setBtnVis('btnExportarPDF', Boolean(p.puedeExportarReportes));
 
+            const navCotiz = document.getElementById('navLinkCotizaciones');
+            if (navCotiz && typeof ENAG_RBAC !== 'undefined') {
+                navCotiz.style.display = ENAG_RBAC.puedeVerAreaPortal(currentFirebaseUser, currentUserData, 'comercializacion') ? '' : 'none';
+            }
+            const navProd = document.getElementById('navLinkProduccion');
+            if (navProd && typeof ENAG_RBAC !== 'undefined') {
+                navProd.style.display = ENAG_RBAC.puedeVerAreaPortal(currentFirebaseUser, currentUserData, 'produccion') ? '' : 'none';
+            }
+
             const banner = document.getElementById('bannerRolVentas');
             if (!banner) return;
 
             if (!p.tieneRolAsignado) {
-                banner.style.background = '#fef3c7';
-                banner.style.borderColor = '#fcd34d';
-                banner.style.color = '#92400e';
-                banner.innerHTML = `<span><strong>${escapeHTML(p.etiqueta || 'Sin rol asignado')}</strong> — Solicita al Super Administrador asignarte un rol específico (<em>Jefe de Ventas</em>, <em>Jefe de Cotizaciones</em>, <em>Ejecutivo de Ventas</em> o <em>Asistente de Ventas</em>) en Gestión de Usuarios.</span>`;
+                if (p.puedeCrearExpediente || p.puedeEditarGestionComercial || p.puedeEditarCotizadorYMontos || p.puedeVerificarDocumental || p.puedeEditarDisenoVB || p.puedeEditarFacturacion) {
+                    const capacidades = [];
+                    if (p.puedeCrearExpediente) capacidades.push('crear nuevos expedientes');
+                    if (p.puedeEditarGestionComercial) capacidades.push('editar gestión comercial');
+                    if (p.puedeEditarCotizadorYMontos) capacidades.push('asignar asesor/cotizador y monto');
+                    if (p.puedeVerificarDocumental) capacidades.push('verificar control documental');
+                    if (p.puedeEditarDisenoVB) capacidades.push('gestionar Diseño/V.B.');
+                    if (p.puedeEditarFacturacion) capacidades.push('registrar facturación');
+                    if (p.puedeRegistrarIncidencias) capacidades.push('registrar incidencias');
+                    banner.style.background = '#ecfdf5';
+                    banner.style.borderColor = '#a7f3d0';
+                    banner.style.color = '#065f46';
+                    banner.innerHTML = `<span><strong>${escapeHTML(p.etiqueta || 'Usuario Habilitado')}</strong> — Permisos activos: ${escapeHTML(capacidades.join(', '))}.</span>`;
+                } else {
+                    banner.style.background = '#fef3c7';
+                    banner.style.borderColor = '#fcd34d';
+                    banner.style.color = '#92400e';
+                    banner.innerHTML = `<span><strong>${escapeHTML(p.etiqueta || 'Solo lectura')}</strong> — Tu usuario tiene restringida la creación/edición de expedientes desde Gestión de Usuarios.</span>`;
+                }
                 return;
             }
 
@@ -1517,24 +1541,38 @@
                 border = '#a7f3d0';
                 color = '#065f46';
             } else if (p.rolVentas === 'jefe_cotizaciones') {
-                detalle = 'Puede emitir cotizaciones, importar del Cotizador y asignar asesor, cotizador y monto cotizado. Sin verificación documental/V.B. ni facturación.';
+                detalle = 'Puede crear expedientes, emitir cotizaciones, importar del Cotizador y asignar asesor, cotizador y monto cotizado.';
             } else if (p.rolVentas === 'ejecutivo_ventas') {
-                detalle = 'Puede crear y gestionar expedientes, seguimiento, O.P. y contactos. Bloqueado para asignar asesor comercial, cotizador, monto cotizado o verificar documentos.';
+                detalle = 'Puede crear y gestionar expedientes, seguimiento, O.P. y contactos según permisos habilitados.';
                 bg = '#f8fafc';
                 border = '#cbd5e1';
                 color = '#334155';
             } else if (p.rolVentas === 'asistente_ventas') {
                 if (p.esDelegadoVendedor) {
-                    detalle = 'Único responsable de Control Documental Pre-OP y Diseño/V.B. + Autorizado por Jefe de Ventas para tareas del vendedor (sin asesor, cotizador ni monto cotizado).';
+                    detalle = 'Crea expedientes nuevos, verifica Control Documental Pre-OP y Diseño/V.B. + Autorizado para editar gestión comercial.';
                     bg = '#ecfdf5';
                     border = '#a7f3d0';
                     color = '#065f46';
                 } else {
-                    detalle = 'Único responsable operativo de verificar Control Documental Pre-OP y Diseño/V.B. (Para tareas de vendedor requiere autorización del Jefe de Ventas).';
+                    detalle = 'Crea expedientes nuevos y verifica Control Documental Pre-OP y Diseño/V.B. (edición comercial de existentes requiere autorización).';
                     bg = '#fdf4ff';
                     border = '#e9d5ff';
                     color = '#6b21a8';
                 }
+            } else if (p.rolVentas === 'jefe_ventas') {
+                detalle = 'Jefe de Ventas con permisos ajustados por Administración.';
+            }
+
+            if (p.tienePersonalizacionVentas && !p.tienePermisoTotal) {
+                const capacidades = [];
+                if (p.puedeCrearExpediente) capacidades.push('crear expedientes');
+                if (p.puedeEditarGestionComercial) capacidades.push('gestión comercial');
+                if (p.puedeEditarCotizadorYMontos) capacidades.push('cotizador/montos');
+                if (p.puedeVerificarDocumental) capacidades.push('documental');
+                if (p.puedeEditarDisenoVB) capacidades.push('diseño/V.B.');
+                if (p.puedeEditarFacturacion) capacidades.push('facturación');
+                if (p.puedeEliminarRegistros) capacidades.push('eliminar');
+                detalle += ` • Activo ahora: ${capacidades.length ? capacidades.join(', ') : 'solo lectura'}.`;
             }
 
             banner.style.background = bg;
@@ -1564,7 +1602,7 @@
                 const prioCls = e.prioridad === 'Alta' ? 'pill-danger' : (e.prioridad === 'Media' ? 'pill-warn' : 'pill-muted');
 
                 const inlineDisabledCom = permVentas.puedeEditarGestionComercial ? '' : 'disabled title="Tu rol actual no permite modificar gestión comercial"';
-                const canOpenModal = permVentas.puedeEditarGestionComercial || permVentas.puedeVerificarDocumental || permVentas.puedeEditarDisenoVB;
+                const canOpenModal = permVentas.puedeEditarGestionComercial || permVentas.puedeEditarCotizadorYMontos || permVentas.puedeEditarFacturacion || permVentas.puedeVerificarDocumental || permVentas.puedeEditarDisenoVB;
                 const defaultModalTab = !permVentas.puedeEditarGestionComercial && permVentas.puedeVerificarDocumental ? 'documental' : '';
                 const delBtnHtml = permVentas.puedeEliminarRegistros
                     ? `<button type="button" class="btn-xs del" onclick="eliminarExpediente('${escapeHTML(e.docId)}')">🗑️</button>`
@@ -2040,21 +2078,23 @@
             document.getElementById('cFechaEntrega').value = e.contacto.fechaEntrega || '';
             document.getElementById('cDiasHabiles').value = e.contacto.diasHabiles || '';
 
-            // Aplicar bloqueos por rolVentas y delegación
+            // Aplicar bloqueos por rolVentas, permisos granulares y delegación
+            const canCreate = Boolean(permVentas.puedeCrearExpediente);
             const canCom = Boolean(permVentas.puedeEditarGestionComercial);
             const canCotMonto = Boolean(permVentas.puedeEditarCotizadorYMontos);
             const canFact = Boolean(permVentas.puedeEditarFacturacion);
             const canDoc = Boolean(permVentas.puedeVerificarDocumental);
             const canDiseno = Boolean(permVentas.puedeEditarDisenoVB);
+            const canWriteBasico = (!isEdit && canCreate) || canCom;
 
-            setCamposDeshabilitados(['mIdExpediente'], isEdit || !canCom);
+            setCamposDeshabilitados(['mIdExpediente'], isEdit || !canWriteBasico);
             setCamposDeshabilitados([
                 'mOdoo', 'mFechaSol', 'mTipoCliente', 'mCliente', 'mDescripcion',
                 'mFechaEntregaCot', 'mFechaCot', 'mEstadoCom', 'mEtapaOp', 'mPrioridad',
                 'mProximaGestion', 'mFechaProxima', 'mRutaDigital', 'mObservaciones',
                 'oNumOP', 'oFechaIngreso', 'oFechaPrevista', 'oAvance', 'oEntregaEfectiva',
                 'oFuente', 'oObs', 'cContacto', 'cFechaEntrega', 'cDiasHabiles'
-            ], !canCom);
+            ], !canWriteBasico);
             setCamposDeshabilitados(['mAsesor', 'mCotizador', 'mMontoCot'], !canCotMonto, '🔒 Restringido (Jefe / Cotizador)');
             setCamposDeshabilitados(['mMontoFac', 'mFactura'], !canFact, '🔒 Solo Jefe de Ventas');
             setCamposDeshabilitados([
@@ -2073,12 +2113,14 @@
             document.getElementById('lblLockFactura').textContent = canFact ? '' : '🔒 Solo Jefe';
             document.getElementById('lblLockNumFactura').textContent = canFact ? '' : '🔒 Solo Jefe';
 
-            const puedeGuardar = canCom || canDoc || canDiseno;
+            const puedeGuardar = isEdit
+                ? (canCom || canCotMonto || canFact || canDoc || canDiseno)
+                : canCreate;
             const btnGuardar = document.getElementById('btnGuardarExp');
             btnGuardar.style.display = puedeGuardar ? '' : 'none';
             btnGuardar.disabled = !puedeGuardar;
 
-            const tabObjetivo = startTab || (!canCom && canDoc ? 'documental' : 'comercial');
+            const tabObjetivo = startTab || (!canWriteBasico && canDoc ? 'documental' : (!canWriteBasico && canDiseno ? 'diseno' : 'comercial'));
             const tabIdx = tabObjetivo === 'documental' ? 1 : (tabObjetivo === 'diseno' ? 2 : (tabObjetivo === 'op' ? 3 : 0));
             const firstTabBtn = document.querySelectorAll('.modal-subtab-btn')[tabIdx];
             cambiarModalTab(tabObjetivo, firstTabBtn);
@@ -2098,18 +2140,25 @@
                 alert('Acceso Restringido: Tu rol actual no puede crear expedientes nuevos.');
                 return;
             }
+            const canCreate = Boolean(permVentas.puedeCrearExpediente);
             const canCom = Boolean(permVentas.puedeEditarGestionComercial);
             const canCotMonto = Boolean(permVentas.puedeEditarCotizadorYMontos);
             const canFact = Boolean(permVentas.puedeEditarFacturacion);
             const canDoc = Boolean(permVentas.puedeVerificarDocumental);
             const canDiseno = Boolean(permVentas.puedeEditarDisenoVB);
-            if (!canCom && !canDoc && !canDiseno) {
-                alert('Acceso Restringido: Modo solo lectura para tu rol actual.');
+            const canWriteBasico = (!isEdit && canCreate) || canCom;
+
+            if (isEdit && !canCom && !canCotMonto && !canFact && !canDoc && !canDiseno) {
+                alert('Acceso Restringido: Modo solo lectura para editar expedientes existentes.');
                 return;
             }
 
             const idExpediente = document.getElementById('mIdExpediente').value.trim();
             const docId = existingDocId || idExpediente.replace(/[^a-zA-Z0-9_-]/g, '_');
+            if (!isEdit && expedientesRaw.some(e => e.docId === docId || CV.normalizarTexto(e.idExpediente) === CV.normalizarTexto(idExpediente))) {
+                alert(`Ya existe un expediente con el ID "${idExpediente}". Por favor utiliza otro correlativo de ID.`);
+                return;
+            }
             const operadorNombre = obtenerNombreOperadorVentas();
 
             const payload = {
@@ -2121,7 +2170,7 @@
                 payload.idExpediente = idExpediente;
             }
 
-            if (canCom) {
+            if (canWriteBasico) {
                 Object.assign(payload, {
                     cotizacionOdoo: document.getElementById('mOdoo').value.trim(),
                     fechaSolicitud: document.getElementById('mFechaSol').value,
@@ -2677,17 +2726,20 @@
                 const isAsistente = rv === 'asistente_ventas';
                 const delegadoActivo = Boolean(delDoc && delDoc.permitirTareasVendedor === true);
 
-                let alcance = 'Solo lectura en Matriz (sin sub-rol asignado)';
+                const pEff = ENAG_RBAC.obtenerPermisosVentas({ uid: u.uid, email: u.correo }, u, delDoc);
+                let alcance = pEff.etiqueta || 'Usuario Habilitado (Creación de Expedientes)';
                 if (ENAG_RBAC.esSuperAdmin({ uid: u.uid, email: u.correo }, u) || rv === 'jefe_ventas') {
                     alcance = 'Acceso total (expedientes, montos, documental, V.B. y delegación)';
                 } else if (rv === 'jefe_cotizaciones') {
-                    alcance = 'Cotizador, asesor, cotizador y monto cotizado (sin documental/V.B. ni facturación)';
+                    alcance = 'Crea expedientes, cotizador, asesor, cotizador y monto cotizado';
                 } else if (rv === 'ejecutivo_ventas') {
-                    alcance = 'Crea/gestiona expedientes sin asignar asesor, cotizador ni monto cotizado';
+                    alcance = 'Crea y gestiona expedientes sin asignar asesor, cotizador ni monto cotizado';
                 } else if (isAsistente) {
                     alcance = delegadoActivo
-                        ? 'Documental/V.B. + Autorizado temporalmente para tareas del vendedor'
-                        : 'Único responsable de Control Documental Pre-OP y Diseño/V.B.';
+                        ? 'Crea expedientes + Documental/V.B. + Autorizado temporalmente para editar ventas'
+                        : 'Crea expedientes nuevos y verifica Control Documental Pre-OP y Diseño/V.B.';
+                } else if (pEff.puedeCrearExpediente) {
+                    alcance = 'Habilitado para crear nuevos expedientes en Control de Ventas';
                 }
 
                 const tr = document.createElement('tr');
@@ -2845,8 +2897,8 @@
                             window.location.href = 'login.html?bloqueado=1';
                             return false;
                         }
-                        if (!ENAG_RBAC.puedeVerAreaPortal(user, uData, 'comercializacion')) {
-                            alert('Acceso Restringido: No tienes privilegios asignados para Comercialización.');
+                        if (!ENAG_RBAC.puedeAccederControlVentas(user, uData)) {
+                            alert('Acceso Restringido: No tienes privilegios habilitados para Control de Ventas.');
                             window.location.href = '../index.html';
                             return false;
                         }

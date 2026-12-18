@@ -50,6 +50,7 @@
         { id: 'rrhh', label: '👥 Recursos Humanos', desc: 'Permisos, Reporte Planilla, Vouchers y Constancias (Acuerdo/Contrato/Interinato), Incapacidades.' },
         { id: 'produccion', label: '🏭 Producción', desc: 'Órdenes de producción y talleres gráficos.' },
         { id: 'comercializacion', label: '🎯 Comercialización', desc: 'Cotizaciones, Control de Ventas y Detector de Espacio.' },
+        { id: 'control_ventas', label: '📊 Control de Ventas (Expedientes)', desc: 'Bloquea por completo el acceso al módulo de Control de Ventas y creación de expedientes.', soloBloqueo: true },
         { id: 'bienes_nacionales', label: '🏛️ Bienes Nacionales', desc: 'Inventario estatal, fichas por usuario y etiquetas QR/Barra.' },
         { id: 'memorandums', label: '📑 Memorándums Oficiales', desc: 'Emisión de memorandos con correlativo por departamento.' },
         { id: 'registro_gaceta', label: '🖋️ Registro La Gaceta', desc: 'Administración de Gacetas, Publicaciones Sección A y Mantenimientos de Catálogos.' },
@@ -64,7 +65,19 @@
         { id: 'jefe_ventas', label: '👑 Jefe de Ventas', desc: 'Control total en Ventas y Comercialización, precios, documentación y delegación de tareas.' },
         { id: 'jefe_cotizaciones', label: '🧾 Jefe de Cotizaciones', desc: 'Emite cotizaciones oficiales y gestiona asesor, cotizador y monto cotizado (sin documental/V.B. ni facturación).' },
         { id: 'ejecutivo_ventas', label: '💼 Ejecutivo de Ventas', desc: 'Crea y gestiona expedientes, seguimiento, O.P. y contactos sin asignar asesor, cotizador ni monto cotizado.' },
-        { id: 'asistente_ventas', label: '📑 Asistente de Ventas', desc: 'Único responsable operativo de verificar Control Documental Pre-OP y Diseño/V.B.; solo hace tareas de vendedor si el Jefe lo autoriza.' }
+        { id: 'asistente_ventas', label: '📑 Asistente de Ventas', desc: 'Crea expedientes nuevos y verifica Control Documental Pre-OP y Diseño/V.B.; solo edita gestión comercial de vendedores si el Jefe lo autoriza.' }
+    ];
+
+    const PERMISOS_VENTAS_CATALOGO = [
+        { id: 'crearExpedientes', label: '➕ Crear expedientes de ventas', desc: 'Habilitado por defecto para todos los usuarios activos; desmarque para restringir.' },
+        { id: 'editarGestionComercial', label: '✏️ Editar expedientes y gestión comercial', desc: 'Modificar cliente, estados, etapa operativa, O.P., plazos y contactos en expedientes existentes.' },
+        { id: 'editarCotizadorYMontos', label: '💵 Asesor, Cotizador y Montos', desc: 'Asignar asesor comercial, cotizador, monto cotizado e importar del Cotizador.' },
+        { id: 'verificarDocumental', label: '📑 Verificar Control Documental Pre-OP', desc: 'Validar O.C./Oficio, F01, arte, V.B. firmado, cotización aceptada y revisión de precios.' },
+        { id: 'editarDisenoVB', label: '🎨 Gestión de Diseño y V.B.', desc: 'Editar tablero de diseño gráfico, versiones y aprobación de Visto Bueno.' },
+        { id: 'editarFacturacion', label: '🧾 Facturación', desc: 'Registrar monto facturado y número de factura.' },
+        { id: 'registrarIncidencias', label: '🚨 Registrar incidencias', desc: 'Crear y actualizar incidencias comerciales u operativas.' },
+        { id: 'importarExcel', label: '📥 Importar Excel', desc: 'Carga masiva de matrices de expedientes e incidencias desde Excel.' },
+        { id: 'eliminarRegistros', label: '🗑️ Eliminar registros', desc: 'Eliminar expedientes e incidencias de Control de Ventas.' }
     ];
 
     const MODULOS_TI = ['ti', 'mesa_ayuda', 'reporte_tecnico', 'bitacora', 'parametros'];
@@ -140,6 +153,17 @@
         return arr.map(v => String(v || '').toLowerCase().trim()).filter(Boolean);
     }
 
+    function normalizarPermisosVentasMap(ventasRaw) {
+        const res = {};
+        if (!ventasRaw || typeof ventasRaw !== 'object') return res;
+        PERMISOS_VENTAS_CATALOGO.forEach(item => {
+            if (typeof ventasRaw[item.id] === 'boolean') {
+                res[item.id] = ventasRaw[item.id];
+            }
+        });
+        return res;
+    }
+
     function obtenerPermisosNormalizados(userData) {
         const p = (userData && userData.permisos && typeof userData.permisos === 'object') ? userData.permisos : {};
         const rolRaw = (userData && userData.rol ? userData.rol : 'estandar').toString().toLowerCase().trim();
@@ -147,7 +171,8 @@
             rol: rolRaw || 'estandar',
             areas: new Set(normalizarArray(p.areas)),
             bloqueados: new Set(normalizarArray(p.modulosBloqueados)),
-            sinPinAreas: Boolean(p.sinPinAreas)
+            sinPinAreas: Boolean(p.sinPinAreas),
+            ventas: normalizarPermisosVentasMap(p.ventas)
         };
     }
 
@@ -266,20 +291,105 @@
         return found ? found.label : 'Sin rol específico en Ventas';
     }
 
+    function obtenerPresetPermisosVentasPorRol(rolVentas, delegacionData) {
+        const rv = obtenerRolVentas({ rolVentas });
+        const delegado = rv === 'asistente_ventas' && Boolean(delegacionData && delegacionData.permitirTareasVendedor === true);
+
+        if (rv === 'jefe_ventas') {
+            return {
+                crearExpedientes: true,
+                editarGestionComercial: true,
+                editarCotizadorYMontos: true,
+                verificarDocumental: true,
+                editarDisenoVB: true,
+                editarFacturacion: true,
+                registrarIncidencias: true,
+                importarExcel: true,
+                eliminarRegistros: true
+            };
+        }
+        if (rv === 'jefe_cotizaciones') {
+            return {
+                crearExpedientes: true,
+                editarGestionComercial: true,
+                editarCotizadorYMontos: true,
+                verificarDocumental: false,
+                editarDisenoVB: false,
+                editarFacturacion: false,
+                registrarIncidencias: true,
+                importarExcel: false,
+                eliminarRegistros: false
+            };
+        }
+        if (rv === 'ejecutivo_ventas') {
+            return {
+                crearExpedientes: true,
+                editarGestionComercial: true,
+                editarCotizadorYMontos: false,
+                verificarDocumental: false,
+                editarDisenoVB: false,
+                editarFacturacion: false,
+                registrarIncidencias: true,
+                importarExcel: false,
+                eliminarRegistros: false
+            };
+        }
+        if (rv === 'asistente_ventas') {
+            return {
+                crearExpedientes: true,
+                editarGestionComercial: delegado,
+                editarCotizadorYMontos: false,
+                verificarDocumental: true,
+                editarDisenoVB: true,
+                editarFacturacion: false,
+                registrarIncidencias: true,
+                importarExcel: false,
+                eliminarRegistros: false
+            };
+        }
+
+        // Todos los usuarios activos del sistema pueden crear expedientes de ventas por defecto
+        return {
+            crearExpedientes: true,
+            editarGestionComercial: false,
+            editarCotizadorYMontos: false,
+            verificarDocumental: false,
+            editarDisenoVB: false,
+            editarFacturacion: false,
+            registrarIncidencias: false,
+            importarExcel: false,
+            eliminarRegistros: false
+        };
+    }
+
+    function construirOverridesPermisosVentas(rolVentas, seleccionMap) {
+        const preset = obtenerPresetPermisosVentasPorRol(rolVentas, null);
+        const overrides = {};
+        if (!seleccionMap || typeof seleccionMap !== 'object') return overrides;
+        PERMISOS_VENTAS_CATALOGO.forEach(item => {
+            if (typeof seleccionMap[item.id] === 'boolean' && seleccionMap[item.id] !== preset[item.id]) {
+                overrides[item.id] = seleccionMap[item.id];
+            }
+        });
+        return overrides;
+    }
+
     function obtenerPermisosVentas(user, userData, delegacionData) {
-        const activo = estaCuentaActiva(userData);
-        const esSuper = activo && esSuperAdmin(user, userData);
+        const tieneContexto = Boolean(user || userData);
+        const activo = Boolean(userData) && estaCuentaActiva(userData);
+        const esSuper = Boolean(tieneContexto && (!userData || activo) && esSuperAdmin(user, userData));
         const bloqueadoVentas = tieneModuloBloqueado(user, userData, 'comercializacion') || tieneModuloBloqueado(user, userData, 'control_ventas');
         const rolVentas = obtenerRolVentas(userData);
 
-        if (!activo || (bloqueadoVentas && !esSuper)) {
+        if (!tieneContexto || (!esSuper && (!activo || bloqueadoVentas))) {
             return {
                 rolVentas: '',
-                etiqueta: 'Acceso restringido',
+                etiqueta: tieneContexto ? 'Acceso restringido' : 'Verificando acceso...',
                 esSuper: false,
                 esJefeVentas: false,
                 tienePermisoTotal: false,
                 tieneRolAsignado: false,
+                tienePersonalizacionVentas: false,
                 esDelegadoVendedor: false,
                 puedeDelegarAsistente: false,
                 puedeCrearExpediente: false,
@@ -294,18 +404,22 @@
                 puedeUsarCotizadorPDF: false,
                 puedeCambiarEstadoCotizacion: false,
                 puedeRegistrarIncidencias: false,
-                puedeExportarReportes: false
+                puedeExportarReportes: false,
+                overridesVentas: {},
+                permisosEfectivos: {}
             };
         }
 
-        if (esSuper || rolVentas === 'jefe_ventas') {
+        if (esSuper) {
+            const effSuper = obtenerPresetPermisosVentasPorRol('jefe_ventas', delegacionData);
             return {
                 rolVentas: rolVentas || 'jefe_ventas',
-                etiqueta: esSuper ? '👑 Super Administrador (Acceso Total Ventas)' : '👑 Jefe de Ventas (Acceso Total)',
-                esSuper,
+                etiqueta: '👑 Super Administrador (Acceso Total Ventas)',
+                esSuper: true,
                 esJefeVentas: true,
                 tienePermisoTotal: true,
                 tieneRolAsignado: true,
+                tienePersonalizacionVentas: false,
                 esDelegadoVendedor: true,
                 puedeDelegarAsistente: true,
                 puedeCrearExpediente: true,
@@ -320,113 +434,100 @@
                 puedeUsarCotizadorPDF: true,
                 puedeCambiarEstadoCotizacion: true,
                 puedeRegistrarIncidencias: true,
-                puedeExportarReportes: true
+                puedeExportarReportes: true,
+                overridesVentas: {},
+                permisosEfectivos: effSuper
             };
         }
 
-        if (rolVentas === 'jefe_cotizaciones') {
-            return {
-                rolVentas,
-                etiqueta: '🧾 Jefe de Cotizaciones',
-                esSuper: false,
-                esJefeVentas: false,
-                tienePermisoTotal: false,
-                tieneRolAsignado: true,
-                esDelegadoVendedor: false,
-                puedeDelegarAsistente: false,
-                puedeCrearExpediente: true,
-                puedeEditarGestionComercial: true,
-                puedeEditarCotizadorYMontos: true,
-                puedeEditarFacturacion: false,
-                puedeVerificarDocumental: false,
-                puedeEditarDisenoVB: false,
-                puedeEliminarRegistros: false,
-                puedeImportarExcel: false,
-                puedeImportarDesdeCotizador: true,
-                puedeUsarCotizadorPDF: true,
-                puedeCambiarEstadoCotizacion: true,
-                puedeRegistrarIncidencias: true,
-                puedeExportarReportes: true
-            };
-        }
+        const perm = obtenerPermisosNormalizados(userData);
+        const overrides = perm.ventas || {};
+        const preset = obtenerPresetPermisosVentasPorRol(rolVentas, delegacionData);
+        const eff = {};
+        PERMISOS_VENTAS_CATALOGO.forEach(item => {
+            eff[item.id] = (typeof overrides[item.id] === 'boolean') ? overrides[item.id] : Boolean(preset[item.id]);
+        });
 
-        if (rolVentas === 'ejecutivo_ventas') {
-            return {
-                rolVentas,
-                etiqueta: '💼 Ejecutivo de Ventas',
-                esSuper: false,
-                esJefeVentas: false,
-                tienePermisoTotal: false,
-                tieneRolAsignado: true,
-                esDelegadoVendedor: false,
-                puedeDelegarAsistente: false,
-                puedeCrearExpediente: true,
-                puedeEditarGestionComercial: true,
-                puedeEditarCotizadorYMontos: false,
-                puedeEditarFacturacion: false,
-                puedeVerificarDocumental: false,
-                puedeEditarDisenoVB: false,
-                puedeEliminarRegistros: false,
-                puedeImportarExcel: false,
-                puedeImportarDesdeCotizador: false,
-                puedeUsarCotizadorPDF: false,
-                puedeCambiarEstadoCotizacion: false,
-                puedeRegistrarIncidencias: true,
-                puedeExportarReportes: true
-            };
-        }
-
-        if (rolVentas === 'asistente_ventas') {
-            const delegado = Boolean(delegacionData && delegacionData.permitirTareasVendedor === true);
-            return {
-                rolVentas,
-                etiqueta: delegado ? '📑 Asistente de Ventas (Con permiso de Vendedor)' : '📑 Asistente de Ventas',
-                esSuper: false,
-                esJefeVentas: false,
-                tienePermisoTotal: false,
-                tieneRolAsignado: true,
-                esDelegadoVendedor: delegado,
-                puedeDelegarAsistente: false,
-                puedeCrearExpediente: delegado,
-                puedeEditarGestionComercial: delegado,
-                puedeEditarCotizadorYMontos: false,
-                puedeEditarFacturacion: false,
-                puedeVerificarDocumental: true,
-                puedeEditarDisenoVB: true,
-                puedeEliminarRegistros: false,
-                puedeImportarExcel: false,
-                puedeImportarDesdeCotizador: false,
-                puedeUsarCotizadorPDF: false,
-                puedeCambiarEstadoCotizacion: false,
-                puedeRegistrarIncidencias: true,
-                puedeExportarReportes: true
-            };
-        }
-
+        const overridesKeys = Object.keys(overrides);
+        const tienePersonalizacionVentas = overridesKeys.length > 0;
+        const esJefeVentasRol = rolVentas === 'jefe_ventas';
+        const delegado = rolVentas === 'asistente_ventas' && (
+            Boolean(delegacionData && delegacionData.permitirTareasVendedor === true)
+            || overrides.editarGestionComercial === true
+        );
+        const tienePermisoTotal = (esJefeVentasRol || !rolVentas) && PERMISOS_VENTAS_CATALOGO.every(item => eff[item.id] === true);
         const puedeVerComerc = puedeVerAreaPortal(user, userData, 'comercializacion');
+        const tieneAlgunPermisoEscritura = PERMISOS_VENTAS_CATALOGO.some(item => eff[item.id] === true);
+
+        let etiqueta = '';
+        if (esJefeVentasRol) {
+            etiqueta = tienePermisoTotal
+                ? '👑 Jefe de Ventas (Acceso Total)'
+                : '👑 Jefe de Ventas (Permisos personalizados)';
+        } else if (rolVentas === 'jefe_cotizaciones') {
+            etiqueta = '🧾 Jefe de Cotizaciones' + (tienePersonalizacionVentas ? ' • Personalizado' : '');
+        } else if (rolVentas === 'ejecutivo_ventas') {
+            etiqueta = '💼 Ejecutivo de Ventas' + (tienePersonalizacionVentas ? ' • Personalizado' : '');
+        } else if (rolVentas === 'asistente_ventas') {
+            etiqueta = delegado
+                ? '📑 Asistente de Ventas (Con permiso de Vendedor)'
+                : '📑 Asistente de Ventas';
+            if (tienePersonalizacionVentas) etiqueta += ' • Personalizado';
+        } else if (tienePersonalizacionVentas) {
+            etiqueta = eff.crearExpedientes || tieneAlgunPermisoEscritura
+                ? '⚙️ Permisos Personalizados en Ventas / Expedientes'
+                : '🔒 Solo lectura en Control de Ventas (Restringido por Admin)';
+        } else {
+            etiqueta = '🆕 Usuario Habilitado (Creación de Expedientes)';
+        }
+
         return {
-            rolVentas: '',
-            etiqueta: 'ℹ️ Sin rol específico de Ventas asignado (Solo lectura en Matriz)',
+            rolVentas,
+            etiqueta,
             esSuper: false,
-            esJefeVentas: false,
-            tienePermisoTotal: false,
-            tieneRolAsignado: false,
-            esDelegadoVendedor: false,
-            puedeDelegarAsistente: false,
-            puedeCrearExpediente: false,
-            puedeEditarGestionComercial: false,
-            puedeEditarCotizadorYMontos: false,
-            puedeEditarFacturacion: false,
-            puedeVerificarDocumental: false,
-            puedeEditarDisenoVB: false,
-            puedeEliminarRegistros: false,
-            puedeImportarExcel: false,
-            puedeImportarDesdeCotizador: false,
+            esJefeVentas: esJefeVentasRol,
+            tienePermisoTotal,
+            tieneRolAsignado: Boolean(rolVentas),
+            tienePersonalizacionVentas,
+            esDelegadoVendedor: delegado,
+            puedeDelegarAsistente: esJefeVentasRol,
+            puedeCrearExpediente: eff.crearExpedientes,
+            puedeEditarGestionComercial: eff.editarGestionComercial,
+            puedeEditarCotizadorYMontos: eff.editarCotizadorYMontos,
+            puedeEditarFacturacion: eff.editarFacturacion,
+            puedeVerificarDocumental: eff.verificarDocumental,
+            puedeEditarDisenoVB: eff.editarDisenoVB,
+            puedeEliminarRegistros: eff.eliminarRegistros,
+            puedeImportarExcel: eff.importarExcel,
+            puedeImportarDesdeCotizador: eff.crearExpedientes && eff.editarCotizadorYMontos,
             puedeUsarCotizadorPDF: puedeVerComerc,
             puedeCambiarEstadoCotizacion: puedeVerComerc,
-            puedeRegistrarIncidencias: false,
-            puedeExportarReportes: puedeVerComerc
+            puedeRegistrarIncidencias: eff.registrarIncidencias,
+            puedeExportarReportes: puedeVerComerc || tieneAlgunPermisoEscritura,
+            overridesVentas: { ...overrides },
+            permisosEfectivos: { ...eff }
         };
+    }
+
+    function puedeAccederControlVentas(user, userData) {
+        if (esSuperAdmin(user, userData)) return true;
+        if (!user || !userData || !estaCuentaActiva(userData)) return false;
+        if (tieneModuloBloqueado(user, userData, 'comercializacion') || tieneModuloBloqueado(user, userData, 'control_ventas')) {
+            return false;
+        }
+        if (puedeVerAreaPortal(user, userData, 'comercializacion')) return true;
+        const p = obtenerPermisosVentas(user, userData, null);
+        return Boolean(
+            p.puedeCrearExpediente
+            || p.puedeEditarGestionComercial
+            || p.puedeEditarCotizadorYMontos
+            || p.puedeVerificarDocumental
+            || p.puedeEditarDisenoVB
+            || p.puedeEditarFacturacion
+            || p.puedeRegistrarIncidencias
+            || p.puedeImportarExcel
+            || p.puedeEliminarRegistros
+        );
     }
 
     /**
@@ -478,12 +579,16 @@
         DEPTOS_ORDEN_PRODUCCION,
         ROLES_CATALOGO,
         ROLES_VENTAS,
+        PERMISOS_VENTAS_CATALOGO,
         MODULOS_PERMISOS,
         normalizarDepartamento,
         obtenerEtiquetaDepartamento,
         obtenerRolVentas,
         obtenerEtiquetaRolVentas,
+        obtenerPresetPermisosVentasPorRol,
+        construirOverridesPermisosVentas,
         obtenerPermisosVentas,
+        puedeAccederControlVentas,
         generarUsuarioDesdeNombre,
         esSuperAdminPrincipal,
         esSuperAdmin,
