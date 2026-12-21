@@ -3804,20 +3804,20 @@
 
         function cvPdfSeccionTitulo(doc, x, y, w, titulo) {
             doc.setFillColor(0, 33, 71);
-            doc.rect(x, y, w, 6.6, 'F');
+            doc.rect(x, y, w, 5.5, 'F');
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(8.2);
+            doc.setFontSize(7.8);
             doc.setTextColor(255, 255, 255);
-            doc.text(pdfSafe(titulo), x + 2.8, y + 4.5);
-            return y + 6.6;
+            doc.text(pdfSafe(titulo), x + 2.5, y + 3.9);
+            return y + 5.5;
         }
 
         function cvPdfMedirCelda(doc, value, w) {
             const txt = pdfSafe(value) || '-';
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8.6);
+            doc.setFontSize(8.2);
             const lines = doc.splitTextToSize(txt, Math.max(20, w - 5));
-            return Math.max(10.4, 5.2 + lines.length * 3.9 + 2);
+            return Math.max(8.6, 4.4 + lines.length * 3.5 + 1.5);
         }
 
         function cvPdfDibujarCelda(doc, x, y, w, h, label, value) {
@@ -3825,29 +3825,31 @@
             doc.setLineWidth(0.25);
             doc.rect(x, y, w, h);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(6.8);
+            doc.setFontSize(6.4);
             doc.setTextColor(71, 85, 105);
-            doc.text(pdfSafe(label).toUpperCase(), x + 2.4, y + 3.5);
+            doc.text(pdfSafe(label).toUpperCase(), x + 2.2, y + 3.0);
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8.6);
+            doc.setFontSize(8.2);
             doc.setTextColor(15, 23, 42);
             const lines = doc.splitTextToSize(pdfSafe(value) || '-', Math.max(20, w - 5));
-            doc.text(lines, x + 2.4, y + 7.5);
+            doc.text(lines, x + 2.2, y + 6.4);
         }
 
-        function cvPdfFilaDoble(doc, x, y, w, l1, v1, l2, v2) {
+        function cvPdfFilaDoble(doc, x, y, w, l1, v1, l2, v2, ensureSpaceFn) {
             const w1 = w * 0.5;
             const w2 = w - w1;
             const h = Math.max(cvPdfMedirCelda(doc, v1, w1), cvPdfMedirCelda(doc, v2, w2));
-            cvPdfDibujarCelda(doc, x, y, w1, h, l1, v1);
-            cvPdfDibujarCelda(doc, x + w1, y, w2, h, l2, v2);
-            return y + h;
+            const baseY = ensureSpaceFn ? ensureSpaceFn(h) : y;
+            cvPdfDibujarCelda(doc, x, baseY, w1, h, l1, v1);
+            cvPdfDibujarCelda(doc, x + w1, baseY, w2, h, l2, v2);
+            return baseY + h;
         }
 
-        function cvPdfFilaSimple(doc, x, y, w, l, v) {
+        function cvPdfFilaSimple(doc, x, y, w, l, v, ensureSpaceFn) {
             const h = cvPdfMedirCelda(doc, v, w);
-            cvPdfDibujarCelda(doc, x, y, w, h, l, v);
-            return y + h;
+            const baseY = ensureSpaceFn ? ensureSpaceFn(h) : y;
+            cvPdfDibujarCelda(doc, x, baseY, w, h, l, v);
+            return baseY + h;
         }
 
         /** Genera el comprobante oficial en PDF (individual por despacho o consolidado del ítem) listo para firma. */
@@ -3901,31 +3903,32 @@
             const ph = doc.internal.pageSize.getHeight();
             const marginX = 16;
             const contentW = pw - marginX * 2;
-            const safeBottomY = ph - 36;
+            const safeBottomY = ph - 30;
             const bg = await cargarMembreteBase64();
             const drawBg = () => { if (bg) doc.addImage(bg, 'PNG', 0, 0, pw, ph); };
             drawBg();
 
+            let y = 37.5;
             const checkPageBreak = (neededH) => {
                 if (y + neededH > safeBottomY) {
                     doc.addPage();
                     drawBg();
-                    y = 40;
+                    y = 38;
                 }
+                return y;
             };
 
-            let y = 41.5;
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(13.2);
+            doc.setFontSize(12.6);
             doc.setTextColor(0, 33, 71);
             const tituloDoc = esEntregaTotalDoc
                 ? 'COMPROBANTE OFICIAL DE ENTREGA TOTAL'
                 : (esEntregaParcialDoc ? 'COMPROBANTE OFICIAL DE ENTREGA PARCIAL' : 'COMPROBANTE DE ENTREGA DE PRODUCTO / SERVICIO');
             doc.text(tituloDoc, pw / 2, y, { align: 'center' });
-            y += 5.2;
+            y += 4.4;
 
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(9.2);
+            doc.setFontSize(8.8);
             doc.setTextColor(2, 132, 199);
             const subRef = [
                 `EXPEDIENTE: ${idExpediente}`,
@@ -3933,31 +3936,31 @@
                 movSel ? `LOTE #${idxSel + 1} DE ${entregasModalTemp.length}` : 'RESUMEN DE ENTREGAS'
             ].join('   |   ');
             doc.text(pdfSafe(subRef).slice(0, 105), pw / 2, y, { align: 'center' });
-            y += 4.5;
+            y += 3.9;
 
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(7.8);
+            doc.setFontSize(7.4);
             doc.setTextColor(100, 116, 139);
             const hoyEmision = CV.formatearFechaCorta(new Date());
             const remisionRef = movSel && movSel.remision ? movSel.remision : (codigoItem || idExpediente);
             doc.text(pdfSafe(`Referencia / Acta: ${remisionRef}   |   Fecha de emision: ${hoyEmision}   |   Codigo Item: ${codigoItem}`), pw / 2, y, { align: 'center' });
-            y += 3.2;
+            y += 2.6;
 
             doc.setDrawColor(0, 33, 71);
-            doc.setLineWidth(0.55);
+            doc.setLineWidth(0.5);
             doc.line(marginX, y, pw - marginX, y);
-            y += 4.5;
+            y += 3.2;
 
             // Sección 1: Datos del Expediente e Ítem
             y = cvPdfSeccionTitulo(doc, marginX, y, contentW, '1. DATOS DEL EXPEDIENTE Y TRABAJO ENTREGADO');
-            y = cvPdfFilaDoble(doc, marginX, y, contentW, 'Cliente / Institucion', `${cliente}${tipoCliente ? ' (' + tipoCliente + ')' : ''}`, 'Contacto del Cliente', contactoTel);
-            y = cvPdfFilaDoble(doc, marginX, y, contentW, 'N° Cotizacion Odoo / Factura', `${cotOdoo}  |  Factura: ${numFactura}`, 'N° Orden de Produccion (OP)', numOP);
-            y = cvPdfFilaDoble(doc, marginX, y, contentW, 'Item / Concepto', `Item #${numeroItem}${nombreItem ? ' - ' + nombreItem : ''}`, 'Codigo Interno Item', codigoItem);
-            y = cvPdfFilaSimple(doc, marginX, y, contentW, 'Descripcion del Trabajo / Especificaciones', descripcion);
-            y += 3.5;
+            y = cvPdfFilaDoble(doc, marginX, y, contentW, 'Cliente / Institucion', `${cliente}${tipoCliente ? ' (' + tipoCliente + ')' : ''}`, 'Contacto del Cliente', contactoTel, checkPageBreak);
+            y = cvPdfFilaDoble(doc, marginX, y, contentW, 'N° Cotizacion Odoo / Factura', `${cotOdoo}  |  Factura: ${numFactura}`, 'N° Orden de Produccion (OP)', numOP, checkPageBreak);
+            y = cvPdfFilaDoble(doc, marginX, y, contentW, 'Item / Concepto', `Item #${numeroItem}${nombreItem ? ' - ' + nombreItem : ''}`, 'Codigo Interno Item', codigoItem, checkPageBreak);
+            y = cvPdfFilaSimple(doc, marginX, y, contentW, 'Descripcion del Trabajo / Especificaciones', descripcion, checkPageBreak);
+            y += 2.5;
 
             // Franja visual de estado (Parcial vs Total)
-            checkPageBreak(13);
+            checkPageBreak(10);
             if (esEntregaTotalDoc) {
                 doc.setFillColor(220, 252, 231);
                 doc.setDrawColor(5, 150, 105);
@@ -3968,68 +3971,74 @@
                 doc.setFillColor(241, 245, 249);
                 doc.setDrawColor(100, 116, 139);
             }
-            doc.setLineWidth(0.45);
-            doc.roundedRect(marginX, y, contentW, 9.2, 1.5, 1.5, 'FD');
+            doc.setLineWidth(0.4);
+            doc.roundedRect(marginX, y, contentW, 7.6, 1.4, 1.4, 'FD');
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(9.1);
+            doc.setFontSize(8.7);
             doc.setTextColor(esEntregaTotalDoc ? 6 : (esEntregaParcialDoc ? 146 : 51), esEntregaTotalDoc ? 95 : (esEntregaParcialDoc ? 64 : 65), esEntregaTotalDoc ? 70 : (esEntregaParcialDoc ? 14 : 85));
             const estadoFranja = esEntregaTotalDoc
                 ? `ESTADO: ENTREGA TOTAL COMPLETADA (100%${cantidadTotal > 0 ? ' - ' + cantEntregadaAcum + unitTxt : ''})`
                 : (esEntregaParcialDoc
                     ? `ESTADO: ENTREGA PARCIAL (${pctAvance}% ENTREGADO${cantidadTotal > 0 ? ' - PENDIENTE: ' + saldoPendiente + unitTxt : ''})`
                     : 'ESTADO: COMPROBANTE DE ENTREGA PENDIENTE DE RECEPCION');
-            doc.text(pdfSafe(estadoFranja), pw / 2, y + 6.0, { align: 'center' });
-            y += 12.2;
+            doc.text(pdfSafe(estadoFranja), pw / 2, y + 5.1, { align: 'center' });
+            y += 9.8;
 
             // Sección 2: Cantidades y Detalle del Despacho
-            checkPageBreak(42);
+            checkPageBreak(36);
             y = cvPdfSeccionTitulo(doc, marginX, y, contentW, movSel ? `2. DETALLE DE ESTA ENTREGA (MOVIMIENTO #${idxSel + 1})` : '2. RESUMEN DE CANTIDADES Y ENTREGAS');
             const fechaEntTxt = movSel ? CV.formatearFechaCorta(movSel.fecha) : (historialHasta.length ? CV.formatearFechaCorta(historialHasta[historialHasta.length - 1].fecha) : hoyEmision);
             const tipoMovTxt = movSel ? `Entrega ${movSel.tipo}` : estadoActual;
-            y = cvPdfFilaDoble(doc, marginX, y, contentW, 'Fecha de Entrega', fechaEntTxt, 'Tipo de Recepcion', tipoMovTxt);
+            y = cvPdfFilaDoble(doc, marginX, y, contentW, 'Fecha de Entrega', fechaEntTxt, 'Tipo de Recepcion', tipoMovTxt, checkPageBreak);
             y = cvPdfFilaDoble(
                 doc, marginX, y, contentW,
                 movSel ? 'Cantidad Entregada en Este Lote' : 'Cantidad Entregada Acumulada',
                 `${cantEstaEntrega}${unitTxt}`,
                 'Cantidad Total Solicitada',
-                cantidadTotal > 0 ? `${cantidadTotal}${unitTxt}` : 'No especificada'
+                cantidadTotal > 0 ? `${cantidadTotal}${unitTxt}` : 'No especificada',
+                checkPageBreak
             );
             y = cvPdfFilaDoble(
                 doc, marginX, y, contentW,
                 'Acumulado Entregado a la Fecha',
                 `${cantEntregadaAcum}${unitTxt}${cantidadTotal > 0 ? ' (' + pctAvance + '%)' : ''}`,
                 'Saldo Pendiente por Entregar',
-                cantidadTotal > 0 ? (saldoPendiente > 0 ? `${saldoPendiente}${unitTxt}` : '0 (Completado)') : (esEntregaTotalDoc ? '0 (Completado)' : 'Por definir')
+                cantidadTotal > 0 ? (saldoPendiente > 0 ? `${saldoPendiente}${unitTxt}` : '0 (Completado)') : (esEntregaTotalDoc ? '0 (Completado)' : 'Por definir'),
+                checkPageBreak
             );
             y = cvPdfFilaDoble(
                 doc, marginX, y, contentW,
                 'N° de Remision / Acta',
                 (movSel && movSel.remision) || 'No especificado',
                 'Nombre Quien Recibe (Cliente)',
-                (movSel && movSel.recibidoPor) || (historialHasta.length && historialHasta[historialHasta.length - 1].recibidoPor) || '____________________________'
+                (movSel && movSel.recibidoPor) || (historialHasta.length && historialHasta[historialHasta.length - 1].recibidoPor) || '____________________________',
+                checkPageBreak
             );
-            const obsDoc = (movSel && movSel.observacion) || obsGeneral || 'Entrega verificada conforme a especificaciones.';
-            y = cvPdfFilaSimple(doc, marginX, y, contentW, 'Observaciones de la Entrega', obsDoc);
-            y += 3.5;
+            const obsDoc = (movSel && movSel.observacion) || obsGeneral || '';
+            if (obsDoc) {
+                y = cvPdfFilaSimple(doc, marginX, y, contentW, 'Observaciones de la Entrega', obsDoc, checkPageBreak);
+            }
+            y += 2.5;
 
-            // Sección opcional: Historial de lotes entregados cuando hay 1+ movimientos registrados
-            if (historialHasta.length > 0) {
-                checkPageBreak(22);
+            // Sección 3: Historial de despachos cuando hay más de 1 movimiento (o resumen consolidado con historial)
+            const mostrarTablaHistorial = historialHasta.length > 1 || (!esIndividual && historialHasta.length > 0);
+            if (mostrarTablaHistorial) {
+                checkPageBreak(18);
                 y = cvPdfSeccionTitulo(doc, marginX, y, contentW, `3. HISTORIAL DE DESPACHOS REGISTRADOS (${historialHasta.length})`);
-                const colsW = [22, 18, 22, 30, 38, contentW - 130];
+                const colsW = [21, 17, 21, 29, 36, contentW - 124];
                 const headers = ['Fecha', 'Tipo', 'Cantidad', 'Remision/Acta', 'Recibido Por', 'Observacion'];
                 doc.setFillColor(226, 232, 240);
                 doc.setDrawColor(148, 163, 184);
-                doc.rect(marginX, y, contentW, 6.2, 'FD');
+                doc.rect(marginX, y, contentW, 5.2, 'FD');
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(7.2);
+                doc.setFontSize(7.0);
                 doc.setTextColor(15, 23, 42);
                 let cx = marginX;
                 headers.forEach((hd, i) => {
-                    doc.text(hd, cx + 1.8, y + 4.3);
+                    doc.text(hd, cx + 1.6, y + 3.6);
                     cx += colsW[i];
                 });
-                y += 6.2;
+                y += 5.2;
 
                 historialHasta.forEach((h, i) => {
                     const rowVals = [
@@ -4041,10 +4050,10 @@
                         pdfSafe(h.observacion || '-')
                     ];
                     doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(7.4);
-                    const wrappedCols = rowVals.map((val, cIdx) => doc.splitTextToSize(val || '-', Math.max(10, colsW[cIdx] - 3)));
+                    doc.setFontSize(7.1);
+                    const wrappedCols = rowVals.map((val, cIdx) => doc.splitTextToSize(val || '-', Math.max(10, colsW[cIdx] - 2.6)));
                     const maxLines = Math.max(1, ...wrappedCols.map(l => l.length));
-                    const rowH = Math.max(6.2, 2.5 + maxLines * 3.4);
+                    const rowH = Math.max(5.2, 2.0 + maxLines * 3.1);
                     checkPageBreak(rowH);
 
                     let rx = marginX;
@@ -4055,56 +4064,56 @@
                         doc.setDrawColor(203, 213, 225);
                         doc.rect(rx, y, colsW[cIdx], rowH);
                         doc.setTextColor(15, 23, 42);
-                        doc.text(wrappedCols[cIdx], rx + 1.6, y + 4.0);
+                        doc.text(wrappedCols[cIdx], rx + 1.4, y + 3.4);
                         rx += colsW[cIdx];
                     });
                     y += rowH;
                 });
-                y += 4;
+                y += 2.8;
             }
 
             // Bloque final: Conformidad y Tarjetas de Firma Física (ENAG + Cliente)
-            const sigBlockH = 54;
+            const sigBlockH = 42;
             checkPageBreak(sigBlockH);
 
             doc.setFont('helvetica', 'italic');
-            doc.setFontSize(7.8);
+            doc.setFontSize(7.4);
             doc.setTextColor(51, 65, 85);
             const clausula = esEntregaTotalDoc
                 ? 'Hacemos constar que el cliente recibe a entera satisfaccion el total del producto o servicio detallado en el presente documento, dando por completada la entrega de este item.'
                 : 'Hacemos constar la entrega parcial detallada en este comprobante, quedando constancia del saldo pendiente por entregar segun las cantidades acordadas.';
             const clLines = doc.splitTextToSize(pdfSafe(clausula), contentW);
-            doc.text(clLines, marginX, y + 2);
-            y += clLines.length * 3.6 + 3.5;
+            doc.text(clLines, marginX, y + 1.8);
+            y += clLines.length * 3.3 + 2.4;
 
             const boxW = (contentW - 6) / 2;
-            const boxH = 40;
+            const boxH = 33;
             const dibujarTarjetaFirma = (bx, titulo, linea1, linea2, linea3) => {
                 doc.setFillColor(255, 255, 255);
                 doc.setDrawColor(148, 163, 184);
                 doc.setLineWidth(0.35);
                 doc.rect(bx, y, boxW, boxH, 'FD');
                 doc.setFillColor(0, 33, 71);
-                doc.rect(bx, y, boxW, 5.8, 'F');
+                doc.rect(bx, y, boxW, 5.2, 'F');
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(7.4);
+                doc.setFontSize(7.2);
                 doc.setTextColor(255, 255, 255);
-                doc.text(pdfSafe(titulo), bx + boxW / 2, y + 4.0, { align: 'center' });
+                doc.text(pdfSafe(titulo), bx + boxW / 2, y + 3.6, { align: 'center' });
 
                 doc.setDrawColor(71, 85, 105);
                 doc.setLineWidth(0.3);
-                doc.line(bx + 8, y + 22.5, bx + boxW - 8, y + 22.5);
+                doc.line(bx + 8, y + 18.2, bx + boxW - 8, y + 18.2);
 
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(7.8);
+                doc.setFontSize(7.4);
                 doc.setTextColor(15, 23, 42);
-                doc.text(pdfSafe(linea1).slice(0, 44), bx + boxW / 2, y + 26.8, { align: 'center' });
+                doc.text(pdfSafe(linea1).slice(0, 44), bx + boxW / 2, y + 22.0, { align: 'center' });
 
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(7.0);
+                doc.setFontSize(6.8);
                 doc.setTextColor(71, 85, 105);
-                doc.text(pdfSafe(linea2).slice(0, 48), bx + boxW / 2, y + 31.4, { align: 'center' });
-                doc.text(pdfSafe(linea3).slice(0, 48), bx + boxW / 2, y + 36.0, { align: 'center' });
+                doc.text(pdfSafe(linea2).slice(0, 48), bx + boxW / 2, y + 26.2, { align: 'center' });
+                doc.text(pdfSafe(linea3).slice(0, 48), bx + boxW / 2, y + 30.4, { align: 'center' });
             };
 
             const operadorEnag = typeof obtenerNombreOperadorVentas === 'function' ? obtenerNombreOperadorVentas() : 'ENAG';
@@ -4130,10 +4139,10 @@
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(8);
                 doc.setTextColor(100);
-                doc.text(`Pagina ${p} de ${totalPgs}`, pw - marginX, ph - 26.5, { align: 'right' });
+                doc.text(`Pagina ${p} de ${totalPgs}`, pw - marginX, ph - 25.5, { align: 'right' });
             }
             if (typeof window.enagEstamparUsuarioPDF === 'function') {
-                window.enagEstamparUsuarioPDF(doc, { x: marginX, y: ph - 26.5, fontSize: 7.8, color: [100, 100, 100] });
+                window.enagEstamparUsuarioPDF(doc, { x: marginX, y: ph - 25.5, fontSize: 7.8, color: [100, 100, 100] });
             }
 
             const tipoTag = esEntregaTotalDoc ? 'Total' : (esEntregaParcialDoc ? `Parcial${movSel ? '_Lote' + (idxSel + 1) : ''}` : 'Entrega');
