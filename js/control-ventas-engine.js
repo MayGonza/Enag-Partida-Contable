@@ -342,8 +342,17 @@
             }
         }
 
+        const numeroItemRaw = parseInt(exp.numeroItem, 10);
+        const numeroItem = Number.isInteger(numeroItemRaw) && numeroItemRaw >= 1 ? numeroItemRaw : 1;
+        const nombreItem = String(exp.nombreItem || '').trim();
+        const codigoItem = String(exp.codigoItem || '').trim();
+        const claveExpediente = normalizarTexto(exp.idExpediente || exp.docId || '');
+
         return {
             ...exp,
+            numeroItem,
+            nombreItem,
+            codigoItem,
             fechaSolicitud: fechaSolicitudIso || exp.fechaSolicitud || '',
             fechaProximaGestion,
             estadoComercial,
@@ -409,9 +418,163 @@
                 fechaVencimiento,
                 estadoVencimiento,
                 fechaProximaGestion,
-                estadoProximaGestion
+                estadoProximaGestion,
+                claveExpediente,
+                numeroItem,
+                tieneNumeroItemExplicito: Number.isInteger(numeroItemRaw) && numeroItemRaw >= 1
             }
         };
+    }
+
+    function obtenerNumeroItemSeguro(exp, fallbackIdx) {
+        const raw = parseInt(exp && exp.numeroItem, 10);
+        if (Number.isInteger(raw) && raw >= 1) return raw;
+        return Number.isInteger(fallbackIdx) && fallbackIdx >= 1 ? fallbackIdx : 1;
+    }
+
+    function siguienteNumeroItem(expedientesRaw, idExpediente) {
+        const targetKey = normalizarTexto(idExpediente);
+        if (!targetKey) return 1;
+        let maxNum = 0;
+        let count = 0;
+        (expedientesRaw || []).forEach(e => {
+            if (normalizarTexto(e.idExpediente) === targetKey) {
+                count++;
+                const n = parseInt(e.numeroItem, 10);
+                if (Number.isInteger(n) && n > maxNum) maxNum = n;
+            }
+        });
+        return Math.max(maxNum, count) + 1;
+    }
+
+    function generarDocIdItem(expedientesRaw, idExpediente, numeroItem) {
+        const base = String(idExpediente || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_') || ('EXP_' + Date.now());
+        const num = parseInt(numeroItem, 10) || 1;
+        const usados = new Set((expedientesRaw || []).map(e => String(e.docId || e.id || '').trim()).filter(Boolean));
+        if (num === 1 && !usados.has(base)) return base;
+        let candidate = `${base}__I${num}`;
+        let extra = 2;
+        while (usados.has(candidate)) {
+            candidate = `${base}__I${num}_${extra++}`;
+        }
+        return candidate;
+    }
+
+    /** Agrupa registros por Expediente padre manteniendo cada ítem ordenado y calculando subtotales de expediente. */
+    function ordenarYEnriquecerItemsExpedientes(visiblesEval, todosEvalOpcional) {
+        const visibles = Array.isArray(visiblesEval) ? visiblesEval : [];
+        const universo = Array.isArray(todosEvalOpcional) && todosEvalOpcional.length ? todosEvalOpcional : visibles;
+
+        const gruposAll = new Map();
+        universo.forEach(item => {
+            const key = normalizarTexto(item.idExpediente || item.docId || '') || '__SIN_EXP__';
+            if (!gruposAll.has(key)) gruposAll.set(key, []);
+            gruposAll.get(key).push(item);
+        });
+
+        const posPorDoc = new Map();
+        const statsAll = new Map();
+        gruposAll.forEach((arr, key) => {
+            arr.sort((a, b) => {
+                const na = parseInt(a.numeroItem, 10) || 9999;
+                const nb = parseInt(b.numeroItem, 10) || 9999;
+                if (na !== nb) return na - nb;
+                return String(a.codigoItem || a.docId || '').localeCompare(String(b.codigoItem || b.docId || ''), 'es');
+            });
+            let sumCot = 0;
+            let sumFac = 0;
+            const opsSet = new Set();
+            const clientesSet = new Set();
+            const usadosNumSet = new Set();
+            let hayNumerosDuplicados = false;
+            arr.forEach((it) => {
+                if (usadosNumSet.has(it.numeroItem)) hayNumerosDuplicados = true;
+                usadosNumSet.add(it.numeroItem);
+            });
+            arr.forEach((it, idx) => {
+                const docKey = String(it.docId || `${key}_${idx}`);
+                const numEfectivo = (!hayNumerosDuplicados && it._calc && it._calc.tieneNumeroItemExplicito)
+                    ? it.numeroItem
+                    : (idx + 1);
+                posPorDoc.set(docKey, { pos: idx + 1, numEfectivo });
+                sumCot += parseMonto(it.montoCotizado);
+                sumFac += parseMonto(it.montoFacturado);
+                const opNum = (it._calc && it._calc.opNumero) ? it._calc.opNumero : '';
+                if (opNum) opsSet.add(opNum);
+                if (it.cliente && String(it.cliente).trim()) clientesSet.add(String(it.cliente).trim());
+            });
+            statsAll.set(key, {
+                idExpediente: arr[0].idExpediente || '',
+                totalItemsExp: arr.length,
+                subtotalCotizadoExp: Math.round((sumCot + Number.EPSILON) * 100) / 100,
+                subtotalFacturadoExp: Math.round((sumFac + Number.EPSILON) * 100) / 100,
+                opsResumen: Array.from(opsSet),
+                clientePrincipal: Array.from(clientesSet)[0] || ''
+            });
+        });
+
+        const gruposVis = new Map();
+        visibles.forEach(item => {
+            const key = normalizarTexto(item.idExpediente || item.docId || '') || '__SIN_EXP__';
+            if (!gruposVis.has(key)) gruposVis.set(key, []);
+            gruposVis.get(key).push(item);
+        });
+
+        const llavesOrdenadas = Array.from(gruposVis.keys()).sort((ka, kb) => {
+            const a = gruposVis.get(ka)[0];
+            const b = gruposVis.get(kb)[0];
+            return String(b.idExpediente || b.docId || '').localeCompare(String(a.idExpediente || a.docId || ''), 'es');
+        });
+
+        const resultado = [];
+        llavesOrdenadas.forEach(key => {
+            const arrVis = gruposVis.get(key);
+            arrVis.sort((a, b) => {
+                const na = parseInt(a.numeroItem, 10) || 9999;
+                const nb = parseInt(b.numeroItem, 10) || 9999;
+                if (na !== nb) return na - nb;
+                return String(a.codigoItem || a.docId || '').localeCompare(String(b.codigoItem || b.docId || ''), 'es');
+            });
+            const metaAll = statsAll.get(key) || {
+                idExpediente: arrVis[0].idExpediente || '',
+                totalItemsExp: arrVis.length,
+                subtotalCotizadoExp: arrVis.reduce((s, it) => s + parseMonto(it.montoCotizado), 0),
+                subtotalFacturadoExp: arrVis.reduce((s, it) => s + parseMonto(it.montoFacturado), 0),
+                opsResumen: [],
+                clientePrincipal: arrVis[0].cliente || ''
+            };
+            let sumCotVis = 0;
+            let sumFacVis = 0;
+            arrVis.forEach(it => {
+                sumCotVis += parseMonto(it.montoCotizado);
+                sumFacVis += parseMonto(it.montoFacturado);
+            });
+            arrVis.forEach((it, idxVis) => {
+                const docKey = String(it.docId || `${key}_${idxVis}`);
+                const infoPos = posPorDoc.get(docKey) || { pos: idxVis + 1, numEfectivo: it.numeroItem || (idxVis + 1) };
+                resultado.push({
+                    ...it,
+                    _grupo: {
+                        clave: key,
+                        idExpediente: it.idExpediente || metaAll.idExpediente || '',
+                        indiceEnExpediente: infoPos.pos,
+                        numeroItemEfectivo: infoPos.numEfectivo,
+                        totalItemsExp: metaAll.totalItemsExp,
+                        totalItemsVisibles: arrVis.length,
+                        esPrimeroVisible: idxVis === 0,
+                        esMultiItem: metaAll.totalItemsExp > 1 || infoPos.numEfectivo > 1 || Boolean(it.nombreItem),
+                        subtotalCotizadoExp: metaAll.subtotalCotizadoExp,
+                        subtotalFacturadoExp: metaAll.subtotalFacturadoExp,
+                        subtotalCotizadoVis: Math.round((sumCotVis + Number.EPSILON) * 100) / 100,
+                        subtotalFacturadoVis: Math.round((sumFacVis + Number.EPSILON) * 100) / 100,
+                        opsResumen: metaAll.opsResumen,
+                        clientePrincipal: metaAll.clientePrincipal || it.cliente || ''
+                    }
+                });
+            });
+        });
+
+        return resultado;
     }
 
     function normalizarPersonaKey(nombre) {
@@ -427,10 +590,21 @@
 
     /** Calcula todos los tableros consolidados: INDICADORES, RESUMEN CORPORATIVO y TOP 10 CLIENTES. */
     function calcularTablero(expedientesRaw, incidenciasRaw, fechaHoyIso) {
-        const expedientes = (expedientesRaw || []).map(e => evaluarExpediente(e, fechaHoyIso));
+        const expedientes = ordenarYEnriquecerItemsExpedientes(
+            (expedientesRaw || []).map(e => evaluarExpediente(e, fechaHoyIso))
+        );
         const incidencias = incidenciasRaw || [];
 
         const totalExpedientes = expedientes.length;
+        const expUnicosMap = new Map();
+        expedientes.forEach(e => {
+            const k = normalizarTexto(e.idExpediente || e.docId || '');
+            if (!k) return;
+            expUnicosMap.set(k, (expUnicosMap.get(k) || 0) + 1);
+        });
+        const totalExpedientesUnicos = expUnicosMap.size;
+        const totalItems = expedientes.length;
+        const expedientesMultiItem = Array.from(expUnicosMap.values()).filter(cnt => cnt > 1).length;
         let montoTotalCotizado = 0;
         let montoTotalFacturado = 0;
         let cotAceptadas = 0;
@@ -569,7 +743,31 @@
         const totalOrdenesFacturadas = clientesFacturadosOrdenados.reduce((s, c) => s + c.ordenesFacturadas, 0);
         const totalCotizadoEnFacturadas = clientesFacturadosOrdenados.reduce((s, c) => s + c.montoCotizadoEnFacturadas, 0);
 
-        const top10Expedientes = [...expedientes]
+        const expConsolMap = new Map();
+        expedientes.forEach(e => {
+            const k = normalizarTexto(e.idExpediente || e.docId || '');
+            if (!expConsolMap.has(k)) {
+                expConsolMap.set(k, {
+                    idExpediente: e.idExpediente,
+                    cliente: e.cliente,
+                    tipoCliente: e.tipoCliente,
+                    asesor: e.asesor,
+                    estadoComercial: e.estadoComercial,
+                    etapaOperativa: e.etapaOperativa,
+                    montoCotizado: 0,
+                    montoFacturado: 0,
+                    itemsCount: 0
+                });
+            }
+            const g = expConsolMap.get(k);
+            g.itemsCount++;
+            g.montoCotizado += e.montoCotizado;
+            g.montoFacturado += e.montoFacturado;
+            if (!g.asesor && e.asesor) g.asesor = e.asesor;
+            if (g.estadoComercial !== e.estadoComercial) g.estadoComercial = 'Mixto / por ítem';
+            if (g.etapaOperativa !== e.etapaOperativa) g.etapaOperativa = 'Mixto / por ítem';
+        });
+        const top10Expedientes = Array.from(expConsolMap.values())
             .sort((a, b) => b.montoCotizado - a.montoCotizado)
             .slice(0, 10);
 
@@ -610,6 +808,9 @@
             expedientes,
             indicadores: {
                 totalExpedientes,
+                totalExpedientesUnicos,
+                totalItems,
+                expedientesMultiItem,
                 montoTotalCotizado,
                 montoTotalFacturado,
                 tasaConversionFacturada,
@@ -791,6 +992,7 @@
 
         const expedientes = [];
         let autoCounter = 1;
+        const itemSeqPorExp = new Map();
         matDataRows.forEach(r => {
             const cliente = String(r[4] || '').trim();
             const idExpRaw = String(r[0] || '').trim();
@@ -798,7 +1000,13 @@
             const desc = String(r[6] || '').trim();
 
             const idExpediente = idExpRaw || `ENAG-IMP-${String(autoCounter++).padStart(3, '0')}`;
+            const kExpNorm = normalizarTexto(idExpediente);
             const idDuplicated = (idCounts.get(normalizarTexto(idExpRaw)) || 0) > 1;
+            const explicitNumItem = parseInt(r[23], 10);
+            const nextSeq = (itemSeqPorExp.get(kExpNorm) || 0) + 1;
+            const numeroItem = Number.isInteger(explicitNumItem) && explicitNumItem >= 1 ? explicitNumItem : nextSeq;
+            itemSeqPorExp.set(kExpNorm, Math.max(nextSeq, numeroItem));
+            const nombreItem = String(r[24] || '').trim();
             const dis = getKey(disenoByKey, idExpRaw, cotOdoo, idDuplicated) || {};
             const op = getKey(opByKey, idExpRaw, cotOdoo, idDuplicated) || {};
             const cont = getKey(contactoByKey, idExpRaw, cotOdoo, idDuplicated) || {};
@@ -806,6 +1014,9 @@
 
             const base = {
                 idExpediente,
+                numeroItem,
+                codigoItem: `${idExpediente}-I${numeroItem}`,
+                nombreItem,
                 cotizacionOdoo: cotOdoo,
                 fechaSolicitud: parseFechaISO(r[2]) || parseFechaISO(r[3]),
                 cliente,
@@ -879,9 +1090,11 @@
         const matRows = [
             [`ENAG | MATRIZ DE CONTROL DE VENTAS Y COTIZACIONES (${tituloPeriodo || 'SISTEMA ENAG'})`],
             [],
-            ['ID expediente', 'N.º cotización Odoo', 'Fecha solicitud', 'Cliente / institución', 'TIPO DE CLIENTE', 'Descripción del trabajo', 'Fecha entrega cotización', 'Asesor comercial', 'Cotizador', 'Fecha cotización', 'Monto cotizado L', 'MONTO FACTURADO', 'Estado comercial', '# FACTURA', 'Próxima gestión', 'Fecha próxima gestión', 'Prioridad', 'Etapa operativa', 'Observaciones', 'Ruta expediente digital', 'N.º OP vinculada', 'Fecha ingreso OP', 'Avance OP']
+            ['ID expediente', 'N.º cotización Odoo', 'Fecha solicitud', 'Cliente / institución', 'TIPO DE CLIENTE', 'Descripción del trabajo', 'Fecha entrega cotización', 'Asesor comercial', 'Cotizador', 'Fecha cotización', 'Monto cotizado L', 'MONTO FACTURADO', 'Estado comercial', '# FACTURA', 'Próxima gestión', 'Fecha próxima gestión', 'Prioridad', 'Etapa operativa', 'Observaciones', 'Ruta expediente digital', 'N.º OP vinculada', 'Fecha ingreso OP', 'Avance OP', 'N.º Ítem', 'Nombre / Código Ítem']
         ];
         exps.forEach(e => {
+            const numItem = e._grupo ? e._grupo.numeroItemEfectivo : (e.numeroItem || 1);
+            const etiquetaItem = [e.nombreItem, e.codigoItem].filter(Boolean).join(' • ');
             matRows.push([
                 e.idExpediente, e.cotizacionOdoo || '', formatearFechaCorta(e.fechaSolicitud),
                 e.cliente || '', e.tipoCliente || '', e.descripcion || '',
@@ -890,7 +1103,8 @@
                 e.estadoComercial, e.numeroFactura || '', e.proximaGestion || '',
                 formatearFechaCorta(e.fechaProximaGestion), e.prioridad, e.etapaOperativa,
                 e.observaciones || '', e.rutaExpedienteDigital || '',
-                e._calc.opNumero || '', formatearFechaCorta(e._calc.fechaIngresoOP), e._calc.avanceOP || ''
+                e._calc.opNumero || '', formatearFechaCorta(e._calc.fechaIngresoOP), e._calc.avanceOP || '',
+                numItem, etiquetaItem
             ]);
         });
         const wsMat = XLSX.utils.aoa_to_sheet(matRows);
@@ -898,7 +1112,7 @@
             { wch: 18 }, { wch: 14 }, { wch: 13 }, { wch: 36 }, { wch: 15 }, { wch: 34 },
             { wch: 15 }, { wch: 18 }, { wch: 18 }, { wch: 13 }, { wch: 15 }, { wch: 15 },
             { wch: 22 }, { wch: 20 }, { wch: 24 }, { wch: 15 }, { wch: 10 }, { wch: 22 },
-            { wch: 30 }, { wch: 24 }, { wch: 14 }, { wch: 13 }, { wch: 20 }
+            { wch: 30 }, { wch: 24 }, { wch: 14 }, { wch: 13 }, { wch: 20 }, { wch: 10 }, { wch: 26 }
         ];
         XLSX.utils.book_append_sheet(wb, wsMat, 'MATRIZ GENERAL DE COTIZACIONES');
 
@@ -1073,6 +1287,10 @@
         extraerOPDesdeTexto,
         calcularSituacionOP,
         evaluarExpediente,
+        ordenarYEnriquecerItemsExpedientes,
+        siguienteNumeroItem,
+        generarDocIdItem,
+        obtenerNumeroItemSeguro,
         calcularTablero,
         generarSiguienteIdExpediente,
         importarDesdeWorkbook,

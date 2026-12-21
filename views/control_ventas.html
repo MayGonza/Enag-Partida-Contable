@@ -393,6 +393,113 @@
             color: #065f46;
         }
 
+        .btn-xs.add-item {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #7dd3fc;
+        }
+
+        .btn-xs.add-item:hover {
+            background: #bae6fd;
+            color: #0c4a6e;
+        }
+
+        tr.row-exp-group td {
+            background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%) !important;
+            border-top: 2px solid #93c5fd;
+            border-bottom: 1px solid #bfdbfe;
+            padding: 8px 12px;
+        }
+
+        .exp-group-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: #1e3a8a;
+        }
+
+        .exp-group-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        tr.row-exp-child td:first-child {
+            border-left: 4px solid #0284c7 !important;
+        }
+
+        .exp-id-link {
+            cursor: pointer;
+            color: var(--primary);
+            text-decoration: underline dotted;
+        }
+
+        .exp-id-link:hover {
+            color: var(--info);
+        }
+
+        .modal-sibling-bar {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .sibling-chip {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .sibling-chip.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .multi-items-box {
+            background: #f8fafc;
+            border: 1.5px dashed #0284c7;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+
+        .multi-item-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .multi-item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 0.86rem;
+        }
+
         .alerta-prox-banner {
             background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
             border: 2px solid #f59e0b;
@@ -691,9 +798,9 @@
 
         <div class="kpi-strip">
             <div class="kpi-card">
-                <div class="kpi-lbl">Expedientes</div>
+                <div class="kpi-lbl">Expedientes / Ítems</div>
                 <div class="kpi-val" id="kpiTotalExp">0</div>
-                <div class="kpi-sub" id="kpiAceptadasSub">0 aceptadas • 0 en seguimiento</div>
+                <div class="kpi-sub" id="kpiAceptadasSub">0 aceptados • 0 en seguimiento</div>
             </div>
             <div class="kpi-card sky">
                 <div class="kpi-lbl">Monto Cotizado</div>
@@ -719,8 +826,8 @@
 
         <div class="filters-panel">
             <div class="filter-group" style="grid-column: span 2;">
-                <label for="fBusqueda">Buscar (ID, Odoo, Cliente, Trabajo, OP, Factura)</label>
-                <input type="text" id="fBusqueda" placeholder="🔍 Escriba cliente, expediente, Odoo, OP..."
+                <label for="fBusqueda">Buscar (ID Exp., Ítem, Odoo, Cliente, Trabajo, OP, Factura)</label>
+                <input type="text" id="fBusqueda" placeholder="🔍 Escriba expediente, ítem, cliente, Odoo, OP..."
                     oninput="renderizarTodo()">
             </div>
             <div class="filter-group">
@@ -775,6 +882,8 @@
                     Filtros</button>
             </div>
         </div>
+
+        <div id="bannerFiltroExpediente" class="section-note" style="display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;"></div>
 
         <div class="tabs-bar">
             <button type="button" class="tab-btn active" data-tab="matriz" onclick="cambiarTab('matriz', this)">📋
@@ -1031,6 +1140,9 @@
             </div>
             <form id="formExpediente" onsubmit="guardarExpediente(event)">
                 <input type="hidden" id="expDocId">
+                <input type="hidden" id="expMode" value="create_exp">
+                <input type="hidden" id="expCodigoItem">
+                <div id="modalSiblingItemsBar" class="modal-sibling-bar" style="display:none;"></div>
                 <div class="auto-preview-box" id="autoPreviewModal"></div>
 
                 <div class="modal-subtabs">
@@ -1049,6 +1161,8 @@
                     <div class="form-grid">
                         <div class="field"><label>ID Expediente *</label><input type="text" id="mIdExpediente" required>
                         </div>
+                        <div class="field"><label>N.º Ítem *</label><input type="number" id="mNumeroItem" min="1"
+                                max="999" value="1" required oninput="actualizarBotonAddExtraItemModal()"></div>
                         <div class="field"><label>N.º Cotización Odoo</label><input type="text" id="mOdoo"
                                 placeholder="Ej. 32307"></div>
                         <div class="field"><label>Fecha Solicitud</label><input type="date" id="mFechaSol"
@@ -1056,8 +1170,12 @@
                         <div class="field"><label>Tipo de Cliente</label><select id="mTipoCliente"></select></div>
                         <div class="field full"><label>Cliente / Institución *</label><input type="text" id="mCliente"
                                 required placeholder="Nombre completo de la institución o empresa"></div>
+                        <div class="field full"><label>Nombre / Concepto del Ítem <small
+                                    style="color:#64748b; font-weight:normal;">(Opcional — distingue cada ítem del expediente)</small></label><input
+                                type="text" id="mNombreItem" maxlength="200"
+                                placeholder="Ej. 500 Carpetas institucionales / Talonarios / Afiche"></div>
                         <div class="field full"><label>Descripción del Trabajo *</label><input type="text"
-                                id="mDescripcion" required placeholder="Detalle, cantidades o especificaciones"></div>
+                                id="mDescripcion" required placeholder="Detalle, cantidades o especificaciones del ítem"></div>
                         <div class="field"><label>Fecha Entrega Cotización</label><input type="date"
                                 id="mFechaEntregaCot" oninput="actualizarPreviewModal()"></div>
                         <div class="field"><label>Fecha Cotización</label><input type="date" id="mFechaCot"></div>
@@ -1093,6 +1211,18 @@
                                 oninput="actualizarPreviewModal()"
                                 placeholder="Notas generales (si escribe 'OP 14325' se vincula automáticamente)"></textarea>
                         </div>
+                    </div>
+                    <div id="panelMultiItemsNuevo" class="multi-items-box" style="display:none;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <div>
+                                <strong style="color:var(--primary); font-size:0.9rem;">📦 Ítems adicionales del mismo Expediente (opcional)</strong>
+                                <div style="font-size:0.78rem; color:#475569; margin-top:2px;">
+                                    El formulario de arriba registra el <strong>Ítem #1</strong>. Si este expediente incluye varios ítems para gestionar por separado, agréguelos aquí; todos conservarán el mismo <strong>ID Expediente</strong>, Cliente y Contacto.
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-info" id="btnAddExtraItemCard" onclick="agregarFilaItemModal()">➕ Agregar Ítem #2</button>
+                        </div>
+                        <div id="listaExtraItemsModal"></div>
                     </div>
                 </div>
 
@@ -1173,10 +1303,15 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-excel" id="btnEnviarVBModal"
-                        onclick="enviarVistoBuenoDesdeModal()" style="margin-right:auto; display:none;"
-                        title="Abrir Visto Bueno con todos los datos de este expediente precargados">📲 Enviar Visto
-                        Bueno</button>
+                    <div style="margin-right:auto; display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-excel" id="btnEnviarVBModal"
+                            onclick="enviarVistoBuenoDesdeModal()" style="display:none;"
+                            title="Abrir Visto Bueno con todos los datos de este ítem precargados">📲 Enviar Visto
+                            Bueno</button>
+                        <button type="button" class="btn btn-info" id="btnAgregarItemDesdeModal"
+                            onclick="abrirModalNuevoItemDesdeModalActual()" style="display:none;"
+                            title="Crear otro ítem separado dentro de este mismo expediente">➕ Añadir Ítem a Exp.</button>
+                    </div>
                     <button type="button" class="btn btn-outline"
                         onclick="cerrarModal('modalExpediente')">Cancelar</button>
                     <button type="submit" class="btn btn-primary" id="btnGuardarExp">💾 Guardar Expediente</button>
@@ -1303,7 +1438,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js?v=2"></script>
     <script src="../js/rbac-enag.js?v=7"></script>
-    <script src="../js/control-ventas-engine.js?v=2"></script>
+    <script src="../js/control-ventas-engine.js?v=3"></script>
     <script src="../js/portal-header.js?v=2"></script>
 
     <script>
@@ -1323,6 +1458,8 @@
         let delegacionesMap = new Map();
         let usuariosVentasLista = [];
         let filtroSoloProximaGestion = ''; // '' | 'HOY' | 'VENCIDA'
+        let filtroIdExpediente = '';
+        let currentModalParentDocId = '';
         let fechaProximaEditadaManual = false;
         let alertaProximaMostradaEnSesion = false;
         let permVentas = (typeof ENAG_RBAC !== 'undefined' && ENAG_RBAC.obtenerPermisosVentas)
@@ -1426,7 +1563,48 @@
             document.getElementById('fEtapa').value = 'TODOS';
             document.getElementById('fAsesor').value = 'TODOS';
             document.getElementById('fPrioridad').value = 'TODOS';
+            filtroIdExpediente = '';
+            filtroSoloProximaGestion = '';
             renderizarTodo();
+        }
+
+        function filtrarPorExpediente(idExp) {
+            const clean = String(idExp || '').trim();
+            if (!clean) {
+                filtroIdExpediente = '';
+            } else if (CV.normalizarTexto(filtroIdExpediente) === CV.normalizarTexto(clean)) {
+                filtroIdExpediente = '';
+            } else {
+                filtroIdExpediente = clean;
+            }
+            renderizarTodo();
+        }
+
+        function actualizarBannerFiltroExpediente(todosEval) {
+            const banner = document.getElementById('bannerFiltroExpediente');
+            if (!banner) return;
+            if (!filtroIdExpediente) {
+                banner.style.display = 'none';
+                banner.innerHTML = '';
+                return;
+            }
+            const clave = CV.normalizarTexto(filtroIdExpediente);
+            const itemsExp = (todosEval || []).filter(e => CV.normalizarTexto(e.idExpediente) === clave);
+            const totCot = itemsExp.reduce((s, e) => s + CV.parseMonto(e.montoCotizado), 0);
+            const totFac = itemsExp.reduce((s, e) => s + CV.parseMonto(e.montoFacturado), 0);
+            const primerDoc = itemsExp[0] ? itemsExp[0].docId : '';
+            banner.style.display = 'flex';
+            banner.innerHTML = `
+                <span>
+                    📁 Mostrando <strong>${itemsExp.length}</strong> ítem(s) del Expediente <strong>${escapeHTML(filtroIdExpediente)}</strong>
+                    • Cotizado: <strong>${escapeHTML(CV.formatLempiras(totCot))}</strong>
+                    • Facturado: <strong>${escapeHTML(CV.formatLempiras(totFac))}</strong>
+                </span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    ${permVentas.puedeCrearExpediente && primerDoc ? `<button type="button" class="btn-xs add-item" onclick="abrirModalNuevoItemEnExpediente('${escapeHTML(primerDoc)}')">➕ Agregar Ítem a este Expediente</button>` : ''}
+                    <button type="button" class="btn-xs" onclick="filtrarPorExpediente('')">✕ Mostrar todos</button>
+                </div>
+            `;
         }
 
         function actualizarListasPersonas() {
@@ -1461,7 +1639,8 @@
             const prio = document.getElementById('fPrioridad').value;
 
             const evaluados = expedientesRaw.map(e => CV.evaluarExpediente(e));
-            return evaluados.filter(e => {
+            const filtrados = evaluados.filter(e => {
+                if (filtroIdExpediente && CV.normalizarTexto(e.idExpediente) !== CV.normalizarTexto(filtroIdExpediente)) return false;
                 if (desde && (!e.fechaSolicitud || e.fechaSolicitud < desde)) return false;
                 if (hasta && (!e.fechaSolicitud || e.fechaSolicitud > hasta)) return false;
                 if (est !== 'TODOS' && CV.normalizarTexto(e.estadoComercial) !== CV.normalizarTexto(est)) return false;
@@ -1472,11 +1651,13 @@
                 if (filtroSoloProximaGestion && e._calc.estadoProximaGestion !== filtroSoloProximaGestion) return false;
                 if (!q) return true;
                 const haystack = CV.normalizarTexto([
-                    e.idExpediente, e.cotizacionOdoo, e.cliente, e.descripcion,
+                    e.idExpediente, e.codigoItem, e.nombreItem, `item ${e.numeroItem || 1}`,
+                    e.cotizacionOdoo, e.cliente, e.descripcion,
                     e.asesor, e.cotizador, e.numeroFactura, e._calc.opNumero, e.observaciones
                 ].join(' '));
                 return haystack.includes(q);
             });
+            return CV.ordenarYEnriquecerItemsExpedientes(filtrados, evaluados);
         }
 
         function obtenerIncidenciasFiltradas() {
@@ -1530,17 +1711,20 @@
             const btnHoyActivo = filtroSoloProximaGestion === 'HOY';
             const btnVencActivo = filtroSoloProximaGestion === 'VENCIDA';
 
-            const tarjetasHtml = deHoy.slice(0, 8).map(e => `
+            const tarjetasHtml = deHoy.slice(0, 8).map(e => {
+                const itemTag = e.nombreItem ? `Ítem #${e.numeroItem || 1}: ${e.nombreItem}` : (Number(e.numeroItem) > 1 ? `Ítem #${e.numeroItem}` : '');
+                return `
                 <div class="alerta-prox-item">
                     <div style="min-width:0;">
-                        <div><strong style="color:#92400e;">${escapeHTML(e.idExpediente)}</strong> — <strong>${escapeHTML(e.cliente || 'Sin cliente')}</strong></div>
+                        <div><strong style="color:#92400e;">${escapeHTML(e.idExpediente)}</strong>${itemTag ? ` <span class="pill pill-info" style="font-size:0.7rem;">${escapeHTML(itemTag)}</span>` : ''} — <strong>${escapeHTML(e.cliente || 'Sin cliente')}</strong></div>
                         <div style="color:#64748b; font-size:0.78rem; margin-top:2px;">
                             ${escapeHTML(e.proximaGestion || 'Dar seguimiento comercial')} • Asesor: ${escapeHTML(e.asesor || 'Sin asignar')}
                         </div>
                     </div>
                     <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}')" style="white-space:nowrap;">✏️ Atender</button>
                 </div>
-            `).join('');
+            `;
+            }).join('');
 
             const extraHoy = deHoy.length > 8
                 ? `<div style="margin-top:8px; font-size:0.8rem; color:#92400e; font-weight:700;">... y ${deHoy.length - 8} expediente(s) más programados para hoy.</div>`
@@ -1603,6 +1787,8 @@
 
         function renderizarTodo() {
             actualizarAlertasProximaGestion();
+            const todosEval = expedientesRaw.map(e => CV.evaluarExpediente(e));
+            actualizarBannerFiltroExpediente(todosEval);
             const exps = obtenerFiltrados();
             const incs = obtenerIncidenciasFiltradas();
             const tab = CV.calcularTablero(exps, incs);
@@ -1610,8 +1796,10 @@
             const ind = tab.indicadores;
 
             // KPIs
-            document.getElementById('kpiTotalExp').textContent = ind.totalExpedientes;
-            document.getElementById('kpiAceptadasSub').textContent = `${ind.cotAceptadas} aceptadas • ${ind.cotSeguimiento} en seguimiento`;
+            document.getElementById('kpiTotalExp').innerHTML = ind.totalItems !== ind.totalExpedientesUnicos
+                ? `${ind.totalExpedientesUnicos} <small style="font-size:0.52em; font-weight:700; color:#0369a1;">(${ind.totalItems} ítems)</small>`
+                : String(ind.totalExpedientesUnicos);
+            document.getElementById('kpiAceptadasSub').textContent = `${ind.totalItems} ítems • ${ind.cotAceptadas} aceptados • ${ind.cotSeguimiento} seguimiento`;
             document.getElementById('kpiMontoCotizado').textContent = CV.formatLempiras(ind.montoTotalCotizado);
             document.getElementById('kpiDecisionesSub').textContent = `Conversión decisiones: ${ind.tasaConversionDecisiones.toFixed(1)}%`;
             document.getElementById('kpiMontoFacturado').textContent = CV.formatLempiras(ind.montoTotalFacturado);
@@ -1621,27 +1809,31 @@
             document.getElementById('kpiAlertas').textContent = ind.subsanarCount + ind.incidenciasAbiertas;
             document.getElementById('kpiAlertasSub').textContent = `${ind.subsanarCount} a subsanar • ${ind.incidenciasAbiertas} incidencias abiertas`;
 
-            // Contadores de pestañas
-            const docExps = tab.expedientes.filter(e => e._calc.aplicaControlDocumental);
-            const disExps = tab.expedientes.filter(e => e._calc.requiereDiseno);
-            const opExps = tab.expedientes.filter(e => e._calc.opNumero || CV.normalizarTexto(e.estadoComercial) === 'aceptada' || e._calc.esSubsanar || ['op emitida', 'recibida produccion', 'ejecutada'].includes(CV.normalizarTexto(e.etapaOperativa)));
-            const subExps = tab.expedientes.filter(e => e._calc.esSubsanar);
+            // Contadores de pestañas y listas enriquecidas con contexto completo de su expediente padre
+            const matrizAgrupada = CV.ordenarYEnriquecerItemsExpedientes(tab.expedientes, todosEval);
+            const docExps = CV.ordenarYEnriquecerItemsExpedientes(tab.expedientes.filter(e => e._calc.aplicaControlDocumental), todosEval);
+            const disExps = CV.ordenarYEnriquecerItemsExpedientes(tab.expedientes.filter(e => e._calc.requiereDiseno), todosEval);
+            const opExps = CV.ordenarYEnriquecerItemsExpedientes(
+                tab.expedientes.filter(e => e._calc.opNumero || CV.normalizarTexto(e.estadoComercial) === 'aceptada' || e._calc.esSubsanar || ['op emitida', 'recibida produccion', 'ejecutada'].includes(CV.normalizarTexto(e.etapaOperativa))),
+                todosEval
+            );
+            const subExps = CV.ordenarYEnriquecerItemsExpedientes(tab.expedientes.filter(e => e._calc.esSubsanar), todosEval);
 
-            document.getElementById('cntMatriz').textContent = tab.expedientes.length;
+            document.getElementById('cntMatriz').textContent = matrizAgrupada.length;
             document.getElementById('cntDocumental').textContent = docExps.length;
             document.getElementById('cntDiseno').textContent = disExps.length;
             document.getElementById('cntOP').textContent = `${opExps.length} / ${subExps.length}`;
-            document.getElementById('cntContactos').textContent = tab.expedientes.length;
+            document.getElementById('cntContactos').textContent = matrizAgrupada.length;
             document.getElementById('cntIncidencias').textContent = incs.length;
 
-            renderMatrizGeneral(tab.expedientes);
+            renderMatrizGeneral(matrizAgrupada);
             renderControlDocumental(docExps);
             renderDisenoVB(disExps);
             renderControlOP(opExps, subExps);
-            renderContactos(tab.expedientes);
+            renderContactos(matrizAgrupada);
             renderIncidencias(incs);
             renderTableroCorporativo(tab);
-            renderResumenJefatura(tab.expedientes);
+            renderResumenJefatura(matrizAgrupada);
         }
 
         function obtenerNombreOperadorVentas() {
@@ -1768,6 +1960,59 @@
             return lista.map(opt => `<option value="${escapeHTML(opt)}" ${CV.normalizarTexto(opt) === normSel ? 'selected' : ''}>${escapeHTML(opt)}</option>`).join('');
         }
 
+        function badgeItemHtml(e) {
+            const g = e._grupo || {};
+            const numItem = g.numeroItemEfectivo || e.numeroItem || 1;
+            const totalExp = g.totalItemsExp || 1;
+            const esMulti = Boolean(g.esMultiItem);
+            const cls = esMulti ? 'pill-info' : 'pill-muted';
+            const texto = totalExp > 1 ? `Ítem ${numItem} de ${totalExp}` : `Ítem ${numItem}`;
+            return `<span class="pill ${cls}" style="margin-top:3px;">${escapeHTML(texto)}</span>`;
+        }
+
+        function celdaExpConItemHtml(e) {
+            const idExp = e.idExpediente || e.docId || '';
+            return `
+                <strong class="exp-id-link" onclick="filtrarPorExpediente('${escapeHTML(idExp)}')" title="Clic para filtrar todos los ítems del expediente ${escapeHTML(idExp)}">${escapeHTML(idExp)}</strong>
+                <br>${badgeItemHtml(e)}
+                <br><small style="color:#64748b;">Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small>
+            `;
+        }
+
+        function trabajoConItemHtml(e, textoFallback) {
+            const cuerpo = String(textoFallback || '').trim();
+            if (e.nombreItem) {
+                return `<div style="font-weight:700; color:#0f172a; margin-bottom:2px;">📦 ${escapeHTML(e.nombreItem)}</div>${cuerpo ? `<div>${escapeHTML(cuerpo)}</div>` : ''}`;
+            }
+            return escapeHTML(cuerpo || '-');
+        }
+
+        function appendGroupHeaderIfNeeded(tbody, colspan, e) {
+            const g = e._grupo;
+            if (!g || !g.esMultiItem || !g.esPrimeroVisible) return;
+            const filtrandoEste = filtroIdExpediente && CV.normalizarTexto(filtroIdExpediente) === g.clave;
+            const trGrp = document.createElement('tr');
+            trGrp.className = 'row-exp-group';
+            trGrp.innerHTML = `
+                <td colspan="${colspan}">
+                    <div class="exp-group-bar">
+                        <div class="exp-group-meta">
+                            <span>📁 Expediente <strong>${escapeHTML(g.idExpediente)}</strong></span>
+                            <span class="pill pill-info">${g.totalItemsExp} ítem(s)</span>
+                            <span>Cliente: <strong>${escapeHTML(g.clientePrincipal || e.cliente || '-')}</strong></span>
+                            <span>• Cotizado Exp.: <strong>${escapeHTML(CV.formatLempiras(g.subtotalCotizadoExp))}</strong></span>
+                            <span>• Facturado Exp.: <strong style="color:#15803d;">${escapeHTML(CV.formatLempiras(g.subtotalFacturadoExp))}</strong></span>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            ${permVentas.puedeCrearExpediente ? `<button type="button" class="btn-xs add-item" onclick="abrirModalNuevoItemEnExpediente('${escapeHTML(e.docId)}')" title="Agregar otro ítem independiente a este mismo expediente">➕ Agregar Ítem</button>` : ''}
+                            <button type="button" class="btn-xs" onclick="filtrarPorExpediente('${escapeHTML(g.idExpediente)}')">${filtrandoEste ? '✕ Ver todos' : '🔍 Ver solo exp.'}</button>
+                        </div>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(trGrp);
+        }
+
         function renderMatrizGeneral(lista) {
             const tbody = document.getElementById('tbodyMatriz');
             if (!lista.length) {
@@ -1776,6 +2021,7 @@
             }
             tbody.innerHTML = '';
             lista.forEach(e => {
+                appendGroupHeaderIfNeeded(tbody, 12, e);
                 const tr = document.createElement('tr');
                 const docPill = e._calc.estadoDocumental === 'COMPLETO'
                     ? '<span class="pill pill-ok">Doc: COMPLETO</span>'
@@ -1786,25 +2032,31 @@
                 const inlineDisabledCom = permVentas.puedeEditarGestionComercial ? '' : 'disabled title="Tu rol actual no permite modificar gestión comercial"';
                 const canOpenModal = permVentas.puedeEditarGestionComercial || permVentas.puedeEditarCotizadorYMontos || permVentas.puedeEditarFacturacion || permVentas.puedeVerificarDocumental || permVentas.puedeEditarDisenoVB;
                 const defaultModalTab = !permVentas.puedeEditarGestionComercial && permVentas.puedeVerificarDocumental ? 'documental' : '';
+                const addItemBtnHtml = permVentas.puedeCrearExpediente
+                    ? `<button type="button" class="btn-xs add-item" onclick="abrirModalNuevoItemEnExpediente('${escapeHTML(e.docId)}')" title="Agregar otro ítem independiente a ${escapeHTML(e.idExpediente)}">➕ Ítem</button>`
+                    : '';
                 const delBtnHtml = permVentas.puedeEliminarRegistros
-                    ? `<button type="button" class="btn-xs del" onclick="eliminarExpediente('${escapeHTML(e.docId)}')">🗑️</button>`
+                    ? `<button type="button" class="btn-xs del" onclick="eliminarExpediente('${escapeHTML(e.docId)}')" title="Eliminar este ítem">🗑️</button>`
                     : '';
 
                 let proxBadgeHtml = '';
+                const rowClasses = [];
+                if (e._grupo && e._grupo.esMultiItem) rowClasses.push('row-exp-child');
                 if (e._calc.estadoProximaGestion === 'HOY') {
-                    tr.className = 'row-alerta-hoy';
+                    rowClasses.push('row-alerta-hoy');
                     proxBadgeHtml = `<br><span class="pill pill-warn" style="margin-top:3px; border:1px solid #f59e0b;">🔔 Gestión HOY</span>`;
                 } else if (e._calc.estadoProximaGestion === 'VENCIDA') {
                     proxBadgeHtml = `<br><span class="pill pill-danger" style="margin-top:3px;">⚠️ Próx: ${escapeHTML(CV.formatearFechaCorta(e.fechaProximaGestion))}</span>`;
                 } else if (e.fechaProximaGestion && e._calc.estadoProximaGestion === 'PROXIMA') {
                     proxBadgeHtml = `<br><small style="color:#0369a1; font-weight:600;">📅 Próx: ${escapeHTML(CV.formatearFechaCorta(e.fechaProximaGestion))}</small>`;
                 }
+                if (rowClasses.length) tr.className = rowClasses.join(' ');
 
                 tr.innerHTML = `
-                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small style="color:#64748b;">Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
+                    <td>${celdaExpConItemHtml(e)}</td>
                     <td style="white-space:nowrap;">${escapeHTML(CV.formatearFechaCorta(e.fechaSolicitud))}${proxBadgeHtml}</td>
                     <td><strong>${escapeHTML(e.cliente)}</strong><br><span class="pill pill-muted">${escapeHTML(e.tipoCliente)}</span></td>
-                    <td style="max-width:240px;">${escapeHTML(e.descripcion)}</td>
+                    <td style="max-width:240px;">${trabajoConItemHtml(e, e.descripcion)}</td>
                     <td>${escapeHTML(e.asesor || 'Por asignar')}<br><small style="color:#64748b;">Cot: ${escapeHTML(e.cotizador || '-')}</small></td>
                     <td class="num"><strong>${escapeHTML(CV.formatLempiras(e.montoCotizado))}</strong></td>
                     <td class="num">${e.montoFacturado > 0 ? `<strong style="color:#15803d;">${escapeHTML(CV.formatLempiras(e.montoFacturado))}</strong>` : '<span style="color:#94a3b8;">L. 0.00</span>'}${e.numeroFactura ? `<br><small>${escapeHTML(e.numeroFactura)}</small>` : ''}</td>
@@ -1813,8 +2065,9 @@
                     <td>${docPill}<br>${opLine}</td>
                     <td><span class="pill ${prioCls}">${escapeHTML(e.prioridad)}</span></td>
                     <td style="white-space:nowrap;">
-                        <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','${defaultModalTab}')" title="${canOpenModal ? 'Editar / Gestionar según rol' : 'Ver detalle (solo lectura)'}">${canOpenModal ? '✏️' : '👁️'}</button>
-                        <button type="button" class="btn-xs vb" onclick="enviarVistoBuenoDesdeExpediente('${escapeHTML(e.docId)}')" title="Enviar Visto Bueno al cliente con los datos de este expediente">📲 V.B.</button>
+                        <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','${defaultModalTab}')" title="${canOpenModal ? 'Editar / Gestionar este ítem' : 'Ver detalle (solo lectura)'}">${canOpenModal ? '✏️' : '👁️'}</button>
+                        ${addItemBtnHtml}
+                        <button type="button" class="btn-xs vb" onclick="enviarVistoBuenoDesdeExpediente('${escapeHTML(e.docId)}')" title="Enviar Visto Bueno al cliente con los datos de este ítem">📲 V.B.</button>
                         ${delBtnHtml}
                     </td>
                 `;
@@ -1830,15 +2083,17 @@
             }
             tbody.innerHTML = '';
             lista.forEach(e => {
+                appendGroupHeaderIfNeeded(tbody, 10, e);
                 const d = e.checklistDocumental;
                 const badgeDoc = e._calc.expedienteCompleto
                     ? '<span class="pill pill-ok">COMPLETO</span>'
                     : '<span class="pill pill-danger">PENDIENTE</span>';
                 const docDisabled = permVentas.puedeVerificarDocumental ? '' : 'disabled title="Solo el Asistente de Ventas (o Jefe de Ventas) puede verificar documentación"';
                 const tr = document.createElement('tr');
+                if (e._grupo && e._grupo.esMultiItem) tr.className = 'row-exp-child';
                 tr.innerHTML = `
-                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small>Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
-                    <td><strong>${escapeHTML(e.cliente)}</strong></td>
+                    <td>${celdaExpConItemHtml(e)}</td>
+                    <td><strong>${escapeHTML(e.cliente)}</strong>${e.nombreItem ? `<br><small style="color:#0369a1; font-weight:600;">📦 ${escapeHTML(e.nombreItem)}</small>` : (e.descripcion ? `<br><small style="color:#64748b;">${escapeHTML(String(e.descripcion).slice(0, 60))}</small>` : '')}</td>
                     <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','ocOficio',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.ocOficio)}</select></td>
                     <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','f01',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.f01)}</select></td>
                     <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','arteDigital',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.arteDigital)}</select></td>
@@ -1860,14 +2115,16 @@
             }
             tbody.innerHTML = '';
             lista.forEach(e => {
+                appendGroupHeaderIfNeeded(tbody, 10, e);
                 const g = e.disenoVB;
                 const vbNorm = CV.normalizarTexto(g.estadoVB);
                 const cls = vbNorm.includes('aprobado') ? 'pill-ok' : (vbNorm.includes('revision') || vbNorm.includes('parcial') ? 'pill-warn' : 'pill-danger');
                 const tr = document.createElement('tr');
+                if (e._grupo && e._grupo.esMultiItem) tr.className = 'row-exp-child';
                 tr.innerHTML = `
-                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small>Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
+                    <td>${celdaExpConItemHtml(e)}</td>
                     <td><strong>${escapeHTML(e.cliente)}</strong></td>
-                    <td>${escapeHTML(g.itemsArtes || e.descripcion)}</td>
+                    <td>${trabajoConItemHtml(e, g.itemsArtes || e.descripcion)}</td>
                     <td>${escapeHTML(g.complejidad || '-')}</td>
                     <td>${escapeHTML(CV.formatearFechaCorta(g.fechaCompromiso))}</td>
                     <td>${escapeHTML(g.artesEntregados || '-')}</td>
@@ -1876,7 +2133,7 @@
                     <td>${escapeHTML(g.responsableDiseno || '-')}<br><small style="color:#64748b;">${escapeHTML(g.incidenciaDiseno || '')}</small></td>
                     <td style="white-space:nowrap;">
                         <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','diseno')" title="${permVentas.puedeEditarDisenoVB ? 'Editar Diseño y V.B.' : 'Ver Diseño y V.B. (solo lectura)'}">${permVentas.puedeEditarDisenoVB ? '✏️' : '👁️'}</button>
-                        <button type="button" class="btn-xs vb" onclick="enviarVistoBuenoDesdeExpediente('${escapeHTML(e.docId)}')" title="Enviar Visto Bueno al cliente con los datos de este expediente">📲 V.B.</button>
+                        <button type="button" class="btn-xs vb" onclick="enviarVistoBuenoDesdeExpediente('${escapeHTML(e.docId)}')" title="Enviar Visto Bueno al cliente con los datos de este ítem">📲 V.B.</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1892,11 +2149,11 @@
                 subExps.forEach(e => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                        <td><strong>${escapeHTML(e.idExpediente)}</strong></td>
+                        <td><strong>${escapeHTML(e.idExpediente)}</strong><br>${badgeItemHtml(e)}</td>
                         <td>${escapeHTML(e.cotizacionOdoo || '-')}</td>
                         <td>${escapeHTML(e.controlOP.numeroOPTexto || e._calc.opNumero || '-')}</td>
                         <td><strong>${escapeHTML(e.cliente)}</strong></td>
-                        <td>${escapeHTML(e.descripcion)}</td>
+                        <td>${trabajoConItemHtml(e, e.descripcion)}</td>
                         <td><span class="pill pill-danger">${escapeHTML(e.etapaOperativa)}</span><br><small>${escapeHTML(e._calc.situacionOP)}</small></td>
                         <td>${escapeHTML(e.asesor || '-')}</td>
                         <td>${escapeHTML(e.observaciones || e.controlOP.observacionOP || '-')}</td>
@@ -1912,13 +2169,15 @@
             }
             tbOp.innerHTML = '';
             opExps.forEach(e => {
+                appendGroupHeaderIfNeeded(tbOp, 10, e);
                 const o = e.controlOP;
                 const sit = e._calc.situacionOP;
                 const sitCls = sit === 'OP identificada' ? 'pill-ok' : (sit.includes('contradictoria') || sit.includes('verificar') ? 'pill-danger' : 'pill-warn');
                 const tr = document.createElement('tr');
+                if (e._grupo && e._grupo.esMultiItem) tr.className = 'row-exp-child';
                 tr.innerHTML = `
-                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small>Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
-                    <td><strong>${escapeHTML(e.cliente)}</strong><br><small>${escapeHTML(e.tipoCliente)}</small></td>
+                    <td>${celdaExpConItemHtml(e)}</td>
+                    <td><strong>${escapeHTML(e.cliente)}</strong><br><small>${escapeHTML(e.tipoCliente)}</small>${e.nombreItem ? `<br><small style="color:#0369a1; font-weight:600;">📦 ${escapeHTML(e.nombreItem)}</small>` : ''}</td>
                     <td><strong>${escapeHTML(e._calc.opNumero || o.numeroOPTexto || '-')}</strong></td>
                     <td><span class="pill ${sitCls}">${escapeHTML(sit)}</span></td>
                     <td>${escapeHTML(CV.formatearFechaCorta(o.fechaIngresoOP))}</td>
@@ -1940,13 +2199,15 @@
             }
             tbody.innerHTML = '';
             lista.forEach(e => {
+                appendGroupHeaderIfNeeded(tbody, 9, e);
                 const c = e.contacto;
                 const estV = e._calc.estadoVencimiento;
                 const cls = estV === 'Vencido' ? 'pill-danger' : (estV === 'Por vencer' ? 'pill-warn' : (estV === 'Cerrado' ? 'pill-ok' : 'pill-muted'));
                 const tr = document.createElement('tr');
+                if (e._grupo && e._grupo.esMultiItem) tr.className = 'row-exp-child';
                 tr.innerHTML = `
-                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br><small>Odoo: ${escapeHTML(e.cotizacionOdoo || '-')}</small></td>
-                    <td><strong>${escapeHTML(e.cliente)}</strong></td>
+                    <td>${celdaExpConItemHtml(e)}</td>
+                    <td><strong>${escapeHTML(e.cliente)}</strong>${e.nombreItem ? `<br><small style="color:#0369a1; font-weight:600;">📦 ${escapeHTML(e.nombreItem)}</small>` : ''}</td>
                     <td>${escapeHTML(c.telefonoCorreo || 'Sin contacto')}</td>
                     <td>${escapeHTML(CV.formatearFechaCorta(c.fechaEntrega))}</td>
                     <td>${escapeHTML(c.diasHabiles ? `${c.diasHabiles} días` : '-')}</td>
@@ -2089,7 +2350,7 @@
             const expTopRows = tab.top10Expedientes.map(e => `
                 <tr>
                     <td><strong>${escapeHTML(e.cliente)}</strong></td>
-                    <td>${escapeHTML(e.idExpediente)}</td>
+                    <td>${escapeHTML(e.idExpediente)}${e.itemsCount > 1 ? ` <span class="pill pill-info">${e.itemsCount} ítems</span>` : ''}</td>
                     <td>${escapeHTML(e.tipoCliente)}</td>
                     <td>${escapeHTML(e.asesor || 'Por asignar')}</td>
                     <td><span class="pill ${badgeEstadoComercial(e.estadoComercial)}">${escapeHTML(e.estadoComercial)}</span></td>
@@ -2110,17 +2371,19 @@
             }
             tbody.innerHTML = '';
             lista.forEach(e => {
+                appendGroupHeaderIfNeeded(tbody, 22, e);
                 const g = e.disenoVB;
                 const o = e.controlOP;
                 const c = e.contacto;
                 const tr = document.createElement('tr');
+                if (e._grupo && e._grupo.esMultiItem) tr.className = 'row-exp-child';
                 tr.innerHTML = `
-                    <td><strong>${escapeHTML(e.idExpediente)}</strong></td>
+                    <td><strong>${escapeHTML(e.idExpediente)}</strong><br>${badgeItemHtml(e)}</td>
                     <td>${escapeHTML(CV.formatearFechaCorta(e.fechaSolicitud))}</td>
                     <td>${escapeHTML(e.cotizacionOdoo || '-')}</td>
                     <td>${escapeHTML(CV.formatearFechaCorta(e.fechaEntregaCotizacion))}</td>
                     <td><strong>${escapeHTML(e.cliente)}</strong></td>
-                    <td style="min-width:190px;">${escapeHTML(e.descripcion)}</td>
+                    <td style="min-width:190px;">${trabajoConItemHtml(e, e.descripcion)}</td>
                     <td class="num">${escapeHTML(CV.formatLempiras(e.montoCotizado))}</td>
                     <td>${escapeHTML(e.cotizador || '-')}</td>
                     <td>${escapeHTML(e.tipoCliente)}</td>
@@ -2209,31 +2472,204 @@
             });
         }
 
-        function abrirModalExpediente(docId, startTab) {
-            const isEdit = Boolean(docId);
+        function limpiarListaExtraItemsModal() {
+            const cont = document.getElementById('listaExtraItemsModal');
+            if (cont) cont.innerHTML = '';
+            actualizarBotonAddExtraItemModal();
+        }
+
+        function actualizarBotonAddExtraItemModal() {
+            const cont = document.getElementById('listaExtraItemsModal');
+            const btn = document.getElementById('btnAddExtraItemCard');
+            if (!btn || !cont) return;
+            const baseNum = Math.max(1, parseInt(document.getElementById('mNumeroItem')?.value, 10) || 1);
+            const count = cont.querySelectorAll('.multi-item-card').length;
+            const nextNum = baseNum + count + 1;
+            btn.textContent = `➕ Agregar Ítem #${nextNum}`;
+            cont.querySelectorAll('.multi-item-card').forEach((card, idx) => {
+                const numLbl = card.querySelector('.ei-num-badge');
+                const numInput = card.querySelector('.ei-numero');
+                const calcNum = baseNum + idx + 1;
+                if (numLbl) numLbl.textContent = `📦 Ítem #${calcNum}`;
+                if (numInput && !numInput.dataset.manual) numInput.value = String(calcNum);
+            });
+        }
+
+        function agregarFilaItemModal(preset) {
+            const cont = document.getElementById('listaExtraItemsModal');
+            if (!cont) return;
+            const canCotMonto = Boolean(permVentas.puedeEditarCotizadorYMontos);
+            const baseNum = Math.max(1, parseInt(document.getElementById('mNumeroItem')?.value, 10) || 1);
+            const existingCards = cont.querySelectorAll('.multi-item-card').length;
+            const seqNum = (preset && parseInt(preset.numeroItem, 10)) || (baseNum + existingCards + 1);
+            const card = document.createElement('div');
+            card.className = 'multi-item-card';
+            const estadoSel = (preset && preset.estadoComercial) || document.getElementById('mEstadoCom')?.value || 'Cotizada / seguimiento';
+            const etapaSel = (preset && preset.etapaOperativa) || document.getElementById('mEtapaOp')?.value || 'Sin iniciar';
+            const prioSel = (preset && preset.prioridad) || document.getElementById('mPrioridad')?.value || 'Media';
+
+            card.innerHTML = `
+                <div class="multi-item-head">
+                    <span class="ei-num-badge">📦 Ítem #${seqNum}</span>
+                    <button type="button" class="btn-xs del" onclick="quitarFilaItemModal(this)">✕ Quitar</button>
+                </div>
+                <div class="form-grid" style="margin-bottom:0;">
+                    <div class="field"><label>N.º Ítem *</label><input type="number" class="ei-numero" min="1" max="999" value="${seqNum}" onchange="this.dataset.manual='1'"></div>
+                    <div class="field"><label>N.º Odoo (si difiere)</label><input type="text" class="ei-odoo" value="${escapeHTML((preset && preset.cotizacionOdoo) || '')}" placeholder="Hereda el principal si se deja vacío"></div>
+                    <div class="field"><label>Monto Cotizado (L)${canCotMonto ? '' : ' <small style="color:#64748b;">🔒 Restringido</small>'}</label><input type="number" class="ei-monto" step="0.01" min="0" value="${Number((preset && preset.montoCotizado) || 0)}" ${canCotMonto ? 'placeholder="0.00"' : 'disabled style="background:#f1f5f9;"'}></div>
+                    <div class="field full"><label>Nombre / Concepto del Ítem</label><input type="text" class="ei-nombre" maxlength="200" value="${escapeHTML((preset && preset.nombreItem) || '')}" placeholder="Ej. 500 Carpetas institucionales / Talonarios"></div>
+                    <div class="field full"><label>Descripción del Trabajo del Ítem *</label><input type="text" class="ei-desc" maxlength="3000" value="${escapeHTML((preset && preset.descripcion) || '')}" placeholder="Especificaciones, tamaño, cantidades de este ítem"></div>
+                    <div class="field"><label>Estado Comercial</label><select class="ei-estado">${optionsHtml(CV.ESTADOS_COMERCIALES, estadoSel)}</select></div>
+                    <div class="field"><label>Etapa Operativa</label><select class="ei-etapa">${optionsHtml(CV.ETAPAS_OPERATIVAS, etapaSel)}</select></div>
+                    <div class="field"><label>Prioridad</label><select class="ei-prioridad">${optionsHtml(CV.PRIORIDADES, prioSel)}</select></div>
+                    <div class="field"><label>N.º OP Vinculada</label><input type="text" class="ei-op" maxlength="100" value="${escapeHTML((preset && preset.numeroOP) || '')}" placeholder="Opcional"></div>
+                    <div class="field full"><label>Observaciones del Ítem</label><input type="text" class="ei-obs" maxlength="5000" value="${escapeHTML((preset && preset.observaciones) || '')}" placeholder="Notas específicas de este ítem"></div>
+                </div>
+            `;
+            cont.appendChild(card);
+            actualizarBotonAddExtraItemModal();
+        }
+
+        function quitarFilaItemModal(btn) {
+            const card = btn ? btn.closest('.multi-item-card') : null;
+            if (card) card.remove();
+            actualizarBotonAddExtraItemModal();
+        }
+
+        function renderizarBarraHermanosModal(idExpediente, docIdActual, mode) {
+            const bar = document.getElementById('modalSiblingItemsBar');
+            if (!bar) return;
+            const clave = CV.normalizarTexto(idExpediente);
+            if (!clave || mode === 'create_exp') {
+                bar.style.display = 'none';
+                bar.innerHTML = '';
+                return;
+            }
+            const hermanos = CV.ordenarYEnriquecerItemsExpedientes(
+                expedientesRaw.filter(x => CV.normalizarTexto(x.idExpediente) === clave).map(x => CV.evaluarExpediente(x))
+            );
+            if (!hermanos.length) {
+                bar.style.display = 'none';
+                bar.innerHTML = '';
+                return;
+            }
+            bar.style.display = 'flex';
+            const chipsHtml = hermanos.map(h => {
+                const n = (h._grupo && h._grupo.numeroItemEfectivo) || h.numeroItem || 1;
+                const labelTxt = h.nombreItem
+                    ? `Ítem #${n}: ${String(h.nombreItem).slice(0, 24)}`
+                    : `Ítem #${n}${h.descripcion ? ': ' + String(h.descripcion).slice(0, 20) : ''}`;
+                const isActive = mode === 'edit_item' && h.docId === docIdActual;
+                return `<button type="button" class="sibling-chip ${isActive ? 'active' : ''}" onclick="abrirModalExpediente('${escapeHTML(h.docId)}')" title="${escapeHTML(h.descripcion || labelTxt)}">${escapeHTML(labelTxt)}</button>`;
+            }).join('');
+            const addChip = permVentas.puedeCrearExpediente
+                ? `<button type="button" class="sibling-chip ${mode === 'add_item' ? 'active' : ''}" style="${mode === 'add_item' ? '' : 'background:#e0f2fe; color:#0369a1; border-color:#7dd3fc;'}" onclick="abrirModalNuevoItemEnExpediente('${escapeHTML(hermanos[0].docId)}')">➕ Nuevo Ítem</button>`
+                : '';
+            bar.innerHTML = `<span style="font-size:0.78rem; font-weight:800; color:#1e3a8a; margin-right:4px;">📁 Ítems en ${escapeHTML(idExpediente)} (${hermanos.length}):</span>${chipsHtml}${addChip}`;
+        }
+
+        function abrirModalNuevoItemEnExpediente(sourceDocId) {
+            const parentRaw = expedientesRaw.find(item => item.docId === sourceDocId);
+            if (!parentRaw) {
+                alert('No se encontró el expediente padre para agregar el ítem.');
+                return;
+            }
+            abrirModalExpediente(null, 'comercial', { mode: 'add_item', parentExp: parentRaw });
+        }
+
+        function abrirModalNuevoItemDesdeModalActual() {
+            const docId = document.getElementById('expDocId')?.value.trim() || currentModalParentDocId;
+            if (docId) abrirModalNuevoItemEnExpediente(docId);
+        }
+
+        function abrirModalExpediente(docId, startTab, opts) {
+            const isAddItem = Boolean(opts && opts.mode === 'add_item' && opts.parentExp);
+            const isEdit = Boolean(docId) && !isAddItem;
+            const mode = isEdit ? 'edit_item' : (isAddItem ? 'add_item' : 'create_exp');
             if (!isEdit && !permVentas.puedeCrearExpediente) {
-                alert('Acceso Restringido: Tu rol actual no tiene permiso para crear expedientes nuevos.');
+                alert('Acceso Restringido: Tu rol actual no tiene permiso para crear expedientes o ítems nuevos.');
                 return;
             }
 
             const form = document.getElementById('formExpediente');
             form.reset();
-            const exp = isEdit ? expedientesRaw.find(item => item.docId === docId) : null;
+            limpiarListaExtraItemsModal();
 
+            const exp = isEdit ? expedientesRaw.find(item => item.docId === docId) : null;
+            const parentRaw = isAddItem ? opts.parentExp : null;
+
+            document.getElementById('expMode').value = mode;
             document.getElementById('expDocId').value = exp ? exp.docId : '';
-            document.getElementById('modalExpTitulo').textContent = exp ? `✏️ Expediente ${exp.idExpediente}` : '➕ Nuevo Expediente de Control';
+            document.getElementById('expCodigoItem').value = exp ? (exp.codigoItem || '') : '';
+            currentModalParentDocId = exp ? exp.docId : (parentRaw ? parentRaw.docId : '');
 
             const hoy = CV.parseFechaISO(new Date());
-            fechaProximaEditadaManual = Boolean(exp && exp.fechaProximaGestion);
-            const e = exp ? CV.evaluarExpediente(exp) : CV.evaluarExpediente({
-                idExpediente: CV.generarSiguienteIdExpediente(expedientesRaw, hoy),
-                fechaSolicitud: hoy,
-                fechaEntregaCotizacion: hoy,
-                fechaCotizacion: hoy,
-                fechaProximaGestion: CV.sumarDiasCalendario(hoy, 3)
-            });
+            const canCreate = Boolean(permVentas.puedeCrearExpediente);
+            const canCom = Boolean(permVentas.puedeEditarGestionComercial);
+            const canCotMonto = Boolean(permVentas.puedeEditarCotizadorYMontos);
+            const canFact = Boolean(permVentas.puedeEditarFacturacion);
+            const canDoc = Boolean(permVentas.puedeVerificarDocumental);
+            const canDiseno = Boolean(permVentas.puedeEditarDisenoVB);
+            const canWriteBasico = (!isEdit && canCreate) || canCom;
+
+            let e;
+            let numItemInicial = 1;
+            if (isEdit && exp) {
+                e = CV.evaluarExpediente(exp);
+                numItemInicial = e.numeroItem || 1;
+                document.getElementById('modalExpTitulo').textContent = `✏️ Expediente ${e.idExpediente} • Ítem #${numItemInicial}`;
+                fechaProximaEditadaManual = Boolean(exp.fechaProximaGestion);
+            } else if (isAddItem && parentRaw) {
+                const parentEv = CV.evaluarExpediente(parentRaw);
+                numItemInicial = CV.siguienteNumeroItem(expedientesRaw, parentEv.idExpediente);
+                e = CV.evaluarExpediente({
+                    idExpediente: parentEv.idExpediente,
+                    numeroItem: numItemInicial,
+                    codigoItem: `${parentEv.idExpediente}-I${numItemInicial}`,
+                    nombreItem: '',
+                    cotizacionOdoo: parentEv.cotizacionOdoo || '',
+                    fechaSolicitud: parentEv.fechaSolicitud || hoy,
+                    tipoCliente: parentEv.tipoCliente || 'INSTITUCIONAL',
+                    cliente: parentEv.cliente || '',
+                    descripcion: '',
+                    fechaEntregaCotizacion: parentEv.fechaEntregaCotizacion || hoy,
+                    fechaCotizacion: parentEv.fechaCotizacion || hoy,
+                    asesor: canCotMonto ? (parentEv.asesor || '') : '',
+                    cotizador: canCotMonto ? (parentEv.cotizador || '') : '',
+                    montoCotizado: 0,
+                    montoFacturado: 0,
+                    estadoComercial: 'Cotizada / seguimiento',
+                    numeroFactura: '',
+                    etapaOperativa: 'Sin iniciar',
+                    prioridad: parentEv.prioridad || 'Media',
+                    proximaGestion: '',
+                    fechaProximaGestion: CV.sumarDiasCalendario(hoy, 3),
+                    rutaExpedienteDigital: parentEv.rutaExpedienteDigital || '',
+                    observaciones: '',
+                    contacto: {
+                        telefonoCorreo: parentEv.contacto ? (parentEv.contacto.telefonoCorreo || '') : '',
+                        fechaEntrega: parentEv.contacto ? (parentEv.contacto.fechaEntrega || hoy) : hoy,
+                        diasHabiles: parentEv.contacto ? (parentEv.contacto.diasHabiles || '') : ''
+                    }
+                });
+                document.getElementById('modalExpTitulo').textContent = `➕ Nuevo Ítem #${numItemInicial} — Expediente ${parentEv.idExpediente}`;
+                fechaProximaEditadaManual = false;
+            } else {
+                e = CV.evaluarExpediente({
+                    idExpediente: CV.generarSiguienteIdExpediente(expedientesRaw, hoy),
+                    numeroItem: 1,
+                    fechaSolicitud: hoy,
+                    fechaEntregaCotizacion: hoy,
+                    fechaCotizacion: hoy,
+                    fechaProximaGestion: CV.sumarDiasCalendario(hoy, 3)
+                });
+                document.getElementById('modalExpTitulo').textContent = '➕ Nuevo Expediente de Control';
+                fechaProximaEditadaManual = false;
+            }
 
             document.getElementById('mIdExpediente').value = e.idExpediente || '';
+            document.getElementById('mNumeroItem').value = numItemInicial;
+            document.getElementById('mNombreItem').value = e.nombreItem || '';
             document.getElementById('mOdoo').value = e.cotizacionOdoo || '';
             document.getElementById('mFechaSol').value = e.fechaSolicitud || '';
             document.getElementById('mTipoCliente').value = e.tipoCliente || 'INSTITUCIONAL';
@@ -2294,16 +2730,9 @@
             document.getElementById('cDiasHabiles').value = e.contacto.diasHabiles || '';
 
             // Aplicar bloqueos por rolVentas, permisos granulares y delegación
-            const canCreate = Boolean(permVentas.puedeCrearExpediente);
-            const canCom = Boolean(permVentas.puedeEditarGestionComercial);
-            const canCotMonto = Boolean(permVentas.puedeEditarCotizadorYMontos);
-            const canFact = Boolean(permVentas.puedeEditarFacturacion);
-            const canDoc = Boolean(permVentas.puedeVerificarDocumental);
-            const canDiseno = Boolean(permVentas.puedeEditarDisenoVB);
-            const canWriteBasico = (!isEdit && canCreate) || canCom;
-
-            setCamposDeshabilitados(['mIdExpediente'], isEdit || !canWriteBasico);
+            setCamposDeshabilitados(['mIdExpediente'], isEdit || isAddItem || !canWriteBasico);
             setCamposDeshabilitados([
+                'mNumeroItem', 'mNombreItem',
                 'mOdoo', 'mFechaSol', 'mTipoCliente', 'mCliente', 'mDescripcion',
                 'mFechaEntregaCot', 'mFechaCot', 'mEstadoCom', 'mEtapaOp', 'mPrioridad',
                 'mProximaGestion', 'mFechaProxima', 'mRutaDigital', 'mObservaciones',
@@ -2334,11 +2763,23 @@
             const btnGuardar = document.getElementById('btnGuardarExp');
             btnGuardar.style.display = puedeGuardar ? '' : 'none';
             btnGuardar.disabled = !puedeGuardar;
+            btnGuardar.textContent = isAddItem ? `💾 Guardar Ítem #${numItemInicial}` : '💾 Guardar Expediente';
+
+            const panelMulti = document.getElementById('panelMultiItemsNuevo');
+            if (panelMulti) {
+                panelMulti.style.display = (mode === 'create_exp' && canCreate) ? 'block' : 'none';
+            }
 
             const btnVBModal = document.getElementById('btnEnviarVBModal');
             if (btnVBModal) {
                 btnVBModal.style.display = isEdit ? 'inline-flex' : 'none';
             }
+            const btnAddItemModal = document.getElementById('btnAgregarItemDesdeModal');
+            if (btnAddItemModal) {
+                btnAddItemModal.style.display = (isEdit && canCreate) ? 'inline-flex' : 'none';
+            }
+
+            renderizarBarraHermanosModal(e.idExpediente, e.docId || '', mode);
 
             const tabObjetivo = startTab || (!canWriteBasico && canDoc ? 'documental' : (!canWriteBasico && canDiseno ? 'diseno' : 'comercial'));
             const tabIdx = tabObjetivo === 'documental' ? 1 : (tabObjetivo === 'diseno' ? 2 : (tabObjetivo === 'op' ? 3 : 0));
@@ -2423,14 +2864,20 @@
             const cotFinal = /^(n\/a|na|-|pendiente)$/i.test(cotRaw) ? '' : cotRaw;
 
             const descBase = String(e.descripcion || '').trim();
+            const nombreItem = String(e.nombreItem || '').trim();
+            const numItem = e.numeroItem || 1;
+            const hermanosCount = expedientesRaw.filter(x => CV.normalizarTexto(x.idExpediente) === CV.normalizarTexto(e.idExpediente)).length;
+            const itemPrefix = (hermanosCount > 1 || numItem > 1 || nombreItem)
+                ? `[Ítem #${numItem}${nombreItem ? ': ' + nombreItem : ''}] `
+                : '';
             const itemsArtes = String(e.disenoVB?.itemsArtes || '').trim();
-            let trabajo = descBase;
+            let trabajo = `${itemPrefix}${descBase || nombreItem}`;
             if (itemsArtes && CV.normalizarTexto(itemsArtes) !== CV.normalizarTexto(descBase)) {
-                trabajo = trabajo ? `${trabajo} — Artes: ${itemsArtes}` : itemsArtes;
+                trabajo = trabajo ? `${trabajo} — Artes: ${itemsArtes}` : `${itemPrefix}${itemsArtes}`;
             }
 
             abrirVistoBuenoConDatos({
-                exp: e.idExpediente || docId,
+                exp: `${e.idExpediente || docId}${hermanosCount > 1 || numItem > 1 ? ` • Ítem #${numItem}` : ''}`,
                 oc: ocFinal,
                 f01: f01Detectado,
                 cot: cotFinal,
@@ -2442,6 +2889,8 @@
 
         function enviarVistoBuenoDesdeModal() {
             const idExp = document.getElementById('mIdExpediente')?.value.trim() || '';
+            const numItem = parseInt(document.getElementById('mNumeroItem')?.value, 10) || 1;
+            const nombreItem = document.getElementById('mNombreItem')?.value.trim() || '';
             const cotRaw = document.getElementById('mOdoo')?.value.trim() || '';
             const cotFinal = /^(n\/a|na|-|pendiente)$/i.test(cotRaw) ? '' : cotRaw;
             const cliente = document.getElementById('mCliente')?.value.trim() || '';
@@ -2456,13 +2905,17 @@
             const ocDetectada = extraerReferenciaPatronVB(textosRef, /\b(?:O\.?\s*C\.?|OC)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/i);
             const f01Detectado = extraerReferenciaPatronVB(textosRef, /\b(?:F[\s\-]?01)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/i);
 
-            let trabajo = descBase;
+            const hermanosCount = expedientesRaw.filter(x => CV.normalizarTexto(x.idExpediente) === CV.normalizarTexto(idExp)).length;
+            const itemPrefix = (hermanosCount > 1 || numItem > 1 || nombreItem)
+                ? `[Ítem #${numItem}${nombreItem ? ': ' + nombreItem : ''}] `
+                : '';
+            let trabajo = `${itemPrefix}${descBase || nombreItem}`;
             if (itemsArtes && CV.normalizarTexto(itemsArtes) !== CV.normalizarTexto(descBase)) {
-                trabajo = trabajo ? `${trabajo} — Artes: ${itemsArtes}` : itemsArtes;
+                trabajo = trabajo ? `${trabajo} — Artes: ${itemsArtes}` : `${itemPrefix}${itemsArtes}`;
             }
 
             abrirVistoBuenoConDatos({
-                exp: idExp,
+                exp: `${idExp}${hermanosCount > 1 || numItem > 1 ? ` • Ítem #${numItem}` : ''}`,
                 oc: ocDetectada || opVal || idExp,
                 f01: f01Detectado,
                 cot: cotFinal,
@@ -2475,9 +2928,10 @@
         async function guardarExpediente(event) {
             event.preventDefault();
             const existingDocId = document.getElementById('expDocId').value.trim();
-            const isEdit = Boolean(existingDocId);
+            const mode = document.getElementById('expMode')?.value || (existingDocId ? 'edit_item' : 'create_exp');
+            const isEdit = Boolean(existingDocId) && mode === 'edit_item';
             if (!isEdit && !permVentas.puedeCrearExpediente) {
-                alert('Acceso Restringido: Tu rol actual no puede crear expedientes nuevos.');
+                alert('Acceso Restringido: Tu rol actual no puede crear expedientes o ítems nuevos.');
                 return;
             }
             const canCreate = Boolean(permVentas.puedeCrearExpediente);
@@ -2494,11 +2948,16 @@
             }
 
             const idExpediente = document.getElementById('mIdExpediente').value.trim();
-            const docId = existingDocId || idExpediente.replace(/[^a-zA-Z0-9_-]/g, '_');
-            if (!isEdit && expedientesRaw.some(e => e.docId === docId || CV.normalizarTexto(e.idExpediente) === CV.normalizarTexto(idExpediente))) {
-                alert(`Ya existe un expediente con el ID "${idExpediente}". Por favor utiliza otro correlativo de ID.`);
+            const numeroItem = Math.max(1, Math.min(999, parseInt(document.getElementById('mNumeroItem')?.value, 10) || 1));
+            const nombreItem = (document.getElementById('mNombreItem')?.value || '').trim();
+            const codigoItem = (document.getElementById('expCodigoItem')?.value || '').trim() || `${idExpediente}-I${numeroItem}`;
+
+            if (mode === 'create_exp' && expedientesRaw.some(e => CV.normalizarTexto(e.idExpediente) === CV.normalizarTexto(idExpediente))) {
+                alert(`Ya existe un expediente con el ID "${idExpediente}". Para agregar otro ítem separado dentro de ese expediente, utiliza el botón "➕ Ítem" en su fila.`);
                 return;
             }
+
+            const docId = existingDocId || CV.generarDocIdItem(expedientesRaw, idExpediente, numeroItem);
             const operadorNombre = obtenerNombreOperadorVentas();
 
             const payload = {
@@ -2508,6 +2967,9 @@
 
             if (!isEdit || canCom) {
                 payload.idExpediente = idExpediente;
+                payload.numeroItem = numeroItem;
+                payload.codigoItem = codigoItem;
+                payload.nombreItem = nombreItem;
             }
 
             if (canWriteBasico) {
@@ -2592,16 +3054,106 @@
                 };
             }
 
+            // Si estamos creando expediente nuevo con ítems adicionales en #listaExtraItemsModal
+            const extraWrites = [];
+            if (mode === 'create_exp') {
+                const cards = Array.from(document.querySelectorAll('#listaExtraItemsModal .multi-item-card'));
+                const tempUsados = [...expedientesRaw, { docId, idExpediente, numeroItem }];
+                for (let idx = 0; idx < cards.length; idx++) {
+                    const card = cards[idx];
+                    const exNum = Math.max(1, Math.min(999, parseInt(card.querySelector('.ei-numero')?.value, 10) || (numeroItem + idx + 1)));
+                    const exNombre = (card.querySelector('.ei-nombre')?.value || '').trim();
+                    const exDesc = (card.querySelector('.ei-desc')?.value || '').trim();
+                    if (!exDesc && !exNombre) {
+                        alert(`Complete el nombre o descripción del Ítem #${exNum} antes de guardar.`);
+                        return;
+                    }
+                    const exOdoo = (card.querySelector('.ei-odoo')?.value || '').trim() || document.getElementById('mOdoo').value.trim();
+                    const exEstado = card.querySelector('.ei-estado')?.value || document.getElementById('mEstadoCom').value;
+                    const exEtapa = card.querySelector('.ei-etapa')?.value || document.getElementById('mEtapaOp').value;
+                    const exPrio = card.querySelector('.ei-prioridad')?.value || document.getElementById('mPrioridad').value;
+                    const exOp = (card.querySelector('.ei-op')?.value || '').trim();
+                    const exObs = (card.querySelector('.ei-obs')?.value || '').trim();
+                    const exDocId = CV.generarDocIdItem(tempUsados, idExpediente, exNum);
+                    tempUsados.push({ docId: exDocId, idExpediente, numeroItem: exNum });
+
+                    const fechaSolVal = document.getElementById('mFechaSol').value || CV.parseFechaISO(new Date());
+                    const fechaProxVal = document.getElementById('mFechaProxima').value || CV.sumarDiasCalendario(fechaSolVal, 3);
+                    const exPayload = {
+                        idExpediente,
+                        numeroItem: exNum,
+                        codigoItem: `${idExpediente}-I${exNum}`,
+                        nombreItem: exNombre,
+                        cotizacionOdoo: exOdoo,
+                        fechaSolicitud: fechaSolVal,
+                        tipoCliente: document.getElementById('mTipoCliente').value,
+                        cliente: document.getElementById('mCliente').value.trim(),
+                        descripcion: exDesc || exNombre,
+                        fechaEntregaCotizacion: document.getElementById('mFechaEntregaCot').value,
+                        fechaCotizacion: document.getElementById('mFechaCot').value,
+                        estadoComercial: exEstado,
+                        etapaOperativa: exEtapa,
+                        prioridad: exPrio,
+                        proximaGestion: document.getElementById('mProximaGestion').value.trim(),
+                        fechaProximaGestion: fechaProxVal,
+                        rutaExpedienteDigital: document.getElementById('mRutaDigital').value.trim(),
+                        observaciones: exObs,
+                        controlOP: {
+                            numeroOP: exOp,
+                            fechaIngresoOP: '',
+                            fechaPrevistaEntrega: '',
+                            avanceProduccion: '',
+                            entregaEfectiva: '',
+                            fuenteInfo: 'Sistema ENAG',
+                            observacionOP: ''
+                        },
+                        contacto: {
+                            telefonoCorreo: document.getElementById('cContacto').value.trim(),
+                            fechaEntrega: document.getElementById('cFechaEntrega').value,
+                            diasHabiles: parseInt(document.getElementById('cDiasHabiles').value, 10) || ''
+                        },
+                        actualizadoPor: operadorNombre,
+                        fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                    };
+                    if (canCotMonto) {
+                        exPayload.asesor = document.getElementById('mAsesor').value.trim();
+                        exPayload.cotizador = document.getElementById('mCotizador').value.trim();
+                        exPayload.montoCotizado = CV.parseMonto(card.querySelector('.ei-monto')?.value);
+                    }
+                    extraWrites.push({ docId: exDocId, payload: exPayload });
+                }
+            }
+
             const btn = document.getElementById('btnGuardarExp');
             btn.disabled = true;
             try {
-                await dbFirestore.collection('control_ventas_expedientes').doc(docId).set(payload, { merge: true });
+                if (extraWrites.length > 0 && typeof dbFirestore.batch === 'function') {
+                    const batch = dbFirestore.batch();
+                    batch.set(dbFirestore.collection('control_ventas_expedientes').doc(docId), payload);
+                    extraWrites.forEach(item => {
+                        batch.set(dbFirestore.collection('control_ventas_expedientes').doc(item.docId), item.payload);
+                    });
+                    await batch.commit();
+                } else {
+                    await dbFirestore.collection('control_ventas_expedientes').doc(docId).set(payload, { merge: true });
+                    for (const item of extraWrites) {
+                        await dbFirestore.collection('control_ventas_expedientes').doc(item.docId).set(item.payload);
+                    }
+                }
                 if (window.registrarBitacora) {
                     const cliBitacora = payload.cliente || document.getElementById('mCliente').value.trim() || idExpediente;
-                    await window.registrarBitacora('Comercialización', 'Control de Ventas', `${isEdit ? 'Actualizó' : 'Creó'} expediente ${idExpediente} (${cliBitacora}) [${permVentas.rolVentas || 'super_admin'}]`);
+                    const accionTxt = isEdit
+                        ? `Actualizó Ítem #${numeroItem} del expediente ${idExpediente}`
+                        : (mode === 'add_item'
+                            ? `Agregó Ítem #${numeroItem} al expediente ${idExpediente}`
+                            : (extraWrites.length ? `Creó expediente ${idExpediente} (${1 + extraWrites.length} ítems)` : `Creó expediente ${idExpediente}`));
+                    await window.registrarBitacora('Comercialización', 'Control de Ventas', `${accionTxt} (${cliBitacora}) [${permVentas.rolVentas || 'super_admin'}]`);
                 }
                 cerrarModal('modalExpediente');
-                alert(`✅ Expediente ${idExpediente} guardado en la nube.`);
+                const totalGuardados = 1 + extraWrites.length;
+                alert(totalGuardados > 1
+                    ? `✅ Expediente ${idExpediente} guardado con ${totalGuardados} ítems independientes en la nube.`
+                    : `✅ ${mode === 'add_item' ? `Ítem #${numeroItem} del expediente ` : 'Expediente '}${idExpediente} guardado en la nube.`);
             } catch (err) {
                 const msg = err && err.code === 'permission-denied'
                     ? 'Permiso denegado por las reglas de seguridad de Firestore para tu rol actual.'
@@ -2822,6 +3374,9 @@
             const estadoMap = info.estado === 'Aprobada' ? 'Aceptada' : (info.estado === 'Rechazada' ? 'Rechazada' : 'Cotizada / seguimiento');
             const payload = {
                 idExpediente,
+                numeroItem: 1,
+                codigoItem: `${idExpediente}-I1`,
+                nombreItem: '',
                 cotizacionOdoo: String(info.num),
                 fechaSolicitud: fechaIso,
                 fechaEntregaCotizacion: fechaIso,
@@ -3009,12 +3564,16 @@
             doc.autoTable({
                 startY: doc.lastAutoTable.finalY + 6,
                 margin: { top: 40, bottom: 32, left: 14, right: 14 },
-                head: [['ID Exp.', 'Odoo', 'Cliente', 'Estado', 'Etapa', 'OP', 'Cotizado (L)', 'Facturado (L)']],
-                body: tab.expedientes.map(e => [
-                    pdfSafe(e.idExpediente), pdfSafe(e.cotizacionOdoo || '-'), pdfSafe(e.cliente),
-                    pdfSafe(e.estadoComercial), pdfSafe(e.etapaOperativa), pdfSafe(e._calc.opNumero || '-'),
-                    pdfSafe(CV.formatLempiras(e.montoCotizado)), pdfSafe(CV.formatLempiras(e.montoFacturado))
-                ]),
+                head: [['ID Exp. / Ítem', 'Odoo', 'Cliente', 'Estado', 'Etapa', 'OP', 'Cotizado (L)', 'Facturado (L)']],
+                body: tab.expedientes.map(e => {
+                    const numItem = (e._grupo && e._grupo.numeroItemEfectivo) || e.numeroItem || 1;
+                    const idLabel = (e._grupo && e._grupo.esMultiItem) ? `${e.idExpediente} (I${numItem})` : e.idExpediente;
+                    return [
+                        pdfSafe(idLabel), pdfSafe(e.cotizacionOdoo || '-'), pdfSafe(e.cliente),
+                        pdfSafe(e.estadoComercial), pdfSafe(e.etapaOperativa), pdfSafe(e._calc.opNumero || '-'),
+                        pdfSafe(CV.formatLempiras(e.montoCotizado)), pdfSafe(CV.formatLempiras(e.montoFacturado))
+                    ];
+                }),
                 styles: { fontSize: 6.5, cellPadding: 1.4, overflow: 'linebreak', fillColor: false },
                 headStyles: { fillColor: [0, 33, 71], textColor: 255 },
                 columnStyles: { 0: { cellWidth: 26 }, 1: { cellWidth: 13 }, 3: { cellWidth: 25 }, 4: { cellWidth: 25 }, 5: { cellWidth: 13 }, 6: { cellWidth: 23, halign: 'right' }, 7: { cellWidth: 23, halign: 'right' } }

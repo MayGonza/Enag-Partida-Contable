@@ -37,6 +37,9 @@ service cloud.firestore {
     // Collection: /control_ventas_expedientes/{expId}
     // Fields:
     //   - idExpediente: string (required, 1..80 chars)
+    //   - numeroItem: number (optional, 1..999; correlativo de ítem dentro del expediente)
+    //   - codigoItem: string (optional, 0..100 chars; ej. `${idExpediente}-I${numeroItem}`)
+    //   - nombreItem: string (optional, 0..200 chars; etiqueta o nombre del ítem)
     //   - cotizacionOdoo: string (optional, 0..80 chars)
     //   - fechaSolicitud / fechaEntregaCotizacion / fechaCotizacion / fechaProximaGestion: string (0..20 chars)
     //   - tipoCliente: string (0..40 chars)
@@ -617,7 +620,8 @@ service cloud.firestore {
 
     function isValidExpedienteVentas(data) {
       return data.keys().hasOnly([
-          'idExpediente', 'cotizacionOdoo', 'fechaSolicitud', 'tipoCliente',
+          'idExpediente', 'numeroItem', 'codigoItem', 'nombreItem',
+          'cotizacionOdoo', 'fechaSolicitud', 'tipoCliente',
           'cliente', 'descripcion', 'fechaEntregaCotizacion', 'fechaCotizacion',
           'asesor', 'cotizador', 'montoCotizado', 'montoFacturado',
           'estadoComercial', 'numeroFactura', 'etapaOperativa', 'prioridad',
@@ -629,6 +633,9 @@ service cloud.firestore {
         && data.idExpediente is string
         && data.idExpediente.size() > 0
         && data.idExpediente.size() <= 80
+        && (!('numeroItem' in data) || (data.numeroItem is number && data.numeroItem >= 1 && data.numeroItem <= 999))
+        && data.get('codigoItem', '') is string && data.get('codigoItem', '').size() <= 100
+        && data.get('nombreItem', '') is string && data.get('nombreItem', '').size() <= 200
         && data.get('cliente', '') is string && data.get('cliente', '').size() <= 250
         && data.get('descripcion', '') is string && data.get('descripcion', '').size() <= 3000
         && isValidNonNegNumberField(data, 'montoCotizado')
