@@ -57,6 +57,7 @@ service cloud.firestore {
     //   - disenoVB: map (13 campos permitidos; editarDisenoVB)
     //   - controlOP: map (9 campos permitidos)
     //   - contacto: map (5 campos permitidos)
+    //   - entrega: map (optional, 6 campos permitidos: estadoEntrega, cantidadTotal, cantidadEntregada, unidad, observacionEntrega, historial)
     //   - actualizadoPor: string (0..150 chars)
     //   - fechaActualizacion: timestamp (required)
     //
@@ -618,6 +619,20 @@ service cloud.firestore {
         );
     }
 
+    function isValidEntregaExpediente(ent) {
+      return ent is map
+        && ent.keys().hasOnly([
+          'estadoEntrega', 'cantidadTotal', 'cantidadEntregada',
+          'unidad', 'observacionEntrega', 'historial'
+        ])
+        && ent.get('estadoEntrega', '') in ['', 'Pendiente', 'Entrega Parcial', 'Entrega Total']
+        && isValidNonNegNumberField(ent, 'cantidadTotal')
+        && isValidNonNegNumberField(ent, 'cantidadEntregada')
+        && ent.get('unidad', '') is string && ent.get('unidad', '').size() <= 40
+        && ent.get('observacionEntrega', '') is string && ent.get('observacionEntrega', '').size() <= 1000
+        && (!('historial' in ent) || (ent.historial is list && ent.historial.size() <= 30));
+    }
+
     function isValidExpedienteVentas(data) {
       return data.keys().hasOnly([
           'idExpediente', 'numeroItem', 'codigoItem', 'nombreItem',
@@ -627,7 +642,7 @@ service cloud.firestore {
           'estadoComercial', 'numeroFactura', 'etapaOperativa', 'prioridad',
           'proximaGestion', 'fechaProximaGestion', 'rutaExpedienteDigital',
           'observaciones', 'checklistDocumental', 'disenoVB', 'controlOP',
-          'contacto', 'actualizadoPor', 'fechaActualizacion'
+          'contacto', 'entrega', 'actualizadoPor', 'fechaActualizacion'
         ])
         && data.keys().hasAll(['idExpediente', 'fechaActualizacion'])
         && data.idExpediente is string
@@ -646,6 +661,7 @@ service cloud.firestore {
         && (!('disenoVB' in data) || isValidDisenoVB(data.disenoVB))
         && (!('controlOP' in data) || isValidControlOP(data.controlOP))
         && (!('contacto' in data) || isValidContactoExpediente(data.contacto))
+        && (!('entrega' in data) || isValidEntregaExpediente(data.entrega))
         && data.fechaActualizacion is timestamp;
     }
 

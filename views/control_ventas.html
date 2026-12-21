@@ -878,6 +878,12 @@
                 </select>
             </div>
             <div class="filter-group">
+                <label for="fEstadoEntrega">Estado de Entrega</label>
+                <select id="fEstadoEntrega" onchange="renderizarTodo()">
+                    <option value="TODOS">Todos</option>
+                </select>
+            </div>
+            <div class="filter-group">
                 <button type="button" class="btn btn-outline" style="width:100%" onclick="limpiarFiltros()">🔄 Limpiar
                     Filtros</button>
             </div>
@@ -919,7 +925,7 @@
                             <th class="num">Facturado (L)</th>
                             <th>Estado Comercial</th>
                             <th>Etapa Operativa</th>
-                            <th>Doc. / OP</th>
+                            <th>Doc. / OP / Entrega</th>
                             <th>Prioridad</th>
                             <th>Acciones</th>
                         </tr>
@@ -1118,6 +1124,7 @@
                             <th>Ingreso OP</th>
                             <th>Avance Prod.</th>
                             <th>Prevista</th>
+                            <th>Entrega Ítem</th>
                             <th class="num">Facturado (L)</th>
                             <th>Factura</th>
                             <th>Próxima Gestión</th>
@@ -1154,6 +1161,8 @@
                         VB</button>
                     <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('op', this)">4. Control OP y
                         Contacto</button>
+                    <button type="button" class="modal-subtab-btn" onclick="cambiarModalTab('entregas', this)">5.
+                        Entregas (Parcial / Total)</button>
                 </div>
 
                 <!-- Subtab 1 -->
@@ -1302,6 +1311,67 @@
                     </div>
                 </div>
 
+                <!-- Subtab 5: Entregas Parciales y Totales -->
+                <div id="mpane_entregas" class="modal-pane">
+                    <div class="auto-preview-box" id="eResumenProgreso" style="background:#f8fafc; border-color:#cbd5e1; margin-bottom:14px;"></div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Estado de Entrega *</label>
+                            <select id="eEstadoEntrega" onchange="alCambiarEstadoEntregaManual()"></select>
+                        </div>
+                        <div class="field">
+                            <label>Cantidad Total del Ítem <small style="color:#64748b; font-weight:normal;">(Opcional)</small></label>
+                            <input type="number" id="eCantidadTotal" step="0.01" min="0" value="0" oninput="recalcularResumenEntregaModal()">
+                        </div>
+                        <div class="field">
+                            <label>Unidad de Medida</label>
+                            <input type="text" id="eUnidad" maxlength="40" placeholder="Ej. unidades, talonarios, cajas" oninput="recalcularResumenEntregaModal()">
+                        </div>
+                        <div class="field">
+                            <label>Cantidad Entregada Acumulada</label>
+                            <input type="number" id="eCantidadEntregada" step="0.01" min="0" value="0" oninput="recalcularResumenEntregaModal()">
+                        </div>
+                        <div class="field full">
+                            <label>Observación General de Entregas</label>
+                            <textarea id="eObservacionEntrega" maxlength="1000" placeholder="Notas sobre entregas parciales, saldos pendientes o entrega total del ítem"></textarea>
+                        </div>
+                    </div>
+
+                    <div id="boxRegistroMovimientoEntrega" style="background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:10px; padding:12px; margin-bottom:12px;">
+                        <div style="font-weight:800; color:var(--primary); font-size:0.86rem; margin-bottom:8px;">
+                            📦 Registrar Despacho / Entrega Parcial o Total
+                        </div>
+                        <div class="form-grid" style="margin-bottom:8px;">
+                            <div class="field"><label>Fecha Entrega</label><input type="date" id="eRegFecha"></div>
+                            <div class="field"><label>Cantidad Entregada</label><input type="number" id="eRegCantidad" step="0.01" min="0" placeholder="Ej. 250"></div>
+                            <div class="field"><label>N.º Remisión / Acta</label><input type="text" id="eRegRemision" maxlength="80" placeholder="Ej. NR-0012"></div>
+                            <div class="field"><label>Recibido por</label><input type="text" id="eRegRecibido" maxlength="150" placeholder="Nombre quien recibe"></div>
+                            <div class="field full"><label>Detalle de esta entrega</label><input type="text" id="eRegObs" maxlength="400" placeholder="Ej. 1ra entrega parcial de carpetas / Entrega completa a satisfacción"></div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-warn" id="btnAddEntregaParcial" onclick="registrarMovimientoEntregaModal('Parcial')">📦 Registrar Entrega Parcial</button>
+                            <button type="button" class="btn btn-excel" id="btnAddEntregaTotal" onclick="registrarMovimientoEntregaModal('Total')">✅ Completar Entrega Total</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="max-height:220px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th class="num">Cantidad</th>
+                                    <th>Remisión / Acta</th>
+                                    <th>Recibido Por</th>
+                                    <th>Observación</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyEntregasModal"></tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <div class="modal-footer">
                     <div style="margin-right:auto; display:flex; gap:8px; flex-wrap:wrap;">
                         <button type="button" class="btn btn-excel" id="btnEnviarVBModal"
@@ -1438,7 +1508,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js?v=2"></script>
     <script src="../js/rbac-enag.js?v=7"></script>
-    <script src="../js/control-ventas-engine.js?v=3"></script>
+    <script src="../js/control-ventas-engine.js?v=4"></script>
     <script src="../js/portal-header.js?v=2"></script>
 
     <script>
@@ -1460,6 +1530,8 @@
         let filtroSoloProximaGestion = ''; // '' | 'HOY' | 'VENCIDA'
         let filtroIdExpediente = '';
         let currentModalParentDocId = '';
+        let entregasModalTemp = [];
+        let canWriteBasicoActualModal = false;
         let fechaProximaEditadaManual = false;
         let alertaProximaMostradaEnSesion = false;
         let permVentas = (typeof ENAG_RBAC !== 'undefined' && ENAG_RBAC.obtenerPermisosVentas)
@@ -1507,11 +1579,13 @@
             poblarSelect(document.getElementById('fTipoCliente'), CV.TIPOS_CLIENTE, 'Todos');
             poblarSelect(document.getElementById('fEtapa'), CV.ETAPAS_OPERATIVAS, 'Todas');
             poblarSelect(document.getElementById('fPrioridad'), CV.PRIORIDADES, 'Todas');
+            poblarSelect(document.getElementById('fEstadoEntrega'), CV.ESTADOS_ENTREGA, 'Todos');
 
             poblarSelect(document.getElementById('mTipoCliente'), CV.TIPOS_CLIENTE);
             poblarSelect(document.getElementById('mEstadoCom'), CV.ESTADOS_COMERCIALES);
             poblarSelect(document.getElementById('mEtapaOp'), CV.ETAPAS_OPERATIVAS);
             poblarSelect(document.getElementById('mPrioridad'), CV.PRIORIDADES);
+            poblarSelect(document.getElementById('eEstadoEntrega'), CV.ESTADOS_ENTREGA);
 
             ['dOcOficio', 'dF01', 'dArteDigital', 'dVbFirmado', 'dCotAceptada', 'dCambiosPrecio'].forEach(id => {
                 poblarSelect(document.getElementById(id), CV.OPCIONES_CHECKLIST);
@@ -1563,6 +1637,7 @@
             document.getElementById('fEtapa').value = 'TODOS';
             document.getElementById('fAsesor').value = 'TODOS';
             document.getElementById('fPrioridad').value = 'TODOS';
+            if (document.getElementById('fEstadoEntrega')) document.getElementById('fEstadoEntrega').value = 'TODOS';
             filtroIdExpediente = '';
             filtroSoloProximaGestion = '';
             renderizarTodo();
@@ -1637,6 +1712,7 @@
             const etapa = document.getElementById('fEtapa').value;
             const asesor = document.getElementById('fAsesor').value;
             const prio = document.getElementById('fPrioridad').value;
+            const estEnt = document.getElementById('fEstadoEntrega') ? document.getElementById('fEstadoEntrega').value : 'TODOS';
 
             const evaluados = expedientesRaw.map(e => CV.evaluarExpediente(e));
             const filtrados = evaluados.filter(e => {
@@ -1648,12 +1724,14 @@
                 if (etapa !== 'TODOS' && CV.normalizarTexto(e.etapaOperativa) !== CV.normalizarTexto(etapa)) return false;
                 if (asesor !== 'TODOS' && CV.normalizarTexto(e.asesor).toUpperCase() !== CV.normalizarTexto(asesor).toUpperCase()) return false;
                 if (prio !== 'TODOS' && CV.normalizarTexto(e.prioridad) !== CV.normalizarTexto(prio)) return false;
+                if (estEnt !== 'TODOS' && CV.normalizarTexto(e._calc.estadoEntrega) !== CV.normalizarTexto(estEnt)) return false;
                 if (filtroSoloProximaGestion && e._calc.estadoProximaGestion !== filtroSoloProximaGestion) return false;
                 if (!q) return true;
                 const haystack = CV.normalizarTexto([
                     e.idExpediente, e.codigoItem, e.nombreItem, `item ${e.numeroItem || 1}`,
                     e.cotizacionOdoo, e.cliente, e.descripcion,
-                    e.asesor, e.cotizador, e.numeroFactura, e._calc.opNumero, e.observaciones
+                    e.asesor, e.cotizador, e.numeroFactura, e._calc.opNumero, e.observaciones,
+                    e._calc.estadoEntrega
                 ].join(' '));
                 return haystack.includes(q);
             });
@@ -1814,7 +1892,7 @@
             const docExps = CV.ordenarYEnriquecerItemsExpedientes(tab.expedientes.filter(e => e._calc.aplicaControlDocumental), todosEval);
             const disExps = CV.ordenarYEnriquecerItemsExpedientes(tab.expedientes.filter(e => e._calc.requiereDiseno), todosEval);
             const opExps = CV.ordenarYEnriquecerItemsExpedientes(
-                tab.expedientes.filter(e => e._calc.opNumero || CV.normalizarTexto(e.estadoComercial) === 'aceptada' || e._calc.esSubsanar || ['op emitida', 'recibida produccion', 'ejecutada'].includes(CV.normalizarTexto(e.etapaOperativa))),
+                tab.expedientes.filter(e => e._calc.opNumero || CV.normalizarTexto(e.estadoComercial) === 'aceptada' || e._calc.esSubsanar || ['op emitida', 'recibida produccion', 'entrega parcial', 'ejecutada'].includes(CV.normalizarTexto(e.etapaOperativa)) || (e._calc.estadoEntrega && e._calc.estadoEntrega !== 'Pendiente')),
                 todosEval
             );
             const subExps = CV.ordenarYEnriquecerItemsExpedientes(tab.expedientes.filter(e => e._calc.esSubsanar), todosEval);
@@ -1987,10 +2065,30 @@
             return escapeHTML(cuerpo || '-');
         }
 
+        function badgeEntregaItemHtml(e) {
+            const est = (e._calc && e._calc.estadoEntrega) || 'Pendiente';
+            const ent = e.entrega || {};
+            const tot = Number(ent.cantidadTotal || 0);
+            const entreg = Number(ent.cantidadEntregada || 0);
+            const pct = (e._calc && typeof e._calc.porcentajeEntrega === 'number') ? e._calc.porcentajeEntrega : 0;
+            const cantDetalle = tot > 0
+                ? `${entreg}/${tot} (${pct}%)`
+                : (entreg > 0 ? `${entreg}${ent.unidad ? ' ' + ent.unidad : ''}` : '');
+
+            if (est === 'Entrega Total') {
+                return `<span class="pill pill-ok" style="margin-top:3px;">✅ Entrega Total${cantDetalle ? ' • ' + escapeHTML(cantDetalle) : ''}</span>`;
+            }
+            if (est === 'Entrega Parcial') {
+                return `<span class="pill pill-warn" style="margin-top:3px;">📦 Parcial${cantDetalle ? ' • ' + escapeHTML(cantDetalle) : ''}</span>`;
+            }
+            return `<span class="pill pill-muted" style="margin-top:3px;">⏳ Sin entrega</span>`;
+        }
+
         function appendGroupHeaderIfNeeded(tbody, colspan, e) {
             const g = e._grupo;
             if (!g || !g.esMultiItem || !g.esPrimeroVisible) return;
             const filtrandoEste = filtroIdExpediente && CV.normalizarTexto(filtroIdExpediente) === g.clave;
+            const entResumenTxt = `${g.entregasTotalesExp || 0} Total • ${g.entregasParcialesExp || 0} Parcial • ${g.entregasPendientesExp || 0} Pend.`;
             const trGrp = document.createElement('tr');
             trGrp.className = 'row-exp-group';
             trGrp.innerHTML = `
@@ -2002,6 +2100,7 @@
                             <span>Cliente: <strong>${escapeHTML(g.clientePrincipal || e.cliente || '-')}</strong></span>
                             <span>• Cotizado Exp.: <strong>${escapeHTML(CV.formatLempiras(g.subtotalCotizadoExp))}</strong></span>
                             <span>• Facturado Exp.: <strong style="color:#15803d;">${escapeHTML(CV.formatLempiras(g.subtotalFacturadoExp))}</strong></span>
+                            <span>• Entregas: <strong>${escapeHTML(entResumenTxt)}</strong></span>
                         </div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                             ${permVentas.puedeCrearExpediente ? `<button type="button" class="btn-xs add-item" onclick="abrirModalNuevoItemEnExpediente('${escapeHTML(e.docId)}')" title="Agregar otro ítem independiente a este mismo expediente">➕ Agregar Ítem</button>` : ''}
@@ -2062,10 +2161,11 @@
                     <td class="num">${e.montoFacturado > 0 ? `<strong style="color:#15803d;">${escapeHTML(CV.formatLempiras(e.montoFacturado))}</strong>` : '<span style="color:#94a3b8;">L. 0.00</span>'}${e.numeroFactura ? `<br><small>${escapeHTML(e.numeroFactura)}</small>` : ''}</td>
                     <td><select class="inline-sel" ${inlineDisabledCom} onchange="actualizacionRapida('${escapeHTML(e.docId)}', 'estadoComercial', this.value)">${optionsHtml(CV.ESTADOS_COMERCIALES, e.estadoComercial)}</select></td>
                     <td><select class="inline-sel" ${inlineDisabledCom} onchange="actualizacionRapida('${escapeHTML(e.docId)}', 'etapaOperativa', this.value)">${optionsHtml(CV.ETAPAS_OPERATIVAS, e.etapaOperativa)}</select></td>
-                    <td>${docPill}<br>${opLine}</td>
+                    <td>${docPill}<br>${opLine}<br>${badgeEntregaItemHtml(e)}</td>
                     <td><span class="pill ${prioCls}">${escapeHTML(e.prioridad)}</span></td>
                     <td style="white-space:nowrap;">
                         <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','${defaultModalTab}')" title="${canOpenModal ? 'Editar / Gestionar este ítem' : 'Ver detalle (solo lectura)'}">${canOpenModal ? '✏️' : '👁️'}</button>
+                        <button type="button" class="btn-xs" style="background:#fef3c7; border-color:#fcd34d; color:#92400e;" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','entregas')" title="Gestionar entregas parciales o entrega total de este ítem">📦</button>
                         ${addItemBtnHtml}
                         <button type="button" class="btn-xs vb" onclick="enviarVistoBuenoDesdeExpediente('${escapeHTML(e.docId)}')" title="Enviar Visto Bueno al cliente con los datos de este ítem">📲 V.B.</button>
                         ${delBtnHtml}
@@ -2182,10 +2282,13 @@
                     <td><span class="pill ${sitCls}">${escapeHTML(sit)}</span></td>
                     <td>${escapeHTML(CV.formatearFechaCorta(o.fechaIngresoOP))}</td>
                     <td>${escapeHTML(CV.formatearFechaCorta(o.fechaPrevistaEntrega))}</td>
-                    <td>${escapeHTML(e._calc.avanceOP)}</td>
+                    <td>${escapeHTML(e._calc.avanceOP)}<br>${badgeEntregaItemHtml(e)}</td>
                     <td>${escapeHTML(e.numeroFactura || '-')}</td>
                     <td>${escapeHTML(e.proximaGestion || '-')}</td>
-                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')" title="${permVentas.puedeEditarGestionComercial ? 'Editar Control O.P.' : 'Ver Control O.P. (solo lectura)'}">${permVentas.puedeEditarGestionComercial ? '✏️' : '👁️'}</button></td>
+                    <td style="white-space:nowrap;">
+                        <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')" title="${permVentas.puedeEditarGestionComercial ? 'Editar Control O.P.' : 'Ver Control O.P. (solo lectura)'}">${permVentas.puedeEditarGestionComercial ? '✏️' : '👁️'}</button>
+                        <button type="button" class="btn-xs" style="background:#fef3c7; border-color:#fcd34d; color:#92400e;" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','entregas')" title="Registrar entrega parcial o total">📦</button>
+                    </td>
                 `;
                 tbOp.appendChild(tr);
             });
@@ -2340,6 +2443,9 @@
                 <tr><td>Diseño y VB</td><td>Artes Aprobados Completos</td><td class="num">${ind.disenoAprobados}</td></tr>
                 <tr><td>Diseño y VB</td><td>En Revisión Cliente / Parcial</td><td class="num">${ind.disenoEnRevision}</td></tr>
                 <tr><td>Diseño y VB</td><td>Sin Enviar / Correcciones</td><td class="num">${ind.disenoSinEnviar}</td></tr>
+                <tr><td>Entregas por Ítem</td><td>Entrega Total (100%)</td><td class="num">${ind.entregasTotales || 0}</td></tr>
+                <tr><td>Entregas por Ítem</td><td>Entrega Parcial (En curso)</td><td class="num">${ind.entregasParciales || 0}</td></tr>
+                <tr><td>Entregas por Ítem</td><td>Pendiente de Entrega</td><td class="num">${ind.entregasPendientes || 0}</td></tr>
                 <tr><td>Incidencias</td><td>Incidencias Abiertas</td><td class="num">${ind.incidenciasAbiertas}</td></tr>
                 <tr><td>Procesos a Subsanar</td><td>Expedientes a Subsanar</td><td class="num">${ind.subsanarCount}</td></tr>
             `;
@@ -2366,12 +2472,12 @@
         function renderResumenJefatura(lista) {
             const tbody = document.getElementById('tbodyJefatura');
             if (!lista.length) {
-                tbody.innerHTML = '<tr><td colspan="22" style="text-align:center; padding:24px; color:#64748b;">Sin datos para Resumen Jefatura.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="23" style="text-align:center; padding:24px; color:#64748b;">Sin datos para Resumen Jefatura.</td></tr>';
                 return;
             }
             tbody.innerHTML = '';
             lista.forEach(e => {
-                appendGroupHeaderIfNeeded(tbody, 22, e);
+                appendGroupHeaderIfNeeded(tbody, 23, e);
                 const g = e.disenoVB;
                 const o = e.controlOP;
                 const c = e.contacto;
@@ -2395,6 +2501,7 @@
                     <td>${escapeHTML(CV.formatearFechaCorta(o.fechaIngresoOP))}</td>
                     <td>${escapeHTML(e._calc.avanceOP)}</td>
                     <td>${escapeHTML(CV.formatearFechaCorta(o.fechaPrevistaEntrega))}</td>
+                    <td>${badgeEntregaItemHtml(e)}</td>
                     <td class="num">${escapeHTML(CV.formatLempiras(e.montoFacturado))}</td>
                     <td>${escapeHTML(e.numeroFactura || '-')}</td>
                     <td>${escapeHTML(e.proximaGestion || '-')}</td>
@@ -2444,7 +2551,17 @@
                     cotizacionAceptada: document.getElementById('dCotAceptada').value,
                     cambiosPrecioRevisados: document.getElementById('dCambiosPrecio').value
                 },
-                controlOP: { numeroOP: document.getElementById('oNumOP').value },
+                controlOP: {
+                    numeroOP: document.getElementById('oNumOP').value,
+                    entregaEfectiva: document.getElementById('oEntregaEfectiva').value
+                },
+                entrega: {
+                    estadoEntrega: document.getElementById('eEstadoEntrega')?.value || 'Pendiente',
+                    cantidadTotal: CV.parseMonto(document.getElementById('eCantidadTotal')?.value),
+                    cantidadEntregada: CV.parseMonto(document.getElementById('eCantidadEntregada')?.value),
+                    unidad: document.getElementById('eUnidad')?.value || '',
+                    historial: entregasModalTemp
+                },
                 contacto: {
                     fechaEntrega: document.getElementById('cFechaEntrega').value,
                     diasHabiles: document.getElementById('cDiasHabiles').value
@@ -2455,9 +2572,155 @@
                 <span>📑 Doc. Pre-OP: <strong>${escapeHTML(ev._calc.estadoDocumental)}</strong></span>
                 <span>🔔 Próxima gestión: <strong>${escapeHTML(CV.formatearFechaCorta(ev.fechaProximaGestion))}</strong></span>
                 <span>🏭 OP detectada: <strong>${escapeHTML(ev._calc.opNumero || 'Ninguna')}</strong> (${escapeHTML(ev._calc.situacionOP)})</span>
+                <span>📦 Entrega: <strong>${escapeHTML(ev._calc.estadoEntrega)}</strong> (${ev._calc.porcentajeEntrega}%)</span>
                 <span>⏱️ Vencimiento hábil: <strong>${escapeHTML(CV.formatearFechaCorta(ev._calc.fechaVencimiento))}</strong></span>
                 <span>🔧 Subsanación: <strong>${ev._calc.esSubsanar ? 'Sí' : 'No'}</strong></span>
             `;
+        }
+
+        function renderizarTablaEntregasModal() {
+            const tbody = document.getElementById('tbodyEntregasModal');
+            if (!tbody) return;
+            if (!entregasModalTemp.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:14px; color:#64748b;">No hay entregas parciales ni entrega total registrada en el historial de este ítem.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            entregasModalTemp.forEach((h, idx) => {
+                const tr = document.createElement('tr');
+                const cls = h.tipo === 'Total' ? 'pill-ok' : 'pill-warn';
+                tr.innerHTML = `
+                    <td style="white-space:nowrap;">${escapeHTML(CV.formatearFechaCorta(h.fecha))}</td>
+                    <td><span class="pill ${cls}">${escapeHTML(h.tipo)}</span></td>
+                    <td class="num"><strong>${escapeHTML(String(h.cantidad || 0))}</strong></td>
+                    <td>${escapeHTML(h.remision || '-')}</td>
+                    <td>${escapeHTML(h.recibidoPor || '-')}</td>
+                    <td>${escapeHTML(h.observacion || '-')}</td>
+                    <td>${canWriteBasicoActualModal ? `<button type="button" class="btn-xs del" onclick="quitarMovimientoEntregaModal(${idx})">🗑️</button>` : ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function recalcularResumenEntregaModal() {
+            const box = document.getElementById('eResumenProgreso');
+            if (!box) return;
+            const est = document.getElementById('eEstadoEntrega')?.value || 'Pendiente';
+            const tot = CV.parseMonto(document.getElementById('eCantidadTotal')?.value);
+            const ent = CV.parseMonto(document.getElementById('eCantidadEntregada')?.value);
+            const unidad = (document.getElementById('eUnidad')?.value || '').trim();
+            const unitSuffix = unidad ? ` ${unidad}` : '';
+            const saldo = tot > 0 ? Math.max(0, Math.round(((tot - ent) + Number.EPSILON) * 100) / 100) : 0;
+            const pct = tot > 0 ? Math.min(100, Math.round((ent / tot) * 1000) / 10) : (est === 'Entrega Total' ? 100 : (est === 'Entrega Parcial' ? 50 : 0));
+            const colorBar = est === 'Entrega Total' ? '#16a34a' : (est === 'Entrega Parcial' ? '#d97706' : '#94a3b8');
+
+            box.innerHTML = `
+                <div style="width:100%;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                        <span>Estado actual: <strong>${escapeHTML(est)}</strong> • Movimientos en historial: <strong>${entregasModalTemp.length}</strong></span>
+                        <span>${tot > 0 ? `Entregado: <strong>${ent}${escapeHTML(unitSuffix)}</strong> de <strong>${tot}${escapeHTML(unitSuffix)}</strong> (${pct}%) • Pendiente: <strong>${saldo}${escapeHTML(unitSuffix)}</strong>` : `Acumulado: <strong>${ent}${escapeHTML(unitSuffix)}</strong> (${pct}%)`}</span>
+                    </div>
+                    <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                        <div style="width:${pct}%; height:100%; background:${colorBar}; transition:width 0.2s;"></div>
+                    </div>
+                </div>
+            `;
+            actualizarPreviewModal();
+        }
+
+        function alCambiarEstadoEntregaManual() {
+            const est = document.getElementById('eEstadoEntrega')?.value || 'Pendiente';
+            const tot = CV.parseMonto(document.getElementById('eCantidadTotal')?.value);
+            const entEl = document.getElementById('eCantidadEntregada');
+            const etapaEl = document.getElementById('mEtapaOp');
+            if (est === 'Entrega Total' && tot > 0 && entregasModalTemp.length === 0 && entEl && CV.parseMonto(entEl.value) === 0) {
+                entEl.value = String(tot);
+            }
+            if (etapaEl) {
+                const etNorm = CV.normalizarTexto(etapaEl.value);
+                if (est === 'Entrega Total' && ['sin iniciar', 'op emitida', 'recibida produccion', 'entrega parcial'].includes(etNorm)) {
+                    etapaEl.value = 'Ejecutada';
+                } else if (est === 'Entrega Parcial' && ['sin iniciar', 'op emitida', 'recibida produccion'].includes(etNorm)) {
+                    etapaEl.value = 'Entrega parcial';
+                }
+            }
+            recalcularResumenEntregaModal();
+        }
+
+        function registrarMovimientoEntregaModal(tipo) {
+            if (!canWriteBasicoActualModal) return;
+            const fechaEl = document.getElementById('eRegFecha');
+            const cantEl = document.getElementById('eRegCantidad');
+            const remEl = document.getElementById('eRegRemision');
+            const recEl = document.getElementById('eRegRecibido');
+            const obsEl = document.getElementById('eRegObs');
+            const tot = CV.parseMonto(document.getElementById('eCantidadTotal')?.value);
+            const acumActual = entregasModalTemp.reduce((s, h) => s + CV.parseMonto(h.cantidad), 0);
+
+            const fecha = (fechaEl && fechaEl.value) || CV.parseFechaISO(new Date());
+            let cant = CV.parseMonto(cantEl ? cantEl.value : 0);
+            if (tipo === 'Total' && cant <= 0 && tot > 0) {
+                cant = Math.max(0, Math.round(((tot - acumActual) + Number.EPSILON) * 100) / 100);
+            }
+            if (entregasModalTemp.length >= 30) {
+                alert('Se alcanzó el máximo de 30 registros de entrega para este ítem.');
+                return;
+            }
+            if (tipo === 'Parcial' && cant <= 0 && !remEl?.value.trim() && !obsEl?.value.trim()) {
+                alert('Indique la cantidad, N.º de remisión o detalle de la entrega parcial.');
+                return;
+            }
+
+            entregasModalTemp.push({
+                fecha,
+                tipo: tipo === 'Total' ? 'Total' : 'Parcial',
+                cantidad: cant,
+                remision: (remEl?.value || '').trim().slice(0, 80),
+                recibidoPor: (recEl?.value || '').trim().slice(0, 150),
+                observacion: (obsEl?.value || '').trim().slice(0, 400)
+            });
+
+            const nuevoAcum = Math.round((entregasModalTemp.reduce((s, h) => s + CV.parseMonto(h.cantidad), 0) + Number.EPSILON) * 100) / 100;
+            const entInput = document.getElementById('eCantidadEntregada');
+            if (entInput) entInput.value = String(nuevoAcum);
+
+            const esCompleta = tipo === 'Total' || (tot > 0 && nuevoAcum >= tot);
+            const estSel = document.getElementById('eEstadoEntrega');
+            if (estSel) estSel.value = esCompleta ? 'Entrega Total' : 'Entrega Parcial';
+
+            const opEntEfect = document.getElementById('oEntregaEfectiva');
+            if (opEntEfect && fecha) opEntEfect.value = fecha;
+
+            const etapaEl = document.getElementById('mEtapaOp');
+            if (etapaEl) {
+                if (esCompleta) etapaEl.value = 'Ejecutada';
+                else if (CV.normalizarTexto(etapaEl.value) !== 'ejecutada') etapaEl.value = 'Entrega parcial';
+            }
+
+            if (cantEl) cantEl.value = '';
+            if (remEl) remEl.value = '';
+            if (recEl) recEl.value = '';
+            if (obsEl) obsEl.value = '';
+
+            renderizarTablaEntregasModal();
+            recalcularResumenEntregaModal();
+        }
+
+        function quitarMovimientoEntregaModal(idx) {
+            if (!canWriteBasicoActualModal) return;
+            entregasModalTemp.splice(idx, 1);
+            const nuevoAcum = Math.round((entregasModalTemp.reduce((s, h) => s + CV.parseMonto(h.cantidad), 0) + Number.EPSILON) * 100) / 100;
+            const entInput = document.getElementById('eCantidadEntregada');
+            if (entInput) entInput.value = String(nuevoAcum);
+            const tot = CV.parseMonto(document.getElementById('eCantidadTotal')?.value);
+            const estSel = document.getElementById('eEstadoEntrega');
+            if (estSel) {
+                if (!entregasModalTemp.length) estSel.value = 'Pendiente';
+                else if (entregasModalTemp.some(h => h.tipo === 'Total') || (tot > 0 && nuevoAcum >= tot)) estSel.value = 'Entrega Total';
+                else estSel.value = 'Entrega Parcial';
+            }
+            renderizarTablaEntregasModal();
+            recalcularResumenEntregaModal();
         }
 
         function setCamposDeshabilitados(ids, disabled, placeholderTxt) {
@@ -2729,6 +2992,16 @@
             document.getElementById('cFechaEntrega').value = e.contacto.fechaEntrega || '';
             document.getElementById('cDiasHabiles').value = e.contacto.diasHabiles || '';
 
+            const ent = e.entrega || {};
+            entregasModalTemp = Array.isArray(ent.historial) ? ent.historial.map(h => ({ ...h })) : [];
+            canWriteBasicoActualModal = canWriteBasico;
+            if (document.getElementById('eEstadoEntrega')) document.getElementById('eEstadoEntrega').value = ent.estadoEntrega || 'Pendiente';
+            if (document.getElementById('eCantidadTotal')) document.getElementById('eCantidadTotal').value = ent.cantidadTotal || 0;
+            if (document.getElementById('eUnidad')) document.getElementById('eUnidad').value = ent.unidad || '';
+            if (document.getElementById('eCantidadEntregada')) document.getElementById('eCantidadEntregada').value = ent.cantidadEntregada || 0;
+            if (document.getElementById('eObservacionEntrega')) document.getElementById('eObservacionEntrega').value = ent.observacionEntrega || '';
+            if (document.getElementById('eRegFecha')) document.getElementById('eRegFecha').value = hoy;
+
             // Aplicar bloqueos por rolVentas, permisos granulares y delegación
             setCamposDeshabilitados(['mIdExpediente'], isEdit || isAddItem || !canWriteBasico);
             setCamposDeshabilitados([
@@ -2737,7 +3010,10 @@
                 'mFechaEntregaCot', 'mFechaCot', 'mEstadoCom', 'mEtapaOp', 'mPrioridad',
                 'mProximaGestion', 'mFechaProxima', 'mRutaDigital', 'mObservaciones',
                 'oNumOP', 'oFechaIngreso', 'oFechaPrevista', 'oAvance', 'oEntregaEfectiva',
-                'oFuente', 'oObs', 'cContacto', 'cFechaEntrega', 'cDiasHabiles'
+                'oFuente', 'oObs', 'cContacto', 'cFechaEntrega', 'cDiasHabiles',
+                'eEstadoEntrega', 'eCantidadTotal', 'eUnidad', 'eCantidadEntregada',
+                'eObservacionEntrega', 'eRegFecha', 'eRegCantidad', 'eRegRemision',
+                'eRegRecibido', 'eRegObs', 'btnAddEntregaParcial', 'btnAddEntregaTotal'
             ], !canWriteBasico);
             setCamposDeshabilitados(['mAsesor', 'mCotizador', 'mMontoCot'], !canCotMonto, '🔒 Restringido (Jefe / Cotizador)');
             setCamposDeshabilitados(['mMontoFac', 'mFactura'], !canFact, '🔒 Solo Jefe de Ventas');
@@ -2780,9 +3056,11 @@
             }
 
             renderizarBarraHermanosModal(e.idExpediente, e.docId || '', mode);
+            renderizarTablaEntregasModal();
+            recalcularResumenEntregaModal();
 
             const tabObjetivo = startTab || (!canWriteBasico && canDoc ? 'documental' : (!canWriteBasico && canDiseno ? 'diseno' : 'comercial'));
-            const tabIdx = tabObjetivo === 'documental' ? 1 : (tabObjetivo === 'diseno' ? 2 : (tabObjetivo === 'op' ? 3 : 0));
+            const tabIdx = tabObjetivo === 'documental' ? 1 : (tabObjetivo === 'diseno' ? 2 : (tabObjetivo === 'op' ? 3 : (tabObjetivo === 'entregas' ? 4 : 0)));
             const firstTabBtn = document.querySelectorAll('.modal-subtab-btn')[tabIdx];
             cambiarModalTab(tabObjetivo, firstTabBtn);
             actualizarPreviewModal();
@@ -3003,8 +3281,19 @@
                         telefonoCorreo: document.getElementById('cContacto').value.trim(),
                         fechaEntrega: document.getElementById('cFechaEntrega').value,
                         diasHabiles: parseInt(document.getElementById('cDiasHabiles').value, 10) || ''
+                    },
+                    entrega: {
+                        estadoEntrega: document.getElementById('eEstadoEntrega')?.value || 'Pendiente',
+                        cantidadTotal: CV.parseMonto(document.getElementById('eCantidadTotal')?.value),
+                        cantidadEntregada: CV.parseMonto(document.getElementById('eCantidadEntregada')?.value),
+                        unidad: (document.getElementById('eUnidad')?.value || '').trim().slice(0, 40),
+                        observacionEntrega: (document.getElementById('eObservacionEntrega')?.value || '').trim().slice(0, 1000),
+                        historial: entregasModalTemp.slice(0, 30)
                     }
                 });
+                if (!payload.controlOP.entregaEfectiva && entregasModalTemp.length > 0) {
+                    payload.controlOP.entregaEfectiva = entregasModalTemp[entregasModalTemp.length - 1].fecha || '';
+                }
             }
 
             if (canCotMonto) {
@@ -3542,7 +3831,7 @@
                     ['Monto Total Cotizado', pdfSafe(CV.formatLempiras(ind.montoTotalCotizado)), 'OP Ejecutadas', String(ind.opEjecutadas)],
                     ['Monto Total Facturado', pdfSafe(CV.formatLempiras(ind.montoTotalFacturado)), 'Monto Ejecutado Confirmado', pdfSafe(CV.formatLempiras(ind.montoEjecutadoConfirmado))],
                     ['Conversion Facturada', `${ind.tasaConversionFacturada.toFixed(1)}%`, 'Procesos a Subsanar / Incidencias', `${ind.subsanarCount} / ${ind.incidenciasAbiertas}`],
-                    ['Cotizaciones Aceptadas', String(ind.cotAceptadas), 'Conversion sobre Decisiones', `${ind.tasaConversionDecisiones.toFixed(1)}%`]
+                    ['Cotizaciones Aceptadas', String(ind.cotAceptadas), 'Entregas Total / Parcial', `${ind.entregasTotales || 0} / ${ind.entregasParciales || 0}`]
                 ],
                 styles: { fontSize: 8.5, cellPadding: 2.5, fillColor: false },
                 headStyles: { fillColor: [0, 33, 71], textColor: 255 }
@@ -3564,13 +3853,16 @@
             doc.autoTable({
                 startY: doc.lastAutoTable.finalY + 6,
                 margin: { top: 40, bottom: 32, left: 14, right: 14 },
-                head: [['ID Exp. / Ítem', 'Odoo', 'Cliente', 'Estado', 'Etapa', 'OP', 'Cotizado (L)', 'Facturado (L)']],
+                head: [['ID Exp. / Item', 'Odoo', 'Cliente', 'Estado', 'Entrega', 'OP', 'Cotizado (L)', 'Facturado (L)']],
                 body: tab.expedientes.map(e => {
                     const numItem = (e._grupo && e._grupo.numeroItemEfectivo) || e.numeroItem || 1;
                     const idLabel = (e._grupo && e._grupo.esMultiItem) ? `${e.idExpediente} (I${numItem})` : e.idExpediente;
+                    const entLbl = e._calc.estadoEntrega === 'Entrega Total'
+                        ? 'Total 100%'
+                        : (e._calc.estadoEntrega === 'Entrega Parcial' ? `Parcial ${e._calc.porcentajeEntrega}%` : 'Pendiente');
                     return [
                         pdfSafe(idLabel), pdfSafe(e.cotizacionOdoo || '-'), pdfSafe(e.cliente),
-                        pdfSafe(e.estadoComercial), pdfSafe(e.etapaOperativa), pdfSafe(e._calc.opNumero || '-'),
+                        pdfSafe(e.estadoComercial), pdfSafe(entLbl), pdfSafe(e._calc.opNumero || '-'),
                         pdfSafe(CV.formatLempiras(e.montoCotizado)), pdfSafe(CV.formatLempiras(e.montoFacturado))
                     ];
                 }),

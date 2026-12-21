@@ -30,9 +30,16 @@
         'Esperando VB',
         'OP emitida',
         'Recibida Producción',
+        'Entrega parcial',
         'Ejecutada',
         'Devuelta',
         'Por verificar'
+    ];
+
+    const ESTADOS_ENTREGA = [
+        'Pendiente',
+        'Entrega Parcial',
+        'Entrega Total'
     ];
 
     const PRIORIDADES = ['Alta', 'Media', 'Baja'];
@@ -306,9 +313,51 @@
         const diasHabiles = parseInt(cont.diasHabiles, 10) || 0;
         const fechaVencimiento = sumarDiasHabiles(fechaEntregaBase, diasHabiles);
 
+        // Entregas parciales y totales por ítem
+        const entObj = exp.entrega || {};
+        const historialEntregas = Array.isArray(entObj.historial)
+            ? entObj.historial.map(h => ({
+                fecha: parseFechaISO(h && h.fecha),
+                tipo: normalizarTexto(h && h.tipo) === 'total' ? 'Total' : 'Parcial',
+                cantidad: parseMonto(h && h.cantidad),
+                remision: String((h && h.remision) || '').trim().slice(0, 80),
+                recibidoPor: String((h && h.recibidoPor) || '').trim().slice(0, 150),
+                observacion: String((h && h.observacion) || '').trim().slice(0, 400)
+            }))
+            : [];
+        const cantidadTotal = parseMonto(entObj.cantidadTotal);
+        const sumaHistorialEntregas = historialEntregas.reduce((s, h) => s + h.cantidad, 0);
+        const cantidadEntregada = historialEntregas.length > 0 && entObj.cantidadEntregada === undefined
+            ? Math.round((sumaHistorialEntregas + Number.EPSILON) * 100) / 100
+            : parseMonto(entObj.cantidadEntregada !== undefined ? entObj.cantidadEntregada : sumaHistorialEntregas);
+        const estadoEntRawNorm = normalizarTexto(entObj.estadoEntrega);
+        let estadoEntrega = 'Pendiente';
+        if (estadoEntRawNorm === 'entrega total' || estadoEntRawNorm === 'total') {
+            estadoEntrega = 'Entrega Total';
+        } else if (estadoEntRawNorm === 'entrega parcial' || estadoEntRawNorm === 'parcial') {
+            estadoEntrega = 'Entrega Parcial';
+        } else if (estadoEntRawNorm === 'pendiente') {
+            estadoEntrega = 'Pendiente';
+        } else if (historialEntregas.some(h => h.tipo === 'Total') || (cantidadTotal > 0 && cantidadEntregada >= cantidadTotal)) {
+            estadoEntrega = 'Entrega Total';
+        } else if (historialEntregas.length > 0 || cantidadEntregada > 0 || etapaNorm === 'entrega parcial') {
+            estadoEntrega = 'Entrega Parcial';
+        } else if (etapaNorm === 'ejecutada') {
+            estadoEntrega = 'Entrega Total';
+        }
+
+        const saldoPendienteEntrega = cantidadTotal > 0
+            ? Math.max(0, Math.round(((cantidadTotal - cantidadEntregada) + Number.EPSILON) * 100) / 100)
+            : 0;
+        const porcentajeEntrega = cantidadTotal > 0
+            ? Math.min(100, Math.round((cantidadEntregada / cantidadTotal) * 1000) / 10)
+            : (estadoEntrega === 'Entrega Total' ? 100 : (estadoEntrega === 'Entrega Parcial' ? 50 : 0));
+        const ultimaFechaEntrega = (historialEntregas.length > 0 ? historialEntregas[historialEntregas.length - 1].fecha : '')
+            || parseFechaISO(opObj.entregaEfectiva);
+
         let estadoVencimiento = 'Sin fecha';
         if (fechaVencimiento && hoyIso) {
-            if (estadoNorm === 'aceptada' || estadoNorm === 'cancelada' || estadoNorm === 'rechazada' || etapaNorm === 'ejecutada') {
+            if (estadoNorm === 'aceptada' || estadoNorm === 'cancelada' || estadoNorm === 'rechazada' || etapaNorm === 'ejecutada' || estadoEntrega === 'Entrega Total') {
                 estadoVencimiento = 'Cerrado';
             } else if (fechaVencimiento < hoyIso) {
                 estadoVencimiento = 'Vencido';
@@ -326,7 +375,8 @@
         const expedienteCerradoGestion = (
             estadoNorm === 'cancelada' ||
             estadoNorm === 'rechazada' ||
-            etapaNorm === 'ejecutada'
+            etapaNorm === 'ejecutada' ||
+            estadoEntrega === 'Entrega Total'
         );
 
         let estadoProximaGestion = 'SIN_FECHA';
@@ -394,9 +444,17 @@
                 fechaIngresoOP,
                 fechaPrevistaEntrega: parseFechaISO(opObj.fechaPrevistaEntrega),
                 avanceProduccion: avanceOP,
-                entregaEfectiva: parseFechaISO(opObj.entregaEfectiva),
+                entregaEfectiva: parseFechaISO(opObj.entregaEfectiva) || ultimaFechaEntrega,
                 observacionOP: opObj.observacionOP || '',
                 fuenteInfo: opObj.fuenteInfo || 'Sistema ENAG'
+            },
+            entrega: {
+                estadoEntrega,
+                cantidadTotal,
+                cantidadEntregada,
+                unidad: String(entObj.unidad || '').trim(),
+                observacionEntrega: String(entObj.observacionEntrega || '').trim(),
+                historial: historialEntregas
             },
             contacto: {
                 telefonoCorreo: cont.telefonoCorreo || '',
@@ -419,6 +477,13 @@
                 estadoVencimiento,
                 fechaProximaGestion,
                 estadoProximaGestion,
+                estadoEntrega,
+                cantidadTotal,
+                cantidadEntregada,
+                saldoPendienteEntrega,
+                porcentajeEntrega,
+                totalEntregasRegistradas: historialEntregas.length,
+                ultimaFechaEntrega,
                 claveExpediente,
                 numeroItem,
                 tieneNumeroItemExplicito: Number.isInteger(numeroItemRaw) && numeroItemRaw >= 1
@@ -483,6 +548,9 @@
             });
             let sumCot = 0;
             let sumFac = 0;
+            let entTotExp = 0;
+            let entParcExp = 0;
+            let entPendExp = 0;
             const opsSet = new Set();
             const clientesSet = new Set();
             const usadosNumSet = new Set();
@@ -499,6 +567,10 @@
                 posPorDoc.set(docKey, { pos: idx + 1, numEfectivo });
                 sumCot += parseMonto(it.montoCotizado);
                 sumFac += parseMonto(it.montoFacturado);
+                const estEnt = it._calc ? it._calc.estadoEntrega : 'Pendiente';
+                if (estEnt === 'Entrega Total') entTotExp++;
+                else if (estEnt === 'Entrega Parcial') entParcExp++;
+                else entPendExp++;
                 const opNum = (it._calc && it._calc.opNumero) ? it._calc.opNumero : '';
                 if (opNum) opsSet.add(opNum);
                 if (it.cliente && String(it.cliente).trim()) clientesSet.add(String(it.cliente).trim());
@@ -508,6 +580,9 @@
                 totalItemsExp: arr.length,
                 subtotalCotizadoExp: Math.round((sumCot + Number.EPSILON) * 100) / 100,
                 subtotalFacturadoExp: Math.round((sumFac + Number.EPSILON) * 100) / 100,
+                entregasTotalesExp: entTotExp,
+                entregasParcialesExp: entParcExp,
+                entregasPendientesExp: entPendExp,
                 opsResumen: Array.from(opsSet),
                 clientePrincipal: Array.from(clientesSet)[0] || ''
             });
@@ -567,6 +642,9 @@
                         subtotalFacturadoExp: metaAll.subtotalFacturadoExp,
                         subtotalCotizadoVis: Math.round((sumCotVis + Number.EPSILON) * 100) / 100,
                         subtotalFacturadoVis: Math.round((sumFacVis + Number.EPSILON) * 100) / 100,
+                        entregasTotalesExp: metaAll.entregasTotalesExp || 0,
+                        entregasParcialesExp: metaAll.entregasParcialesExp || 0,
+                        entregasPendientesExp: metaAll.entregasPendientesExp || 0,
                         opsResumen: metaAll.opsResumen,
                         clientePrincipal: metaAll.clientePrincipal || it.cliente || ''
                     }
@@ -622,6 +700,9 @@
         let disenoAprobados = 0;
         let disenoEnRevision = 0;
         let disenoSinEnviar = 0;
+        let entregasTotales = 0;
+        let entregasParciales = 0;
+        let entregasPendientes = 0;
 
         const mapEstado = new Map();
         const mapTipoCliente = new Map();
@@ -692,6 +773,10 @@
                 montoEjecutadoConfirmado += e.montoFacturado;
             }
             if (e._calc.esSubsanar) subsanarCount++;
+
+            if (e._calc.estadoEntrega === 'Entrega Total') entregasTotales++;
+            else if (e._calc.estadoEntrega === 'Entrega Parcial') entregasParciales++;
+            else entregasPendientes++;
 
             if (e._calc.requiereDiseno) {
                 const vbNorm = normalizarTexto(e.disenoVB.estadoVB);
@@ -831,6 +916,9 @@
                 disenoAprobados,
                 disenoEnRevision,
                 disenoSinEnviar,
+                entregasTotales,
+                entregasParciales,
+                entregasPendientes,
                 incidenciasTotal: incidencias.length,
                 incidenciasAbiertas
             },
@@ -1090,11 +1178,13 @@
         const matRows = [
             [`ENAG | MATRIZ DE CONTROL DE VENTAS Y COTIZACIONES (${tituloPeriodo || 'SISTEMA ENAG'})`],
             [],
-            ['ID expediente', 'N.º cotización Odoo', 'Fecha solicitud', 'Cliente / institución', 'TIPO DE CLIENTE', 'Descripción del trabajo', 'Fecha entrega cotización', 'Asesor comercial', 'Cotizador', 'Fecha cotización', 'Monto cotizado L', 'MONTO FACTURADO', 'Estado comercial', '# FACTURA', 'Próxima gestión', 'Fecha próxima gestión', 'Prioridad', 'Etapa operativa', 'Observaciones', 'Ruta expediente digital', 'N.º OP vinculada', 'Fecha ingreso OP', 'Avance OP', 'N.º Ítem', 'Nombre / Código Ítem']
+            ['ID expediente', 'N.º cotización Odoo', 'Fecha solicitud', 'Cliente / institución', 'TIPO DE CLIENTE', 'Descripción del trabajo', 'Fecha entrega cotización', 'Asesor comercial', 'Cotizador', 'Fecha cotización', 'Monto cotizado L', 'MONTO FACTURADO', 'Estado comercial', '# FACTURA', 'Próxima gestión', 'Fecha próxima gestión', 'Prioridad', 'Etapa operativa', 'Observaciones', 'Ruta expediente digital', 'N.º OP vinculada', 'Fecha ingreso OP', 'Avance OP', 'N.º Ítem', 'Nombre / Código Ítem', 'Estado Entrega', 'Cant. Solicitada', 'Cant. Entregada', 'Avance Entrega (%)', 'Detalle Entregas']
         ];
         exps.forEach(e => {
             const numItem = e._grupo ? e._grupo.numeroItemEfectivo : (e.numeroItem || 1);
             const etiquetaItem = [e.nombreItem, e.codigoItem].filter(Boolean).join(' • ');
+            const ent = e.entrega || {};
+            const histTxt = (ent.historial || []).map(h => `${formatearFechaCorta(h.fecha)} [${h.tipo}: ${h.cantidad}${h.remision ? ' • ' + h.remision : ''}]`).join(' | ');
             matRows.push([
                 e.idExpediente, e.cotizacionOdoo || '', formatearFechaCorta(e.fechaSolicitud),
                 e.cliente || '', e.tipoCliente || '', e.descripcion || '',
@@ -1104,7 +1194,8 @@
                 formatearFechaCorta(e.fechaProximaGestion), e.prioridad, e.etapaOperativa,
                 e.observaciones || '', e.rutaExpedienteDigital || '',
                 e._calc.opNumero || '', formatearFechaCorta(e._calc.fechaIngresoOP), e._calc.avanceOP || '',
-                numItem, etiquetaItem
+                numItem, etiquetaItem, e._calc.estadoEntrega || 'Pendiente',
+                ent.cantidadTotal || 0, ent.cantidadEntregada || 0, `${e._calc.porcentajeEntrega || 0}%`, histTxt
             ]);
         });
         const wsMat = XLSX.utils.aoa_to_sheet(matRows);
@@ -1112,7 +1203,8 @@
             { wch: 18 }, { wch: 14 }, { wch: 13 }, { wch: 36 }, { wch: 15 }, { wch: 34 },
             { wch: 15 }, { wch: 18 }, { wch: 18 }, { wch: 13 }, { wch: 15 }, { wch: 15 },
             { wch: 22 }, { wch: 20 }, { wch: 24 }, { wch: 15 }, { wch: 10 }, { wch: 22 },
-            { wch: 30 }, { wch: 24 }, { wch: 14 }, { wch: 13 }, { wch: 20 }, { wch: 10 }, { wch: 26 }
+            { wch: 30 }, { wch: 24 }, { wch: 14 }, { wch: 13 }, { wch: 20 }, { wch: 10 }, { wch: 26 },
+            { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 34 }
         ];
         XLSX.utils.book_append_sheet(wb, wsMat, 'MATRIZ GENERAL DE COTIZACIONES');
 
@@ -1157,16 +1249,19 @@
 
         // 4. CONTROL OP
         const opRows = [
-            ['ID expediente', 'Cotización Odoo', 'Cliente / institución', 'Área / sector', 'OP vinculada', 'Situación OP', 'Fecha ingreso OP', 'Fecha prevista entrega', 'Avance producción', 'Entrega efectiva', 'Observación OP', 'Factura vinculada', 'Próxima gestión']
+            ['ID expediente', 'Cotización Odoo', 'Cliente / institución', 'Área / sector', 'OP vinculada', 'Situación OP', 'Fecha ingreso OP', 'Fecha prevista entrega', 'Avance producción', 'Entrega efectiva', 'Observación OP', 'Factura vinculada', 'Próxima gestión', 'Estado Entrega Ítem', 'Cant. Total / Entregada']
         ];
-        exps.filter(e => e._calc.opNumero || normalizarTexto(e.estadoComercial) === 'aceptada' || normalizarTexto(e.etapaOperativa) === 'op emitida' || normalizarTexto(e.etapaOperativa) === 'recibida produccion' || normalizarTexto(e.etapaOperativa) === 'ejecutada')
+        exps.filter(e => e._calc.opNumero || normalizarTexto(e.estadoComercial) === 'aceptada' || normalizarTexto(e.etapaOperativa) === 'op emitida' || normalizarTexto(e.etapaOperativa) === 'recibida produccion' || normalizarTexto(e.etapaOperativa) === 'entrega parcial' || normalizarTexto(e.etapaOperativa) === 'ejecutada' || e._calc.estadoEntrega !== 'Pendiente')
             .forEach(e => {
                 const o = e.controlOP;
+                const ent = e.entrega || {};
+                const cantTxt = ent.cantidadTotal > 0 ? `${ent.cantidadEntregada || 0} / ${ent.cantidadTotal} (${e._calc.porcentajeEntrega}%)` : `${ent.cantidadEntregada || 0} entreg.`;
                 opRows.push([
                     e.idExpediente, e.cotizacionOdoo || '', e.cliente || '', e.tipoCliente || '',
                     e._calc.opNumero, e._calc.situacionOP, formatearFechaCorta(o.fechaIngresoOP),
                     formatearFechaCorta(o.fechaPrevistaEntrega), e._calc.avanceOP, formatearFechaCorta(o.entregaEfectiva),
-                    o.observacionOP || '', e.numeroFactura || '', e.proximaGestion || ''
+                    o.observacionOP || '', e.numeroFactura || '', e.proximaGestion || '',
+                    e._calc.estadoEntrega, cantTxt
                 ]);
             });
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(opRows), 'CONTROL OP');
@@ -1270,6 +1365,7 @@
         ESTADOS_COMERCIALES,
         TIPOS_CLIENTE,
         ETAPAS_OPERATIVAS,
+        ESTADOS_ENTREGA,
         PRIORIDADES,
         COMPLEJIDAD_DISENO,
         ESTADOS_VB,
