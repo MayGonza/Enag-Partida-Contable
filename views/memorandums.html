@@ -2723,6 +2723,19 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
 
         let _memoMeasureDocCache = null;
 
+        /** Normaliza texto a WinAnsi limpio para evitar prefijos UTF-16 corruptos (&P&a&g...) en jsPDF. */
+        function limpiarTextoWinAnsiPDF(str) {
+            return String(str ?? '')
+                .replace(/\u2192/g, '->')
+                .replace(/\u2190/g, '<-')
+                .replace(/[\u2014\u2013]/g, '-')
+                .replace(/[\u201C\u201D]/g, '"')
+                .replace(/[\u2018\u2019]/g, "'")
+                .replace(/\u2022/g, '-')
+                .replace(/\u2026/g, '...')
+                .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '');
+        }
+
         /** Crea un medidor de ajuste de texto compatible con jsPDF o respaldo matemático offline. */
         function crearMedidorTextoMemo(docOpcional) {
             let refDoc = docOpcional || _memoMeasureDocCache;
@@ -2738,7 +2751,7 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                 }
             }
             const splitFallback = (texto, maxW, fontSize) => {
-                const str = String(texto || '').trim();
+                const str = limpiarTextoWinAnsiPDF(texto).trim();
                 if (!str) return [''];
                 const charWidthMm = Math.max(1.2, (Number(fontSize) || 12) * 0.165);
                 const maxChars = Math.max(12, Math.floor((Number(maxW) || 170) / charWidthMm));
@@ -2760,7 +2773,7 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
             };
             return {
                 splitText(texto, maxW, fontSize, fontStyle = 'normal') {
-                    const str = String(texto || '');
+                    const str = limpiarTextoWinAnsiPDF(texto);
                     if (!str.trim()) return [];
                     if (refDoc && typeof refDoc.splitTextToSize === 'function') {
                         refDoc.setFont('times', fontStyle || 'normal');
@@ -2770,7 +2783,7 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                     return splitFallback(str, maxW, fontSize);
                 },
                 getTextWidth(texto, fontSize, fontStyle = 'bold') {
-                    const str = String(texto || '');
+                    const str = limpiarTextoWinAnsiPDF(texto);
                     if (refDoc && typeof refDoc.getTextWidth === 'function') {
                         refDoc.setFont('times', fontStyle || 'bold');
                         refDoc.setFontSize(fontSize);
@@ -3499,7 +3512,7 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                     doc.setFont('times', 'bold');
                     doc.setFontSize(escala.fontSizeTitulo);
                     doc.setTextColor(15, 23, 42);
-                    doc.text(datos.codigoCompleto, plan.pageWidth / 2, 43, { align: 'center' });
+                    doc.text(limpiarTextoWinAnsiPDF(datos.codigoCompleto), plan.pageWidth / 2, 43, { align: 'center' });
 
                     doc.setDrawColor(0, 0, 0);
                     doc.setLineWidth(1.0);
@@ -3509,16 +3522,16 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                         doc.setFont('times', 'bold');
                         doc.setFontSize(plan.fontSizeMeta);
                         doc.setTextColor(0, 0, 0);
-                        doc.text(row.etiqueta, plan.margenIzq, row.startY);
+                        doc.text(limpiarTextoWinAnsiPDF(row.etiqueta), plan.margenIzq, row.startY);
 
                         doc.setFont('times', row.boldValue ? 'bold' : 'normal');
-                        doc.text(row.valLines, plan.colValor, row.startY);
+                        doc.text(row.valLines.map(limpiarTextoWinAnsiPDF), plan.colValor, row.startY);
 
                         if (row.cargoLines.length) {
                             doc.setFont('times', 'italic');
                             doc.setFontSize(escala.fontSizeCargoMeta);
                             doc.setTextColor(70, 70, 70);
-                            doc.text(row.cargoLines, plan.colValor, row.cargoStartY);
+                            doc.text(row.cargoLines.map(limpiarTextoWinAnsiPDF), plan.colValor, row.cargoStartY);
                         }
                     }
 
@@ -3530,16 +3543,16 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                         doc.setFont('times', 'normal');
                         doc.setFontSize(plan.fontSizeCuerpo);
                         doc.setTextColor(0, 0, 0);
-                        doc.text(plan.saludoLayout.texto, plan.margenIzq, plan.saludoLayout.y);
+                        doc.text(limpiarTextoWinAnsiPDF(plan.saludoLayout.texto), plan.margenIzq, plan.saludoLayout.y);
                     }
                 } else {
                     // Hoja 2+: Encabezado de Continuación limpio
                     doc.setFont('times', 'bold');
                     doc.setFontSize(10);
                     doc.setTextColor(51, 65, 85);
-                    doc.text(`${datos.codigoCompleto} — Continuación`, plan.margenIzq, 42);
+                    doc.text(limpiarTextoWinAnsiPDF(`${datos.codigoCompleto} - Continuación`), plan.margenIzq, 42);
                     doc.setFont('times', 'normal');
-                    doc.text(`Página ${pg.pageNum} de ${plan.totalPages}`, plan.margenDer, 42, { align: 'right' });
+                    doc.text(limpiarTextoWinAnsiPDF(`Página ${pg.pageNum} de ${plan.totalPages}`), plan.margenDer, 42, { align: 'right' });
 
                     doc.setDrawColor(71, 85, 105);
                     doc.setLineWidth(0.5);
@@ -3557,19 +3570,19 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                     doc.setFont('times', 'normal');
                     doc.setFontSize(plan.fontSizeCuerpo);
                     doc.setTextColor(20, 20, 20);
-                    doc.text(item.lines, item.x, item.yStart, {
+                    doc.text(item.lines.map(limpiarTextoWinAnsiPDF), item.x, item.yStart, {
                         align: 'justify',
                         maxWidth: item.maxW,
                         lineHeightFactor: plan.lineHeightFactorCuerpo
                     });
                 }
 
-                // Numeración discreta en Hoja 1 si hay múltiples hojas
+                // Numeración discreta en Hoja 1 si hay múltiples hojas (solo WinAnsi puro)
                 if (idx === 0 && plan.totalPages > 1) {
                     doc.setFont('times', 'italic');
                     doc.setFontSize(8);
                     doc.setTextColor(100, 116, 139);
-                    doc.text(`Página 1 de ${plan.totalPages} (Continúa →)`, plan.margenDer, plan.maxBodyY + 3, { align: 'right' });
+                    doc.text(limpiarTextoWinAnsiPDF(`Página 1 de ${plan.totalPages} (Continúa en Hoja 2)`), plan.margenDer, plan.maxBodyY + 3, { align: 'right' });
                 }
 
                 // Firma + C.C. en la hoja final
@@ -3578,7 +3591,7 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                     doc.setFont('times', 'normal');
                     doc.setFontSize(plan.fontSizeCuerpo);
                     doc.setTextColor(0, 0, 0);
-                    doc.text(datos.despedida, plan.margenIzq, sig.despedidaY);
+                    doc.text(limpiarTextoWinAnsiPDF(datos.despedida), plan.margenIzq, sig.despedidaY);
 
                     if (datos.modoFirma !== 'solo_texto') {
                         doc.setDrawColor(80, 80, 80);
@@ -3588,13 +3601,13 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
 
                     doc.setFont('times', 'bold');
                     doc.setFontSize(plan.fontSizeCuerpo);
-                    doc.text(datos.deNombre || ' ', plan.margenIzq, sig.nombreY);
+                    doc.text(limpiarTextoWinAnsiPDF(datos.deNombre || ' '), plan.margenIzq, sig.nombreY);
 
                     if (datos.deCargo) {
                         doc.setFont('times', 'italic');
                         doc.setFontSize(plan.fontSizeCuerpo - 1);
                         doc.setTextColor(70, 70, 70);
-                        doc.text(datos.deCargo, plan.margenIzq, sig.cargoY);
+                        doc.text(limpiarTextoWinAnsiPDF(datos.deCargo), plan.margenIzq, sig.cargoY);
                     }
                 }
 
@@ -3605,7 +3618,7 @@ Agradecemos coordinar con su personal el acceso a las áreas correspondientes.`;
                     let ccOffset = 0;
                     [datos.orig, datos.c1, datos.c2].forEach(val => {
                         if (val) {
-                            doc.text(val, plan.margenIzq, plan.yCC + ccOffset);
+                            doc.text(limpiarTextoWinAnsiPDF(val), plan.margenIzq, plan.yCC + ccOffset);
                             ccOffset += 3.8;
                         }
                     });
