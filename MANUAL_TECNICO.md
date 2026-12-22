@@ -1,9 +1,9 @@
 # MANUAL TÉCNICO DEL SISTEMA
 ## Empresa Nacional de Artes Gráficas (ENAG)
 ### Sistema Integral de Gestión Administrativa, Contable y de Producción
-**Versión de Software:** 6.0.0  
+**Versión de Software:** 7.0.0  
 **Fecha de Emisión:** Diciembre 2026  
-**Entorno de Producción:** [https://sistemagestionenag.web.app](https://sistemagestionenag.web.app)  
+**Entorno de Producción:** [https://sistema.enag.gob.hn](https://sistema.enag.gob.hn) (y [https://sistemagestionenag.web.app](https://sistemagestionenag.web.app))  
 **Clasificación:** Documento Técnico Oficial — Departamento de Tecnologías de la Información (TI)
 
 ---
@@ -15,17 +15,18 @@ El presente Manual Técnico documenta formalmente la arquitectura de software, i
 
 ### 1.2. Alcance del Sistema
 La plataforma digital integra y automatiza las operaciones de los siguientes departamentos e instrumentos institucionales:
-1. **Control de Acceso, RBAC y Gestión de Usuarios (`usuarios_admin.html`, `rbac-enag.js`):** Autenticación con verificación de correo, inicio por usuario o correo, control de sesión única (`session_id`), suspensión inmediata de cuentas, matriz centralizada de 14 departamentos/talleres y 4 roles (`estandar`, `multiarea`, `admin_ti`, `super_admin`) con permisos granulares por área, bloqueo explícito de módulos y omisión de PIN.
-2. **Contabilidad y Finanzas:** Retenciones de impuestos conforme al SAR (1% y 12.5%), libro diario de partidas contables con cuadre estricto de partida doble, facturación/partidas al crédito con el Banco Central de Honduras (BCH), **Conciliación Bancaria (`conciliacion_bancaria.html`)**, **Disponibilidad Presupuestaria (`disponibilidad_presupuestaria.html`)** en tiempo real con el catálogo completo SIAFI 2026 (`presupuesto_catalogo` modificable) y movimientos diarios (`presupuesto_movimientos`), además de **Autorización de Gastos de Viáticos (`autorizacion_viaticos.html`)** y **Liquidación de Gastos de Viaje (`liquidacion_viaticos.html`)**.
-3. **Comercialización:** Cotizaciones oficiales de publicaciones para el Diario Oficial *La Gaceta* y servicios gráficos industriales según el Acuerdo Ejecutivo N° 249-2010, con cálculo automatizado de ISV y descuentos legislados.
-4. **Detector de Espacio y Tarifas de La Gaceta (`detector_espacio.html`):** Paginación multi-página en formato tabloide (llenado completo de página antes de pasar a la siguiente), diagramación configurable a columnas, selector de membrete (Sección A, Sección B o sin franja), fecha dinámica y traslado directo a Cotizaciones (incluyendo ítems multi-página).
-5. **Recursos Humanos (RRHH):** Procesamiento masivo de nóminas para personal bajo régimen de **Acuerdo**, **Contrato** e **Interinato** (`js/interinato-planilla.js`), generación de recibos de pago (`vouchers*.html`), reporte resumen de planilla (`reporte_planilla.html`), emisión de seis variantes de constancias laborales con firma y código QR (Con/Sin deducciones para Acuerdo, Contrato e Interinato), cálculo de reintegros de incapacidades del IHSS, vacaciones, permisos laborales y solicitud pública de personal con consulta de estado por QR (`solicitud_personal.html`, `estado_solicitud.html`).
-6. **Talleres de Producción Gráfica:** Registro de especificaciones de tiraje, sustratos y tintas; tablero Kanban/Grid de control de fases industriales (Pre-prensa, Prensa, Post-prensa, Listo y Entregado) con acceso directo para los 8 talleres operativos.
-7. **Bienes Nacionales:** Inventario patrimonial de activos fijos del Estado, actas de resguardo y descargo, y generación masiva de etiquetas adhesivas con Códigos QR y Códigos de Barras (Code 128) con escaneo público in situ (`consulta_bien.html`).
-8. **Emisión de Memorándums Oficiales (`memorandums.html`):** Redacción formal normada con numeración correlativa departamental automática (base `INFO` en `67`), anulación con trazabilidad y liberación de correlativos (`>= basePrefijo`), prevención de saltos al editar/eliminar, cuerpo justificado al imprimir/PDF, selector de tipografía (10–13 pt), carga desde `.json`/`.pdf`/Firestore y exportación PDF oficial.
-9. **Reportes Técnicos del Departamento de Informática (`reporte_tecnico.html`):** Dictámenes periciales oficiales de soporte y descargo de bienes, correlativo anual (`RT YYYY-NN`, ej. `RT 2026-11`), búsqueda y autocompletado desde Bienes Nacionales, cuadrante de 4 firmas de responsabilidad y copias de distribución.
-10. **Mesa de Ayuda TI — Helpdesk GLPI (`mesa_ayuda.html`, `solicitud_soporte.html`, `soporte.js`):** Portal público de incidencias con rutas cortas (`/soporte`, `/solicitud`), botón flotante en todo el sistema, asignación dinámica a técnicos de TI, tablero Kanban con ciclo ITIL que incluye el estado **`Por Validar`** para confirmación directa del solicitante antes de pasar a `Resuelto`, emisión de boletas PDF y derivación a Reporte Técnico.
-11. **Auditoría, Bitácora y Parámetros:** Registro histórico en `/bitacora_global`, configuración dinámica en `/parametros/sistema` (ISV, inactividad, concurrencia) y compatibilidad con firewalls corporativos mediante `experimentalAutoDetectLongPolling`.
+1. **Control de Acceso, RBAC y Gestión de Usuarios (`usuarios_admin.html`, `rbac-enag.js`):** Autenticación con verificación de correo, inicio por usuario (autogenerado vía `generarUsuarioDesdeNombre()` con 1ra letra del nombre + 1er apellido) o correo, control de sesión única (`session_id`), suspensión inmediata de cuentas, 14 departamentos/talleres, 4 roles generales (`estandar`, `multiarea`, `admin_ti`, `super_admin`), 4 roles especializados de Ventas y permisos granulares (`PERMISOS_VENTAS_CATALOGO`), además de independencia de `bienes_nacionales`, `registro_gaceta` y bloqueo explícito de `control_ventas`.
+2. **Contabilidad y Finanzas:** Retenciones SAR (1% y 12.5%), partidas de diario con cuadre estricto de partida doble, crédito BCH, **Conciliación Bancaria (`conciliacion_bancaria.html`)**, **Disponibilidad Presupuestaria (`disponibilidad_presupuestaria.html`)** SIAFI 2026 modificable en tiempo real (`presupuesto_catalogo`, `presupuesto_movimientos`), **Autorización de Viáticos (`autorizacion_viaticos.html`)** y **Liquidación de Viaje (`liquidacion_viaticos.html`)**. *(Bienes Nacionales y Expedientes de Ventas operan como módulos independientes fuera de Contabilidad).*
+3. **Comercialización, Control de Ventas Multi-Ítem y Visto Bueno Móvil:** Cotizaciones oficiales (Acuerdo N° 249-2010); **Control de Ventas (`control_ventas.html`, `control-ventas-engine.js`)** con 8 tableros, expedientes multi-ítem (`numeroItem`, `codigoItem`, `__I2`), alertas automáticas `+3 días` (`fechaProximaGestion`), Subtab 5 de **Entregas Parciales y Totales** con **Comprobante PDF en 1 hoja** (`generarComprobanteEntregaPDF`), exportación Excel de 9 hojas y roles (`jefe_ventas`, `jefe_cotizaciones`, `ejecutivo_ventas`, `asistente_ventas`, creación universal por defecto); y **Visto Bueno Móvil PWA (`vb_orden_produccion.html`, `/vb`)** para Orden de Compra / F01 / Cotización con muestras adjuntas, firma táctil o imagen de firma/sello, comprobante PDF con QR y bandeja de revisión exclusiva para `nortiz` / `jefe_ventas` + supervisión Super Admin.
+4. **Detector de Espacio y Tarifas de La Gaceta (`detector_espacio.html`):** Implementa la fórmula oficial `Promedio = (N.° de Líneas × Espacios por Fila) ÷ 50` (`DIVISOR_PROMEDIO_GACETA = 50`) mapeada a la tabla oficial (`0-36`, `37-50`, `51-75`, `76-90`, `91+`), paginación tabloide multi-página y traslado directo a Cotizaciones.
+5. **Consulta Pública y Registro La Gaceta (`consulta_gaceta.html`, `registro_gaceta.html`):** Módulos independientes para *Sección A (Decretos y Leyes)* bajo arquitectura híbrida Firestore (`gaceta_registro_*`) + Cloudflare Worker CORS (`gaceta-enag-proxy.maygonza-cs.workers.dev`), filtros por año específico y rango `Desde`/`Hasta` por búsqueda binaria, CRUD de 5 catálogos y precarga en Firestore.
+6. **Recursos Humanos (RRHH):** Procesamiento masivo de nóminas para **Acuerdo**, **Contrato** e **Interinato** (`js/interinato-planilla.js`), recibos (`vouchers*.html`), reporte resumen de planilla (`reporte_planilla.html`), 6 variantes de constancias con QR, subsidios IHSS, vacaciones, permisos laborales y solicitud pública de personal con consulta QR.
+7. **Talleres de Producción Gráfica:** Especificaciones técnicas y control de fases en talleres (`orden_produccion.html`).
+8. **Bienes Nacionales:** Módulo independiente fuera de Contabilidad (`bienes_nacionales` en RBAC) con inventario patrimonial, actas y etiquetas QR/Code 128 (`consulta_bien.html`).
+9. **Emisión de Memorándums Oficiales (`memorandums.html`):** Base `INFO` en `67`, Departamento **`LEGAL`** añadido, detección automática multi-hoja (`planificarPaginasMemorando`), 4 tamaños de papel (`Carta`, `Oficio`, `Legal`, `A4`) sin deformar membrete, sanitización WinAnsi (`limpiarTextoWinAnsiPDF`), anulación y liberación controlada.
+10. **Reportes Técnicos TI (`reporte_tecnico.html`):** Dictámenes periciales `RT YYYY-NN` vinculados a Bienes Nacionales.
+11. **Mesa de Ayuda TI (`mesa_ayuda.html`, `solicitud_soporte.html`, `soporte.js`):** Rutas cortas `/soporte` y `/solicitud` en `sistema.enag.gob.hn`, flujo ITIL con estado **`Por Validar`**, boleta PDF y derivación a RT.
+12. **Auditoría, Parámetros y Trazabilidad Global PDF/Impresión:** `/bitacora_global`, `/parametros/sistema`, `LongPolling` FortiGate y estampa universal `"Documento generado por: <usuario>"` (`enagEstamparUsuarioPDF`, `enagAgregarPieImpresion`).
 
 ---
 
@@ -101,7 +102,8 @@ El sistema adopta un modelo arquitectónico **Serverless & Jamstack** desacoplad
 | **Autenticación** | Firebase Auth Compat v10.8.0 | Credenciales, verificación de correo, provisión secundaria (`AdminUserProvision`) y reset de clave |
 | **Base de Datos** | Cloud Firestore Compat v10.8.0 | Almacén NoSQL distribuido con `experimentalAutoDetectLongPolling` y listeners `onSnapshot` |
 | **Seguridad** | Cloud Firestore Rules v2 | Validación estricta por esquema, diffs de campos y autoridad verificada de Super Admin |
-| **Alojamiento** | Firebase Hosting | CDN SSL/TLS, redirecciones `/soporte` y `/solicitud`, cabeceras `no-cache` en HTML/JS y CORS en `assets/` y `js/` |
+| **Alojamiento** | Firebase Hosting | CDN SSL/TLS en `sistema.enag.gob.hn`, redirecciones `/soporte`, `/solicitud`, `/vb`, `/gaceta`, `/registro-gaceta`, cabeceras `no-cache` en HTML/JS y CORS |
+| **Proxy CORS** | Cloudflare Workers | Proxy reverso read-only (`gaceta-enag-proxy.maygonza-cs.workers.dev`) para historial JSON-RPC de La Gaceta |
 
 ### 3.3. Entorno de Desarrollo y Módulos Auxiliares (Node.js)
 - `electron` (`^30.0.0`): Shell de escritorio para empaquetado opcional en Windows.
@@ -120,8 +122,9 @@ Enag-Partida-Contable/
 ├── assets/                                   # Logotipos, membretes La Gaceta, Logo odoo.png y capturas
 ├── css/                                      # Hojas de estilo complementarias
 ├── js/                                       # Módulos y librerías locales del frontend
-│   ├── firebase-config.js                    # Inicialización Firebase, Long-Polling, sesión única, bitácora y alertas
-│   ├── rbac-enag.js                          # Motor centralizado de roles, 14 deptos/talleres y permisos
+│   ├── firebase-config.js                    # Firebase, Long-Polling, sesión única, bitácora y estampado PDF/Print
+│   ├── rbac-enag.js                          # Motor RBAC: 14 deptos/talleres, 4 roles, roles Ventas y permisos granulares
+│   ├── control-ventas-engine.js              # Motor lógico Control de Ventas: multi-ítem, WORKDAY, entregas y Excel
 │   ├── portal-header.js                      # Barra superior compartida y ocultación dinámica de enlaces por RBAC
 │   ├── interinato-planilla.js                # Utilidades compartidas de planilla, vouchers y constancias por interinato
 │   ├── soporte.js                            # Botón flotante de Soporte Técnico, Mis Tickets y validación solicitante
@@ -130,14 +133,16 @@ Enag-Partida-Contable/
 │   ├── qrcode.js / JsBarcode.all.min.js / html5-qrcode.min.js
 │   └── flatpickr.min.js / honduras-datepicker.js
 ├── views/                                    # Vistas modulares del sistema (HTML)
-│   ├── usuarios_admin.html                   # Consola Super Admin: creación, roles, permisos, bloqueo y suspensión
+│   ├── usuarios_admin.html                   # Consola Super Admin: usuario auto, roles, permisos Ventas y suspensión
 │   ├── autorizacion_viaticos.html            # Autorización de Gastos de Viáticos y monto en letras
-│   ├── bienes_nacionales.html                # Inventario patrimonial, fichas por usuario y etiquetas QR/Barras
+│   ├── bienes_nacionales.html                # Inventario patrimonial independiente, fichas y etiquetas QR/Barras
 │   ├── conciliacion_bancaria.html            # Conciliación Bancaria BCH vs Disponibilidad ENAG (Excel/CSV/PDF/Firestore)
 │   ├── disponibilidad_presupuestaria.html    # Disponibilidad Presupuestaria SIAFI modificable y Libro Diario (PDF/Excel/Firestore)
 │   ├── consulta_bien.html                    # Consulta pública responsiva de activo vía QR
+│   ├── consulta_gaceta.html                  # Consulta pública La Gaceta (/gaceta) híbrida Firestore + Worker CORS
+│   ├── control_ventas.html                   # Control de Ventas Multi-Ítem, 8 tabs, Entregas y Matriz 9 hojas Excel
 │   ├── bitacora.html                         # Auditoría histórica global (/bitacora_global)
-│   ├── comercializacion.html                 # Menú de enlace al módulo de cotizaciones
+│   ├── comercializacion.html                 # Menú de Comercialización y Ventas
 │   ├── comprobante_retencion.html            # Comprobantes de retención SAR (1% y 12.5%)
 │   ├── constancias.html                      # Constancias con deducciones (Acuerdo)
 │   ├── constancias_contrato.html             # Constancias con deducciones (Contrato)
@@ -146,35 +151,37 @@ Enag-Partida-Contable/
 │   ├── constancias_sin_deducciones_contrato.html
 │   ├── constancias_sin_deducciones_interinato.html
 │   ├── cotizaciones.html                     # Módulo oficial de cotizaciones y publicaciones
-│   ├── detector_espacio.html                 # Detector multi-página de espacio tabloide y tarifas La Gaceta
+│   ├── detector_espacio.html                 # Fórmula (Líneas×Espacios)/50, tabla PROMEDIO y paginación tabloide
 │   ├── estado_solicitud.html                 # Consulta pública QR de estado de solicitud de personal
 │   ├── incapacidades.html                    # Cálculo y reintegro de subsidios IHSS
 │   ├── liquidacion_viaticos.html             # Liquidación de Gastos de Viaje (reembolso / reintegro ENAG)
 │   ├── login.html                            # Autenticación (usuario/correo), verificación de estado activo y sesión
-│   ├── manual.html                           # Manual de usuario interactivo y exportador PDF (18 págs.)
-│   ├── manual_tecnico.html                   # Manual técnico interactivo del sistema
-│   ├── memorandums.html                      # Emisión de memorándums (base INFO 67, anulación y correlativos)
+│   ├── manual.html                           # Manual de usuario interactivo v7.0 y exportador PDF dinámico
+│   ├── manual_tecnico.html                   # Manual técnico interactivo del sistema (v7.0)
+│   ├── memorandums.html                      # Memorándums (INFO 67, LEGAL, multi-hoja, Carta/Oficio/Legal/A4, WinAnsi)
 │   ├── menu.html                             # Vista de menú auxiliar
 │   ├── mesa_ayuda.html                       # Mesa de Ayuda TI (Kanban, Por Validar, técnicos dinámicos y boleta PDF)
 │   ├── orden_produccion.html                 # Órdenes de producción y flujo de fases de taller
 │   ├── parametros.html                       # Parámetros dinámicos (/parametros/sistema)
 │   ├── partidas.html / partidas_credito.html # Partidas contables de diario y crédito BCH
 │   ├── registro.html                         # Auto-registro de usuarios (rol estandar)
+│   ├── registro_gaceta.html                  # Administración La Gaceta (/registro-gaceta) y precarga de catálogos
 │   ├── reporte_planilla.html                 # Reporte resumen de planilla (Acuerdo, Contrato e Interinato)
 │   ├── reporte_tecnico.html                  # Reportes técnicos del Departamento de Informática
 │   ├── rrhh_permisos.html                    # Control y gestión de permisos laborales
 │   ├── solicitud_personal.html               # Solicitud pública de personal con adjuntos y QR
 │   ├── solicitud_soporte.html                # Portal público de tickets TI (/soporte, /solicitud) y confirmación
 │   ├── vacaciones.html                       # Control y constancia de vacaciones acumuladas
+│   ├── vb_orden_produccion.html              # Visto Bueno Móvil PWA (/vb) para O.C./F01/Cotización con firma y sello
 │   ├── vouchers.html                         # Recibos de pago masivos (Acuerdo)
 │   ├── vouchers_contrato.html                # Recibos de pago masivos (Contrato)
 │   └── vouchers_interinato.html              # Recibos de pago masivos (Interinato)
-├── firebase.json                             # Hosting, redirects (/soporte, /solicitud), headers no-cache/CORS
+├── firebase.json                             # Hosting, redirects (/soporte, /solicitud, /vb, /gaceta, /registro-gaceta), headers
 ├── firestore.rules                           # Directivas de seguridad Firestore Rules v2
-├── index.html                                # Portal principal con RBAC en tiempo real (onSnapshot)
+├── index.html                                # Portal principal con RBAC en tiempo real (onSnapshot) y módulos independientes
 ├── main.js                                   # Entry-point de Electron para escritorio
 ├── package.json                              # Dependencias y scripts de desarrollo
-└── MANUAL_TECNICO.md                         # Este Manual Técnico oficial
+└── MANUAL_TECNICO.md                         # Este Manual Técnico oficial (v7.0)
 ```
 
 ---
@@ -193,12 +200,13 @@ Almacena perfil, departamento, rol RBAC, permisos granulares y control de sesió
 | `uid` | string | Sí (self-create) | Identificador único de usuario en Firebase Auth (debe coincidir con `{userId}`) |
 | `nombre` | string | Sí | Nombre completo del colaborador (1–150 caracteres) |
 | `cargo` | string | No | Puesto funcional (0–150 caracteres; gestionado por Super Admin) |
-| `usuario` | string | Sí | Nombre de usuario institucional en minúsculas (1–100 caracteres) |
-| `correo` | string | Sí | Correo electrónico institucional (1–150 caracteres) |
+| `usuario` | string | Sí | Nombre de usuario en minúsculas (1–100 chars; autogenerado vía `generarUsuarioDesdeNombre()`) |
+| `correo` | string | Sí | Correo electrónico institucional (1–150 chars) |
 | `departamento` | string | Sí | ID normalizado (1–60 chars): `contabilidad`, `rrhh`, `produccion`, `comercializacion`, `ti`, `direccion`, o talleres (`correccion`, `diseno_grafico`, `control_calidad`, `sub_gerencia_produccion`, `ctp`, `almacen`, `offset_guillotina`, `digital`) |
 | `rol` | string | No (default `estandar`) | Rol RBAC: `'estandar'`, `'multiarea'`, `'admin_ti'` o `'super_admin'` |
+| `rolVentas` | string | No | Sub-rol comercial: `'jefe_ventas'`, `'jefe_cotizaciones'`, `'ejecutivo_ventas'`, `'asistente_ventas'` |
 | `activo` | boolean | No (default `true`) | Estado de habilitación; `false` suspende acceso y expulsa sesión activa |
-| `permisos` | map | No (solo Admin) | `{ areas: string[] (<=30), modulosBloqueados: string[] (<=30), sinPinAreas: boolean }` |
+| `permisos` | map | No (solo Admin) | `{ areas: string[] (<=30), modulosBloqueados: string[] (<=30), ventas: map (9 flags), sinPinAreas: boolean }` |
 | `session_id` | string | No | Token de sesión activa (`sess_<ts>_<rand>`, `revoked_<ts>` o `suspended_<ts>`; 1–128 chars) |
 | `ultimoAcceso` | timestamp | No | Marca de tiempo de servidor (`serverTimestamp()`) del último heartbeat/login |
 | `creadoPorAdmin` | string | No (solo Admin) | UID del Super Admin que provisionó la cuenta |
@@ -284,11 +292,12 @@ Comunicaciones formales internas emitidas por los departamentos.
 | Campo | Tipo | Requerido | Descripción |
 | :--- | :--- | :--- | :--- |
 | `codigo` | string | Sí | Código formal (ej. `"MEMORANDO INFO-67-ENAG"`) |
-| `prefijo` | string | Sí | Prefijo emisor (`INFO`, `ADMON`, `PROD`, `CONT`, etc.) |
+| `prefijo` | string | Sí | Prefijo emisor (`INFO`, `LEGAL`, `ADMON`, `PROD`, `CONT`, `OTRO`) |
 | `numero` | number | Sí | Secuencia consecutiva (base `67` para `INFO`, `1` para otros prefijos) |
 | `sufijo` | string | Sí | `"ENAG"` |
 | `para`, `de` | map | Sí | `{ nombre, cargo }` de destinatario y remitente |
 | `fecha`, `asunto`, `saludo`, `cuerpo`, `despedida` | string | Sí | Contenido oficial del memorándum |
+| `tamanoPapel`, `tamanoLetra` | string | No | Formato de papel (`carta`, `oficio`, `legal`, `a4`) y fuente (`10`–`13` pt) |
 | `copias` | map | No | `{ original, copia1, copia2 }` |
 | `estado` | string | No | `'Activo'` o `'Anulado'` (libera el correlativo si `numero >= basePrefijo`) |
 | `motivoAnulacion`, `anuladoPor`, `fechaAnulacion` | string | No | Auditoría de anulación |
@@ -330,6 +339,20 @@ Gestión de tickets de soporte técnico (`/tickets_soporte/{docId}`).
 - **`/presupuesto_movimientos/{movId}`:** Registro en tiempo real del Libro Diario (`fecha`, `fuente`, `objetoCodigo`, `objetoKey`, `concepto`, `referencia`, `disminucion`, `aumento`), sincronizando automáticamente `presupuesto_catalogo` vía `onSnapshot` y lotes atómicos.
 - **`/presupuesto_config/gestion_2026`:** Control de inicialización automática de la base SIAFI en Firestore.
 
+### 5.14. Colecciones de Control de Ventas (`control_ventas_expedientes`, `control_ventas_incidencias`, `control_ventas_delegaciones`)
+- **`/control_ventas_expedientes/{expId}`:** Documentos por ítem (`idExpediente`, `numeroItem`, `codigoItem`, sufijos `__I2`..), cliente, `tipoCliente`, `asesor`, `cotizador`, montos cotizado/facturado, `estadoComercial`, `etapaOperativa`, `fechaProximaGestion`, y objetos `documental`, `diseno`, `op`, `contacto` y `entregas` (entregas parciales/totales e historial).
+- **`/control_ventas_incidencias/{incId}`:** Control de incidencias comerciales/operativas con impacto, acción correctiva y estatus.
+- **`/control_ventas_delegaciones/{targetUid}`:** Delegación de tareas de vendedor para Asistente de Ventas (`permitirTareasVendedor`).
+
+### 5.15. Colecciones de Visto Bueno Móvil (`vb_ordenes_solicitudes`, `vb_ordenes_produccion`, `vb_ordenes_consulta`)
+- **`/vb_ordenes_solicitudes/{solId}` (+ `/adjuntos/img_0..img_5`):** Enlaces tokenizados de Visto Bueno (O.C. / F01 / Cotización) con hasta 6 archivos de muestra; `get` público por ID exacto.
+- **`/vb_ordenes_produccion/{vbId}` (+ `/adjuntos/imagen_cliente`, `firma_cliente`, `sello_cliente`):** Respuesta y evidencia/firma/sello del cliente en batch atómico; revisión exclusiva para `nortiz` / `jefe_ventas` y lectura para Super Admin.
+- **`/vb_ordenes_consulta/{vbId}`:** Espejo público consultable vía QR de verificación.
+
+### 5.16. Colecciones de La Gaceta (`gaceta_registro_*`)
+- **`/gaceta_registro_ediciones/{gacetaId}`** y **`/gaceta_registro_publicaciones/{pubId}`**: Ediciones oficiales y publicaciones de la Sección A con lectura pública para `consulta_gaceta.html`.
+- **`/gaceta_registro_tipos_institucion/{id}`**, **`/gaceta_registro_instituciones/{id}`** y **`/gaceta_registro_tipos_publicacion/{id}`**: Catálogos administrables desde `registro_gaceta.html` bajo `canAccessRegistroGaceta()`.
+
 ---
 
 ## 6. POLÍTICAS DE SEGURIDAD, RBAC Y REGLAS DE FIRESTORE
@@ -346,12 +369,12 @@ Las reglas vigentes en producción endurecen `/usuarios/{userId}` con validadore
    - Super Admin verificado mediante `isValidAdminUsuarioUpdate(userId)` (valida tipos, longitudes, `rol in ['estandar', 'multiarea', 'admin_ti', 'super_admin']` y estructura de `permisos`), o
    - Heartbeat de sesión propia (`isValidSelfSessionUpdate(userId)`): solo para `request.auth.uid == userId`, bloqueado si la cuenta está suspendida (`resource.data.activo == false`), y limitado estrictamente con `diff(resource.data).affectedKeys().hasOnly(['session_id', 'ultimoAcceso'])`, impidiendo auto-modificar `departamento`, `rol`, `permisos`, `activo` o `uid`.
 5. **Eliminación en `usuarios` (`allow delete`):** Permitida exclusivamente a `isSuperAdmin()`.
-6. **Wildcard General Protegido:** El bloque final usa `match /{collection}/{document=**}` con `request.auth != null && collection != 'usuarios'` para que el wildcard para colecciones generales (`cotizaciones`, `bitacora_global`, `parametros`, etc.) no anule vía OR las reglas de `/usuarios/{userId}`.
-7. **Otras Colecciones Protegidas:**
-   - `solicitudes_personal` (+ `/adjuntos` con batch check, MIME `application/pdf`|`image/jpeg` y `< 1 MB`).
-   - `consulta_solicitudes` (`get` público por ID exacto, `list`/`update`/`delete` autenticados).
-   - `bienes_nacionales` (`get` público para QR, `list`/`create`/`update`/`delete` autenticados).
-   - `tickets_soporte` (`create` con validación de longitud y `estado == 'Nuevo'`; `update`/`delete` autenticados).
+6. **Wildcard General Protegido:** El bloque final usa `match /{collection}/{document=**}` con `request.auth != null && !(collection in ['usuarios', 'control_ventas_expedientes', 'control_ventas_incidencias', 'control_ventas_delegaciones', 'vb_ordenes_solicitudes', 'vb_ordenes_produccion', 'vb_ordenes_consulta', 'gaceta_registro_ediciones', 'gaceta_registro_publicaciones', 'gaceta_registro_tipos_institucion', 'gaceta_registro_instituciones', 'gaceta_registro_tipos_publicacion'])` para que no anule vía OR ninguna regla específica endurecida.
+7. **Otras Colecciones Protegidas y Optimización de Expresiones:**
+   - `control_ventas_*`: Valida esquema por cada bloque y evalúa permisos/sub-roles en 1 sola lectura `getUserDoc(uid)` (`canCreateExpedienteWithUserData`, `canUpdateExpedienteWithUserData`) para mantenerse holgado dentro del límite de expresiones de Firestore Rules.
+   - `vb_ordenes_*`: Batch atómico en creación pública; revisión y actualización exclusivas de `nortiz` / `jefe_ventas`; supervisión de solo lectura para Super Admin.
+   - `gaceta_registro_*`: Lectura pública para ediciones/publicaciones/catálogos de consulta; escrituras exclusivas bajo `canAccessRegistroGaceta()`.
+   - `solicitudes_personal` (+ `/adjuntos`), `consulta_solicitudes`, `bienes_nacionales`, `tickets_soporte`.
 
 ### 6.2. Control de Sesión Única, Suspensión y Compatibilidad FortiGate
 Para evitar uso compartido de credenciales y garantizar revocación instantánea (`js/firebase-config.js` + `views/login.html`):
@@ -363,14 +386,14 @@ Para evitar uso compartido de credenciales y garantizar revocación instantánea
    - Si `session_id` difiere del local y `ENAG_PARAMETROS.permitirSesionMultiple` es falso, pregunta al usuario si desea mantener su sesión en este dispositivo o cederla.
 4. La inicialización de Firestore activa `experimentalAutoDetectLongPolling: true` para operar sin bloqueos bajo firewalls corporativos (FortiGate).
 
-### 6.3. Motor RBAC y Panel de Administración (`js/rbac-enag.js` y `views/usuarios_admin.html`)
-- **Departamentos y Talleres:** 6 áreas administrativas (`contabilidad`, `rrhh`, `produccion`, `comercializacion`, `ti`, `direccion`) y 8 talleres gráficos (`correccion`, `diseno_grafico`, `control_calidad`, `sub_gerencia_produccion`, `ctp`, `almacen`, `offset_guillotina`, `digital`). `normalizarDepartamento()` unifica alias y tildes automáticamente.
-- **Evaluación en Tiempo Real (`index.html`):** El portal principal escucha `/usuarios/{uid}` vía `onSnapshot`, recalculando tarjetas visibles, omisión de PIN (`debeOmitirPinArea`) y redirección de talleres sin requerir cierre de sesión.
-- **Protección de Super Admin Principal (`esSuperAdminPrincipal`):** Solo la cuenta maestra no puede ser suspendida, revocada ni degradada de rol en `usuarios_admin.html`; otros usuarios con rol `super_admin` sí pueden ser reasignados posteriormente a `admin_ti`, `multiarea` o `estandar`.
-- **Sincronización UX en Modal de Edición:** Seleccionar `estandar` limpia automáticamente áreas extra y `sinPinAreas`; marcar cualquier área adicional o `sinPinAreas` estando en `estandar` promueve el selector en vivo a `multiarea`.
+### 6.3. Motor RBAC, Ventas e Independencia de Módulos (`js/rbac-enag.js` y `views/usuarios_admin.html`)
+- **Departamentos, Talleres e Independencia:** 6 áreas administrativas (`contabilidad`, `rrhh`, `produccion`, `comercializacion`, `ti`, `direccion`) y 8 talleres gráficos. **Bienes Nacionales (`bienes_nacionales`)** y **Control de Ventas (`control_ventas`)** operan fuera de Contabilidad, y **Consulta / Registro La Gaceta** fuera de Comercialización.
+- **Generación Automática de Usuario (`generarUsuarioDesdeNombre`):** Al registrar nuevas cuentas en `usuarios_admin.html`, toma la primera letra del primer nombre + primer apellido en minúsculas sin acentos y evita colisiones.
+- **Roles Especializados y Permisos de Ventas (`PERMISOS_VENTAS_CATALOGO`):** Soporta `jefe_ventas`, `jefe_cotizaciones`, `ejecutivo_ventas`, `asistente_ventas` y 9 permisos granulares (`crearExpedientes` habilitado por defecto para todo usuario activo salvo bloqueo del módulo `control_ventas`).
+- **Trazabilidad Global PDF/Impresión (`js/firebase-config.js`):** `enagEstamparUsuarioPDF()` y `enagAgregarPieImpresion()` estampan `"Documento generado por: <usuario>"` en todas las vistas.
 
 ### 6.4. Configuración de Hosting y Caché (`firebase.json`)
-- **Rutas cortas (302):** `/soporte` y `/solicitud` redirigen a `/views/solicitud_soporte.html`.
+- **Rutas cortas (302):** `/soporte`, `/solicitud` → `solicitud_soporte.html`; `/vb` → `vb_orden_produccion.html`; `/gaceta` → `consulta_gaceta.html`; `/registro-gaceta` → `registro_gaceta.html`.
 - **Anti-caché estricto:** `**/*.html` y `js/**` sirven `Cache-Control: no-cache, no-store, must-revalidate` para asegurar que los cambios en RBAC y seguridad se descarguen inmediatamente.
 - **CORS:** `Access-Control-Allow-Origin: *` habilitado en `assets/**` y `js/**` para renderizado de membretes en canvas (`jsPDF`).
 
@@ -392,10 +415,18 @@ Si existe descuadre, la UI bloquea el guardado y la generación de PDF indicando
 2. **Sueldo Diario de Referencia:** $\frac{\text{Techo IHSS} \times 3}{D_{\text{3m}}} = \frac{11,903.13 \times 3}{D_{\text{3m}}}$.
 3. **Distribución:** 66% subsidio IHSS a reintegrar a la ENAG; 34% aporte complementario patronal. En enfermedad común los primeros 3 días son cubiertos 100% por el patrono.
 
-### 7.4. Detector Multi-Página de Espacio y Diagramación (`views/detector_espacio.html`)
-1. **Calibración Tabloide Oficial (`11" × 17"`):** 580 palabras por página completa, 46 caracteres por línea, 2 columnas balanceadas (ajustable), sangría inicial de 4 espacios, interlineado `1.00x` y tamaño base `14`.
-2. **Paginación Llenado Completo (`paginarTextoEditorialGaceta`):** Llena cada página útil hasta su capacidad real (descontando membrete en página 1 o usando maqueta completa) antes de crear la página siguiente, generando píldoras de navegación (`paginasCalculadas`) con porcentaje individual por página.
-3. **Transferencia a Cotizaciones (`sessionStorage` `enag_item_transferido`):** Para avisos `multi` (2+ páginas), traslada `cantidadPaginas` con tarifa unitaria de página completa (`L. 3,200.00`), sección (`Sección A`/`Sección B`), formato de papel, columnas y métricas editoriales hacia `views/cotizaciones.html?origen=detector`.
+### 7.4. Detector de Espacio y Fórmula Promedio (`views/detector_espacio.html`)
+1. **Fórmula Oficial del Promedio (`calcularPromedioGaceta`):** `Promedio = (N.° de Líneas × Espacios de una Fila incluyendo espacios) ÷ 50` (`DIVISOR_PROMEDIO_GACETA = 50`, `ESPACIOS_FILA_DEFAULT = 80`). Mapea directamente a la tabla oficial con ISV 15%: `0-36` (¼ Pág. `L. 1,380.00`), `37-50` (1/3 Pág. `L. 1,610.00`), `51-75` (½ Pág. `L. 2,070.00`), `76-90` (2/3 Pág. `L. 3,220.00`) y `91+` (1 Pág. `L. 3,680.00`).
+2. **Paginación Llenado Completo (`paginarTextoEditorialGaceta`):** Llena cada página útil tabloide (580 palabras/plana, 2 columnas) antes de crear la página siguiente.
+3. **Transferencia a Cotizaciones (`sessionStorage` `enag_item_transferido`):** Exporta fracción, páginas y tarifa hacia `views/cotizaciones.html?origen=detector`.
+
+### 7.5. Trazabilidad PDF Global, Memorándums Multi-Hoja y WinAnsi
+- **Estampado Global:** `window.enagEstamparUsuarioPDF(doc)` y `window.enagAgregarPieImpresion()` firman todo documento con `"Documento generado por: <usuario>"`.
+- **Memorándums (`views/memorandums.html`):** Agrega `LEGAL` (Departamento Legal), paginación automática (`planificarPaginasMemorando`), formatos de papel `FORMATOS_PAPEL_MEMO` (`carta`, `oficio`, `legal`, `a4`) con recorte proporcional del membrete, y sanitización WinAnsi (`limpiarTextoWinAnsiPDF`) para evitar glifos corruptos en `jsPDF`.
+
+### 7.6. Control de Ventas Multi-Ítem, Entregas PDF y Consulta La Gaceta
+- **Motor Control de Ventas (`js/control-ventas-engine.js`):** Agrupa ítems por expediente (`numeroItem`, `codigoItem`, `__I2`), calcula `fechaProximaGestion` (+3 días), gestiona entregas parciales/totales con `generarComprobanteEntregaPDF` compacto en 1 hoja (saltando de página solo por desborde real) y genera Excel de 9 hojas.
+- **Consulta Híbrida La Gaceta (`views/consulta_gaceta.html`):** Combina registros nuevos en Firestore (`gaceta_registro_*`) con proxy Cloudflare Worker (`https://gaceta-enag-proxy.maygonza-cs.workers.dev/`) usando búsqueda binaria por fechas (`Desde`/`Hasta`) y año específico (`txtFiltroAnio`).
 
 ### 7.5. Generación Vectorial de Cajas en jsPDF (`views/reporte_tecnico.html`)
 ```javascript
@@ -460,7 +491,9 @@ firebase deploy --only firestore:rules --dry-run
 node -e "const fs = require('fs'); const path = require('path'); const vm = require('vm'); fs.readdirSync('views').filter(f => f.endsWith('.html')).forEach(file => { const content = fs.readFileSync(path.join('views', file), 'utf8'); [...content.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].forEach((s, idx) => { new vm.Script(s[1], { filename: file + '_' + idx }); }); }); console.log('Sintaxis verificada exitosamente.');"
 ```
 
-### 9.2. Despliegue a Firebase (`sistemagestionenag`)
+- `https://sistema.enag.gob.hn` (Dominio institucional principal)
+- `https://sistemagestionenag.web.app` (Dominio Firebase Hosting)
+- Endpoints públicos: `/soporte`, `/solicitud`, `/vb`, `/gaceta`, `/registro-gaceta`
 ```bash
 firebase login
 firebase deploy --only firestore:rules,hosting
@@ -473,7 +506,9 @@ firebase deploy --only firestore:rules,hosting
 | Síntoma / Error | Causa Raíz Probable | Solución Técnica |
 | :--- | :--- | :--- |
 | `Missing or insufficient permissions` al editar usuarios/roles | Sesión no corresponde al Super Admin verificado (`GQKNVr7eh2R2AdoyKwgp8q7Mkhx2` / `maygonza.cs@gmail.com`) o correo sin verificar | Iniciar sesión con la cuenta verificada del Super Admin principal; verificar enlace de correo si es usuario nuevo |
-| Un cambio de rol o script no se refleja tras desplegar | Caché local del navegador o pestaña abierta previa al deploy | Realizar recarga forzada (`Ctrl+F5`); `firebase.json` incluye `no-cache` en HTML y `js/**` |
+| `Cambios recientes en roles o scripts` no reflejados | Caché local del navegador en pestañas abiertas | `Ctrl+F5`; `firebase.json` fuerza `no-cache` en HTML y `js/**` |
+| `Failed to fetch` o catálogo vacío en `/gaceta` | Proxy CORS o precarga de catálogos faltante | Verificar proxy `https://gaceta-enag-proxy.maygonza-cs.workers.dev/` y ejecutar precarga en `registro_gaceta.html` |
+| Texto corrupto (`&P&á&g...`) al generar PDF | Caracteres UTF-16 fuera de WinAnsi en `jsPDF` | Sanitizar texto con `limpiarTextoWinAnsiPDF()` antes de `doc.text()` |
 | Bloqueo de conexión a Firestore en red institucional | Firewall corporativo (FortiGate) interceptando WebSockets/gRPC | Verificar que `js/firebase-config.js` mantenga `experimentalAutoDetectLongPolling: true` |
 | Expulsión inmediata con `?bloqueado=1` o `?revocado=1` | Cuenta suspendida (`activo: false`) o sesión revocada desde `usuarios_admin.html` | Reactivar cuenta desde Gestión de Usuarios o volver a iniciar sesión |
 | `SyntaxError: await is only valid in async functions` | Uso de `await` dentro de función síncrona | Declarar la función con `async function` |

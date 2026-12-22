@@ -324,7 +324,7 @@
             <span>⚙️ Manual Técnico de Arquitectura</span>
         </div>
         <div class="navbar-actions">
-            <a href="manual.html" class="btn-nav btn-nav-primary">📖 Ver Manual de Usuario</a>
+            <a href="manual.html?v=7" class="btn-nav btn-nav-primary">📖 Ver Manual de Usuario</a>
             <a href="../index.html" class="btn-nav btn-nav-secondary">← Volver al Portal</a>
         </div>
     </div>
@@ -334,7 +334,7 @@
 
         <!-- SIDEBAR -->
         <div class="sidebar">
-            <h3>Arquitectura TI (v6.0)</h3>
+            <h3>Arquitectura TI (v7.0)</h3>
             <ul class="sidebar-menu">
                 <li><a href="#arquitectura" class="sidebar-link active">1. Arquitectura General</a></li>
                 <li><a href="#stack" class="sidebar-link">2. Stack Tecnológico</a></li>
@@ -358,27 +358,27 @@
                 <p>El <strong>Sistema Integral de Gestión Administrativa de la ENAG</strong> está fundamentado en un modelo <strong>Jamstack / Serverless</strong> desacoplado, diseñado para garantizar alta velocidad, cero costo fijo de infraestructura de servidores y máxima seguridad institucional.</p>
                 
                 <div class="callout callout-info">
-                    <strong>Patrón Arquitectónico:</strong> Frontend modular desacoplado en cliente (HTML5/Vanilla CSS/ES6+) comunicándose mediante HTTPS y <code>experimentalAutoDetectLongPolling</code> con <strong>Google Firebase</strong> (Firebase Auth, Cloud Firestore con reglas endurecidas v2 y Firebase Hosting con redirecciones cortas <code>/soporte</code> y <code>/solicitud</code>).
+                    <strong>Patrón Arquitectónico y Dominio Oficial:</strong> Frontend modular desacoplado en cliente (HTML5/Vanilla CSS/ES6+) desplegado en <code>https://sistema.enag.gob.hn</code> (y <code>sistemagestionenag.web.app</code>), comunicándose mediante HTTPS y <code>experimentalAutoDetectLongPolling</code> con <strong>Google Firebase</strong> (Auth, Cloud Firestore con Rules v2 y Hosting con redirecciones 302 <code>/soporte</code>, <code>/solicitud</code>, <code>/vb</code>, <code>/gaceta</code> y <code>/registro-gaceta</code>) y proxy CORS en Cloudflare Worker (<code>gaceta-enag-proxy.maygonza-cs.workers.dev</code>) para consulta histórica de La Gaceta.
                 </div>
 
                 <pre>
-┌────────────────────────────────────────────────────────┐
-│                   CLIENTE / NAVEGADOR                  │
-│                                                        │
-│   • HTML5 Semántico + CSS Variables (:root)            │
-│   • Motor RBAC y Gestión (rbac-enag.js / portal-header)│
-│   • Interinato (interinato-planilla.js) y Soporte      │
-│   • Generación PDF (jsPDF + AutoTable) / Excel (SheetJS)│
-└───────────────────────────┬────────────────────────────┘
-                            │ HTTPS / Long-Polling / WSS
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│               GOOGLE FIREBASE SERVICES                 │
-│                                                        │
-│   • Firebase Hosting: CDN SSL, no-cache HTML/JS, 302   │
-│   • Firebase Auth: Verificación email y provisión sec. │
-│   • Cloud Firestore: NoSQL + onSnapshot + Rules v2     │
-└────────────────────────────────────────────────────────┘</pre>
+┌────────────────────────────────────────────────────────────────────┐
+│                       CLIENTE / NAVEGADOR                          │
+│                                                                    │
+│   • HTML5 Semántico + CSS Variables (:root)                        │
+│   • Motores: rbac-enag.js, control-ventas-engine.js, portal-header │
+│   • Trazabilidad Global PDF/Print (enagEstamparUsuarioPDF)         │
+│   • Generación PDF (jsPDF + AutoTable) / Excel 9 hojas (SheetJS)   │
+└───────────────┬──────────────────────────────────┬─────────────────┘
+                │ HTTPS / Long-Polling / WSS       │ HTTPS POST (CORS)
+                ▼                                  ▼
+┌─────────────────────────────────┐  ┌───────────────────────────────┐
+│     GOOGLE FIREBASE SERVICES    │  │  CLOUDFLARE WORKER REVERSE    │
+│                                 │  │  PROXY (Solo Lectura La Gac.) │
+│ • Hosting: SSL, no-cache, 302   │  │ • Proxy JSON-RPC hacia        │
+│ • Auth: Verif. + Provisión sec. │  │   consulta.enag.gob.hn con    │
+│ • Firestore: onSnapshot/Rules v2│  │   cabeceras CORS habilitadas  │
+└─────────────────────────────────┘  └───────────────────────────────┘</pre>
             </div>
 
             <!-- 2. STACK -->
@@ -440,8 +440,9 @@ Enag-Partida-Contable/
 ├── assets/                          # Membretes (La Gaceta, Logo odoo.png) y capturas
 ├── css/                             # Estilos auxiliares
 ├── js/
-│   ├── firebase-config.js           # Firebase SDK, LongPolling, sesión única y bitácora
-│   ├── rbac-enag.js                 # Motor RBAC: 14 deptos/talleres, 4 roles y permisos
+│   ├── firebase-config.js           # Firebase SDK, LongPolling, sesión única, bitácora y estampado PDF/Print
+│   ├── rbac-enag.js                 # Motor RBAC: 14 deptos/talleres, roles generales, roles Ventas y permisos granulares
+│   ├── control-ventas-engine.js     # Motor lógico Control de Ventas: multi-ítem, WORKDAY, entregas y alertas
 │   ├── portal-header.js             # Barra superior y visibilidad dinámica de enlaces
 │   ├── interinato-planilla.js       # Utilidades compartidas de planilla por interinato
 │   ├── soporte.js                   # Botón flotante Soporte TI, Mis Tickets y validación
@@ -449,36 +450,40 @@ Enag-Partida-Contable/
 │   ├── xlsx.full.min.js / qrcode.js # Parser Excel y generador QR
 │   └── flatpickr.min.js / honduras-datepicker.js
 ├── views/                           # Vistas modulares de cada área institucional
-│   ├── usuarios_admin.html          # Consola Super Admin: roles, áreas, bloqueo y suspensión
+│   ├── usuarios_admin.html          # Consola Super Admin: usuario automático, roles RBAC, permisos Ventas y suspensión
 │   ├── autorizacion_viaticos.html   # Autorización de Gastos de Viáticos (L / US$)
-│   ├── bienes_nacionales.html       # Inventario patrimonial y etiquetas QR / Barras
+│   ├── bienes_nacionales.html       # Inventario patrimonial y etiquetas QR / Barras (módulo independiente)
 │   ├── bitacora.html                # Auditoría histórica (/bitacora_global)
 │   ├── comprobante_retencion.html   # Retenciones de impuestos SAR
 │   ├── conciliacion_bancaria.html   # Conciliación Bancaria BCH vs Disponibilidad ENAG
+│   ├── consulta_gaceta.html         # Consulta Pública La Gaceta (/gaceta) híbrida Firestore + Worker CORS
+│   ├── control_ventas.html          # Control de Ventas Multi-Ítem, 8 tabs, Entregas y Matriz 9 hojas Excel
 │   ├── disponibilidad_presupuestaria.html # Disponibilidad Presupuestaria SIAFI y Diario
 │   ├── constancias*.html            # 6 variantes: Con/Sin deducciones (Acuerdo, Contrato, Interinato)
 │   ├── consulta_bien.html           # Consulta móvil pública de activos vía QR
 │   ├── cotizaciones.html            # Módulo oficial de cotizaciones La Gaceta
-│   ├── detector_espacio.html        # Estimación multi-página tabloide y tarifas
+│   ├── detector_espacio.html        # Fórmula (Líneas×Espacios)/50, tabla PROMEDIO y diagramación tabloide
 │   ├── estado_solicitud.html        # Consulta pública QR de solicitud de personal
 │   ├── incapacidades.html           # Cálculo y reintegros de subsidios IHSS
 │   ├── liquidacion_viaticos.html    # Liquidación de Gastos de Viaje y cálculo reembolso/reintegro
 │   ├── login.html / registro.html   # Autenticación, estado activo y auto-registro estándar
-│   ├── manual.html / manual_tecnico.html # Manuales interactivos de usuario y arquitectura
-│   ├── memorandums.html             # Memorándums (base INFO 67, anulación y correlativos)
+│   ├── manual.html / manual_tecnico.html # Manuales interactivos de usuario (v7.0) y arquitectura
+│   ├── memorandums.html             # Memorándums (INFO 67, LEGAL, multi-hoja, Carta/Oficio/Legal/A4, WinAnsi)
 │   ├── mesa_ayuda.html              # Mesa de Ayuda TI (Kanban, Por Validar, técnicos dinámicos)
 │   ├── orden_produccion.html        # Órdenes y fases de producción en talleres
 │   ├── parametros.html              # Parámetros dinámicos (/parametros/sistema)
 │   ├── partidas*.html               # Partidas contables de diario y crédito BCH
+│   ├── registro_gaceta.html         # Administración La Gaceta (/registro-gaceta) y precarga de catálogos
 │   ├── reporte_planilla.html        # Resumen de planilla (Acuerdo, Contrato e Interinato)
 │   ├── reporte_tecnico.html         # Reportes técnicos del Departamento de Informática
 │   ├── rrhh_permisos.html / vacaciones.html / solicitud_personal.html
 │   ├── solicitud_soporte.html       # Portal público de tickets (/soporte, /solicitud)
+│   ├── vb_orden_produccion.html     # Visto Bueno Móvil PWA (/vb) para O.C./F01/Cotización con firma y sello
 │   └── vouchers*.html               # Vouchers para Acuerdo, Contrato e Interinato
-├── firebase.json                    # Hosting, redirects (/soporte, /solicitud), headers no-cache/CORS
-├── firestore.rules                  # Reglas Rules v2 endurecidas para /usuarios y colecciones
-├── index.html                       # Portal central con sincronización RBAC onSnapshot
-└── MANUAL_TECNICO.md                # Documento técnico canónico en Markdown</pre>
+├── firebase.json                    # Hosting, redirects (/soporte, /solicitud, /vb, /gaceta, /registro-gaceta), headers
+├── firestore.rules                  # Reglas Rules v2 endurecidas con exclusión explícita de wildcard
+├── index.html                       # Portal central con sincronización RBAC onSnapshot y módulos separados
+└── MANUAL_TECNICO.md                # Documento técnico canónico en Markdown (v7.0)</pre>
             </div>
 
             <!-- 4. FIRESTORE -->
@@ -492,12 +497,13 @@ Enag-Partida-Contable/
                     <li><code>uid</code> (string): ID único de usuario en Firebase Auth (debe coincidir con <code>{userId}</code>).</li>
                     <li><code>nombre</code> (string): Nombre completo del colaborador (1–150 chars).</li>
                     <li><code>cargo</code> (string, opcional): Puesto funcional (0–150 chars).</li>
-                    <li><code>usuario</code> (string): Nombre de usuario institucional en minúsculas (1–100 chars).</li>
+                    <li><code>usuario</code> (string): Nombre de usuario institucional en minúsculas (1–100 chars; autogenerado vía <code>generarUsuarioDesdeNombre()</code> como 1ra letra del nombre + 1er apellido).</li>
                     <li><code>correo</code> (string): Correo corporativo institucional (1–150 chars).</li>
                     <li><code>departamento</code> (string): ID normalizado (1–60 chars): <code>contabilidad</code>, <code>rrhh</code>, <code>produccion</code>, <code>comercializacion</code>, <code>ti</code>, <code>direccion</code> o talleres gráficos.</li>
                     <li><code>rol</code> (string): <code>'estandar'</code>, <code>'multiarea'</code>, <code>'admin_ti'</code> o <code>'super_admin'</code>.</li>
+                    <li><code>rolVentas</code> (string, opcional): Sub-rol comercial <code>'jefe_ventas'</code>, <code>'jefe_cotizaciones'</code>, <code>'ejecutivo_ventas'</code> o <code>'asistente_ventas'</code>.</li>
                     <li><code>activo</code> (boolean): Habilitación de la cuenta (<code>false</code> suspende y expulsa sesiones).</li>
-                    <li><code>permisos</code> (map, solo Admin): <code>{ areas: string[] (&lt;=30), modulosBloqueados: string[] (&lt;=30), sinPinAreas: bool }</code>.</li>
+                    <li><code>permisos</code> (map, solo Admin): <code>{ areas: string[] (&lt;=30), modulosBloqueados: string[] (&lt;=30), ventas: map (9 flags bool), sinPinAreas: bool }</code>; soporta áreas independientes <code>bienes_nacionales</code>, <code>registro_gaceta</code>, <code>memorandums</code> y bloqueo explícito de <code>control_ventas</code>.</li>
                     <li><code>session_id</code> (string): Token activo (<code>sess_...</code>, <code>revoked_...</code> o <code>suspended_...</code>, max 128 chars).</li>
                     <li><code>ultimoAcceso</code> (timestamp): Marca temporal de servidor del último heartbeat o inicio de sesión.</li>
                     <li><code>creadoPorAdmin</code> / <code>modificadoPorAdmin</code> (string) y <code>fechaRegistro</code> / <code>fechaActualizacion</code> (timestamp).</li>
@@ -531,11 +537,12 @@ Enag-Partida-Contable/
                 <p>Registro de comunicaciones formales (<code>/memorandums/{docId}</code>):</p>
                 <ul>
                     <li><code>codigo</code> (string): Formato completo (ej. <code>"MEMORANDO INFO-67-ENAG"</code>).</li>
-                    <li><code>prefijo</code> (string): <code>'INFO'</code> (base correlativa <code>67</code>), <code>'ADMON'</code>, <code>'PROD'</code>, <code>'CONT'</code>, etc.</li>
+                    <li><code>prefijo</code> (string): <code>'INFO'</code> (base correlativa <code>67</code>), <code>'LEGAL'</code> (Departamento Legal), <code>'ADMON'</code>, <code>'PROD'</code>, <code>'CONT'</code> u <code>'OTRO'</code>.</li>
                     <li><code>numero</code> (number): Secuencia numérica consecutiva sin saltos al editar o eliminar.</li>
                     <li><code>sufijo</code> (string): <code>'ENAG'</code>.</li>
                     <li><code>para</code> / <code>de</code> (map): <code>{ nombre, cargo }</code>.</li>
                     <li><code>fecha</code>, <code>asunto</code>, <code>saludo</code>, <code>cuerpo</code>, <code>despedida</code> (strings).</li>
+                    <li><code>tamanoPapel</code> / <code>tamanoLetra</code> (strings): Formato de papel (<code>carta</code>, <code>oficio</code>, <code>legal</code>, <code>a4</code>) y escala de tipografía (10–13 pt).</li>
                     <li><code>copias</code> (map): <code>{ original, copia1, copia2 }</code>.</li>
                     <li><code>estado</code> (string): <code>'Activo'</code> o <code>'Anulado'</code> (libera correlativos <code>&gt;= basePrefijo</code> para reasignación; números previos históricos quedan ocultos).</li>
                     <li><code>motivoAnulacion</code>, <code>anuladoPor</code>, <code>fechaAnulacion</code> (strings): Metadatos de auditoría de anulación.</li>
@@ -587,12 +594,32 @@ Enag-Partida-Contable/
                     <li><code>/presupuesto_catalogo/{fuente}_{codigo}</code>: Colección en tiempo real inicializada automáticamente con los <strong>85 Objetos del Gasto SIAFI 2026</strong> (Fuente <code>11</code> y <code>12</code>), permitiendo edición directa de <code>saldoInicial</code>, adición de nuevos objetos, y actualización automática de <code>totalDisminuciones</code>, <code>totalAumentos</code> y <code>disponibleActual</code>.</li>
                     <li><code>/presupuesto_movimientos/{movId}</code>: Libro Diario en tiempo real de disminuciones y aumentos con cálculo instantáneo, alertas de sobregiro, PDF oficial con membrete y respaldo Excel con fórmulas <code>SUMIFS</code>.</li>
                 </ul>
+
+                <h2>4.12. Control de Ventas Multi-Ítem (<code>control_ventas_expedientes</code>, <code>control_ventas_incidencias</code>, <code>control_ventas_delegaciones</code>)</h2>
+                <ul>
+                    <li><code>/control_ventas_expedientes/{expId}</code>: Documentos por ítem (<code>idExpediente</code>, <code>numeroItem</code>, <code>codigoItem</code>, sufijos <code>__I2</code>.. para ítems adicionales), cliente, <code>tipoCliente</code>, montos cotizado/facturado, <code>asesor</code>, <code>cotizador</code>, subestructuras <code>documental</code> (checklist Pre-OP validado por <code>isValidChecklistDocumental</code>), <code>diseno</code> (<code>isValidDisenoVB</code>), <code>op</code> (<code>isValidControlOP</code>), <code>contacto</code> (<code>isValidContactoExpediente</code>), <code>entregas</code> (<code>isValidEntregaExpediente</code>: entregas parciales/totales e historial) y <code>fechaProximaGestion</code>.</li>
+                    <li><code>/control_ventas_incidencias/{incId}</code>: Registro y seguimiento de incidencias comerciales u operativas (<code>isValidIncidenciaVentas</code>).</li>
+                    <li><code>/control_ventas_delegaciones/{targetUid}</code>: Autorización otorgada por Jefe de Ventas o Super Admin para habilitar tareas de vendedor al Asistente de Ventas (<code>permitirTareasVendedor</code>).</li>
+                </ul>
+
+                <h2>4.13. Visto Bueno Móvil (<code>vb_ordenes_solicitudes</code>, <code>vb_ordenes_produccion</code>, <code>vb_ordenes_consulta</code>)</h2>
+                <ul>
+                    <li><code>/vb_ordenes_solicitudes/{solId}</code> (+ <code>/adjuntos/img_0..img_5</code>): Solicitudes tokenizadas de Visto Bueno (Orden de Compra / F01 / Cotización) creadas por personal autenticado con hasta 6 imágenes o PDFs de muestra; lectura pública por ID (<code>get</code>) para el cliente móvil.</li>
+                    <li><code>/vb_ordenes_produccion/{vbId}</code> (+ <code>/adjuntos/imagen_cliente</code>, <code>firma_cliente</code>, <code>sello_cliente</code>): Respuesta aprobada/observada/rechazada enviada en batch atómico desde móvil; lectura para <code>nortiz</code> / <code>jefe_ventas</code> y Super Admin; revisión exclusiva por <code>nortiz</code> / <code>jefe_ventas</code>.</li>
+                    <li><code>/vb_ordenes_consulta/{vbId}</code>: Espejo público consultable por ID exacto para verificación vía código QR en el comprobante PDF.</li>
+                </ul>
+
+                <h2>4.14. Registro y Consulta La Gaceta (<code>gaceta_registro_*</code>)</h2>
+                <ul>
+                    <li><code>/gaceta_registro_ediciones/{gacetaId}</code> y <code>/gaceta_registro_publicaciones/{pubId}</code>: Ediciones oficiales y publicaciones de la Sección A (lectura pública <code>allow read: if true</code> para alimentar <code>/gaceta</code> junto al proxy histórico).</li>
+                    <li><code>/gaceta_registro_tipos_institucion/{id}</code>, <code>/gaceta_registro_instituciones/{id}</code> y <code>/gaceta_registro_tipos_publicacion/{id}</code>: Catálogos maestros editables exclusivamente por personal con permiso <code>canAccessRegistroGaceta()</code>.</li>
+                </ul>
             </div>
 
             <!-- 5. SEGURIDAD -->
             <div id="seguridad" class="manual-section">
                 <h1>5. Seguridad y Reglas de Firestore</h1>
-                <p>Las reglas vigentes en <code>firestore.rules</code> (Rules v2) aplican el patrón validador estricto tanto en creación como en actualización, derivando privilegios de Super Admin exclusivamente del token verificado de Firebase Auth y excluyendo <code>usuarios</code> del wildcard general:</p>
+                <p>Las reglas vigentes en <code>firestore.rules</code> (Rules v2) aplican el patrón validador estricto en creación y actualización, derivan privilegios de Firebase Auth y excluyen explícitamente del wildcard general tanto a <code>usuarios</code> como a todas las colecciones endurecidas:</p>
                 <pre>
 rules_version = '2';
 
@@ -614,28 +641,34 @@ service cloud.firestore {
         );
     }
 
-    // /usuarios/{userId}:
-    // - read: público para resolver correo por usuario en login.html y técnicos/custodios
-    // - create: Super Admin verificado O auto-registro estándar sin permisos ni rol privilegiado
-    // - update: Super Admin verificado O heartbeat propio (solo session_id y ultimoAcceso, si activo != false)
-    // - delete: exclusivo de Super Admin verificado
-    match /usuarios/{userId} {
-      allow read: if true;
-      allow create: if (isSuperAdmin() && isValidAdminUsuarioCreate(userId))
-                    || isValidSelfRegistration(userId);
-      allow update: if (isSuperAdmin() && isValidAdminUsuarioUpdate(userId))
-                    || isValidSelfSessionUpdate(userId);
-      allow delete: if isSuperAdmin();
+    // Control de Ventas: validación en 1 sola lectura de perfil (optimización de expresiones Rules)
+    match /control_ventas_expedientes/{expId} {
+      allow read: if isAuthenticated();
+      allow create: if isValidExpedienteVentas(request.resource.data)
+                    && canCreateExpedienteByVentasRole(request.resource.data);
+      allow update: if isValidExpedienteVentas(request.resource.data)
+                    && canUpdateExpedienteByVentasRole();
+      allow delete: if canDeleteExpedientesVentas();
     }
 
-    // Wildcard general: excluye 'usuarios' para evitar bypass vía OR
+    // Visto Bueno Móvil: creación pública en batch, revisión exclusiva nortiz/jefe_ventas, supervisión Super Admin
+    // Registro La Gaceta: lectura pública de ediciones/publicaciones, escrituras bajo canAccessRegistroGaceta()
+
+    // Wildcard general: excluye explícitamente todas las colecciones endurecidas para impedir bypass vía OR
     match /{collection}/{document=**} {
-      allow read, write: if request.auth != null && collection != 'usuarios';
+      allow read, write: if request.auth != null
+        && !(collection in [
+          'usuarios', 'control_ventas_expedientes', 'control_ventas_incidencias',
+          'control_ventas_delegaciones', 'vb_ordenes_solicitudes', 'vb_ordenes_produccion',
+          'vb_ordenes_consulta', 'gaceta_registro_ediciones', 'gaceta_registro_publicaciones',
+          'gaceta_registro_tipos_institucion', 'gaceta_registro_instituciones',
+          'gaceta_registro_tipos_publicacion'
+        ]);
     }
   }
 }</pre>
                 <div class="callout callout-warning">
-                    <strong>Política de Caché y Rutas en <code>firebase.json</code>:</strong> Se aplican cabeceras <code>Cache-Control: no-cache, no-store, must-revalidate</code> en <code>**/*.html</code> y <code>js/**</code>, CORS en <code>assets/**</code> y <code>js/**</code>, y redirecciones 302 <code>/soporte</code> y <code>/solicitud</code> hacia <code>/views/solicitud_soporte.html</code>.
+                    <strong>Política de Caché y Rutas en <code>firebase.json</code>:</strong> Se aplican cabeceras <code>Cache-Control: no-cache, no-store, must-revalidate</code> en <code>**/*.html</code> y <code>js/**</code>, CORS en <code>assets/**</code> y <code>js/**</code>, y redirecciones 302 <code>/soporte</code>, <code>/solicitud</code>, <code>/vb</code>, <code>/gaceta</code> y <code>/registro-gaceta</code>.
                 </div>
             </div>
 
@@ -643,10 +676,10 @@ service cloud.firestore {
             <div id="concurrencia" class="manual-section">
                 <h1>6. Control de Sesión Única, RBAC y Conectividad FortiGate</h1>
                 <ol>
-                    <li><strong>Conectividad detrás de Firewall:</strong> <code>js/firebase-config.js</code> configura <code>experimentalAutoDetectLongPolling: true</code> para garantizar estabilidad detrás de firewalls institucionales (FortiGate).</li>
+                    <li><strong>Conectividad detrás de Firewall:</strong> <code>js/firebase-config.js</code> configura <code>experimentalAutoDetectLongPolling: true</code> y agrega globalmente la estampa <code>enagEstamparUsuarioPDF()</code> / <code>enagAgregarPieImpresion()</code> en todos los PDF e impresiones del sistema.</li>
                     <li><strong>Control de Sesión Única y Suspensión:</strong> Al iniciar sesión en <code>views/login.html</code>, se verifica que <code>activo !== false</code>, se genera <code>session_id = 'sess_...'</code> y se escucha en tiempo real (<code>onSnapshot</code>). Si la cuenta es suspendida (<code>activo: false</code>) o revocada remotamente (<code>session_id</code> con prefijo <code>revoked_</code> / <code>suspended_</code>), el cliente expulsa de inmediato hacia <code>login.html?bloqueado=1</code> o <code>?revocado=1</code>.</li>
-                    <li><strong>Motor RBAC (<code>js/rbac-enag.js</code>):</strong> Centraliza 14 departamentos/talleres y 4 roles (<code>estandar</code>, <code>multiarea</code>, <code>admin_ti</code>, <code>super_admin</code>). Distingue <code>esSuperAdminPrincipal</code> (cuenta maestra inmutable) de cuentas delegadas con rol <code>super_admin</code> para permitir revertir roles desde <code>usuarios_admin.html</code>.</li>
-                    <li><strong>Sincronización en Tiempo Real (<code>index.html</code>):</strong> El portal suscribe <code>/usuarios/{uid}</code> con <code>onSnapshot</code>, actualizando tarjetas visibles, omisión de PIN y acceso a módulos al instante cuando el Super Admin edita privilegios.</li>
+                    <li><strong>Motor RBAC y Ventas (<code>js/rbac-enag.js</code>):</strong> Centraliza 14 departamentos/talleres, 4 roles generales (<code>estandar</code>, <code>multiarea</code>, <code>admin_ti</code>, <code>super_admin</code>), 4 roles especializados de Ventas (<code>jefe_ventas</code>, <code>jefe_cotizaciones</code>, <code>ejecutivo_ventas</code>, <code>asistente_ventas</code>), <code>PERMISOS_VENTAS_CATALOGO</code> (9 permisos granulares con <code>crearExpedientes</code> habilitado por defecto para todo usuario activo) e independencia total para <code>bienes_nacionales</code>, <code>registro_gaceta</code> y <code>control_ventas</code> fuera de Contabilidad.</li>
+                    <li><strong>Sincronización en Tiempo Real (<code>index.html</code>):</strong> El portal suscribe <code>/usuarios/{uid}</code> con <code>onSnapshot</code>, actualizando tarjetas visibles, omisión de PIN y permisos de Ventas al instante cuando el Super Admin modifica privilegios.</li>
                 </ol>
             </div>
 
@@ -654,11 +687,11 @@ service cloud.firestore {
             <div id="algoritmos" class="manual-section">
                 <h1>7. Algoritmos, Flujos y Fórmulas Clave</h1>
                 
-                <h2>7.1. Cotizaciones y Descuentos Oficiales</h2>
-                <p>Cada ítem calcula su total bruto y descuenta el porcentaje de ley (25% Adulto Mayor, 60% Municipalidades, etc.). El ISV (15%) se aplica sobre el subtotal neto únicamente a ítems gravados.</p>
+                <h2>7.1. Cotizaciones y Control de Ventas Multi-Ítem (<code>control-ventas-engine.js</code>)</h2>
+                <p>En Cotizaciones cada ítem calcula subtotal bruto, descuento de ley y 15% ISV gravado. En <code>control_ventas.html</code>, el motor <code>control-ventas-engine.js</code> normaliza expedientes multi-ítem (<code>siguienteNumeroItem</code>, <code>generarDocIdItem</code>, <code>ordenarYEnriquecerItemsExpedientes</code>), calcula vencimientos en días hábiles, fija <code>fechaProximaGestion</code> a +3 días, consolida entregas parciales/totales con generación de comprobante PDF en 1 hoja (<code>generarComprobanteEntregaPDF</code>) y exporta el libro Excel de 9 hojas.</p>
                 
                 <div class="callout callout-warning">
-                    <strong>⚠️ Regla de Desarrollo:</strong> Cualquier función que use <code>await window.enagConfirm(...)</code> o interacción asíncrona DEBE declararse explícitamente con <code>async function</code>.
+                    <strong>⚠️ Regla de Desarrollo y PDF WinAnsi:</strong> Cualquier función que use <code>await window.enagConfirm(...)</code> DEBE declararse con <code>async function</code>. Asimismo, todo texto inyectado en <code>jsPDF</code> con fuente Helvetica/Times estándar debe sanitizarse (WinAnsi) para evitar codificación UTF-16 corrupta al generar PDFs.
                 </div>
 
                 <h2>7.2. Balanceo de Partidas Contables</h2>
@@ -667,17 +700,20 @@ service cloud.firestore {
                 <h2>7.3. Subsidios IHSS y Motor de Interinato</h2>
                 <p>En <code>incapacidades.html</code>, el Sueldo Diario de Referencia es <code>(Techo IHSS * 3) / Días_3_Meses_Anteriores</code> (66% reintegro ENAG, 34% patrono). Adicionalmente, <code>js/interinato-planilla.js</code> centraliza el parseo de planillas de <strong>Interinato</strong> preservando ceros a la izquierda, fechas seriales de Excel y detección automática de columnas de deducciones para <code>vouchers_interinato.html</code>, <code>constancias_interinato.html</code>, <code>constancias_sin_deducciones_interinato.html</code> y <code>reporte_planilla.html</code>.</p>
 
-                <h2>7.4. Detector Multi-Página de Espacio Tabloide</h2>
-                <p><code>paginarTextoEditorialGaceta()</code> llena por completo cada página tabloide (calibración base <code>580</code> palabras/pág, <code>46</code> chars/línea, <code>2</code> columnas balanceadas, sangría <code>4</code> esp., interlineado <code>1.00x</code>) antes de abrir la página siguiente. Soporta selector de membrete (Sección A, Sección B, sin franja), barra de paginación y transferencia multi-página hacia <code>cotizaciones.html?origen=detector</code> multiplicando <code>cantidadPaginas × L. 3,200.00</code>.</p>
+                <h2>7.4. Detector de Espacio y Fórmula Oficial Promedio</h2>
+                <p><code>contarLineasDocumentoParaFormula()</code> y <code>calcularPromedioGaceta()</code> ejecutan la fórmula <code>Promedio = (N.° Líneas × Espacios de una Fila incluyendo espacios) ÷ 50</code> (<code>DIVISOR_PROMEDIO_GACETA = 50</code>, ancho base <code>80</code> caracteres ajustable 20–200) y mapean el resultado a la tabla oficial (<code>0-36</code>: ¼ Pág. L.1,380; <code>37-50</code>: 1/3 Pág. L.1,610; <code>51-75</code>: ½ Pág. L.2,070; <code>76-90</code>: 2/3 Pág. L.3,220; <code>91+</code>: 1 Pág. L.3,680 con ISV). Complementado con paginación multi-página y traslado a <code>cotizaciones.html?origen=detector</code>.</p>
 
-                <h2>7.5. Generación Vectorial en jsPDF y Anti-CORS</h2>
-                <p>Uso de <code>doc.roundedRect(..., 'FD')</code> en Reportes Técnicos y <code>img.crossOrigin = "Anonymous"</code> respaldado por encabezados CORS en <code>firebase.json</code>.</p>
+                <h2>7.5. Generación Vectorial en jsPDF, Trazabilidad Global y Anti-CORS</h2>
+                <p>Uso de <code>doc.roundedRect(..., 'FD')</code> en Reportes Técnicos, estampado uniforme de <code>"Documento generado por: &lt;usuario&gt;"</code> mediante <code>enagEstamparUsuarioPDF()</code> y <code>img.crossOrigin = "Anonymous"</code> respaldado por encabezados CORS en <code>firebase.json</code>.</p>
 
-                <h2>7.6. Correlativos Base 67, Anti-Saltos y Anulación en Memorándums</h2>
-                <p><code>obtenerBasePrefijo('INFO')</code> fija el piso inicial en <strong>67</strong> (<code>1</code> para otros prefijos), ocultando anulados históricos previos (<code>&lt; 67</code>) como disponibles. Al editar o eliminar, <code>obtenerResumenCorrelativos()</code> conserva el correlativo original y detecta huecos liberados sin provocar incrementos o saltos.</p>
+                <h2>7.6. Memorándums: Base 67, Depto LEGAL, Multi-Hoja, Papeles y WinAnsi</h2>
+                <p><code>obtenerBasePrefijo('INFO')</code> fija la base en <strong>67</strong> (<code>1</code> para <code>LEGAL</code>, <code>ADMON</code>, etc.). <code>planificarPaginasMemorando()</code> distribuye dinámicamente párrafos, viñetas y firma en múltiples hojas evitando cortes huérfanos, soporta 4 formatos en <code>FORMATOS_PAPEL_MEMO</code> (<code>Carta</code>, <code>Oficio</code>, <code>Legal</code>, <code>A4</code>) recortando el membrete sin deformarlo, y <code>limpiarTextoWinAnsiPDF()</code> asegura exportación PDF limpia sin códigos <code>&amp;P&amp;á&amp;g...</code>.</p>
 
                 <h2>7.7. Flujo <code>Por Validar</code> en Mesa de Ayuda TI</h2>
                 <p>Al terminar la visita técnica, los técnicos registran diagnóstico/solución y pasan el ticket a <code>Por Validar</code>. El solicitante confirma desde el buscador público (<code>solicitud_soporte.html</code>, sin requerir sesión) o desde el botón flotante (<code>js/soporte.js</code>) si quedó resuelto (pasa a <code>Resuelto</code>) o si persiste la falla (reabre atención).</p>
+
+                <h2>7.8. Consulta Híbrida La Gaceta, Proxy CORS y Búsqueda Binaria</h2>
+                <p><code>consulta_gaceta.html</code> fusiona resultados en vivo de Firestore (<code>gaceta_registro_*</code>) con consultas JSON-RPC enrutadas mediante <code>https://gaceta-enag-proxy.maygonza-cs.workers.dev/</code>. Para filtrar por rango de fechas (<code>Desde</code> / <code>Hasta</code>) o año específico sin descargar millones de registros, aplica búsqueda binaria por offsets sobre el archivo histórico ordenado y combina la vista paginada.</p>
             </div>
 
             <!-- 8. INSTALACION -->
@@ -701,7 +737,7 @@ firebase deploy --only firestore:rules --dry-run
 # 2. Desplegar reglas de Firestore y Hosting conjuntamente
 firebase deploy --only firestore:rules,hosting</pre>
                 <div class="callout callout-success">
-                    <strong>URL de Producción:</strong> <a href="https://sistemagestionenag.web.app" target="_blank" style="color: #065f46; font-weight: bold;">https://sistemagestionenag.web.app</a>
+                    <strong>URLs de Producción:</strong> <a href="https://sistema.enag.gob.hn" target="_blank" style="color: #065f46; font-weight: bold;">https://sistema.enag.gob.hn</a> | <a href="https://sistemagestionenag.web.app" target="_blank" style="color: #065f46; font-weight: bold;">https://sistemagestionenag.web.app</a>
                 </div>
             </div>
 
@@ -721,6 +757,16 @@ firebase deploy --only firestore:rules,hosting</pre>
                             <td><code>Missing or insufficient permissions</code> en Gestión de Usuarios</td>
                             <td>La sesión actual no pertenece al Super Admin verificado en <code>firestore.rules</code> o su correo no está verificado.</td>
                             <td>Iniciar sesión con la cuenta maestra verificada (<code>maygonza.cs@gmail.com</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><code>Failed to fetch</code> / No carga catálogo en Consulta La Gaceta</td>
+                            <td>Endpoint local apunta a ruta bloqueada o falta sincronizar catálogos base en otro equipo.</td>
+                            <td>Usar proxy predeterminado <code>https://gaceta-enag-proxy.maygonza-cs.workers.dev/</code> y ejecutar precarga en <code>registro_gaceta.html</code> hacia Firestore.</td>
+                        </tr>
+                        <tr>
+                            <td>Caracteres extraños (<code>&amp;P&amp;á&amp;g...</code>) al generar PDF</td>
+                            <td>Inyección de caracteres UTF-16 fuera de WinAnsi en fuentes estándar de <code>jsPDF</code>.</td>
+                            <td>Sanitizar el texto con <code>limpiarTextoWinAnsiPDF()</code> previo a llamar <code>doc.text()</code>.</td>
                         </tr>
                         <tr>
                             <td>Cambios recientes en roles o scripts no aparecen</td>
