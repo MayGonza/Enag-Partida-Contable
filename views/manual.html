@@ -601,7 +601,7 @@
                 <p>El <strong>Sistema de Gestión de la Empresa Nacional de Artes Gráficas (ENAG)</strong> es la plataforma corporativa centralizada que automatiza, regula y audita los procesos operativos de Contabilidad, Comercialización, Recursos Humanos, Talleres Gráficos, Bienes Nacionales y Tecnologías de la Información.</p>
 
                 <h2>1.1. Arquitectura de Autenticación, Dominio Oficial y Trazabilidad</h2>
-                <p>El acceso a la plataforma (disponible en el dominio institucional <code>https://sistema.enag.gob.hn</code> y respaldo en <code>https://sistemagestionenag.web.app</code>) está protegido mediante <strong>Firebase Authentication</strong> y reglas estrictas de Cloud Firestore:</p>
+                <p>El acceso a la plataforma (disponible en el dominio institucional oficial <code>https://sistema.enag.gob.hn</code>) está protegido mediante <strong>Firebase Authentication</strong> y reglas estrictas de Cloud Firestore:</p>
                 <ul>
                     <li><strong>Inicio de Sesión Flexible (<code>login.html</code>):</strong> Permite ingresar usando su <strong>nombre de usuario institucional</strong> (generado automáticamente con primera letra del primer nombre + primer apellido, ej. <code>jperez</code>) o su <strong>correo electrónico</strong> y contraseña.</li>
                     <li><strong>Auto-Registro Controlado (<code>registro.html</code>):</strong> Los nuevos colaboradores crean su cuenta con rol inicial <code>Estándar</code> y estado activo, recibiendo un correo de verificación obligatorio.</li>
@@ -1409,7 +1409,7 @@
                 <h2>23.1. Portal Público del Solicitante y Rutas Cortas</h2>
                 <p>Cualquier empleado puede reportar una incidencia o dar seguimiento incluso sin haber iniciado sesión en el portal:</p>
                 <ul>
-                    <li><strong>Accesos Directos en Producción:</strong> Disponible mediante las rutas cortas <code>/soporte</code> y <code>/solicitud</code> en el dominio oficial (<code>https://sistema.enag.gob.hn/soporte</code> y <code>https://sistemagestionenag.web.app/soporte</code>), además del botón flotante <em>"🛠️ Soporte Técnico → Mis Tickets"</em> integrado en todas las vistas mediante <code>soporte.js</code>.</li>
+                    <li><strong>Accesos Directos en Producción:</strong> Disponible mediante las rutas cortas <code>/soporte</code> y <code>/solicitud</code> en el dominio oficial (<code>https://sistema.enag.gob.hn/soporte</code> y <code>https://sistema.enag.gob.hn/solicitud</code>), además del botón flotante <em>"🛠️ Soporte Técnico → Mis Tickets"</em> integrado en todas las vistas mediante <code>soporte.js</code>.</li>
                     <li><strong>Correlativo Automático:</strong> Genera de forma transparente un código único <code>TICK-YYYY-NNN</code> (ej. <code>TICK-2026-001</code>).</li>
                     <li><strong>Categorización y Prioridad:</strong> Hardware, Conectividad/Red, Impresoras/Tóner, Software/Sistemas, Talleres de Producción, Cuentas/Accesos o Asistencia General; prioridades Baja, Media, Alta o Urgente.</li>
                     <li><strong>Buscador en Vivo y Confirmación Directa:</strong> El solicitante puede consultar el progreso de su ticket por código o nombre y confirmar la solución directamente desde el portal sin requerir sesión iniciada.</li>

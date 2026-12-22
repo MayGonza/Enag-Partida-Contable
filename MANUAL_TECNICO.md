@@ -3,7 +3,7 @@
 ### Sistema Integral de Gestión Administrativa, Contable y de Producción
 **Versión de Software:** 7.0.0  
 **Fecha de Emisión:** Diciembre 2026  
-**Entorno de Producción:** [https://sistema.enag.gob.hn](https://sistema.enag.gob.hn) (y [https://sistemagestionenag.web.app](https://sistemagestionenag.web.app))  
+**Entorno de Producción:** [https://sistema.enag.gob.hn](https://sistema.enag.gob.hn)  
 **Clasificación:** Documento Técnico Oficial — Departamento de Tecnologías de la Información (TI)
 
 ---
@@ -493,7 +493,6 @@ node -e "const fs = require('fs'); const path = require('path'); const vm = requ
 ```
 
 - `https://sistema.enag.gob.hn` (Dominio institucional principal)
-- `https://sistemagestionenag.web.app` (Dominio Firebase Hosting)
 - Endpoints públicos: `/soporte`, `/solicitud`, `/vb`, `/gaceta`, `/registro-gaceta`
 ```bash
 firebase login

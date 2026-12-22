@@ -2192,7 +2192,7 @@
     <script>
         // Constantes globales de configuración
         const STORAGE_KEY = 'enag_bienes_nacionales';
-        const URL_PRODUCCION_ENAG = "https://sistemagestionenag.web.app";
+        const URL_PRODUCCION_ENAG = "https://sistema.enag.gob.hn";
 
         // Estado global en memoria
         let listaBienes = [];
@@ -2940,19 +2940,21 @@
             const hostname = window.location.hostname;
             const origin = window.location.origin;
 
-            // Si se ejecuta en local (file://, localhost, 127.0.0.1 o null)
-            const esLocal = protocol === 'file:' ||
+            // Si se ejecuta en local (file://, localhost, 127.0.0.1, null) o desde dominio legacy (*.web.app / *.firebaseapp.com)
+            const esLocalODominioViejo = protocol === 'file:' ||
                             hostname === 'localhost' ||
                             hostname === '127.0.0.1' ||
                             origin === 'null' ||
-                            hostname === '';
+                            hostname === '' ||
+                            hostname.endsWith('.web.app') ||
+                            hostname.endsWith('.firebaseapp.com');
 
-            if (esLocal) {
-                // Al escanear una etiqueta física con un teléfono celular real,
-                // el teléfono debe conectarse a la URL de producción accesible por internet
+            if (esLocalODominioViejo) {
+                // Al escanear una etiqueta física con un teléfono celular real o desde red ENAG,
+                // siempre usar el dominio oficial permitido por Fortinet
                 return `${URL_PRODUCCION_ENAG}/views/consulta_bien.html?id=${codLimpio}`;
             } else {
-                // Si ya está alojado en producción o hosting web
+                // Si ya está alojado en producción bajo el dominio institucional
                 return `${origin}/views/consulta_bien.html?id=${codLimpio}`;
             }
         }

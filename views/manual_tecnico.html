@@ -358,7 +358,7 @@
                 <p>El <strong>Sistema Integral de Gestión Administrativa de la ENAG</strong> está fundamentado en un modelo <strong>Jamstack / Serverless</strong> desacoplado, diseñado para garantizar alta velocidad, cero costo fijo de infraestructura de servidores y máxima seguridad institucional.</p>
                 
                 <div class="callout callout-info">
-                    <strong>Patrón Arquitectónico y Dominio Oficial:</strong> Frontend modular desacoplado en cliente (HTML5/Vanilla CSS/ES6+) desplegado en <code>https://sistema.enag.gob.hn</code> (y <code>sistemagestionenag.web.app</code>), comunicándose mediante HTTPS y <code>experimentalAutoDetectLongPolling</code> con <strong>Google Firebase</strong> (Auth, Cloud Firestore con Rules v2 y Hosting con redirecciones 302 <code>/soporte</code>, <code>/solicitud</code>, <code>/vb</code>, <code>/gaceta</code> y <code>/registro-gaceta</code>) y proxy CORS en Cloudflare Worker (<code>gaceta-enag-proxy.maygonza-cs.workers.dev</code>) para consulta histórica de La Gaceta.
+                    <strong>Patrón Arquitectónico y Dominio Oficial:</strong> Frontend modular desacoplado en cliente (HTML5/Vanilla CSS/ES6+) desplegado en el dominio institucional <code>https://sistema.enag.gob.hn</code>, comunicándose mediante HTTPS y <code>experimentalAutoDetectLongPolling</code> con <strong>Google Firebase</strong> (Auth, Cloud Firestore con Rules v2 y Hosting con redirecciones 302 <code>/soporte</code>, <code>/solicitud</code>, <code>/vb</code>, <code>/gaceta</code> y <code>/registro-gaceta</code>) y proxy CORS en Cloudflare Worker (<code>gaceta-enag-proxy.maygonza-cs.workers.dev</code>) para consulta histórica de La Gaceta.
                 </div>
 
                 <pre>
@@ -738,7 +738,7 @@ firebase deploy --only firestore:rules --dry-run
 # 2. Desplegar reglas de Firestore y Hosting conjuntamente
 firebase deploy --only firestore:rules,hosting</pre>
                 <div class="callout callout-success">
-                    <strong>URLs de Producción:</strong> <a href="https://sistema.enag.gob.hn" target="_blank" style="color: #065f46; font-weight: bold;">https://sistema.enag.gob.hn</a> | <a href="https://sistemagestionenag.web.app" target="_blank" style="color: #065f46; font-weight: bold;">https://sistemagestionenag.web.app</a>
+                    <strong>URL Oficial de Producción:</strong> <a href="https://sistema.enag.gob.hn" target="_blank" style="color: #065f46; font-weight: bold;">https://sistema.enag.gob.hn</a>
                 </div>
             </div>
 
