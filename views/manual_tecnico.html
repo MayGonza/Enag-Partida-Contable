@@ -445,6 +445,7 @@ Enag-Partida-Contable/
 │   ├── control-ventas-engine.js     # Motor lógico Control de Ventas: multi-ítem, WORKDAY, entregas y alertas
 │   ├── portal-header.js             # Barra superior y visibilidad dinámica de enlaces
 │   ├── interinato-planilla.js       # Utilidades compartidas de planilla por interinato
+│   ├── adjuntos-firestore.js        # Fragmentación base64 multi-lote para PDFs 5 MB y hasta 12 imágenes
 │   ├── soporte.js                   # Botón flotante Soporte TI, Mis Tickets y validación
 │   ├── jspdf.umd.min.js / AutoTable # Motor gráfico PDF
 │   ├── xlsx.full.min.js / qrcode.js # Parser Excel y generador QR
@@ -574,7 +575,7 @@ Enag-Partida-Contable/
 
                 <h2>4.8. Solicitudes de Personal (<code>solicitudes_personal</code> y <code>consulta_solicitudes</code>)</h2>
                 <ul>
-                    <li><code>/solicitudes_personal/{id}</code> y subcolección <code>/adjuntos/{adjId}</code> (PDF/JPEG &lt; 1 MB en batch).</li>
+                    <li><code>/solicitudes_personal/{id}</code> y subcolección <code>/adjuntos/{adjId}</code> (hasta 12 archivos y PDFs de hasta 5 MB vía fragmentación base64 multi-lote <code>uploadToken</code>).</li>
                     <li><code>/consulta_solicitudes/{id}</code>: Espejo sin PII para consulta QR en <code>estado_solicitud.html</code> (<code>get</code> individual permitido, listado bloqueado).</li>
                 </ul>
 
@@ -604,8 +605,8 @@ Enag-Partida-Contable/
 
                 <h2>4.13. Visto Bueno Móvil (<code>vb_ordenes_solicitudes</code>, <code>vb_ordenes_produccion</code>, <code>vb_ordenes_consulta</code>)</h2>
                 <ul>
-                    <li><code>/vb_ordenes_solicitudes/{solId}</code> (+ <code>/adjuntos/img_0..img_5</code>): Solicitudes tokenizadas de Visto Bueno (Orden de Compra / F01 / Cotización) creadas por personal autenticado con hasta 6 imágenes o PDFs de muestra; lectura pública por ID (<code>get</code>) para el cliente móvil.</li>
-                    <li><code>/vb_ordenes_produccion/{vbId}</code> (+ <code>/adjuntos/imagen_cliente</code>, <code>firma_cliente</code>, <code>sello_cliente</code>): Respuesta aprobada/observada/rechazada enviada en batch atómico desde móvil; lectura para <code>nortiz</code> / <code>jefe_ventas</code> y Super Admin; revisión exclusiva por <code>nortiz</code> / <code>jefe_ventas</code>.</li>
+                    <li><code>/vb_ordenes_solicitudes/{solId}</code> (+ <code>/adjuntos/img_0..img_11</code> y fragmentos <code>_p*</code>): Solicitudes tokenizadas de Visto Bueno (Orden de Compra / F01 / Cotización) creadas por personal autenticado con hasta 12 imágenes o PDFs de muestra (5 MB c/u); lectura pública por ID (<code>get</code>) para el cliente móvil.</li>
+                    <li><code>/vb_ordenes_produccion/{vbId}</code> (+ <code>/adjuntos/imagen_cliente</code>, <code>cli_img_1..11</code>, fragmentos <code>_p*</code>, <code>firma_cliente</code>, <code>sello_cliente</code>): Respuesta aprobada/observada/rechazada desde móvil con hasta 12 archivos/PDF 5 MB; lectura para <code>nortiz</code> / <code>jefe_ventas</code> y Super Admin; revisión exclusiva por <code>nortiz</code> / <code>jefe_ventas</code>.</li>
                     <li><code>/vb_ordenes_consulta/{vbId}</code>: Espejo público consultable por ID exacto para verificación vía código QR en el comprobante PDF.</li>
                 </ul>
 

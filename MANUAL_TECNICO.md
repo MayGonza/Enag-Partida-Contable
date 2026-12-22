@@ -127,6 +127,7 @@ Enag-Partida-Contable/
 │   ├── control-ventas-engine.js              # Motor lógico Control de Ventas: multi-ítem, WORKDAY, entregas y Excel
 │   ├── portal-header.js                      # Barra superior compartida y ocultación dinámica de enlaces por RBAC
 │   ├── interinato-planilla.js                # Utilidades compartidas de planilla, vouchers y constancias por interinato
+│   ├── adjuntos-firestore.js                 # Motor compartido de fragmentación base64 multi-lote (PDFs 5 MB / 12 archivos)
 │   ├── soporte.js                            # Botón flotante de Soporte Técnico, Mis Tickets y validación solicitante
 │   ├── jspdf.umd.min.js / jspdf-autotable.min.js
 │   ├── xlsx.full.min.js
@@ -324,7 +325,7 @@ Gestión de tickets de soporte técnico (`/tickets_soporte/{docId}`).
 
 ### 5.10. Colecciones de Solicitudes de Personal (`solicitudes_personal` y `consulta_solicitudes`)
 - **`/solicitudes_personal/{solicitudId}`:** Registro completo de la solicitud laboral enviada desde `solicitud_personal.html`.
-- **`/solicitudes_personal/{solicitudId}/adjuntos/{adjuntoId}`:** Respaldos base64 restringidos en creación simultánea (batch) únicamente a `application/pdf` o `image/jpeg` menores a `1,000,000` bytes.
+- **`/solicitudes_personal/{solicitudId}/adjuntos/{adjuntoId}`:** Respaldos base64 (hasta 12 archivos; imágenes JPEG/PNG/WebP y PDFs de hasta 5 MB con fragmentación automática multi-lote controlada por `uploadToken`).
 - **`/consulta_solicitudes/{solicitudId}`:** Espejo público sin datos sensibles para seguimiento por código QR en `estado_solicitud.html`, permitiendo `get` individual (nunca `list`), con creación pública restringida en batch al estado inicial `'Pendiente'` y `observacionesRRHH == ''`.
 
 ### 5.11. Colecciones de Viáticos (`autorizaciones_viaticos` y `liquidaciones_viaticos`)
@@ -345,8 +346,8 @@ Gestión de tickets de soporte técnico (`/tickets_soporte/{docId}`).
 - **`/control_ventas_delegaciones/{targetUid}`:** Delegación de tareas de vendedor para Asistente de Ventas (`permitirTareasVendedor`).
 
 ### 5.15. Colecciones de Visto Bueno Móvil (`vb_ordenes_solicitudes`, `vb_ordenes_produccion`, `vb_ordenes_consulta`)
-- **`/vb_ordenes_solicitudes/{solId}` (+ `/adjuntos/img_0..img_5`):** Enlaces tokenizados de Visto Bueno (O.C. / F01 / Cotización) con hasta 6 archivos de muestra; `get` público por ID exacto.
-- **`/vb_ordenes_produccion/{vbId}` (+ `/adjuntos/imagen_cliente`, `firma_cliente`, `sello_cliente`):** Respuesta y evidencia/firma/sello del cliente en batch atómico; revisión exclusiva para `nortiz` / `jefe_ventas` y lectura para Super Admin.
+- **`/vb_ordenes_solicitudes/{solId}` (+ `/adjuntos/img_0..img_11` y chunks `_p*`):** Enlaces tokenizados de Visto Bueno (O.C. / F01 / Cotización) con hasta 12 archivos de muestra (PDFs de hasta 5 MB); `get` público por ID exacto.
+- **`/vb_ordenes_produccion/{vbId}` (+ `/adjuntos/imagen_cliente`, `cli_img_1..11`, chunks `_p*`, `firma_cliente`, `sello_cliente`):** Respuesta y evidencia múltiple (hasta 12 archivos/PDFs 5 MB)/firma/sello del cliente multi-lote vía `uploadToken`; revisión exclusiva para `nortiz` / `jefe_ventas` y lectura para Super Admin.
 - **`/vb_ordenes_consulta/{vbId}`:** Espejo público consultable vía QR de verificación.
 
 ### 5.16. Colecciones de La Gaceta (`gaceta_registro_*`)

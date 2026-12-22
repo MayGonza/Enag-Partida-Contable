@@ -75,6 +75,45 @@ service cloud.firestore {
     //   - accionCorrectiva / observaciones: string (0..2000 chars)
     //   - fechaActualizacion: timestamp (required)
     //
+    // Collection: /solicitudes_personal/{solicitudId}
+    // Access: public create (Pendiente); read/update/delete solo para usuarios autenticados (RRHH)
+    // Fields:
+    //   - fechaInicio / fechaFin / horaSalida / horaRetorno: string (optional, 0..30 chars)
+    //   - tipoSolicitud: string (optional, 0..150 chars)
+    //   - descripcion: string (optional, 0..10000 chars)
+    //   - nombre: string (optional, 0..200 chars)
+    //   - departamento: string (optional, 0..150 chars)
+    //   - noPuesto: string (optional, 0..60 chars)
+    //   - puesto: string (optional, 0..200 chars)
+    //   - estado: string (optional, 'Pendiente' on create)
+    //   - observacionesRRHH: string (optional, '' on create)
+    //   - fechaCreacion: timestamp (optional)
+    //   - adjuntos: list (optional, <= 12 metadatos de archivos)
+    //   - cantidadAdjuntos: int (optional, 0..12)
+    //   - uploadToken: string (optional, 24..64 chars; solo en create para subida multi-lote, inmutable y no legible públicamente)
+    //
+    // Subcollection: /solicitudes_personal/{solicitudId}/adjuntos/{adjuntoId}
+    // Document ID: adj_0 .. adj_11 y chunks adj_0_p0 .. adj_11_p13 (^adj_([0-9]|1[0-1])(_p([0-9]|1[0-3]))?$)
+    // Access: public create en mismo batch inicial o lotes subsecuentes con coincidencia de uploadToken (sin sobrescritura);
+    //         read/update/delete solo para usuarios autenticados (RRHH)
+    // Fields (archivo completo o manifiesto fragmentado):
+    //   - orden: int (optional, 0..11)
+    //   - nombre: string (optional, 0..180 chars)
+    //   - tipo: string (required, 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp')
+    //   - tamano: number (optional, > 0 && <= 5242880)
+    //   - data: string (required; 1..999999 chars si sin fragmentar, '' si esFragmentado == true)
+    //   - esFragmentado: bool (optional)
+    //   - totalFragmentos: int (optional; 1..14 si esFragmentado == true, 1 si false)
+    //   - uploadToken: string (optional en batch inicial, requerido en lotes subsecuentes, 24..64 chars)
+    //   - fechaSubida: timestamp (optional)
+    // Fields (documento chunk *_p[0-13]):
+    //   - esChunk: bool (required, == true)
+    //   - parentAdjuntoId: string (required, 1..40 chars)
+    //   - parteIndex: int (required, 0..13)
+    //   - totalFragmentos: int (required, 1..14)
+    //   - dataChunk: string (required, 1..700000 chars)
+    //   - uploadToken: string (optional en batch inicial, requerido en lotes subsecuentes, 24..64 chars)
+    //
     // Collection: /vb_ordenes_solicitudes/{solId}
     // Fields:
     //   - numeroOP: string (required, 1..60 chars; representa N° de Orden de Compra / O.C., acompañado de numeroF01)
@@ -88,19 +127,28 @@ service cloud.firestore {
     //   - estado: string (required, 'Pendiente' on create; 'Pendiente' | 'Respondido' | 'Cerrado')
     //   - fechaCreacion: timestamp (required, immutable)
     //   - tieneImagenes: bool (optional; si está presente junto con cantidadImagenes debe cumplir tieneImagenes == (cantidadImagenes > 0))
-    //   - cantidadImagenes: int (optional, 0..6; cantidad de imágenes de muestra/arte adjuntas)
+    //   - cantidadImagenes: int (optional, 0..12; cantidad de archivos/imágenes de muestra/arte adjuntos)
     //
     // Subcollection: /vb_ordenes_solicitudes/{solId}/adjuntos/{adjuntoId}
-    // Document ID: img_0 .. img_5 (^img_[0-5]$)
+    // Document ID: img_0 .. img_11 y chunks img_0_p0 .. img_11_p13 (^img_([0-9]|1[0-1])(_p([0-9]|1[0-3]))?$)
     // Access: public get (por ID exacto); list para usuarios activos verificados;
-    //         create para creador autenticado/verificado de la solicitud (batch atómico o posterior);
+    //         create para creador autenticado/verificado de la solicitud (batch atómico o posterior, sin sobrescritura);
     //         update denegado; delete exclusivo de nortiz / Jefa de Ventas (jefe_ventas) o Super Admin
-    // Fields:
-    //   - orden: int (required, 0..5)
+    // Fields (archivo completo o manifiesto fragmentado):
+    //   - orden: int (required, 0..11)
     //   - nombre: string (required, 1..180 chars)
-    //   - tipo: string (required, 'image/jpeg' | 'image/png' | 'image/webp')
-    //   - tamano: number (required, > 0 && <= 950000)
-    //   - data: string (required, 1..999999 chars)
+    //   - tipo: string (required, 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf')
+    //   - tamano: number (required, > 0 && <= 5242880)
+    //   - data: string (required; 1..999999 chars si sin fragmentar, '' si esFragmentado == true)
+    //   - esFragmentado: bool (optional)
+    //   - totalFragmentos: int (optional; 1..14 si esFragmentado == true, 1 si false)
+    //   - creadoPorUid: string (required, 1..128 chars, == auth.uid on create)
+    // Fields (documento chunk *_p[0-13]):
+    //   - esChunk: bool (required, == true)
+    //   - parentAdjuntoId: string (required, 1..40 chars)
+    //   - parteIndex: int (required, 0..13)
+    //   - totalFragmentos: int (required, 1..14)
+    //   - dataChunk: string (required, 1..700000 chars)
     //   - creadoPorUid: string (required, 1..128 chars, == auth.uid on create)
     //
     // Collection: /vb_ordenes_produccion/{vbId}
@@ -118,11 +166,13 @@ service cloud.firestore {
     //   - decisionCliente: string (required, 'Aprobado' | 'Con Observaciones')
     //   - observacionesCliente: string (optional, 0..2000 chars)
     //   - tieneImagen: bool (required)
+    //   - cantidadImagenesCliente: int (optional, 0..12)
     //   - nombreImagen: string (optional, 0..180 chars)
     //   - tieneFirma: bool (optional)
     //   - modoFirma: string (optional, 'dibujar' | 'imagen')
     //   - tieneSello: bool (optional)
     //   - origen: string (optional, 0..40 chars)
+    //   - uploadToken: string (optional, 24..64 chars; solo en create para subida multi-lote, inmutable tras envío)
     //   - estadoRevision: string (required, 'Pendiente' on create;
     //                     'Pendiente' | 'Validado por Nathaly' | 'En Corrección' | 'Rechazado')
     //   - comentarioRevision: string (optional, 0..2000 chars; empty/absent on create)
@@ -132,14 +182,26 @@ service cloud.firestore {
     //   - fechaRevision: timestamp (optional, absent on create, required on update)
     //
     // Subcollection: /vb_ordenes_produccion/{vbId}/adjuntos/{adjuntoId}
-    // Document ID: 'imagen_cliente' | 'firma_cliente' | 'sello_cliente' (restringido en creación pública)
-    // Access: atomic-batch public create; read (get/list) solo para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
+    // Document ID: 'firma_cliente' | 'sello_cliente' | 'imagen_cliente' | cli_img_0..cli_img_11 | chunks *_p0..*_p13
+    // Access: public create en batch inicial o lotes subsecuentes con coincidencia de uploadToken (sin sobrescritura);
+    //         read (get/list) solo para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
     //         update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas) (isNathalyOrtiz())
-    // Fields:
+    // Fields (archivo completo o manifiesto fragmentado):
+    //   - orden: int (optional, 0..11)
     //   - nombre: string (required, 1..180 chars)
-    //   - tipo: string (required, 'image/jpeg' | 'image/png' | 'image/webp')
-    //   - tamano: number (required, > 0 && <= 950000)
-    //   - data: string (required, 1..999999 chars)
+    //   - tipo: string (required, 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf')
+    //   - tamano: number (required, > 0 && <= 5242880)
+    //   - data: string (required; 1..999999 chars si sin fragmentar, '' si esFragmentado == true)
+    //   - esFragmentado: bool (optional)
+    //   - totalFragmentos: int (optional; 1..14 si esFragmentado == true, 1 si false)
+    //   - uploadToken: string (optional en batch inicial, requerido en lotes subsecuentes, 24..64 chars)
+    // Fields (documento chunk *_p[0-13]):
+    //   - esChunk: bool (required, == true)
+    //   - parentAdjuntoId: string (required, 1..40 chars)
+    //   - parteIndex: int (required, 0..13)
+    //   - totalFragmentos: int (required, 1..14)
+    //   - dataChunk: string (required, 1..700000 chars)
+    //   - uploadToken: string (optional en batch inicial, requerido en lotes subsecuentes, 24..64 chars)
     //
     // Collection: /vb_ordenes_consulta/{vbId}
     // Access: public get; atomic-batch public create; list solo para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
@@ -152,6 +214,7 @@ service cloud.firestore {
     //   - autorizadoPorNombre: string (required, 1..150 chars)
     //   - decisionCliente: string (required, 'Aprobado' | 'Con Observaciones')
     //   - tieneImagen: bool (required)
+    //   - cantidadImagenesCliente: int (optional, 0..12)
     //   - tieneFirma: bool (optional)
     //   - modoFirma: string (optional, 'dibujar' | 'imagen')
     //   - tieneSello: bool (optional)
@@ -807,6 +870,132 @@ service cloud.firestore {
         && data.fechaActualizacion is timestamp;
     }
 
+    function isValidOptionalUploadToken(data) {
+      return !('uploadToken' in data)
+        || (
+          data.uploadToken is string
+          && data.uploadToken.size() >= 24
+          && data.uploadToken.size() <= 64
+        );
+    }
+
+    function hasValidUploadTokenMatch(parentData, reqData) {
+      return ('uploadToken' in parentData)
+        && parentData.uploadToken is string
+        && parentData.uploadToken.size() >= 24
+        && parentData.uploadToken.size() <= 64
+        && ('uploadToken' in reqData)
+        && reqData.uploadToken is string
+        && reqData.uploadToken == parentData.uploadToken;
+    }
+
+    function isValidAdjuntoPayloadContent(data) {
+      return (!('esFragmentado' in data) || data.esFragmentado is bool)
+        && (
+          (('esFragmentado' in data) && data.esFragmentado == true)
+            ? (
+              ('totalFragmentos' in data)
+              && data.totalFragmentos is int
+              && data.totalFragmentos >= 1
+              && data.totalFragmentos <= 14
+              && data.data is string
+              && data.data == ''
+            )
+            : (
+              (!('totalFragmentos' in data) || (data.totalFragmentos is int && data.totalFragmentos == 1))
+              && data.data is string
+              && data.data.size() > 0
+              && data.data.size() < 1000000
+            )
+        );
+    }
+
+    function isValidAdjuntoChunkBase(data, adjuntoId) {
+      return data.keys().hasAll([
+          'esChunk', 'parentAdjuntoId', 'parteIndex', 'totalFragmentos', 'dataChunk'
+        ])
+        && data.esChunk is bool
+        && data.esChunk == true
+        && data.parentAdjuntoId is string
+        && data.parentAdjuntoId.size() > 0
+        && data.parentAdjuntoId.size() <= 40
+        && data.parteIndex is int
+        && data.parteIndex >= 0
+        && data.parteIndex < 14
+        && data.totalFragmentos is int
+        && data.totalFragmentos >= 1
+        && data.totalFragmentos <= 14
+        && data.parteIndex < data.totalFragmentos
+        && adjuntoId == data.parentAdjuntoId + '_p' + string(data.parteIndex)
+        && data.dataChunk is string
+        && data.dataChunk.size() > 0
+        && data.dataChunk.size() <= 700000;
+    }
+
+    function isValidPublicAdjuntoChunk(data, adjuntoId) {
+      return data.keys().hasOnly([
+          'esChunk', 'parentAdjuntoId', 'parteIndex', 'totalFragmentos', 'dataChunk', 'uploadToken'
+        ])
+        && isValidAdjuntoChunkBase(data, adjuntoId)
+        && isValidOptionalUploadToken(data);
+    }
+
+    function isValidVbSolicitudesAdjuntoChunk(data, adjuntoId) {
+      return data.keys().hasOnly([
+          'esChunk', 'parentAdjuntoId', 'parteIndex', 'totalFragmentos', 'dataChunk', 'creadoPorUid'
+        ])
+        && isValidAdjuntoChunkBase(data, adjuntoId)
+        && isValidRequiredStringField(data, 'creadoPorUid', 128);
+    }
+
+    function isValidSolicitudPersonalCreate(data) {
+      return data.keys().hasOnly([
+          'fechaInicio', 'fechaFin', 'horaSalida', 'horaRetorno', 'tipoSolicitud',
+          'descripcion', 'nombre', 'departamento', 'noPuesto', 'puesto',
+          'estado', 'observacionesRRHH', 'fechaCreacion',
+          'adjuntos', 'cantidadAdjuntos', 'uploadToken'
+        ])
+        && isValidStringField(data, 'fechaInicio', 30)
+        && isValidStringField(data, 'fechaFin', 30)
+        && isValidStringField(data, 'horaSalida', 20)
+        && isValidStringField(data, 'horaRetorno', 20)
+        && isValidStringField(data, 'tipoSolicitud', 150)
+        && isValidStringField(data, 'descripcion', 10000)
+        && isValidStringField(data, 'nombre', 200)
+        && isValidStringField(data, 'departamento', 150)
+        && isValidStringField(data, 'noPuesto', 60)
+        && isValidStringField(data, 'puesto', 200)
+        && (!('estado' in data) || data.estado == 'Pendiente')
+        && (!('observacionesRRHH' in data) || data.observacionesRRHH == '')
+        && (!('fechaCreacion' in data) || data.fechaCreacion is timestamp)
+        && (!('adjuntos' in data) || (data.adjuntos is list && data.adjuntos.size() <= 12))
+        && (!('cantidadAdjuntos' in data) || (data.cantidadAdjuntos is int && data.cantidadAdjuntos >= 0 && data.cantidadAdjuntos <= 12))
+        && isValidOptionalUploadToken(data);
+    }
+
+    function isValidSolicitudPersonalAdjunto(data, adjuntoId) {
+      return adjuntoId.matches('^adj_([0-9]|1[0-1])(_p([0-9]|1[0-3]))?$')
+        && (
+          adjuntoId.matches('.*_p[0-9]+$')
+            ? isValidPublicAdjuntoChunk(data, adjuntoId)
+            : (
+              data.keys().hasOnly([
+                'orden', 'nombre', 'tipo', 'tamano', 'data',
+                'esFragmentado', 'totalFragmentos', 'uploadToken', 'fechaSubida'
+              ])
+              && data.keys().hasAll(['tipo', 'data'])
+              && (!('orden' in data) || (data.orden is int && data.orden >= 0 && data.orden < 12))
+              && isValidStringField(data, 'nombre', 180)
+              && data.tipo is string
+              && data.tipo in ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
+              && (!('tamano' in data) || (data.tamano is number && data.tamano > 0 && data.tamano <= 5242880))
+              && (!('fechaSubida' in data) || data.fechaSubida is timestamp)
+              && isValidAdjuntoPayloadContent(data)
+              && isValidOptionalUploadToken(data)
+            )
+        );
+    }
+
     function isValidVbOrdenSolicitud(data) {
       return data.keys().hasOnly([
           'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'descripcionTrabajo', 'telefonoCliente',
@@ -828,41 +1017,46 @@ service cloud.firestore {
         && data.estado in ['Pendiente', 'Respondido', 'Cerrado']
         && data.fechaCreacion is timestamp
         && (!('tieneImagenes' in data) || data.tieneImagenes is bool)
-        && (!('cantidadImagenes' in data) || (data.cantidadImagenes is int && data.cantidadImagenes >= 0 && data.cantidadImagenes <= 6))
+        && (!('cantidadImagenes' in data) || (data.cantidadImagenes is int && data.cantidadImagenes >= 0 && data.cantidadImagenes <= 12))
         && (!('tieneImagenes' in data) || !('cantidadImagenes' in data) || (data.tieneImagenes == (data.cantidadImagenes > 0)));
     }
 
     function isValidVbOrdenSolicitudAdjunto(data, adjuntoId) {
-      return data.keys().hasOnly([
-          'orden', 'nombre', 'tipo', 'tamano', 'data', 'creadoPorUid'
-        ])
-        && data.keys().hasAll([
-          'orden', 'nombre', 'tipo', 'tamano', 'data', 'creadoPorUid'
-        ])
-        && adjuntoId.matches('^img_[0-5]$')
-        && data.orden is int
-        && data.orden >= 0
-        && data.orden < 6
-        && data.nombre is string
-        && data.nombre.size() > 0
-        && data.nombre.size() <= 180
-        && data.tipo is string
-        && data.tipo in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
-        && data.tamano is number
-        && data.tamano > 0
-        && data.tamano <= 950000
-        && data.data is string
-        && data.data.size() > 0
-        && data.data.size() < 1000000
-        && isValidRequiredStringField(data, 'creadoPorUid', 128);
+      return adjuntoId.matches('^img_([0-9]|1[0-1])(_p([0-9]|1[0-3]))?$')
+        && (
+          adjuntoId.matches('.*_p[0-9]+$')
+            ? isValidVbSolicitudesAdjuntoChunk(data, adjuntoId)
+            : (
+              data.keys().hasOnly([
+                'orden', 'nombre', 'tipo', 'tamano', 'data',
+                'creadoPorUid', 'esFragmentado', 'totalFragmentos'
+              ])
+              && data.keys().hasAll([
+                'orden', 'nombre', 'tipo', 'tamano', 'data', 'creadoPorUid'
+              ])
+              && data.orden is int
+              && data.orden >= 0
+              && data.orden < 12
+              && data.nombre is string
+              && data.nombre.size() > 0
+              && data.nombre.size() <= 180
+              && data.tipo is string
+              && data.tipo in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+              && data.tamano is number
+              && data.tamano > 0
+              && data.tamano <= 5242880
+              && isValidAdjuntoPayloadContent(data)
+              && isValidRequiredStringField(data, 'creadoPorUid', 128)
+            )
+        );
     }
 
     function isValidVbOrdenProduccion(data) {
       return data.keys().hasOnly([
           'solicitudId', 'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'descripcionTrabajo',
           'autorizadoPorNombre', 'telefonoContacto', 'decisionCliente',
-          'observacionesCliente', 'tieneImagen', 'nombreImagen', 'tieneFirma',
-          'modoFirma', 'tieneSello', 'origen',
+          'observacionesCliente', 'tieneImagen', 'cantidadImagenesCliente', 'nombreImagen', 'tieneFirma',
+          'modoFirma', 'tieneSello', 'origen', 'uploadToken',
           'estadoRevision', 'comentarioRevision', 'revisadoPor',
           'revisadoPorUid', 'fechaEnvio', 'fechaRevision'
         ])
@@ -882,11 +1076,14 @@ service cloud.firestore {
         && data.decisionCliente in ['Aprobado', 'Con Observaciones']
         && isValidStringField(data, 'observacionesCliente', 2000)
         && data.tieneImagen is bool
+        && (!('cantidadImagenesCliente' in data) || (data.cantidadImagenesCliente is int && data.cantidadImagenesCliente >= 0 && data.cantidadImagenesCliente <= 12))
+        && (!('cantidadImagenesCliente' in data) || data.tieneImagen == (data.cantidadImagenesCliente > 0))
         && isValidStringField(data, 'nombreImagen', 180)
         && (!('tieneFirma' in data) || data.tieneFirma is bool)
         && (!('modoFirma' in data) || (data.modoFirma is string && data.modoFirma in ['', 'dibujar', 'imagen']))
         && (!('tieneSello' in data) || data.tieneSello is bool)
         && isValidStringField(data, 'origen', 40)
+        && isValidOptionalUploadToken(data)
         && data.estadoRevision is string
         && data.estadoRevision in ['Pendiente', 'Validado por Nathaly', 'En Corrección', 'Rechazado']
         && isValidStringField(data, 'comentarioRevision', 2000)
@@ -896,27 +1093,43 @@ service cloud.firestore {
         && (!('fechaRevision' in data) || data.fechaRevision is timestamp);
     }
 
-    function isValidVbOrdenAdjunto(data) {
-      return data.keys().hasOnly(['nombre', 'tipo', 'tamano', 'data'])
-        && data.keys().hasAll(['nombre', 'tipo', 'tamano', 'data'])
-        && data.nombre is string
-        && data.nombre.size() > 0
-        && data.nombre.size() <= 180
-        && data.tipo is string
-        && data.tipo in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
-        && data.tamano is number
-        && data.tamano > 0
-        && data.tamano <= 950000
-        && data.data is string
-        && data.data.size() > 0
-        && data.data.size() < 1000000;
+    function isValidVbOrdenAdjuntoId(adjuntoId) {
+      return adjuntoId in ['firma_cliente', 'sello_cliente', 'imagen_cliente']
+        || adjuntoId.matches('^cli_img_([0-9]|1[0-1])$')
+        || adjuntoId.matches('^(imagen_cliente|cli_img_([0-9]|1[0-1]))_p([0-9]|1[0-3])$');
+    }
+
+    function isValidVbOrdenAdjunto(data, adjuntoId) {
+      return isValidVbOrdenAdjuntoId(adjuntoId)
+        && (
+          adjuntoId.matches('.*_p[0-9]+$')
+            ? isValidPublicAdjuntoChunk(data, adjuntoId)
+            : (
+              data.keys().hasOnly([
+                'nombre', 'tipo', 'tamano', 'data',
+                'orden', 'esFragmentado', 'totalFragmentos', 'uploadToken'
+              ])
+              && data.keys().hasAll(['nombre', 'tipo', 'tamano', 'data'])
+              && data.nombre is string
+              && data.nombre.size() > 0
+              && data.nombre.size() <= 180
+              && data.tipo is string
+              && data.tipo in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+              && data.tamano is number
+              && data.tamano > 0
+              && data.tamano <= 5242880
+              && (!('orden' in data) || (data.orden is int && data.orden >= 0 && data.orden < 12))
+              && isValidAdjuntoPayloadContent(data)
+              && isValidOptionalUploadToken(data)
+            )
+        );
     }
 
     function isValidVbOrdenConsulta(data) {
       return data.keys().hasOnly([
           'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
-          'tieneImagen', 'tieneFirma', 'modoFirma', 'tieneSello', 'estadoRevision', 'comentarioRevision',
-          'fechaEnvio', 'fechaRevision'
+          'tieneImagen', 'cantidadImagenesCliente', 'tieneFirma', 'modoFirma', 'tieneSello',
+          'estadoRevision', 'comentarioRevision', 'fechaEnvio', 'fechaRevision'
         ])
         && data.keys().hasAll([
           'numeroOP', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
@@ -930,6 +1143,8 @@ service cloud.firestore {
         && data.decisionCliente is string
         && data.decisionCliente in ['Aprobado', 'Con Observaciones']
         && data.tieneImagen is bool
+        && (!('cantidadImagenesCliente' in data) || (data.cantidadImagenesCliente is int && data.cantidadImagenesCliente >= 0 && data.cantidadImagenesCliente <= 12))
+        && (!('cantidadImagenesCliente' in data) || data.tieneImagen == (data.cantidadImagenesCliente > 0))
         && (!('tieneFirma' in data) || data.tieneFirma is bool)
         && (!('modoFirma' in data) || (data.modoFirma is string && data.modoFirma in ['', 'dibujar', 'imagen']))
         && (!('tieneSello' in data) || data.tieneSello is bool)
@@ -1101,17 +1316,32 @@ service cloud.firestore {
 
     // Permitir a cualquier empleado enviar solicitudes (create público)
     match /solicitudes_personal/{solicitudId} {
-      allow create: if true;
-      allow read, update, delete: if request.auth != null;
+      allow create: if isValidSolicitudPersonalCreate(request.resource.data);
+      allow read, delete: if request.auth != null;
+      allow update: if request.auth != null
+                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uploadToken']);
 
-      // Documentación de respaldo (base64). Create público solo junto con la
-      // solicitud (mismo batch), únicamente PDF/JPEG y con tamaño limitado.
+      // Documentación de respaldo (base64, hasta 12 archivos y PDFs de hasta 5 MB en chunks).
+      // Create público en el mismo batch inicial o en lotes subsecuentes con coincidencia de uploadToken,
+      // impidiendo sobrescritura de adjuntos o fragmentos ya existentes.
       match /adjuntos/{adjuntoId} {
-        allow create: if !exists(/databases/$(database)/documents/solicitudes_personal/$(solicitudId))
-                      && existsAfter(/databases/$(database)/documents/solicitudes_personal/$(solicitudId))
-                      && request.resource.data.tipo in ['application/pdf', 'image/jpeg']
-                      && request.resource.data.data is string
-                      && request.resource.data.data.size() < 1000000;
+        allow create: if isValidSolicitudPersonalAdjunto(request.resource.data, adjuntoId)
+                      && !exists(/databases/$(database)/documents/solicitudes_personal/$(solicitudId)/adjuntos/$(adjuntoId))
+                      && (
+                        (
+                          !exists(/databases/$(database)/documents/solicitudes_personal/$(solicitudId))
+                          && existsAfter(/databases/$(database)/documents/solicitudes_personal/$(solicitudId))
+                        )
+                        || (
+                          exists(/databases/$(database)/documents/solicitudes_personal/$(solicitudId))
+                          && (!('estado' in get(/databases/$(database)/documents/solicitudes_personal/$(solicitudId)).data)
+                              || get(/databases/$(database)/documents/solicitudes_personal/$(solicitudId)).data.estado == 'Pendiente')
+                          && hasValidUploadTokenMatch(
+                               get(/databases/$(database)/documents/solicitudes_personal/$(solicitudId)).data,
+                               request.resource.data
+                             )
+                        )
+                      );
         allow read, update, delete: if request.auth != null;
       }
     }
@@ -1192,15 +1422,16 @@ service cloud.firestore {
                     && request.resource.data.fechaCreacion == resource.data.fechaCreacion;
       allow delete: if isNathalyOrtiz() || isSuperAdmin();
 
-      // Imágenes de muestra/arte adjuntas a la solicitud (hasta 6: img_0 .. img_5):
+      // Archivos de muestra/arte adjuntos a la solicitud (hasta 12: img_0 .. img_11 y chunks *_p0..*_p13):
       // get público por ID exacto para el cliente que abre el link; list para personal verificado;
-      // create solo por el creador de la solicitud (batch atómico o posterior); sin update; delete exclusivo
+      // create solo por el creador de la solicitud (batch atómico o posterior, sin sobrescritura); sin update; delete exclusivo
       match /adjuntos/{adjuntoId} {
         allow get: if true;
         allow list: if isUserActiveVerified();
         allow create: if isUserActiveVerified()
                       && isValidVbOrdenSolicitudAdjunto(request.resource.data, adjuntoId)
                       && request.resource.data.creadoPorUid == request.auth.uid
+                      && !exists(/databases/$(database)/documents/vb_ordenes_solicitudes/$(solId)/adjuntos/$(adjuntoId))
                       && (
                         (existsAfter(/databases/$(database)/documents/vb_ordenes_solicitudes/$(solId))
                          && getAfter(/databases/$(database)/documents/vb_ordenes_solicitudes/$(solId)).data.creadoPorUid == request.auth.uid)
@@ -1234,18 +1465,31 @@ service cloud.firestore {
                     && request.resource.data.fechaRevision is timestamp;
       allow delete: if isNathalyOrtiz();
 
-      // Imagen, firma digital y sello adjuntos comprimidos (base64): create público solo con IDs 'imagen_cliente', 'firma_cliente' o 'sello_cliente' en batch atómico con el envío raíz;
+      // Imágenes/PDFs (hasta 12: imagen_cliente y cli_img_0..cli_img_11, con chunks *_p0..*_p13), firma digital y sello:
+      // create público en batch atómico inicial o lotes subsecuentes con coincidencia de uploadToken (sin sobrescritura);
       // lectura (read) para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
       // update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas)
       match /adjuntos/{adjuntoId} {
         allow read: if isNathalyOrtiz() || isSuperAdmin() || isSuperAdminUserDoc();
         allow delete: if isNathalyOrtiz();
-        allow create: if adjuntoId in ['imagen_cliente', 'firma_cliente', 'sello_cliente']
-                      && !exists(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
-                      && existsAfter(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
-                      && isValidVbOrdenAdjunto(request.resource.data);
+        allow create: if isValidVbOrdenAdjunto(request.resource.data, adjuntoId)
+                      && !exists(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId)/adjuntos/$(adjuntoId))
+                      && (
+                        (
+                          !exists(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
+                          && existsAfter(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
+                        )
+                        || (
+                          exists(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId))
+                          && get(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId)).data.estadoRevision == 'Pendiente'
+                          && hasValidUploadTokenMatch(
+                               get(/databases/$(database)/documents/vb_ordenes_produccion/$(vbId)).data,
+                               request.resource.data
+                             )
+                        )
+                      );
         allow update: if isNathalyOrtiz()
-                      && isValidVbOrdenAdjunto(request.resource.data);
+                      && isValidVbOrdenAdjunto(request.resource.data, adjuntoId);
       }
     }
 
@@ -1322,6 +1566,7 @@ service cloud.firestore {
       allow read, write: if request.auth != null
         && !(collection in [
           'usuarios',
+          'solicitudes_personal',
           'control_ventas_expedientes',
           'control_ventas_incidencias',
           'control_ventas_delegaciones',

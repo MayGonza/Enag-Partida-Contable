@@ -547,6 +547,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="../js/firebase-config.js"></script>
+    <script src="../js/adjuntos-firestore.js?v=1"></script>
     <script src="../js/jspdf.umd.min.js"></script>
 
     <script>
@@ -562,6 +563,7 @@
         }
 
         function formatearTamano(bytes) {
+            if (typeof ENAG_ADJUNTOS !== 'undefined') return ENAG_ADJUNTOS.formatearTamano(bytes);
             if (!bytes) return '';
             if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
             return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
@@ -706,7 +708,9 @@
                 const snap = await dbFirestore.collection('solicitudes_personal').doc(id).collection('adjuntos').get();
                 if (currentSolicitudId !== id) return; // se cambió de solicitud mientras cargaba
 
-                snap.forEach(d => currentAdjuntos.push({ id: d.id, ...d.data() }));
+                currentAdjuntos = (typeof ENAG_ADJUNTOS !== 'undefined')
+                    ? ENAG_ADJUNTOS.reconstruirAdjuntos(snap.docs)
+                    : snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
                 if (!currentAdjuntos.length) {
                     cont.innerHTML = '<div class="adjuntos-vacio">No se encontraron los archivos adjuntos.</div>';
@@ -714,9 +718,12 @@
                 }
 
                 cont.innerHTML = currentAdjuntos.map((a, i) => {
-                    // Solo se muestra miniatura si el contenido es un JPEG base64 legítimo
                     const esImagen = (a.tipo || '').startsWith('image/');
-                    const imagenValida = esImagen && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a.data || '');
+                    const imagenValida = esImagen && (
+                        typeof ENAG_ADJUNTOS !== 'undefined'
+                            ? ENAG_ADJUNTOS.esDataUrlImagenSegura(a.data)
+                            : /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.data || '')
+                    );
                     const thumb = imagenValida
                         ? `<img class="adjunto-thumb" src="${a.data}" alt="Vista previa" onclick="verAdjunto(${i})">`
                         : `<div class="adjunto-thumb adjunto-thumb-pdf" onclick="verAdjunto(${i})">${esImagen ? 'IMG' : 'PDF'}</div>`;

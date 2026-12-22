@@ -877,13 +877,13 @@
                 <h2>7.1. Generación del Enlace y Muestras para el Cliente (<code>?tab=enviar</code>)</h2>
                 <ul>
                     <li><strong>Creación del Requerimiento:</strong> El ejecutivo o personal autorizado ingresa Cliente, N.° de Orden de Compra / F01, N.° de Cotización y observaciones técnicas.</li>
-                    <li><strong>Adjuntos de Muestra (hasta 6 archivos):</strong> Permite cargar imágenes (JPG/PNG/WebP optimizadas automáticamente) o archivos PDF para que el cliente inspeccione exactamente el arte o documento desde su móvil antes de aprobar.</li>
+                    <li><strong>Adjuntos de Muestra (hasta 12 archivos):</strong> Permite cargar imágenes (JPG/PNG/WebP optimizadas automáticamente) o archivos PDF (hasta 5 MB c/u mediante <code>js/adjuntos-firestore.js</code>) para que el cliente inspeccione exactamente el arte o documento desde su móvil antes de aprobar.</li>
                     <li><strong>Distribución Inmediata:</strong> Genera un enlace tokenizado único (<code>vb_ordenes_solicitudes</code>) y un código QR listo para enviar por WhatsApp o correo sin exigir contraseña al cliente.</li>
                 </ul>
 
                 <h2>7.2. Aprobación Móvil del Cliente, Firma/Sello y Respaldo PDF</h2>
                 <ul>
-                    <li><strong>Inspección y Decisión:</strong> El cliente visualiza las muestras adjuntas, elige <em>Aprobado</em>, <em>Con Observaciones / Correcciones</em> o <em>Rechazado</em>, y puede adjuntar evidencia fotográfica o PDF (máx. 700 KB).</li>
+                    <li><strong>Inspección y Decisión:</strong> El cliente visualiza las muestras adjuntas, elige <em>Aprobado</em>, <em>Con Observaciones / Correcciones</em> o <em>Rechazado</em>, y puede adjuntar hasta 12 evidencias fotográficas o documentos PDF (máx. 5 MB por PDF).</li>
                     <li><strong>Firma Táctil o Imagen con Firma y Sello:</strong> Permite firmar directamente en pantalla sobre el lienzo táctil (con sello opcional) o subir una imagen escaneada con firma y sello oficial.</li>
                     <li><strong>Comprobante Oficial PDF con QR:</strong> Al enviarse, se almacena en Cloud Firestore (<code>vb_ordenes_produccion</code> y espejo público <code>vb_ordenes_consulta</code>) y permite imprimir el respaldo oficial ENAG con firma, sello, imagen adjunta, N.° de cotización y código QR verificador.</li>
                 </ul>
@@ -1155,7 +1155,7 @@
                 </table>
 
                 <h2>11.3. Solicitud Pública de Personal y Consulta por QR (<code>solicitud_personal.html</code> y <code>estado_solicitud.html</code>)</h2>
-                <p>Permite a cualquier colaborador enviar solicitudes laborales con documentación de respaldo (<code>PDF</code> o <code>JPEG</code> menores a 1 MB) y obtener un comprobante con <strong>código QR</strong> para consultar en tiempo real el estado y las observaciones de RRHH desde <code>estado_solicitud.html</code> sin exponer archivos adjuntos ni listados privados.</p>
+                <p>Permite a cualquier colaborador enviar solicitudes laborales con documentación de respaldo (hasta 12 archivos: imágenes <code>JPG/PNG/WebP</code> optimizadas o <code>PDF</code> de hasta <strong>5 MB</strong> fragmentados automáticamente) y obtener un comprobante con <strong>código QR</strong> para consultar en tiempo real el estado y las observaciones de RRHH desde <code>estado_solicitud.html</code> sin exponer archivos adjuntos ni listados privados.</p>
             </div>
 
             <!-- 12. RRHH - AVISOS Y COMUNICADOS -->
@@ -1718,7 +1718,7 @@
             doc.line(marginX, 47, pw - marginX, 47);
             y = 54;
 
-            let pVB = "La aplicación móvil vb_orden_produccion.html (/vb) permite al área de ventas generar enlaces con N.° de Orden de Compra / F01, N.° de Cotización y hasta 6 imágenes o PDF de muestra para que el cliente apruebe directamente desde su teléfono sin iniciar sesión.";
+            let pVB = "La aplicación móvil vb_orden_produccion.html (/vb) permite al área de ventas generar enlaces con N.° de Orden de Compra / F01, N.° de Cotización y hasta 12 imágenes o PDFs de muestra (máx. 5 MB por PDF) para que el cliente apruebe directamente desde su teléfono sin iniciar sesión.";
             let splitVB = doc.splitTextToSize(pVB, maxW);
             doc.text(splitVB, marginX, y);
             y += (splitVB.length * 5) + 10;
@@ -1729,7 +1729,7 @@
             doc.text("Flujo Móvil, Firmas y Revisión:", marginX + 5, y + 8);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6); doc.setTextColor(51, 51, 51);
             let vbPts = [
-                "• Envío con Muestras (?tab=enviar): Enlace directo + QR con hasta 6 imágenes o PDF adjuntos.",
+                "• Envío con Muestras (?tab=enviar): Enlace directo + QR con hasta 12 imágenes o PDFs (5 MB c/u).",
                 "• Firma y Sello en Celular: Firma táctil en pantalla (con sello opcional) o subida de imagen firma/sello.",
                 "• Respaldo Oficial PDF: Comprobante ENAG con firma/sello del cliente, adjuntos y QR verificador.",
                 "• Bandeja Exclusiva nortiz: Solo Jefa de Ventas (nortiz) aprueba o solicita correcciones.",
