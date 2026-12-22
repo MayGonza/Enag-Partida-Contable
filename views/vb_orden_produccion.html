@@ -909,7 +909,9 @@
 
                 <div id="clienteFormWrap">
                     <div id="bannerOrdenCargada" class="op-banner" style="display: none;">
-                        <span class="op-badge" id="bannerOpNum">O.C. #---</span>
+                        <span class="op-badge" id="bannerOpNum">Ref. #---</span>
+                        <div class="op-meta-line" id="bannerOpExpWrap" style="display: none;"><strong>Expediente:</strong> <span id="bannerOpExp">-</span></div>
+                        <div class="op-meta-line" id="bannerOpOcWrap" style="display: none;"><strong>Orden de Compra:</strong> <span id="bannerOpOc">-</span></div>
                         <div class="op-meta-line" id="bannerOpF01Wrap" style="display: none;"><strong>F01:</strong> <span id="bannerOpF01">-</span></div>
                         <div class="op-meta-line" id="bannerOpCotWrap" style="display: none;"><strong>Cotización:</strong> <span id="bannerOpCot">-</span></div>
                         <div class="op-meta-line"><strong>Cliente:</strong> <span id="bannerOpCliente">-</span></div>
@@ -925,8 +927,12 @@
 
                         <div id="grupoDatosOPManual">
                             <div class="form-group">
-                                <label for="vbNumeroOP">N° de Orden de Compra *</label>
-                                <input type="text" id="vbNumeroOP" class="form-control" maxlength="60" placeholder="Ej. OC-2026-145 o 145" required>
+                                <label for="vbNumeroExpediente">N° de Expediente (Opcional)</label>
+                                <input type="text" id="vbNumeroExpediente" class="form-control" maxlength="80" placeholder="Ej. ENAG-2026-12-001">
+                            </div>
+                            <div class="form-group">
+                                <label for="vbNumeroOP">N° de Orden de Compra</label>
+                                <input type="text" id="vbNumeroOP" class="form-control" maxlength="60" placeholder="Ej. OC-2026-145 o 145">
                             </div>
                             <div class="form-group">
                                 <label for="vbNumeroF01">N° de F01 (Opcional)</label>
@@ -1088,8 +1094,12 @@
 
                     <form id="formGenerarLink" onsubmit="generarLinkParaCliente(event)">
                         <div class="form-group">
-                            <label for="genNumeroOP">N° de Orden de Compra *</label>
-                            <input type="text" id="genNumeroOP" class="form-control" maxlength="60" placeholder="Ej. OC-2026-145" required>
+                            <label for="genNumeroExpediente">N° de Expediente (Opcional)</label>
+                            <input type="text" id="genNumeroExpediente" class="form-control" maxlength="80" placeholder="Ej. ENAG-2026-12-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="genNumeroOP">N° de Orden de Compra (Opcional si usa F01 / Exp.)</label>
+                            <input type="text" id="genNumeroOP" class="form-control" maxlength="60" placeholder="Ej. OC-2026-145">
                         </div>
                         <div class="form-group">
                             <label for="genNumeroF01">N° de F01 (Opcional)</label>
@@ -1921,7 +1931,8 @@
                 return;
             }
 
-            const numeroOP = (solicitudCargadaData ? solicitudCargadaData.numeroOP : document.getElementById('vbNumeroOP').value).trim();
+            const numeroExpediente = (solicitudCargadaData ? (solicitudCargadaData.numeroExpediente || '') : document.getElementById('vbNumeroExpediente').value).trim();
+            const numeroOP = (solicitudCargadaData ? (solicitudCargadaData.numeroOP || '') : document.getElementById('vbNumeroOP').value).trim();
             const numeroF01 = (solicitudCargadaData ? (solicitudCargadaData.numeroF01 || '') : document.getElementById('vbNumeroF01').value).trim();
             const numeroCotizacion = (solicitudCargadaData ? (solicitudCargadaData.numeroCotizacion || '') : document.getElementById('vbNumeroCotizacion').value).trim();
             const cliente = (solicitudCargadaData ? solicitudCargadaData.cliente : document.getElementById('vbClienteNombre').value).trim();
@@ -1930,8 +1941,8 @@
             const telefonoContacto = document.getElementById('vbTelefono').value.trim();
             const observacionesCliente = document.getElementById('vbObservaciones').value.trim();
 
-            if (!numeroOP || !cliente || !autorizadoPorNombre) {
-                alertEl.textContent = '⚠️ Completa el N° de Orden de Compra, Cliente y tu Nombre.';
+            if ((!numeroOP && !numeroF01 && !numeroCotizacion && !numeroExpediente) || !cliente || !autorizadoPorNombre) {
+                alertEl.textContent = '⚠️ Completa Cliente, tu Nombre y al menos una referencia (O.C., F01, Cotización o Expediente).';
                 alertEl.style.display = 'block';
                 return;
             }
@@ -1998,6 +2009,7 @@
 
                 const payloadRaiz = {
                     solicitudId: solicitudCargadaId || '',
+                    numeroExpediente: numeroExpediente.slice(0, 80),
                     numeroOP: numeroOP.slice(0, 60),
                     numeroF01: numeroF01.slice(0, 60),
                     numeroCotizacion: numeroCotizacion.slice(0, 60),
@@ -2023,6 +2035,7 @@
                 if (uploadToken) payloadRaiz.uploadToken = uploadToken;
 
                 const consultaData = {
+                    numeroExpediente: payloadRaiz.numeroExpediente,
                     numeroOP: payloadRaiz.numeroOP,
                     numeroF01: payloadRaiz.numeroF01,
                     numeroCotizacion: payloadRaiz.numeroCotizacion,
@@ -2098,8 +2111,11 @@
                         ? `Sí (${escapeHtml(primeraImg.nombre)})`
                         : `Sí (${cantClienteImgs} archivos: ${escapeHtml(primeraImg.nombre)}...)`);
 
+                const refsExito = construirTextoReferencias(numeroOP, numeroF01, numeroCotizacion, numeroExpediente);
                 document.getElementById('exitoResumenBox').innerHTML = `
-                    <div class="op-badge">O.C. #${escapeHtml(numeroOP)}</div>
+                    <div class="op-badge">${escapeHtml(refsExito.principal)}</div>
+                    ${numeroExpediente ? `<div class="op-meta-line"><strong>Expediente:</strong> ${escapeHtml(numeroExpediente)}</div>` : ''}
+                    ${numeroOP ? `<div class="op-meta-line"><strong>Orden de Compra:</strong> ${escapeHtml(numeroOP)}</div>` : ''}
                     ${numeroF01 ? `<div class="op-meta-line"><strong>F01:</strong> ${escapeHtml(numeroF01)}</div>` : ''}
                     ${numeroCotizacion ? `<div class="op-meta-line"><strong>Cotización:</strong> ${escapeHtml(numeroCotizacion)}</div>` : ''}
                     <div class="op-meta-line"><strong>Comprobante:</strong> ${escapeHtml(vbRef.id.slice(0, 10).toUpperCase())}</div>
@@ -2141,6 +2157,7 @@
             seleccionarModoFirma('dibujar');
             seleccionarDecision('Aprobado');
             if (solicitudCargadaData) {
+                document.getElementById('vbNumeroExpediente').value = solicitudCargadaData.numeroExpediente || '';
                 document.getElementById('vbNumeroOP').value = solicitudCargadaData.numeroOP || '';
                 document.getElementById('vbNumeroF01').value = solicitudCargadaData.numeroF01 || '';
                 document.getElementById('vbNumeroCotizacion').value = solicitudCargadaData.numeroCotizacion || '';
@@ -2248,14 +2265,27 @@
             renderizarPreviewImagenesLink();
         }
 
-        function construirTextoReferencias(numeroOP, numeroF01, numeroCotizacion) {
-            const extras = [];
-            if (numeroF01) extras.push(`F01: ${numeroF01}`);
-            if (numeroCotizacion) extras.push(`Cot.: ${numeroCotizacion}`);
+        function obtenerReferenciaPrincipalVB(numeroOP, numeroF01, numeroCotizacion, numeroExpediente) {
+            if (numeroOP) return `O.C. #${numeroOP}`;
+            if (numeroF01) return `F01 #${numeroF01}`;
+            if (numeroExpediente) return `Exp. ${numeroExpediente}`;
+            if (numeroCotizacion) return `Cot. #${numeroCotizacion}`;
+            return 'Sin referencia';
+        }
+
+        function construirTextoReferencias(numeroOP, numeroF01, numeroCotizacion, numeroExpediente) {
+            const principal = obtenerReferenciaPrincipalVB(numeroOP, numeroF01, numeroCotizacion, numeroExpediente);
+            const partes = [];
+            if (numeroExpediente) partes.push(`Exp.: ${numeroExpediente}`);
+            if (numeroOP) partes.push(`O.C.: #${numeroOP}`);
+            if (numeroF01) partes.push(`F01: ${numeroF01}`);
+            if (numeroCotizacion) partes.push(`Cot.: ${numeroCotizacion}`);
+            const textoPlano = partes.join(' • ') || principal;
             return {
-                resumen: extras.length ? `O.C. #${numeroOP} • ${extras.join(' • ')}` : `O.C. #${numeroOP}`,
-                mensaje: extras.length ? ` (${extras.join(' | ')})` : '',
-                bitacora: extras.length ? ` | ${extras.join(' | ')}` : ''
+                principal,
+                resumen: textoPlano,
+                mensaje: partes.length ? ` (${partes.join(' | ')})` : '',
+                bitacora: partes.length ? ` | ${partes.join(' | ')}` : ''
             };
         }
 
@@ -2269,6 +2299,7 @@
                 return;
             }
 
+            const numeroExpediente = document.getElementById('genNumeroExpediente').value.trim();
             const numeroOP = document.getElementById('genNumeroOP').value.trim();
             const numeroF01 = document.getElementById('genNumeroF01').value.trim();
             const numeroCotizacion = document.getElementById('genNumeroCotizacion').value.trim();
@@ -2276,8 +2307,8 @@
             const descripcionTrabajo = document.getElementById('genTrabajo').value.trim();
             const telefonoCliente = document.getElementById('genTelefono').value.trim();
 
-            if (!numeroOP || !cliente) {
-                alertEl.textContent = '⚠️ Ingresa N° de Orden de Compra y Cliente.';
+            if ((!numeroOP && !numeroF01 && !numeroCotizacion && !numeroExpediente) || !cliente) {
+                alertEl.textContent = '⚠️ Ingresa Cliente y al menos una referencia (O.C., F01, Cotización o Expediente).';
                 alertEl.style.display = 'block';
                 return;
             }
@@ -2292,6 +2323,7 @@
                 const solRef = dbFirestore.collection('vb_ordenes_solicitudes').doc();
 
                 const rootSolData = {
+                    numeroExpediente: numeroExpediente.slice(0, 80),
                     numeroOP: numeroOP.slice(0, 60),
                     numeroF01: numeroF01.slice(0, 60),
                     numeroCotizacion: numeroCotizacion.slice(0, 60),
@@ -2334,16 +2366,16 @@
                 );
 
                 const urlCliente = `${BASE_URL_PUBLICA}?id=${solRef.id}`;
-                mostrarTarjetaLinkGenerado(urlCliente, numeroOP, numeroF01, numeroCotizacion, cliente, telefonoCliente, cantImgs);
+                mostrarTarjetaLinkGenerado(urlCliente, numeroOP, numeroF01, numeroCotizacion, numeroExpediente, cliente, telefonoCliente, cantImgs);
                 quitarTodasImagenesLink();
 
                 if (window.registrarBitacora) {
-                    const refs = construirTextoReferencias(numeroOP, numeroF01, numeroCotizacion);
-                    const refImg = cantImgs > 0 ? ` | ${cantImgs} imagen(es)` : '';
-                    window.registrarBitacora('Comercialización', 'Link VB Cliente', `Enlace móvil creado para O.C. #${numeroOP}${refs.bitacora}${refImg} (${cliente})`);
+                    const refs = construirTextoReferencias(numeroOP, numeroF01, numeroCotizacion, numeroExpediente);
+                    const refImg = cantImgs > 0 ? ` | ${cantImgs} archivo(s)` : '';
+                    window.registrarBitacora('Comercialización', 'Link VB Cliente', `Enlace móvil creado${refs.bitacora}${refImg} (${cliente})`);
                 }
                 cargarEnlacesRecientes();
-                showToast(cantImgs > 0 ? `Link móvil creado con ${cantImgs} imagen(es)` : 'Link móvil y QR listos');
+                showToast(cantImgs > 0 ? `Link móvil creado con ${cantImgs} archivo(s)` : 'Link móvil y QR listos');
             } catch (err) {
                 console.error('Error generando link VB:', err);
                 alertEl.textContent = '⚠️ Error al crear enlace: ' + (err.message || err.code);
@@ -2354,8 +2386,8 @@
             }
         }
 
-        function mostrarTarjetaLinkGenerado(urlCliente, numeroOP, numeroF01, numeroCotizacion, cliente, telefonoCliente, cantImgs = 0) {
-            const refs = construirTextoReferencias(numeroOP, numeroF01, numeroCotizacion);
+        function mostrarTarjetaLinkGenerado(urlCliente, numeroOP, numeroF01, numeroCotizacion, numeroExpediente, cliente, telefonoCliente, cantImgs = 0) {
+            const refs = construirTextoReferencias(numeroOP, numeroF01, numeroCotizacion, numeroExpediente);
             document.getElementById('linkResumenTxt').textContent = `${refs.resumen} — ${cliente}`;
             const imgsTxtEl = document.getElementById('linkImgsResumenTxt');
             if (imgsTxtEl) {
@@ -2372,10 +2404,10 @@
             const telLimpio = String(telefonoCliente || '').replace(/\D/g, '');
             const prefijoTel = telLimpio.length === 8 ? '504' + telLimpio : telLimpio;
             const accionMsj = cantImgs > 0
-                ? 'para revisar las imágenes de muestra adjuntas y confirmar tu Visto Bueno'
+                ? 'para revisar las muestras adjuntas y confirmar tu Visto Bueno'
                 : 'para confirmar tu Visto Bueno';
             const msj = encodeURIComponent(
-                `Hola, te compartimos el enlace móvil oficial de ENAG ${accionMsj} de la Orden de Compra #${numeroOP}${refs.mensaje} (${cliente}):\n${urlCliente}`
+                `Hola, te compartimos el enlace móvil oficial de ENAG ${accionMsj}${refs.mensaje} (${cliente}):\n${urlCliente}`
             );
             document.getElementById('btnEnviarWA').href = prefijoTel
                 ? `https://wa.me/${prefijoTel}?text=${msj}`
@@ -2400,7 +2432,7 @@
             const info = enlacesRecientesMapa[solId];
             if (titEl) {
                 titEl.textContent = info
-                    ? construirTextoReferencias(info.numeroOP || '', info.numeroF01 || '', info.numeroCotizacion || '').resumen
+                    ? construirTextoReferencias(info.numeroOP || '', info.numeroF01 || '', info.numeroCotizacion || '', info.numeroExpediente || '').resumen
                     : 'Imágenes adjuntas';
             }
             cont.innerHTML = '<div style="font-size:0.84rem; color:#0284c7; font-weight:700;">⏳ Cargando imágenes del enlace...</div>';
@@ -2444,14 +2476,14 @@
                 });
                 cont.innerHTML = items.map(it => {
                     const url = `${BASE_URL_PUBLICA}?id=${it.id}`;
-                    const refs = construirTextoReferencias(it.numeroOP || '', it.numeroF01 || '', it.numeroCotizacion || '');
+                    const refs = construirTextoReferencias(it.numeroOP || '', it.numeroF01 || '', it.numeroCotizacion || '', it.numeroExpediente || '');
                     const cantImgs = Math.min(MAX_IMAGENES_LINK, Math.max(0, Number(it.cantidadImagenes || 0)));
                     const imgBadge = cantImgs > 0 ? `<span class="badge b-img" style="margin-left:6px;">🖼️ ${cantImgs} img</span>` : '';
                     const safeId = encodeURIComponent(it.id);
                     const btnVerImgs = cantImgs > 0
                         ? `<button type="button" class="chip-btn" onclick="verImagenesEnlace(decodeURIComponent('${safeId}'), ${cantImgs})">🖼️ Ver (${cantImgs})</button>`
                         : '';
-                    const msj = encodeURIComponent(`Enlace Visto Bueno ENAG O.C. #${it.numeroOP}${refs.mensaje} (${it.cliente}):\n${url}`);
+                    const msj = encodeURIComponent(`Enlace Visto Bueno ENAG${refs.mensaje} (${it.cliente}):\n${url}`);
                     return `<div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:8px; background:#f8fafc;">
                         <div style="font-weight:800; color:#002147;">${escapeHtml(refs.resumen)} — ${escapeHtml(it.cliente)}${imgBadge}</div>
                         <div style="font-size:0.75rem; color:#64748b; margin:2px 0 6px;">Por: ${escapeHtml(it.creadoPor || '-')} • ${formatearFecha(it.fechaCreacion)}</div>
@@ -2620,7 +2652,7 @@
                 if (filtroRevActual === 'Aprobado' && it.decisionCliente !== 'Aprobado') return false;
                 if (filtroRevActual === 'Con Observaciones' && it.decisionCliente !== 'Con Observaciones') return false;
                 if (q) {
-                    const txt = `${it.numeroOP || ''} ${it.numeroF01 || ''} ${it.numeroCotizacion || ''} ${it.cliente || ''} ${it.autorizadoPorNombre || ''}`.toLowerCase();
+                    const txt = `${it.numeroExpediente || ''} ${it.numeroOP || ''} ${it.numeroF01 || ''} ${it.numeroCotizacion || ''} ${it.cliente || ''} ${it.autorizadoPorNombre || ''}`.toLowerCase();
                     if (!txt.includes(q)) return false;
                 }
                 return true;
@@ -2635,16 +2667,17 @@
             cont.innerHTML = filtrados.map(it => {
                 const estRev = it.estadoRevision || 'Pendiente';
                 const decClass = it.decisionCliente === 'Aprobado' ? 'b-ok' : 'b-corr';
+                const prinRef = obtenerReferenciaPrincipalVB(it.numeroOP, it.numeroF01, it.numeroCotizacion, it.numeroExpediente);
                 return `<div class="vb-item-card" onclick="abrirDetalleVB('${escapeHtml(it.id)}')">
                     <div class="vb-item-top">
                         <div>
-                            <div style="font-weight:900; color:#002147; font-size:0.96rem;">O.C. #${escapeHtml(it.numeroOP)}</div>
+                            <div style="font-weight:900; color:#002147; font-size:0.96rem;">${escapeHtml(prinRef)}</div>
                             <div style="font-weight:700; color:#1e293b; font-size:0.86rem;">${escapeHtml(it.cliente)}</div>
                         </div>
                         <span class="badge ${claseBadgeEstado(estRev)}">${escapeHtml(estRev)}</span>
                     </div>
                     <div style="font-size:0.8rem; color:#475569; margin-bottom:6px;">
-                        ${it.numeroF01 ? `F01: <strong>${escapeHtml(it.numeroF01)}</strong> • ` : ''}${it.numeroCotizacion ? `Cot.: <strong>${escapeHtml(it.numeroCotizacion)}</strong> • ` : ''}Autorizó: <strong>${escapeHtml(it.autorizadoPorNombre)}</strong> • ${formatearFecha(it.fechaEnvio)}
+                        ${it.numeroExpediente ? `Exp.: <strong>${escapeHtml(it.numeroExpediente)}</strong> • ` : ''}${it.numeroOP ? `O.C.: <strong>#${escapeHtml(it.numeroOP)}</strong> • ` : ''}${it.numeroF01 ? `F01: <strong>${escapeHtml(it.numeroF01)}</strong> • ` : ''}${it.numeroCotizacion ? `Cot.: <strong>${escapeHtml(it.numeroCotizacion)}</strong> • ` : ''}Autorizó: <strong>${escapeHtml(it.autorizadoPorNombre)}</strong> • ${formatearFecha(it.fechaEnvio)}
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         <span class="badge ${decClass}">Cliente: ${escapeHtml(it.decisionCliente)}</span>
@@ -2881,13 +2914,15 @@
                 doc.text('CONSTANCIA DE VISTO BUENO DEL CLIENTE', pageW / 2, y, { align: 'center' });
                 y += 5.5;
 
-                const refsArr = [`ORDEN DE COMPRA #${textoSeguroPDF(item.numeroOP)}`];
+                const refsArr = [];
+                if (item.numeroExpediente) refsArr.push(`EXPEDIENTE: ${textoSeguroPDF(item.numeroExpediente)}`);
+                if (item.numeroOP) refsArr.push(`O.C.: #${textoSeguroPDF(item.numeroOP)}`);
                 if (item.numeroF01) refsArr.push(`F01: ${textoSeguroPDF(item.numeroF01)}`);
                 if (item.numeroCotizacion) refsArr.push(`COTIZACION: ${textoSeguroPDF(item.numeroCotizacion)}`);
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(9.2);
                 doc.setTextColor(2, 132, 199);
-                doc.text(refsArr.join('   |   '), pageW / 2, y, { align: 'center' });
+                doc.text(refsArr.join('   |   ') || 'VISTO BUENO', pageW / 2, y, { align: 'center' });
                 y += 4.6;
 
                 doc.setFont('helvetica', 'normal');
@@ -2909,8 +2944,9 @@
 
                 // Sección 1: Datos de la Orden y Cliente
                 y = dibujarEncabezadoSeccionPDF(doc, marginX, y, contentW, '1. DATOS DE LA ORDEN Y REFERENCIAS');
-                y = dibujarFilaDoblePDF(doc, marginX, y, contentW, 'N° de Orden de Compra (O.C.)', `#${item.numeroOP || ''}`, 'N° de F01', item.numeroF01 || 'No especificado');
-                y = dibujarFilaDoblePDF(doc, marginX, y, contentW, 'N° de Cotizacion', item.numeroCotizacion || 'No especificado', 'Origen de envio', item.origen === 'movil_link' ? 'Enlace movil oficial ENAG' : 'Formulario movil directo');
+                y = dibujarFilaDoblePDF(doc, marginX, y, contentW, 'N° de Expediente', item.numeroExpediente || 'No especificado', 'N° de Orden de Compra (O.C.)', item.numeroOP ? `#${item.numeroOP}` : 'No especificado');
+                y = dibujarFilaDoblePDF(doc, marginX, y, contentW, 'N° de F01', item.numeroF01 || 'No especificado', 'N° de Cotizacion', item.numeroCotizacion || 'No especificado');
+                y = dibujarFilaDoblePDF(doc, marginX, y, contentW, 'Origen de envio', item.origen === 'movil_link' ? 'Enlace movil oficial ENAG' : 'Formulario movil directo', 'Fecha envio', formatearFecha(item.fechaEnvio));
                 y = dibujarFilaSimplePDF(doc, marginX, y, contentW, 'Cliente / Empresa / Institucion', item.cliente);
                 if (item.descripcionTrabajo) {
                     y = dibujarFilaSimplePDF(doc, marginX, y, contentW, 'Descripcion del Trabajo', item.descripcionTrabajo);
@@ -3113,7 +3149,7 @@
                     doc.setFont('helvetica', 'bold');
                     doc.setFontSize(12);
                     doc.setTextColor(0, 33, 71);
-                    doc.text(textoSeguroPDF(`ANEXO VISUAL — O.C. #${item.numeroOP || ''}`), pageW / 2, ay, { align: 'center' });
+                    doc.text(textoSeguroPDF(`ANEXO VISUAL — ${obtenerReferenciaPrincipalVB(item.numeroOP, item.numeroF01, item.numeroCotizacion, item.numeroExpediente)}`), pageW / 2, ay, { align: 'center' });
                     ay += 5;
                     doc.setDrawColor(0, 33, 71);
                     doc.setLineWidth(0.5);
@@ -3163,8 +3199,8 @@
                     doc.text(`Pagina ${p} de ${totalPags}`, pageW - marginX, pageH - 29, { align: 'right' });
                 }
 
-                const opSafe = String(item.numeroOP || item.id).replace(/[^a-zA-Z0-9_-]/g, '_');
-                const nombreArchivo = `Respaldo_VB_OC_${opSafe}.pdf`;
+                const opSafe = String(item.numeroOP || item.numeroF01 || item.numeroExpediente || item.numeroCotizacion || item.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+                const nombreArchivo = `Respaldo_VB_${opSafe}.pdf`;
 
                 if (modo === 'descargar') {
                     doc.save(nombreArchivo);
@@ -3197,8 +3233,8 @@
                 }
 
                 if (window.registrarBitacora) {
-                    const refs = construirTextoReferencias(item.numeroOP || '', item.numeroF01 || '', item.numeroCotizacion || '');
-                    window.registrarBitacora('Comercialización', 'Respaldo PDF VB', `Respaldo PDF (${modo}) de O.C. #${item.numeroOP}${refs.mensaje} por ${generadoPor}`);
+                    const refs = construirTextoReferencias(item.numeroOP || '', item.numeroF01 || '', item.numeroCotizacion || '', item.numeroExpediente || '');
+                    window.registrarBitacora('Comercialización', 'Respaldo PDF VB', `Respaldo PDF (${modo})${refs.bitacora} por ${generadoPor}`);
                 }
             } catch (err) {
                 console.error('Error generando respaldo PDF VB:', err);
@@ -3218,7 +3254,8 @@
 
             const modoLbl = document.getElementById('detModalModoLbl');
             if (modoLbl) modoLbl.textContent = esNathalyAutorizada ? 'REVISIÓN JEFA DE VENTAS (nortiz)' : 'SUPERVISIÓN SUPER ADMIN (SOLO LECTURA)';
-            document.getElementById('detTituloOP').textContent = `O.C. #${item.numeroOP} — ${item.cliente}`;
+            const tituloPrin = obtenerReferenciaPrincipalVB(item.numeroOP, item.numeroF01, item.numeroCotizacion, item.numeroExpediente);
+            document.getElementById('detTituloOP').textContent = `${tituloPrin} — ${item.cliente}`;
             const tel = (item.telefonoContacto || '').replace(/\D/g, '');
             const waTel = tel.length === 8 ? '504' + tel : tel;
 
@@ -3242,7 +3279,8 @@
 
             document.getElementById('detCuerpo').innerHTML = `
                 <div class="op-banner">
-                    <div class="op-meta-line"><strong>Orden de Compra:</strong> #${escapeHtml(item.numeroOP)}</div>
+                    ${item.numeroExpediente ? `<div class="op-meta-line"><strong>Expediente:</strong> ${escapeHtml(item.numeroExpediente)}</div>` : ''}
+                    ${item.numeroOP ? `<div class="op-meta-line"><strong>Orden de Compra:</strong> #${escapeHtml(item.numeroOP)}</div>` : ''}
                     ${item.numeroF01 ? `<div class="op-meta-line"><strong>F01:</strong> ${escapeHtml(item.numeroF01)}</div>` : ''}
                     ${item.numeroCotizacion ? `<div class="op-meta-line"><strong>Cotización:</strong> ${escapeHtml(item.numeroCotizacion)}</div>` : ''}
                     <div class="op-meta-line"><strong>Autoriza:</strong> ${escapeHtml(item.autorizadoPorNombre)}</div>
@@ -3408,13 +3446,15 @@
                 });
 
                 batch.set(consRef, {
-                    numeroOP: vbSeleccionado.numeroOP,
+                    numeroExpediente: vbSeleccionado.numeroExpediente || '',
+                    numeroOP: vbSeleccionado.numeroOP || '',
                     numeroF01: vbSeleccionado.numeroF01 || '',
                     numeroCotizacion: vbSeleccionado.numeroCotizacion || '',
                     cliente: vbSeleccionado.cliente,
                     autorizadoPorNombre: vbSeleccionado.autorizadoPorNombre,
                     decisionCliente: vbSeleccionado.decisionCliente,
                     tieneImagen: Boolean(vbSeleccionado.tieneImagen),
+                    cantidadImagenesCliente: Number(vbSeleccionado.cantidadImagenesCliente || (vbSeleccionado.tieneImagen ? 1 : 0)),
                     tieneFirma: Boolean(vbSeleccionado.tieneFirma),
                     tieneSello: Boolean(vbSeleccionado.tieneSello),
                     modoFirma: vbSeleccionado.modoFirma || '',
@@ -3426,10 +3466,10 @@
                 await batch.commit();
 
                 if (window.registrarBitacora) {
-                    const refs = construirTextoReferencias(vbSeleccionado.numeroOP, vbSeleccionado.numeroF01 || '', vbSeleccionado.numeroCotizacion || '');
-                    window.registrarBitacora('Comercialización', 'Revisión VB Móvil', `O.C. #${vbSeleccionado.numeroOP}${refs.mensaje} marcada como "${nuevoEstado}" por ${nombreRev}`);
+                    const refs = construirTextoReferencias(vbSeleccionado.numeroOP || '', vbSeleccionado.numeroF01 || '', vbSeleccionado.numeroCotizacion || '', vbSeleccionado.numeroExpediente || '');
+                    window.registrarBitacora('Comercialización', 'Revisión VB Móvil', `VB${refs.bitacora} marcado como "${nuevoEstado}" por ${nombreRev}`);
                 }
-                showToast(`O.C. #${vbSeleccionado.numeroOP}: ${nuevoEstado}`);
+                showToast(`${obtenerReferenciaPrincipalVB(vbSeleccionado.numeroOP, vbSeleccionado.numeroF01, vbSeleccionado.numeroCotizacion, vbSeleccionado.numeroExpediente)}: ${nuevoEstado}`);
                 cerrarDetalleVB();
             } catch (err) {
                 console.error('Error actualizando revisión VB:', err);
@@ -3513,7 +3553,7 @@
         async function cargarEstadoInicialPorParametros() {
             const params = new URLSearchParams(window.location.search);
             const solId = (params.get('id') || '').trim();
-            const expParam = (params.get('exp') || params.get('expediente') || '').trim();
+            let expParam = (params.get('exp') || params.get('expediente') || '').trim();
             let opParam = (params.get('oc') || params.get('op') || '').trim();
             let f01Param = (params.get('f01') || '').trim();
             let cotParam = (params.get('cot') || params.get('cotizacion') || '').trim();
@@ -3548,9 +3588,12 @@
                         const c = cDoc.data();
                         const box = document.getElementById('clienteConsultaBox');
                         box.style.display = 'block';
+                        const prinCons = obtenerReferenciaPrincipalVB(c.numeroOP, c.numeroF01, c.numeroCotizacion, c.numeroExpediente);
                         box.innerHTML = `<div class="card" style="border-left: 5px solid var(--accent);">
                             <h3 class="card-title">📋 Estado de tu Visto Bueno</h3>
-                            <div class="op-meta-line"><strong>Orden de Compra:</strong> #${escapeHtml(c.numeroOP)} — ${escapeHtml(c.cliente)}</div>
+                            <div class="op-meta-line"><strong>Referencia:</strong> ${escapeHtml(prinCons)} — ${escapeHtml(c.cliente)}</div>
+                            ${c.numeroExpediente ? `<div class="op-meta-line"><strong>Expediente:</strong> ${escapeHtml(c.numeroExpediente)}</div>` : ''}
+                            ${c.numeroOP ? `<div class="op-meta-line"><strong>Orden de Compra:</strong> #${escapeHtml(c.numeroOP)}</div>` : ''}
                             ${c.numeroF01 ? `<div class="op-meta-line"><strong>F01:</strong> ${escapeHtml(c.numeroF01)}</div>` : ''}
                             ${c.numeroCotizacion ? `<div class="op-meta-line"><strong>Cotización:</strong> ${escapeHtml(c.numeroCotizacion)}</div>` : ''}
                             <div class="op-meta-line"><strong>Autorizó:</strong> ${escapeHtml(c.autorizadoPorNombre)} (${escapeHtml(c.decisionCliente)})</div>
@@ -3567,7 +3610,20 @@
                     if (sDoc.exists) {
                         solicitudCargadaId = sDoc.id;
                         solicitudCargadaData = sDoc.data();
-                        document.getElementById('bannerOpNum').textContent = `O.C. #${solicitudCargadaData.numeroOP || ''}`;
+                        document.getElementById('bannerOpNum').textContent = obtenerReferenciaPrincipalVB(
+                            solicitudCargadaData.numeroOP,
+                            solicitudCargadaData.numeroF01,
+                            solicitudCargadaData.numeroCotizacion,
+                            solicitudCargadaData.numeroExpediente
+                        );
+                        if (solicitudCargadaData.numeroExpediente) {
+                            document.getElementById('bannerOpExp').textContent = solicitudCargadaData.numeroExpediente;
+                            document.getElementById('bannerOpExpWrap').style.display = 'block';
+                        }
+                        if (solicitudCargadaData.numeroOP) {
+                            document.getElementById('bannerOpOc').textContent = `#${solicitudCargadaData.numeroOP}`;
+                            document.getElementById('bannerOpOcWrap').style.display = 'block';
+                        }
                         if (solicitudCargadaData.numeroF01) {
                             document.getElementById('bannerOpF01').textContent = solicitudCargadaData.numeroF01;
                             document.getElementById('bannerOpF01Wrap').style.display = 'block';
@@ -3583,6 +3639,7 @@
                         }
                         document.getElementById('bannerOrdenCargada').style.display = 'block';
                         document.getElementById('grupoDatosOPManual').style.display = 'none';
+                        document.getElementById('vbNumeroExpediente').value = solicitudCargadaData.numeroExpediente || '';
                         document.getElementById('vbNumeroOP').value = solicitudCargadaData.numeroOP || '';
                         document.getElementById('vbNumeroF01').value = solicitudCargadaData.numeroF01 || '';
                         document.getElementById('vbNumeroCotizacion').value = solicitudCargadaData.numeroCotizacion || '';
@@ -3608,6 +3665,10 @@
                     console.warn('No se pudo cargar solicitud VB:', e);
                 }
             } else {
+                if (expParam) {
+                    document.getElementById('vbNumeroExpediente').value = expParam;
+                    document.getElementById('genNumeroExpediente').value = expParam;
+                }
                 if (opParam) {
                     document.getElementById('vbNumeroOP').value = opParam;
                     document.getElementById('genNumeroOP').value = opParam;
@@ -3635,7 +3696,13 @@
                 if (expParam) {
                     const bannerExp = document.getElementById('bannerPrefillExpediente');
                     if (bannerExp) {
-                        bannerExp.innerHTML = `📋 <strong>Datos jalados desde Expediente ${escapeHtml(expParam)}</strong> (${escapeHtml(cliParam || 'Cliente')}). Revisa los campos, adjunta las imágenes de muestra si deseas y presiona <strong>"Crear Link y QR para Cliente"</strong>.`;
+                        const resumenRefs = [
+                            `<strong>Expediente:</strong> ${escapeHtml(expParam)}`,
+                            opParam ? `<strong>O.C.:</strong> ${escapeHtml(opParam)}` : '',
+                            f01Param ? `<strong>F-01:</strong> ${escapeHtml(f01Param)}` : '',
+                            cotParam ? `<strong>Cotización:</strong> ${escapeHtml(cotParam)}` : ''
+                        ].filter(Boolean).join(' • ');
+                        bannerExp.innerHTML = `📋 <strong>Datos jalados desde Control de Ventas:</strong> ${resumenRefs} (${escapeHtml(cliParam || 'Cliente')}). Revisa los campos, adjunta las muestras si deseas y presiona <strong>"Crear Link y QR para Cliente"</strong>.`;
                         bannerExp.style.display = 'block';
                     }
                 }
@@ -3667,7 +3734,7 @@
                 const tabParam = (params.get('tab') || '').toLowerCase();
                 if (tabParam === 'enviar' && usuarioActual && usuarioActual.emailVerified) {
                     cargarEnlacesRecientes();
-                } else if (!tabParam && !params.get('id') && !params.get('oc') && !params.get('op') && puedeVerBandejaVB) {
+                } else if (!tabParam && !params.get('id') && !params.get('oc') && !params.get('op') && !params.get('f01') && !params.get('exp') && !params.get('cot') && !params.get('consulta') && puedeVerBandejaVB) {
                     cambiarPestana('revision');
                 }
             });

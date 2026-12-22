@@ -1251,8 +1251,12 @@
                     <div class="form-grid">
                         <div class="field"><label>OC u Oficio</label><select id="dOcOficio"
                                 onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>N.º de Orden de Compra / Oficio</label><input type="text"
+                                id="dNumeroOC" maxlength="80" placeholder="Ej. OC-2026-145 o Oficio 012"></div>
                         <div class="field"><label>F-01</label><select id="dF01"
                                 onchange="actualizarPreviewModal()"></select></div>
+                        <div class="field"><label>N.º de F-01</label><input type="text"
+                                id="dNumeroF01" maxlength="80" placeholder="Ej. F01-2026-0045"></div>
                         <div class="field"><label>Arte Digital Recibido</label><select id="dArteDigital"
                                 onchange="actualizarPreviewModal()"></select></div>
                         <div class="field"><label>VB por Ítem Firmado / Sellado</label><select id="dVbFirmado"
@@ -2206,8 +2210,8 @@
                 tr.innerHTML = `
                     <td>${celdaExpConItemHtml(e)}</td>
                     <td><strong>${escapeHTML(e.cliente)}</strong>${e.nombreItem ? `<br><small style="color:#0369a1; font-weight:600;">📦 ${escapeHTML(e.nombreItem)}</small>` : (e.descripcion ? `<br><small style="color:#64748b;">${escapeHTML(String(e.descripcion).slice(0, 60))}</small>` : '')}</td>
-                    <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','ocOficio',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.ocOficio)}</select></td>
-                    <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','f01',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.f01)}</select></td>
+                    <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','ocOficio',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.ocOficio)}</select>${d.numeroOC ? `<br><small style="color:#0369a1; font-weight:700;">#${escapeHTML(d.numeroOC)}</small>` : ''}</td>
+                    <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','f01',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.f01)}</select>${d.numeroF01 ? `<br><small style="color:#0369a1; font-weight:700;">#${escapeHTML(d.numeroF01)}</small>` : ''}</td>
                     <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','arteDigital',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.arteDigital)}</select></td>
                     <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','vbFirmado',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.vbFirmado)}</select></td>
                     <td><select class="inline-sel" ${docDisabled} onchange="actualizarChecklistCampo('${escapeHTML(e.docId)}','cotizacionAceptada',this.value)">${optionsHtml(CV.OPCIONES_CHECKLIST, d.cotizacionAceptada)}</select></td>
@@ -2557,7 +2561,9 @@
                 observaciones: document.getElementById('mObservaciones').value,
                 checklistDocumental: {
                     ocOficio: document.getElementById('dOcOficio').value,
+                    numeroOC: document.getElementById('dNumeroOC')?.value.trim() || '',
                     f01: document.getElementById('dF01').value,
+                    numeroF01: document.getElementById('dNumeroF01')?.value.trim() || '',
                     arteDigital: document.getElementById('dArteDigital').value,
                     vbFirmado: document.getElementById('dVbFirmado').value,
                     cotizacionAceptada: document.getElementById('dCotAceptada').value,
@@ -2969,7 +2975,9 @@
 
             const d = e.checklistDocumental;
             document.getElementById('dOcOficio').value = d.ocOficio || 'Pendiente';
+            if (document.getElementById('dNumeroOC')) document.getElementById('dNumeroOC').value = d.numeroOC || '';
             document.getElementById('dF01').value = d.f01 || 'Pendiente';
+            if (document.getElementById('dNumeroF01')) document.getElementById('dNumeroF01').value = d.numeroF01 || '';
             document.getElementById('dArteDigital').value = d.arteDigital || 'Pendiente';
             document.getElementById('dVbFirmado').value = d.vbFirmado || 'Pendiente';
             document.getElementById('dCotAceptada').value = d.cotizacionAceptada || 'Pendiente';
@@ -3032,7 +3040,7 @@
             setCamposDeshabilitados(['mAsesor', 'mCotizador', 'mMontoCot'], !canCotMonto, '🔒 Restringido (Jefe / Cotizador)');
             setCamposDeshabilitados(['mMontoFac', 'mFactura'], !canFact, '🔒 Solo Jefe de Ventas');
             setCamposDeshabilitados([
-                'dOcOficio', 'dF01', 'dArteDigital', 'dVbFirmado', 'dCotAceptada',
+                'dOcOficio', 'dNumeroOC', 'dF01', 'dNumeroF01', 'dArteDigital', 'dVbFirmado', 'dCotAceptada',
                 'dCambiosPrecio', 'dResponsable', 'dFechaVerif', 'dObs'
             ], !canDoc);
             setCamposDeshabilitados([
@@ -3095,15 +3103,6 @@
             return digitos.replace(/\D/g, '').length >= 8 ? digitos.slice(0, 40) : '';
         }
 
-        function extraerReferenciaPatronVB(textos, regex) {
-            for (const t of textos) {
-                const s = String(t || '');
-                const m = s.match(regex);
-                if (m && m[1]) return m[1].trim();
-            }
-            return '';
-        }
-
         function abrirVistoBuenoConDatos(datos) {
             const payload = {
                 exp: String(datos.exp || '').trim().slice(0, 80),
@@ -3141,19 +3140,7 @@
                 return;
             }
             const e = CV.evaluarExpediente(raw);
-            const textosRef = [
-                e.checklistDocumental?.observacionesDoc,
-                e.observaciones,
-                e.controlOP?.observacionOP
-            ];
-
-            const ocDetectada = extraerReferenciaPatronVB(textosRef, /\b(?:O\.?\s*C\.?|OC)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/i);
-            const f01Detectado = extraerReferenciaPatronVB(textosRef, /\b(?:F[\s\-]?01)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/i);
-            const opVal = String(e.controlOP?.numeroOPTexto || e.controlOP?.numeroOP || e._calc?.opNumero || '').trim();
-            const ocFinal = ocDetectada || opVal || String(e.idExpediente || '').trim();
-
-            const cotRaw = String(e.cotizacionOdoo || '').trim();
-            const cotFinal = /^(n\/a|na|-|pendiente)$/i.test(cotRaw) ? '' : cotRaw;
+            const refs = CV.extraerReferenciasVBExpediente(e);
 
             const descBase = String(e.descripcion || '').trim();
             const nombreItem = String(e.nombreItem || '').trim();
@@ -3168,11 +3155,12 @@
                 trabajo = trabajo ? `${trabajo} — Artes: ${itemsArtes}` : `${itemPrefix}${itemsArtes}`;
             }
 
+            const expLabel = `${refs.exp || docId}${hermanosCount > 1 || numItem > 1 ? ` (Ítem #${numItem})` : ''}`;
             abrirVistoBuenoConDatos({
-                exp: `${e.idExpediente || docId}${hermanosCount > 1 || numItem > 1 ? ` • Ítem #${numItem}` : ''}`,
-                oc: ocFinal,
-                f01: f01Detectado,
-                cot: cotFinal,
+                exp: expLabel,
+                oc: refs.oc,
+                f01: refs.f01,
+                cot: refs.cot,
                 cliente: e.cliente || '',
                 trabajo,
                 tel: extraerTelefonoContactoVB(e.contacto?.telefonoCorreo)
@@ -3183,19 +3171,26 @@
             const idExp = document.getElementById('mIdExpediente')?.value.trim() || '';
             const numItem = parseInt(document.getElementById('mNumeroItem')?.value, 10) || 1;
             const nombreItem = document.getElementById('mNombreItem')?.value.trim() || '';
-            const cotRaw = document.getElementById('mOdoo')?.value.trim() || '';
-            const cotFinal = /^(n\/a|na|-|pendiente)$/i.test(cotRaw) ? '' : cotRaw;
+            const cotizacionOdoo = document.getElementById('mOdoo')?.value.trim() || '';
             const cliente = document.getElementById('mCliente')?.value.trim() || '';
             const descBase = document.getElementById('mDescripcion')?.value.trim() || '';
             const itemsArtes = document.getElementById('gItems')?.value.trim() || '';
-            const opVal = document.getElementById('oNumOP')?.value.trim() || '';
-            const textosRef = [
-                document.getElementById('dObs')?.value,
-                document.getElementById('mObservaciones')?.value,
-                document.getElementById('oObs')?.value
-            ];
-            const ocDetectada = extraerReferenciaPatronVB(textosRef, /\b(?:O\.?\s*C\.?|OC)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/i);
-            const f01Detectado = extraerReferenciaPatronVB(textosRef, /\b(?:F[\s\-]?01)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/i);
+            const refs = CV.extraerReferenciasVBExpediente({
+                idExpediente: idExp,
+                cotizacionOdoo,
+                descripcion: descBase,
+                observaciones: document.getElementById('mObservaciones')?.value || '',
+                checklistDocumental: {
+                    ocOficio: document.getElementById('dOcOficio')?.value || '',
+                    numeroOC: document.getElementById('dNumeroOC')?.value || '',
+                    f01: document.getElementById('dF01')?.value || '',
+                    numeroF01: document.getElementById('dNumeroF01')?.value || '',
+                    observacionesDoc: document.getElementById('dObs')?.value || ''
+                },
+                controlOP: {
+                    observacionOP: document.getElementById('oObs')?.value || ''
+                }
+            });
 
             const hermanosCount = expedientesRaw.filter(x => CV.normalizarTexto(x.idExpediente) === CV.normalizarTexto(idExp)).length;
             const itemPrefix = (hermanosCount > 1 || numItem > 1 || nombreItem)
@@ -3206,11 +3201,12 @@
                 trabajo = trabajo ? `${trabajo} — Artes: ${itemsArtes}` : `${itemPrefix}${itemsArtes}`;
             }
 
+            const expLabel = `${refs.exp}${hermanosCount > 1 || numItem > 1 ? ` (Ítem #${numItem})` : ''}`;
             abrirVistoBuenoConDatos({
-                exp: `${idExp}${hermanosCount > 1 || numItem > 1 ? ` • Ítem #${numItem}` : ''}`,
-                oc: ocDetectada || opVal || idExp,
-                f01: f01Detectado,
-                cot: cotFinal,
+                exp: expLabel,
+                oc: refs.oc,
+                f01: refs.f01,
+                cot: refs.cot,
                 cliente,
                 trabajo,
                 tel: extraerTelefonoContactoVB(document.getElementById('cContacto')?.value)
@@ -3328,7 +3324,9 @@
                 const fechaVerifDoc = document.getElementById('dFechaVerif').value || (hayCheck ? CV.parseFechaISO(new Date()) : '');
                 payload.checklistDocumental = {
                     ocOficio: document.getElementById('dOcOficio').value,
+                    numeroOC: document.getElementById('dNumeroOC')?.value.trim() || '',
                     f01: document.getElementById('dF01').value,
+                    numeroF01: document.getElementById('dNumeroF01')?.value.trim() || '',
                     arteDigital: document.getElementById('dArteDigital').value,
                     vbFirmado: document.getElementById('dVbFirmado').value,
                     cotizacionAceptada: document.getElementById('dCotAceptada').value,

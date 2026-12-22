@@ -413,7 +413,9 @@
             montoFacturado,
             checklistDocumental: {
                 ocOficio: doc.ocOficio || 'Pendiente',
+                numeroOC: String(doc.numeroOC || '').trim(),
                 f01: doc.f01 || 'Pendiente',
+                numeroF01: String(doc.numeroF01 || '').trim(),
                 arteDigital: doc.arteDigital || 'Pendiente',
                 vbFirmado: doc.vbFirmado || 'Pendiente',
                 cotizacionAceptada: doc.cotizacionAceptada || (estadoNorm === 'aceptada' ? 'Sí' : 'Pendiente'),
@@ -1051,16 +1053,23 @@
         getRowsAoa(wsDoc).slice(3).forEach(r => {
             const idVal = String(r[0] || '').trim();
             if ((!idVal || idVal === '#REF!') && !r[1] && !r[2]) return;
+            const rawOcCell = String(r[3] || '').trim();
+            const rawF01Cell = String(r[4] || '').trim();
+            const obsDocVal = String(r[12] || '').trim();
+            const ocNumFromDoc = extraerNumeroOCDesdeTexto([rawOcCell, obsDocVal]);
+            const f01NumFromDoc = extraerNumeroF01DesdeTexto([rawF01Cell, obsDocVal]);
             regKey(docByKey, idVal, r[1], {
-                ocOficio: String(r[3] || 'Pendiente').trim() || 'Pendiente',
-                f01: String(r[4] || 'Pendiente').trim() || 'Pendiente',
+                ocOficio: rawOcCell || 'Pendiente',
+                numeroOC: ocNumFromDoc,
+                f01: rawF01Cell || 'Pendiente',
+                numeroF01: f01NumFromDoc,
                 arteDigital: String(r[5] || 'Pendiente').trim() || 'Pendiente',
                 vbFirmado: String(r[6] || 'Pendiente').trim() || 'Pendiente',
                 cotizacionAceptada: String(r[7] || 'Pendiente').trim() || 'Pendiente',
                 cambiosPrecioRevisados: String(r[8] || 'Pendiente').trim() || 'Pendiente',
                 responsableVerificacion: String(r[10] || '').trim(),
                 fechaVerificacion: parseFechaISO(r[11]),
-                observacionesDoc: String(r[12] || '').trim()
+                observacionesDoc: obsDocVal
             });
         });
 
@@ -1361,6 +1370,103 @@
         return wb;
     }
 
+    const VALORES_SOLO_ESTADO_DOC = new Set(['pendiente', 'si', 'no', 'n/a', 'na', 'no aplica', 'no aplica autorizado', '-', '--', 'completo']);
+
+    function limpiarCodigoReferenciaDoc(val) {
+        let s = String(val || '').trim();
+        s = s.replace(/^[,;:\-\s]+/, '').replace(/[.,;:\s]+$/, '').trim();
+        if (!s || VALORES_SOLO_ESTADO_DOC.has(normalizarTexto(s))) return '';
+        return s.slice(0, 60);
+    }
+
+    function extraerNumeroF01DesdeTexto(fuentes) {
+        const lista = Array.isArray(fuentes) ? fuentes : [fuentes];
+        const regexes = [
+            /\b(?:formulario\s+)?f[\s\-]?0?1(?:\b|(?=[-:#=\s°º]))\s*(?:n[°ºo]\.?|num(?:ero)?\.?|#|:|-|=|\s)*\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/gi,
+            /\b(F[\s\-]?01[\-\/][A-Z0-9][A-Z0-9\-\/\.]{1,40})\b/gi
+        ];
+        for (const src of lista) {
+            const txt = String(src || '').trim();
+            if (!txt) continue;
+            const norm = normalizarTexto(txt);
+            if (!VALORES_SOLO_ESTADO_DOC.has(norm) && /\d/.test(txt) && /^[A-Z0-9][A-Z0-9\-\/\.]{1,40}$/i.test(txt)) {
+                return txt.slice(0, 60);
+            }
+            for (const re of regexes) {
+                re.lastIndex = 0;
+                let m;
+                while ((m = re.exec(txt)) !== null) {
+                    const cand = limpiarCodigoReferenciaDoc(m[1]);
+                    if (cand && /\d/.test(cand) && !/^(no|num|numero|si|aplica|recibido|entregado|pendiente)$/i.test(normalizarTexto(cand))) {
+                        return cand;
+                    }
+                }
+            }
+        }
+        return '';
+    }
+
+    function extraerNumeroOCDesdeTexto(fuentes) {
+        const lista = Array.isArray(fuentes) ? fuentes : [fuentes];
+        const regexes = [
+            /\b(?:o\.?\s*c\.?|o\/c|oc|orden\s+de\s+compra|oficio)(?:\b|(?=[-:#=\s°º]))\s*(?:n[°ºo]\.?|num(?:ero)?\.?|#|:|-|=|\s)*\s*([A-Z0-9][A-Z0-9\-\/\.]{1,40})/gi
+        ];
+        for (const src of lista) {
+            const txt = String(src || '').trim();
+            if (!txt) continue;
+            const norm = normalizarTexto(txt);
+            if (!VALORES_SOLO_ESTADO_DOC.has(norm) && /\d/.test(txt) && /^[A-Z0-9][A-Z0-9\-\/\.]{1,40}$/i.test(txt)) {
+                return txt.slice(0, 60);
+            }
+            for (const re of regexes) {
+                re.lastIndex = 0;
+                let m;
+                while ((m = re.exec(txt)) !== null) {
+                    const cand = limpiarCodigoReferenciaDoc(m[1]);
+                    if (cand && /\d/.test(cand) && !/^(no|num|numero|compra|oficio|si|aplica|recibido|entregado|pendiente)$/i.test(normalizarTexto(cand))) {
+                        return cand;
+                    }
+                }
+            }
+        }
+        return '';
+    }
+
+    /**
+     * Construye de forma estricta los identificadores separados para Visto Bueno Móvil:
+     * - exp: ID de Expediente (nunca mezclado en Orden de Compra)
+     * - oc: N.º de Orden de Compra / Oficio (explicitamente guardado o extraído; nunca ID Expediente ni N.º OP)
+     * - f01: N.º de F-01 (explicitamente guardado o extraído)
+     * - cot: N.º de Cotización Odoo
+     */
+    function extraerReferenciasVBExpediente(expEvaluado) {
+        const e = expEvaluado || {};
+        const doc = e.checklistDocumental || {};
+        const op = e.controlOP || {};
+        const textosRef = [
+            doc.observacionesDoc,
+            e.observaciones,
+            op.observacionOP,
+            e.descripcion
+        ];
+
+        const ocExplicita = limpiarCodigoReferenciaDoc(doc.numeroOC);
+        const f01Explicito = limpiarCodigoReferenciaDoc(doc.numeroF01);
+
+        const ocFinal = ocExplicita || extraerNumeroOCDesdeTexto([doc.ocOficio, ...textosRef]);
+        const f01Final = f01Explicito || extraerNumeroF01DesdeTexto([doc.f01, ...textosRef]);
+
+        const cotRaw = String(e.cotizacionOdoo || '').trim();
+        const cotFinal = /^(n\/a|na|-|pendiente)$/i.test(cotRaw) ? '' : cotRaw.slice(0, 60);
+
+        return {
+            exp: String(e.idExpediente || '').trim().slice(0, 80),
+            oc: ocFinal,
+            f01: f01Final,
+            cot: cotFinal
+        };
+    }
+
     global.ENAG_CONTROL_VENTAS = {
         ESTADOS_COMERCIALES,
         TIPOS_CLIENTE,
@@ -1381,6 +1487,9 @@
         sumarDiasCalendario,
         sumarDiasHabiles,
         extraerOPDesdeTexto,
+        extraerNumeroF01DesdeTexto,
+        extraerNumeroOCDesdeTexto,
+        extraerReferenciasVBExpediente,
         calcularSituacionOP,
         evaluarExpediente,
         ordenarYEnriquecerItemsExpedientes,

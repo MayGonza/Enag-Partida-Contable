@@ -53,7 +53,7 @@ service cloud.firestore {
     //   - proximaGestion: string (0..300 chars)
     //   - rutaExpedienteDigital: string (0..500 chars)
     //   - observaciones: string (0..5000 chars)
-    //   - checklistDocumental: map (9 campos permitidos; verificarDocumental)
+    //   - checklistDocumental: map (11 campos permitidos; verificarDocumental)
     //   - disenoVB: map (13 campos permitidos; editarDisenoVB)
     //   - controlOP: map (9 campos permitidos)
     //   - contacto: map (5 campos permitidos)
@@ -116,9 +116,10 @@ service cloud.firestore {
     //
     // Collection: /vb_ordenes_solicitudes/{solId}
     // Fields:
-    //   - numeroOP: string (required, 1..60 chars; representa N° de Orden de Compra / O.C., acompañado de numeroF01)
+    //   - numeroOP: string (optional, 0..60 chars; representa N° de Orden de Compra / O.C.; al menos una referencia no vacía entre numeroOP, numeroF01, numeroCotizacion o numeroExpediente)
     //   - numeroF01: string (optional, 0..60 chars; F01 asociado a la Orden de Compra)
     //   - numeroCotizacion: string (optional, 0..60 chars; N° de Cotización asociada)
+    //   - numeroExpediente: string (optional, 0..80 chars; N° de Expediente vinculado)
     //   - cliente: string (required, 1..200 chars)
     //   - descripcionTrabajo: string (optional, 0..1500 chars)
     //   - telefonoCliente: string (optional, 0..40 chars)
@@ -156,9 +157,10 @@ service cloud.firestore {
     //         update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas) (isNathalyOrtiz())
     // Fields:
     //   - solicitudId: string (optional, 0..128 chars)
-    //   - numeroOP: string (required, 1..60 chars; representa N° de Orden de Compra / O.C., acompañado de numeroF01)
+    //   - numeroOP: string (optional, 0..60 chars; representa N° de Orden de Compra / O.C.; al menos una referencia no vacía entre numeroOP, numeroF01, numeroCotizacion o numeroExpediente)
     //   - numeroF01: string (optional, 0..60 chars; F01 asociado a la Orden de Compra, inmutable tras envío del cliente)
     //   - numeroCotizacion: string (optional, 0..60 chars; N° de Cotización asociada, inmutable tras envío del cliente)
+    //   - numeroExpediente: string (optional, 0..80 chars; N° de Expediente vinculado, inmutable tras envío del cliente)
     //   - cliente: string (required, 1..200 chars)
     //   - descripcionTrabajo: string (optional, 0..1500 chars)
     //   - autorizadoPorNombre: string (required, 1..150 chars)
@@ -207,9 +209,10 @@ service cloud.firestore {
     // Access: public get; atomic-batch public create; list solo para nortiz / Jefa de Ventas (jefe_ventas) y Super Admin (isSuperAdmin() / isSuperAdminUserDoc());
     //         update/delete exclusivos de nortiz / Jefa de Ventas (jefe_ventas) (isNathalyOrtiz())
     // Fields:
-    //   - numeroOP: string (required, 1..60 chars; representa N° de Orden de Compra / O.C., acompañado de numeroF01)
+    //   - numeroOP: string (optional, 0..60 chars; representa N° de Orden de Compra / O.C.; al menos una referencia no vacía entre numeroOP, numeroF01, numeroCotizacion o numeroExpediente)
     //   - numeroF01: string (optional, 0..60 chars; F01 asociado a la Orden de Compra)
     //   - numeroCotizacion: string (optional, 0..60 chars; N° de Cotización asociada)
+    //   - numeroExpediente: string (optional, 0..80 chars; N° de Expediente vinculado)
     //   - cliente: string (required, 1..200 chars)
     //   - autorizadoPorNombre: string (required, 1..150 chars)
     //   - decisionCliente: string (required, 'Aprobado' | 'Con Observaciones')
@@ -632,10 +635,14 @@ service cloud.firestore {
     function isValidChecklistDocumental(checklist) {
       return checklist is map
         && checklist.keys().hasOnly([
-          'ocOficio', 'f01', 'arteDigital', 'vbFirmado',
+          'ocOficio', 'numeroOC', 'f01', 'numeroF01', 'arteDigital', 'vbFirmado',
           'cotizacionAceptada', 'cambiosPrecioRevisados',
           'responsableVerificacion', 'fechaVerificacion', 'observacionesDoc'
         ])
+        && checklist.get('numeroOC', '') is string
+        && checklist.get('numeroOC', '').size() <= 80
+        && checklist.get('numeroF01', '') is string
+        && checklist.get('numeroF01', '').size() <= 80
         && checklist.get('responsableVerificacion', '') is string
         && checklist.get('responsableVerificacion', '').size() <= 150
         && checklist.get('observacionesDoc', '') is string
@@ -733,7 +740,9 @@ service cloud.firestore {
         || (
           d.checklistDocumental is map
           && d.checklistDocumental.get('ocOficio', '') in ['', 'Pendiente']
+          && d.checklistDocumental.get('numeroOC', '') == ''
           && d.checklistDocumental.get('f01', '') in ['', 'Pendiente']
+          && d.checklistDocumental.get('numeroF01', '') == ''
           && d.checklistDocumental.get('arteDigital', '') in ['', 'Pendiente']
           && d.checklistDocumental.get('vbFirmado', '') in ['', 'Pendiente']
           && d.checklistDocumental.get('cotizacionAceptada', '') in ['', 'Pendiente']
@@ -998,16 +1007,18 @@ service cloud.firestore {
 
     function isValidVbOrdenSolicitud(data) {
       return data.keys().hasOnly([
-          'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'descripcionTrabajo', 'telefonoCliente',
+          'numeroOP', 'numeroF01', 'numeroCotizacion', 'numeroExpediente', 'cliente', 'descripcionTrabajo', 'telefonoCliente',
           'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion',
           'tieneImagenes', 'cantidadImagenes'
         ])
         && data.keys().hasAll([
-          'numeroOP', 'cliente', 'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion'
+          'cliente', 'creadoPor', 'creadoPorUid', 'estado', 'fechaCreacion'
         ])
-        && isValidRequiredStringField(data, 'numeroOP', 60)
+        && isValidStringField(data, 'numeroOP', 60)
         && isValidStringField(data, 'numeroF01', 60)
         && isValidStringField(data, 'numeroCotizacion', 60)
+        && isValidStringField(data, 'numeroExpediente', 80)
+        && (data.get('numeroOP', '').size() > 0 || data.get('numeroF01', '').size() > 0 || data.get('numeroCotizacion', '').size() > 0 || data.get('numeroExpediente', '').size() > 0)
         && isValidRequiredStringField(data, 'cliente', 200)
         && isValidStringField(data, 'descripcionTrabajo', 1500)
         && isValidStringField(data, 'telefonoCliente', 40)
@@ -1053,7 +1064,7 @@ service cloud.firestore {
 
     function isValidVbOrdenProduccion(data) {
       return data.keys().hasOnly([
-          'solicitudId', 'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'descripcionTrabajo',
+          'solicitudId', 'numeroOP', 'numeroF01', 'numeroCotizacion', 'numeroExpediente', 'cliente', 'descripcionTrabajo',
           'autorizadoPorNombre', 'telefonoContacto', 'decisionCliente',
           'observacionesCliente', 'tieneImagen', 'cantidadImagenesCliente', 'nombreImagen', 'tieneFirma',
           'modoFirma', 'tieneSello', 'origen', 'uploadToken',
@@ -1061,13 +1072,15 @@ service cloud.firestore {
           'revisadoPorUid', 'fechaEnvio', 'fechaRevision'
         ])
         && data.keys().hasAll([
-          'numeroOP', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
+          'cliente', 'autorizadoPorNombre', 'decisionCliente',
           'tieneImagen', 'estadoRevision', 'fechaEnvio'
         ])
         && isValidStringField(data, 'solicitudId', 128)
-        && isValidRequiredStringField(data, 'numeroOP', 60)
+        && isValidStringField(data, 'numeroOP', 60)
         && isValidStringField(data, 'numeroF01', 60)
         && isValidStringField(data, 'numeroCotizacion', 60)
+        && isValidStringField(data, 'numeroExpediente', 80)
+        && (data.get('numeroOP', '').size() > 0 || data.get('numeroF01', '').size() > 0 || data.get('numeroCotizacion', '').size() > 0 || data.get('numeroExpediente', '').size() > 0)
         && isValidRequiredStringField(data, 'cliente', 200)
         && isValidStringField(data, 'descripcionTrabajo', 1500)
         && isValidRequiredStringField(data, 'autorizadoPorNombre', 150)
@@ -1127,17 +1140,19 @@ service cloud.firestore {
 
     function isValidVbOrdenConsulta(data) {
       return data.keys().hasOnly([
-          'numeroOP', 'numeroF01', 'numeroCotizacion', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
+          'numeroOP', 'numeroF01', 'numeroCotizacion', 'numeroExpediente', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
           'tieneImagen', 'cantidadImagenesCliente', 'tieneFirma', 'modoFirma', 'tieneSello',
           'estadoRevision', 'comentarioRevision', 'fechaEnvio', 'fechaRevision'
         ])
         && data.keys().hasAll([
-          'numeroOP', 'cliente', 'autorizadoPorNombre', 'decisionCliente',
+          'cliente', 'autorizadoPorNombre', 'decisionCliente',
           'tieneImagen', 'estadoRevision', 'fechaEnvio'
         ])
-        && isValidRequiredStringField(data, 'numeroOP', 60)
+        && isValidStringField(data, 'numeroOP', 60)
         && isValidStringField(data, 'numeroF01', 60)
         && isValidStringField(data, 'numeroCotizacion', 60)
+        && isValidStringField(data, 'numeroExpediente', 80)
+        && (data.get('numeroOP', '').size() > 0 || data.get('numeroF01', '').size() > 0 || data.get('numeroCotizacion', '').size() > 0 || data.get('numeroExpediente', '').size() > 0)
         && isValidRequiredStringField(data, 'cliente', 200)
         && isValidRequiredStringField(data, 'autorizadoPorNombre', 150)
         && data.decisionCliente is string
