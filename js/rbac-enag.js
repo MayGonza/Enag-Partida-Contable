@@ -46,7 +46,7 @@
     ];
 
     const MODULOS_PERMISOS = [
-        { id: 'contabilidad', label: '💼 Contabilidad', desc: 'Retenciones, Partidas, Crédito, Viáticos, Conciliación, Disponibilidad y Bienes.' },
+        { id: 'contabilidad', label: '💼 Contabilidad', desc: 'Retenciones, Partidas, Crédito, Viáticos, Conciliación y Disponibilidad.' },
         { id: 'rrhh', label: '👥 Recursos Humanos', desc: 'Permisos, Reporte Planilla, Vouchers y Constancias (Acuerdo/Contrato/Interinato), Incapacidades.' },
         { id: 'produccion', label: '🏭 Producción', desc: 'Órdenes de producción y talleres gráficos.' },
         { id: 'comercializacion', label: '🎯 Comercialización', desc: 'Cotizaciones, Control de Ventas y Detector de Espacio.' },
@@ -203,9 +203,6 @@
         }
         if (DEPTOS_ORDEN_PRODUCCION.includes(dep)) {
             return area === 'produccion';
-        }
-        if (dep === 'contabilidad' && area === 'bienes_nacionales') {
-            return true;
         }
         return dep === area;
     }

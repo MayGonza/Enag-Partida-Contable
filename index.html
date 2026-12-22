@@ -720,16 +720,6 @@
                 <h2>Disponibilidad Presupuestaria</h2>
                 <p>Catálogo SIAFI 2026 modificable en Firestore y Libro Diario automático en tiempo real.</p>
             </a>
-            <a href="views/bienes_nacionales.html" class="card" style="border-left: 5px solid #002147;">
-                <div class="icon">🏛️</div>
-                <h2>Bienes Nacionales</h2>
-                <p>Control de inventario estatal, fichas técnicas y etiquetas con QR y Códigos de Barra.</p>
-            </a>
-            <a href="views/control_ventas.html?v=2" class="card" style="border-left: 5px solid #0284c7;">
-                <div class="icon">📊</div>
-                <h2>Expedientes de Ventas</h2>
-                <p>Creación de expedientes comerciales y seguimiento en Control de Ventas.</p>
-            </a>
         </div>
 
         <!-- SUB-MENÚ: RECURSOS HUMANOS (Oculto al inicio) -->
@@ -1028,9 +1018,10 @@
             areaSeleccionada = area;
             const passRequerida = contrasenas[area];
             const sinPin = usuarioEsSuperAdminTI || (typeof ENAG_RBAC !== 'undefined' && currentUserDataPortal && ENAG_RBAC.debeOmitirPinArea(currentFirebaseUserPortal, currentUserDataPortal));
+            const depUsuario = currentUserDataPortal ? normalizarDepartamentoAcceso(currentUserDataPortal.departamento) : '';
 
-            if (sinPin || passRequerida === "") {
-                // Super Admin TI, usuarios con omisión de PIN o áreas sin contraseña ingresan directo
+            if (sinPin || passRequerida === "" || depUsuario === area) {
+                // Super Admin TI, usuarios con omisión de PIN, áreas sin contraseña o su propio departamento ingresan directo
                 mostrarSubmenu(area);
                 return;
             }
@@ -1451,7 +1442,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js?v=2"></script>
-    <script src="js/rbac-enag.js?v=7"></script>
+    <script src="js/rbac-enag.js?v=8"></script>
 
     <script>
         function aplicarRestriccionesModulosPortal(user, data) {
@@ -1566,12 +1557,16 @@
                         : dep === 'comercializacion' ? 'menuComercializacion'
                         : '';
                     const yaEnSuMenu = targetMenuId && document.getElementById(targetMenuId)?.style.display === 'grid';
-                    if (!portalUserInitialized || !yaEnSuMenu) {
+                    const yaEnPortalAreas = document.getElementById('areasContainer')?.style.display === 'grid';
+                    if (!portalUserInitialized || (!yaEnSuMenu && !yaEnPortalAreas)) {
                         if (targetMenuId) {
                             mostrarSubmenu(dep);
                         }
                         const backBtn = document.getElementById('backButtonContainer');
-                        if (backBtn) backBtn.style.display = 'none';
+                        if (backBtn) {
+                            const tieneSalidaPortal = dep === 'contabilidad' || (ENAG_RBAC.puedeAccederControlVentas && ENAG_RBAC.puedeAccederControlVentas(user, data));
+                            backBtn.style.display = tieneSalidaPortal ? 'block' : 'none';
+                        }
                     }
                 }
 
