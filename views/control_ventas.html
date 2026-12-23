@@ -382,6 +382,12 @@
             background: #fef2f2;
         }
 
+        .btn-xs.del:hover {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
         .btn-xs.vb {
             background: #ecfdf5;
             color: #047857;
@@ -1397,6 +1403,10 @@
                         <button type="button" class="btn btn-info" id="btnAgregarItemDesdeModal"
                             onclick="abrirModalNuevoItemDesdeModalActual()" style="display:none;"
                             title="Crear otro ítem separado dentro de este mismo expediente">➕ Añadir Ítem a Exp.</button>
+                        <button type="button" class="btn btn-outline" id="btnEliminarItemModal"
+                            onclick="eliminarItemDesdeModal()"
+                            style="display:none; color:#b91c1c; border-color:#fecaca; background:#fef2f2;"
+                            title="Eliminar este ítem del expediente">🗑️ Eliminar Ítem</button>
                     </div>
                     <button type="button" class="btn btn-outline"
                         onclick="cerrarModal('modalExpediente')">Cancelar</button>
@@ -2100,6 +2110,14 @@
             return `<span class="pill pill-muted" style="margin-top:3px;">⏳ Sin entrega</span>`;
         }
 
+        function btnEliminarItemHtml(e) {
+            if (!permVentas.puedeEliminarRegistros || !e) return '';
+            const esMulti = Boolean(e._grupo && e._grupo.esMultiItem);
+            const numItem = (e._grupo && e._grupo.numeroItemEfectivo) || e.numeroItem || 1;
+            const label = esMulti ? `🗑️ Ítem #${numItem}` : '🗑️ Eliminar';
+            return `<button type="button" class="btn-xs del" onclick="eliminarExpediente('${escapeHTML(e.docId)}')" title="Eliminar este ítem del expediente">${escapeHTML(label)}</button>`;
+        }
+
         function appendGroupHeaderIfNeeded(tbody, colspan, e) {
             const g = e._grupo;
             if (!g || !g.esMultiItem || !g.esPrimeroVisible) return;
@@ -2150,9 +2168,7 @@
                 const addItemBtnHtml = permVentas.puedeCrearExpediente
                     ? `<button type="button" class="btn-xs add-item" onclick="abrirModalNuevoItemEnExpediente('${escapeHTML(e.docId)}')" title="Agregar otro ítem independiente a ${escapeHTML(e.idExpediente)}">➕ Ítem</button>`
                     : '';
-                const delBtnHtml = permVentas.puedeEliminarRegistros
-                    ? `<button type="button" class="btn-xs del" onclick="eliminarExpediente('${escapeHTML(e.docId)}')" title="Eliminar este ítem">🗑️</button>`
-                    : '';
+                const delBtnHtml = btnEliminarItemHtml(e);
 
                 let proxBadgeHtml = '';
                 const rowClasses = [];
@@ -2250,6 +2266,7 @@
                     <td style="white-space:nowrap;">
                         <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','diseno')" title="${permVentas.puedeEditarDisenoVB ? 'Editar Diseño y V.B.' : 'Ver Diseño y V.B. (solo lectura)'}">${permVentas.puedeEditarDisenoVB ? '✏️' : '👁️'}</button>
                         <button type="button" class="btn-xs vb" onclick="enviarVistoBuenoDesdeExpediente('${escapeHTML(e.docId)}')" title="Enviar Visto Bueno al cliente con los datos de este ítem">📲 V.B.</button>
+                        ${btnEliminarItemHtml(e)}
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -2304,6 +2321,7 @@
                     <td style="white-space:nowrap;">
                         <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')" title="${permVentas.puedeEditarGestionComercial ? 'Editar Control O.P.' : 'Ver Control O.P. (solo lectura)'}">${permVentas.puedeEditarGestionComercial ? '✏️' : '👁️'}</button>
                         <button type="button" class="btn-xs" style="background:#fef3c7; border-color:#fcd34d; color:#92400e;" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','entregas')" title="Registrar entrega parcial o total">📦</button>
+                        ${btnEliminarItemHtml(e)}
                     </td>
                 `;
                 tbOp.appendChild(tr);
@@ -2333,7 +2351,10 @@
                     <td><strong>${escapeHTML(CV.formatearFechaCorta(c.fechaVencimiento))}</strong></td>
                     <td><span class="pill ${cls}">${escapeHTML(estV)}</span></td>
                     <td><span class="pill ${badgeEstadoComercial(e.estadoComercial)}">${escapeHTML(e.estadoComercial)}</span></td>
-                    <td><button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')" title="${permVentas.puedeEditarGestionComercial ? 'Editar Contacto / Plazo' : 'Ver Contacto (solo lectura)'}">${permVentas.puedeEditarGestionComercial ? '✏️' : '👁️'}</button></td>
+                    <td style="white-space:nowrap;">
+                        <button type="button" class="btn-xs edit" onclick="abrirModalExpediente('${escapeHTML(e.docId)}','op')" title="${permVentas.puedeEditarGestionComercial ? 'Editar Contacto / Plazo' : 'Ver Contacto (solo lectura)'}">${permVentas.puedeEditarGestionComercial ? '✏️' : '👁️'}</button>
+                        ${btnEliminarItemHtml(e)}
+                    </td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -3076,6 +3097,17 @@
             if (btnAddItemModal) {
                 btnAddItemModal.style.display = (isEdit && canCreate) ? 'inline-flex' : 'none';
             }
+            const btnEliminarModal = document.getElementById('btnEliminarItemModal');
+            if (btnEliminarModal) {
+                const mostrarDelModal = isEdit && Boolean(permVentas.puedeEliminarRegistros);
+                btnEliminarModal.style.display = mostrarDelModal ? 'inline-flex' : 'none';
+                if (mostrarDelModal) {
+                    const hermanasExp = expedientesRaw.filter(x => CV.normalizarTexto(x.idExpediente) === CV.normalizarTexto(e.idExpediente));
+                    btnEliminarModal.textContent = hermanasExp.length > 1
+                        ? `🗑️ Eliminar Ítem #${numItemInicial}`
+                        : '🗑️ Eliminar Ítem';
+                }
+            }
 
             renderizarBarraHermanosModal(e.idExpediente, e.docId || '', mode);
             renderizarTablaEntregasModal();
@@ -3503,24 +3535,55 @@
             }
         }
 
-        async function eliminarExpediente(docId) {
+        function eliminarItemDesdeModal() {
+            const docId = document.getElementById('expDocId')?.value.trim();
+            if (!docId) return;
+            eliminarExpediente(docId, { desdeModal: true });
+        }
+
+        async function eliminarExpediente(docId, opts) {
             if (!permVentas.puedeEliminarRegistros) {
-                alert('Acceso Restringido: Solo el Jefe de Ventas o Super Administrador puede eliminar expedientes.');
+                alert('Acceso Restringido: Solo el Jefe de Ventas o Super Administrador puede eliminar ítems o expedientes.');
                 return;
             }
             const exp = expedientesRaw.find(e => e.docId === docId);
+            const idExp = exp ? (exp.idExpediente || docId) : docId;
+            const hermanos = exp
+                ? expedientesRaw.filter(x => CV.normalizarTexto(x.idExpediente) === CV.normalizarTexto(exp.idExpediente))
+                : [];
+            const numItem = exp ? (parseInt(exp.numeroItem, 10) || 1) : 1;
+            const nombreItem = exp && exp.nombreItem ? ` (${exp.nombreItem})` : '';
+            const esMulti = hermanos.length > 1;
+            const mensaje = esMulti
+                ? `¿Eliminar el Ítem #${numItem}${nombreItem} del expediente ${idExp}?\n\nLos demás ${hermanos.length - 1} ítem(s) del expediente se conservarán.`
+                : `¿Eliminar el expediente ${idExp} (Ítem #${numItem}${nombreItem})? Esta acción no se puede deshacer.`;
+
             const ok = window.enagConfirm
-                ? await window.enagConfirm(`¿Eliminar el expediente ${exp ? exp.idExpediente : docId}? Esta acción no se puede deshacer.`)
-                : confirm(`¿Eliminar el expediente ${exp ? exp.idExpediente : docId}?`);
+                ? await window.enagConfirm(mensaje)
+                : confirm(mensaje);
             if (!ok) return;
 
             try {
                 await dbFirestore.collection('control_ventas_expedientes').doc(docId).delete();
+                expedientesRaw = expedientesRaw.filter(x => x.docId !== docId);
+                renderizarTodo();
                 if (window.registrarBitacora) {
-                    await window.registrarBitacora('Comercialización', 'Eliminar Expediente', `Eliminó expediente ${exp ? exp.idExpediente : docId}`);
+                    const accion = esMulti ? 'Eliminar Ítem' : 'Eliminar Expediente';
+                    const detalle = esMulti
+                        ? `Eliminó Ítem #${numItem}${nombreItem} del expediente ${idExp}`
+                        : `Eliminó expediente ${idExp}`;
+                    await window.registrarBitacora('Comercialización', accion, detalle);
+                }
+                if (opts && opts.desdeModal) {
+                    const restantes = hermanos.filter(x => x.docId !== docId);
+                    if (restantes.length > 0) {
+                        abrirModalExpediente(restantes[0].docId);
+                    } else {
+                        cerrarModal('modalExpediente');
+                    }
                 }
             } catch (err) {
-                alert('Error al eliminar expediente: ' + err.message);
+                alert('Error al eliminar ítem/expediente: ' + err.message);
             }
         }
 
