@@ -1522,6 +1522,88 @@
         };
     }
 
+    /**
+     * Consolida los datos compartidos a nivel de expediente desde todos sus ítems existentes
+     * (evita tener que re-digitar campos y evita perder referencias si se agrega un ítem desde un ítem secundario).
+     */
+    function obtenerDatosBaseExpediente(expedientesRaw, idExpediente) {
+        const targetKey = normalizarTexto(idExpediente);
+        if (!targetKey) return null;
+        const hermanos = (expedientesRaw || [])
+            .filter(e => normalizarTexto(e.idExpediente) === targetKey)
+            .map(e => evaluarExpediente(e))
+            .sort((a, b) => (parseInt(a.numeroItem, 10) || 9999) - (parseInt(b.numeroItem, 10) || 9999));
+        if (!hermanos.length) return null;
+
+        const pick = (fn) => {
+            for (const h of hermanos) {
+                const v = fn(h);
+                if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+            }
+            return '';
+        };
+        const enriquecidos = ordenarYEnriquecerItemsExpedientes(hermanos);
+        const g = enriquecidos[0] && enriquecidos[0]._grupo ? enriquecidos[0]._grupo : null;
+
+        return {
+            idExpediente: hermanos[0].idExpediente || idExpediente,
+            totalItemsActuales: hermanos.length,
+            siguienteNumeroItem: siguienteNumeroItem(expedientesRaw, idExpediente),
+            cliente: pick(h => h.cliente),
+            tipoCliente: pick(h => h.tipoCliente) || 'INSTITUCIONAL',
+            cotizacionOdoo: pick(h => h.cotizacionOdoo),
+            fechaSolicitud: pick(h => h.fechaSolicitud),
+            fechaEntregaCotizacion: pick(h => h.fechaEntregaCotizacion),
+            fechaCotizacion: pick(h => h.fechaCotizacion),
+            asesor: pick(h => h.asesor),
+            cotizador: pick(h => h.cotizador),
+            estadoComercial: pick(h => h.estadoComercial) || 'Cotizada / seguimiento',
+            etapaOperativa: pick(h => h.etapaOperativa) || 'Sin iniciar',
+            prioridad: pick(h => h.prioridad) || 'Media',
+            rutaExpedienteDigital: pick(h => h.rutaExpedienteDigital),
+            numeroFactura: pick(h => h.numeroFactura),
+            montoFacturadoTotalExp: g ? g.subtotalFacturadoExp : 0,
+            subtotalCotizadoExp: g ? g.subtotalCotizadoExp : 0,
+            contacto: {
+                telefonoCorreo: pick(h => h.contacto && h.contacto.telefonoCorreo),
+                fechaEntrega: pick(h => h.contacto && h.contacto.fechaEntrega),
+                diasHabiles: pick(h => h.contacto && h.contacto.diasHabiles)
+            },
+            controlOP: {
+                numeroOP: pick(h => h.controlOP && (h.controlOP.numeroOPTexto || h.controlOP.numeroOP)),
+                fechaIngresoOP: pick(h => h.controlOP && h.controlOP.fechaIngresoOP),
+                fechaPrevistaEntrega: pick(h => h.controlOP && h.controlOP.fechaPrevistaEntrega),
+                fuenteInfo: pick(h => h.controlOP && h.controlOP.fuenteInfo) || 'Sistema ENAG'
+            },
+            checklistDocumental: {
+                ocOficio: pick(h => h.checklistDocumental && h.checklistDocumental.ocOficio !== 'Pendiente' ? h.checklistDocumental.ocOficio : '') || 'Pendiente',
+                numeroOC: pick(h => h.checklistDocumental && h.checklistDocumental.numeroOC),
+                f01: pick(h => h.checklistDocumental && h.checklistDocumental.f01 !== 'Pendiente' ? h.checklistDocumental.f01 : '') || 'Pendiente',
+                numeroF01: pick(h => h.checklistDocumental && h.checklistDocumental.numeroF01),
+                cotizacionAceptada: pick(h => h.checklistDocumental && h.checklistDocumental.cotizacionAceptada !== 'Pendiente' ? h.checklistDocumental.cotizacionAceptada : '') || 'Pendiente',
+                cambiosPrecioRevisados: pick(h => h.checklistDocumental && h.checklistDocumental.cambiosPrecioRevisados !== 'Pendiente' ? h.checklistDocumental.cambiosPrecioRevisados : '') || 'Pendiente',
+                responsableVerificacion: pick(h => h.checklistDocumental && h.checklistDocumental.responsableVerificacion),
+                fechaVerificacion: pick(h => h.checklistDocumental && h.checklistDocumental.fechaVerificacion)
+            }
+        };
+    }
+
+    /** Detecta si ya existe un ítem idéntico (mismo nombre/descripción) dentro del mismo expediente. */
+    function buscarItemDuplicadoEnExpediente(expedientesRaw, idExpediente, nombreItem, descripcion, excludeDocId) {
+        const targetKey = normalizarTexto(idExpediente);
+        const nomNorm = normalizarTexto(nombreItem);
+        const descNorm = normalizarTexto(descripcion);
+        if (!targetKey || (!nomNorm && !descNorm)) return null;
+        return (expedientesRaw || []).find(e => {
+            if (normalizarTexto(e.idExpediente) !== targetKey) return false;
+            if (excludeDocId && e.docId === excludeDocId) return false;
+            const eNom = normalizarTexto(e.nombreItem);
+            const eDesc = normalizarTexto(e.descripcion);
+            return (descNorm && eDesc === descNorm && (!nomNorm || eNom === nomNorm))
+                || (nomNorm && eNom === nomNorm && (!descNorm || eDesc === descNorm));
+        }) || null;
+    }
+
     global.ENAG_CONTROL_VENTAS = {
         ESTADOS_COMERCIALES,
         TIPOS_CLIENTE,
@@ -1551,6 +1633,8 @@
         siguienteNumeroItem,
         generarDocIdItem,
         obtenerNumeroItemSeguro,
+        obtenerDatosBaseExpediente,
+        buscarItemDuplicadoEnExpediente,
         calcularTablero,
         generarSiguienteIdExpediente,
         importarDesdeWorkbook,

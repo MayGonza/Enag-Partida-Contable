@@ -2940,38 +2940,62 @@
                 fechaProximaEditadaManual = Boolean(exp.fechaProximaGestion);
             } else if (isAddItem && parentRaw) {
                 const parentEv = CV.evaluarExpediente(parentRaw);
+                const baseExp = CV.obtenerDatosBaseExpediente(expedientesRaw, parentEv.idExpediente) || parentEv;
                 numItemInicial = CV.siguienteNumeroItem(expedientesRaw, parentEv.idExpediente);
                 e = CV.evaluarExpediente({
-                    idExpediente: parentEv.idExpediente,
+                    idExpediente: baseExp.idExpediente,
                     numeroItem: numItemInicial,
-                    codigoItem: `${parentEv.idExpediente}-I${numItemInicial}`,
+                    codigoItem: `${baseExp.idExpediente}-I${numItemInicial}`,
                     nombreItem: '',
-                    cotizacionOdoo: parentEv.cotizacionOdoo || '',
-                    fechaSolicitud: parentEv.fechaSolicitud || hoy,
-                    tipoCliente: parentEv.tipoCliente || 'INSTITUCIONAL',
-                    cliente: parentEv.cliente || '',
+                    cotizacionOdoo: baseExp.cotizacionOdoo || '',
+                    fechaSolicitud: baseExp.fechaSolicitud || hoy,
+                    tipoCliente: baseExp.tipoCliente || 'INSTITUCIONAL',
+                    cliente: baseExp.cliente || '',
                     descripcion: '',
-                    fechaEntregaCotizacion: parentEv.fechaEntregaCotizacion || hoy,
-                    fechaCotizacion: parentEv.fechaCotizacion || hoy,
-                    asesor: canCotMonto ? (parentEv.asesor || '') : '',
-                    cotizador: canCotMonto ? (parentEv.cotizador || '') : '',
+                    fechaEntregaCotizacion: baseExp.fechaEntregaCotizacion || hoy,
+                    fechaCotizacion: baseExp.fechaCotizacion || hoy,
+                    asesor: canCotMonto ? (baseExp.asesor || '') : '',
+                    cotizador: canCotMonto ? (baseExp.cotizador || '') : '',
                     montoCotizado: 0,
                     montoFacturado: 0,
-                    estadoComercial: 'Cotizada / seguimiento',
-                    numeroFactura: '',
-                    etapaOperativa: 'Sin iniciar',
-                    prioridad: parentEv.prioridad || 'Media',
+                    montoFacturadoTotalExp: canFact ? (baseExp.montoFacturadoTotalExp || 0) : 0,
+                    estadoComercial: baseExp.estadoComercial || 'Cotizada / seguimiento',
+                    numeroFactura: canFact ? (baseExp.numeroFactura || '') : '',
+                    etapaOperativa: baseExp.etapaOperativa || 'Sin iniciar',
+                    prioridad: baseExp.prioridad || 'Media',
                     proximaGestion: '',
                     fechaProximaGestion: CV.sumarDiasCalendario(hoy, 3),
-                    rutaExpedienteDigital: parentEv.rutaExpedienteDigital || '',
+                    rutaExpedienteDigital: baseExp.rutaExpedienteDigital || '',
                     observaciones: '',
+                    checklistDocumental: canDoc && baseExp.checklistDocumental ? {
+                        ocOficio: baseExp.checklistDocumental.ocOficio || 'Pendiente',
+                        numeroOC: baseExp.checklistDocumental.numeroOC || '',
+                        f01: baseExp.checklistDocumental.f01 || 'Pendiente',
+                        numeroF01: baseExp.checklistDocumental.numeroF01 || '',
+                        arteDigital: 'Pendiente',
+                        vbFirmado: 'Pendiente',
+                        cotizacionAceptada: baseExp.checklistDocumental.cotizacionAceptada || 'Pendiente',
+                        cambiosPrecioRevisados: baseExp.checklistDocumental.cambiosPrecioRevisados || 'Pendiente',
+                        responsableVerificacion: '',
+                        fechaVerificacion: '',
+                        observacionesDoc: ''
+                    } : undefined,
+                    controlOP: {
+                        numeroOP: baseExp.controlOP ? (baseExp.controlOP.numeroOP || '') : '',
+                        fechaIngresoOP: baseExp.controlOP ? (baseExp.controlOP.fechaIngresoOP || '') : '',
+                        fechaPrevistaEntrega: baseExp.controlOP ? (baseExp.controlOP.fechaPrevistaEntrega || '') : '',
+                        avanceProduccion: '',
+                        entregaEfectiva: '',
+                        fuenteInfo: (baseExp.controlOP && baseExp.controlOP.fuenteInfo) || 'Sistema ENAG',
+                        observacionOP: ''
+                    },
                     contacto: {
-                        telefonoCorreo: parentEv.contacto ? (parentEv.contacto.telefonoCorreo || '') : '',
-                        fechaEntrega: parentEv.contacto ? (parentEv.contacto.fechaEntrega || hoy) : hoy,
-                        diasHabiles: parentEv.contacto ? (parentEv.contacto.diasHabiles || '') : ''
+                        telefonoCorreo: baseExp.contacto ? (baseExp.contacto.telefonoCorreo || '') : '',
+                        fechaEntrega: baseExp.contacto ? (baseExp.contacto.fechaEntrega || hoy) : hoy,
+                        diasHabiles: baseExp.contacto ? (baseExp.contacto.diasHabiles || '') : ''
                     }
                 });
-                document.getElementById('modalExpTitulo').textContent = `➕ Nuevo Ítem #${numItemInicial} — Expediente ${parentEv.idExpediente}`;
+                document.getElementById('modalExpTitulo').textContent = `➕ Nuevo Ítem #${numItemInicial} — Expediente ${baseExp.idExpediente}`;
                 fechaProximaEditadaManual = false;
             } else {
                 e = CV.evaluarExpediente({
@@ -3296,15 +3320,34 @@
             }
 
             const idExpediente = document.getElementById('mIdExpediente').value.trim();
-            const numeroItem = Math.max(1, Math.min(999, parseInt(document.getElementById('mNumeroItem')?.value, 10) || 1));
+            let numeroItem = Math.max(1, Math.min(999, parseInt(document.getElementById('mNumeroItem')?.value, 10) || 1));
             const nombreItem = (document.getElementById('mNombreItem')?.value || '').trim();
-            const codigoItem = (document.getElementById('expCodigoItem')?.value || '').trim() || `${idExpediente}-I${numeroItem}`;
+            const descItemPrincipal = (document.getElementById('mDescripcion')?.value || '').trim();
 
             if (mode === 'create_exp' && expedientesRaw.some(e => CV.normalizarTexto(e.idExpediente) === CV.normalizarTexto(idExpediente))) {
                 alert(`Ya existe un expediente con el ID "${idExpediente}". Para agregar otro ítem separado dentro de ese expediente, utiliza el botón "➕ Ítem" en su fila.`);
                 return;
             }
 
+            if (mode === 'add_item') {
+                const colisionNum = expedientesRaw.find(e =>
+                    CV.normalizarTexto(e.idExpediente) === CV.normalizarTexto(idExpediente)
+                    && (parseInt(e.numeroItem, 10) || 1) === numeroItem
+                );
+                if (colisionNum) {
+                    const sugerido = CV.siguienteNumeroItem(expedientesRaw, idExpediente);
+                    numeroItem = sugerido;
+                    if (document.getElementById('mNumeroItem')) document.getElementById('mNumeroItem').value = sugerido;
+                }
+                const dupExistente = CV.buscarItemDuplicadoEnExpediente(expedientesRaw, idExpediente, nombreItem, descItemPrincipal, '');
+                if (dupExistente) {
+                    const msgDup = `Ya existe un ítem con la misma descripción en el expediente ${idExpediente} (Ítem #${dupExistente.numeroItem || 1}).\n\n¿Deseas agregarlo de todas formas?`;
+                    const confirmarDup = window.enagConfirm ? await window.enagConfirm(msgDup) : confirm(msgDup);
+                    if (!confirmarDup) return;
+                }
+            }
+
+            const codigoItem = (document.getElementById('expCodigoItem')?.value || '').trim() || `${idExpediente}-I${numeroItem}`;
             const docId = existingDocId || CV.generarDocIdItem(expedientesRaw, idExpediente, numeroItem);
             const operadorNombre = obtenerNombreOperadorVentas();
 
@@ -3431,20 +3474,36 @@
             if (mode === 'create_exp') {
                 const cards = Array.from(document.querySelectorAll('#listaExtraItemsModal .multi-item-card'));
                 const tempUsados = [...expedientesRaw, { docId, idExpediente, numeroItem }];
+                const numsEnLote = new Set([numeroItem]);
+                const firmasEnLote = new Set([`${CV.normalizarTexto(nombreItem)}||${CV.normalizarTexto(descItemPrincipal)}`]);
+
                 for (let idx = 0; idx < cards.length; idx++) {
                     const card = cards[idx];
-                    const exNum = Math.max(1, Math.min(999, parseInt(card.querySelector('.ei-numero')?.value, 10) || (numeroItem + idx + 1)));
+                    let exNum = Math.max(1, Math.min(999, parseInt(card.querySelector('.ei-numero')?.value, 10) || (numeroItem + idx + 1)));
+                    while (numsEnLote.has(exNum)) {
+                        exNum++;
+                    }
+                    numsEnLote.add(exNum);
+
                     const exNombre = (card.querySelector('.ei-nombre')?.value || '').trim();
                     const exDesc = (card.querySelector('.ei-desc')?.value || '').trim();
                     if (!exDesc && !exNombre) {
                         alert(`Complete el nombre o descripción del Ítem #${exNum} antes de guardar.`);
                         return;
                     }
+                    const firmaEx = `${CV.normalizarTexto(exNombre)}||${CV.normalizarTexto(exDesc || exNombre)}`;
+                    if (firmasEnLote.has(firmaEx)) {
+                        const msgDupLote = `El Ítem #${exNum} ("${exNombre || exDesc}") está duplicado dentro del mismo expediente.\n\n¿Deseas guardarlo de todas formas?`;
+                        const okDupLote = window.enagConfirm ? await window.enagConfirm(msgDupLote) : confirm(msgDupLote);
+                        if (!okDupLote) return;
+                    }
+                    firmasEnLote.add(firmaEx);
+
                     const exOdoo = (card.querySelector('.ei-odoo')?.value || '').trim() || document.getElementById('mOdoo').value.trim();
                     const exEstado = card.querySelector('.ei-estado')?.value || document.getElementById('mEstadoCom').value;
                     const exEtapa = card.querySelector('.ei-etapa')?.value || document.getElementById('mEtapaOp').value;
                     const exPrio = card.querySelector('.ei-prioridad')?.value || document.getElementById('mPrioridad').value;
-                    const exOp = (card.querySelector('.ei-op')?.value || '').trim();
+                    const exOp = (card.querySelector('.ei-op')?.value || '').trim() || document.getElementById('oNumOP').value.trim();
                     const exObs = (card.querySelector('.ei-obs')?.value || '').trim();
                     const exDocId = CV.generarDocIdItem(tempUsados, idExpediente, exNum);
                     tempUsados.push({ docId: exDocId, idExpediente, numeroItem: exNum });
@@ -3472,11 +3531,11 @@
                         observaciones: exObs,
                         controlOP: {
                             numeroOP: exOp,
-                            fechaIngresoOP: '',
-                            fechaPrevistaEntrega: '',
+                            fechaIngresoOP: document.getElementById('oFechaIngreso').value,
+                            fechaPrevistaEntrega: document.getElementById('oFechaPrevista').value,
                             avanceProduccion: '',
                             entregaEfectiva: '',
-                            fuenteInfo: 'Sistema ENAG',
+                            fuenteInfo: document.getElementById('oFuente').value.trim() || 'Sistema ENAG',
                             observacionOP: ''
                         },
                         contacto: {
@@ -3495,6 +3554,22 @@
                     if (canFact) {
                         exPayload.montoFacturado = CV.parseMonto(card.querySelector('.ei-monto-fac')?.value);
                         exPayload.montoFacturadoTotalExp = totalFactExpParaSync !== null ? totalFactExpParaSync : 0;
+                        exPayload.numeroFactura = document.getElementById('mFactura').value.trim();
+                    }
+                    if (canDoc && payload.checklistDocumental) {
+                        exPayload.checklistDocumental = {
+                            ocOficio: payload.checklistDocumental.ocOficio,
+                            numeroOC: payload.checklistDocumental.numeroOC,
+                            f01: payload.checklistDocumental.f01,
+                            numeroF01: payload.checklistDocumental.numeroF01,
+                            arteDigital: 'Pendiente',
+                            vbFirmado: 'Pendiente',
+                            cotizacionAceptada: payload.checklistDocumental.cotizacionAceptada,
+                            cambiosPrecioRevisados: payload.checklistDocumental.cambiosPrecioRevisados,
+                            responsableVerificacion: '',
+                            fechaVerificacion: '',
+                            observacionesDoc: ''
+                        };
                     }
                     extraWrites.push({ docId: exDocId, payload: exPayload });
                 }
