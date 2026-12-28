@@ -46,7 +46,7 @@ service cloud.firestore {
     //   - cliente: string (0..250 chars)
     //   - descripcion: string (0..3000 chars)
     //   - asesor / cotizador: string (0..150 chars; restringido por rolVentas / permisos.ventas)
-    //   - montoCotizado / montoFacturado: number (0..1000000000; restringido por rolVentas / permisos.ventas)
+    //   - montoCotizado / montoFacturado / montoFacturadoTotalExp / valorItem: number (optional, 0..1000000000; restringido por rolVentas / permisos.ventas)
     //   - estadoComercial / etapaOperativa: string (0..60 chars)
     //   - numeroFactura: string (0..80 chars; restringido por rolVentas / permisos.ventas)
     //   - prioridad: string (0..30 chars)
@@ -709,6 +709,7 @@ service cloud.firestore {
           'cotizacionOdoo', 'fechaSolicitud', 'tipoCliente',
           'cliente', 'descripcion', 'fechaEntregaCotizacion', 'fechaCotizacion',
           'asesor', 'cotizador', 'montoCotizado', 'montoFacturado',
+          'montoFacturadoTotalExp', 'valorItem',
           'estadoComercial', 'numeroFactura', 'etapaOperativa', 'prioridad',
           'proximaGestion', 'fechaProximaGestion', 'rutaExpedienteDigital',
           'observaciones', 'checklistDocumental', 'disenoVB', 'controlOP',
@@ -725,6 +726,8 @@ service cloud.firestore {
         && data.get('descripcion', '') is string && data.get('descripcion', '').size() <= 3000
         && isValidNonNegNumberField(data, 'montoCotizado')
         && isValidNonNegNumberField(data, 'montoFacturado')
+        && isValidNonNegNumberField(data, 'montoFacturadoTotalExp')
+        && isValidNonNegNumberField(data, 'valorItem')
         && data.get('observaciones', '') is string && data.get('observaciones', '').size() <= 5000
         && data.get('rutaExpedienteDigital', '') is string && data.get('rutaExpedienteDigital', '').size() <= 500
         && (!('checklistDocumental' in data) || isValidChecklistDocumental(data.checklistDocumental))
@@ -777,13 +780,15 @@ service cloud.firestore {
       let perm = u.get('permisos', {});
       let vMap = (perm is map && perm.get('ventas', {}) is map) ? perm.get('ventas', {}) : {};
       let rv = u.get('rolVentas', '');
+      let canValor = ventasPerm(vMap, 'editarCotizadorYMontos', rv in ['jefe_ventas', 'jefe_cotizaciones']) || ventasPerm(vMap, 'editarFacturacion', rv == 'jefe_ventas');
       return u.get('activo', true) != false && (
         u.get('rol', '') == 'super_admin'
         || (
           isModuloVentasNoBloqueado(u)
           && ventasPerm(vMap, 'crearExpedientes', true)
           && (ventasPerm(vMap, 'editarCotizadorYMontos', rv in ['jefe_ventas', 'jefe_cotizaciones']) || (d.get('asesor', '') == '' && d.get('cotizador', '') == '' && d.get('montoCotizado', 0) == 0))
-          && (ventasPerm(vMap, 'editarFacturacion', rv == 'jefe_ventas') || (d.get('montoFacturado', 0) == 0 && d.get('numeroFactura', '') == ''))
+          && (ventasPerm(vMap, 'editarFacturacion', rv == 'jefe_ventas') || (d.get('montoFacturado', 0) == 0 && d.get('montoFacturadoTotalExp', 0) == 0 && d.get('numeroFactura', '') == ''))
+          && (canValor || d.get('valorItem', 0) == 0)
           && (ventasPerm(vMap, 'verificarDocumental', rv in ['jefe_ventas', 'asistente_ventas']) || isChecklistUnverifiedOnCreate(d))
           && (ventasPerm(vMap, 'editarDisenoVB', rv in ['jefe_ventas', 'asistente_ventas']) || isDisenoEmptyOnCreate(d))
         )
@@ -807,6 +812,7 @@ service cloud.firestore {
       let ch = request.resource.data.diff(resource.data).affectedKeys();
       let canCot = ventasPerm(vMap, 'editarCotizadorYMontos', rv in ['jefe_ventas', 'jefe_cotizaciones']);
       let canFact = ventasPerm(vMap, 'editarFacturacion', rv == 'jefe_ventas');
+      let canValor = canCot || canFact;
       let canDoc = ventasPerm(vMap, 'verificarDocumental', rv in ['jefe_ventas', 'asistente_ventas']);
       let canDis = ventasPerm(vMap, 'editarDisenoVB', rv in ['jefe_ventas', 'asistente_ventas']);
       return u.get('activo', true) != false && (
@@ -818,22 +824,23 @@ service cloud.firestore {
             || (
               ch.hasOnly([
                 'asesor', 'cotizador', 'montoCotizado',
-                'montoFacturado', 'numeroFactura',
+                'montoFacturado', 'montoFacturadoTotalExp', 'numeroFactura', 'valorItem',
                 'checklistDocumental', 'disenoVB',
                 'actualizadoPor', 'fechaActualizacion'
               ])
               && (
                 ch.hasAny([
                   'asesor', 'cotizador', 'montoCotizado',
-                  'montoFacturado', 'numeroFactura',
+                  'montoFacturado', 'montoFacturadoTotalExp', 'numeroFactura', 'valorItem',
                   'checklistDocumental', 'disenoVB'
                 ])
-                || canDoc || canDis || canCot || canFact
+                || canDoc || canDis || canCot || canFact || canValor
               )
             )
           )
           && (!ch.hasAny(['asesor', 'cotizador', 'montoCotizado']) || canCot)
-          && (!ch.hasAny(['montoFacturado', 'numeroFactura']) || canFact)
+          && (!ch.hasAny(['montoFacturado', 'montoFacturadoTotalExp', 'numeroFactura']) || canFact)
+          && (!ch.hasAny(['valorItem']) || canCot || canFact)
           && (!ch.hasAny(['checklistDocumental']) || canDoc)
           && (!ch.hasAny(['disenoVB']) || canDis)
         )

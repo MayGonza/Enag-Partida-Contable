@@ -254,6 +254,13 @@
         const prioridad = canonDeLista(exp.prioridad, PRIORIDADES, 'Media');
         const montoCotizado = parseMonto(exp.montoCotizado);
         const montoFacturado = parseMonto(exp.montoFacturado);
+        const tieneMontoFacturadoTotalExp = (
+            exp.montoFacturadoTotalExp !== undefined &&
+            exp.montoFacturadoTotalExp !== null &&
+            exp.montoFacturadoTotalExp !== '' &&
+            Number.isFinite(Number(exp.montoFacturadoTotalExp))
+        );
+        const montoFacturadoTotalExp = tieneMontoFacturadoTotalExp ? parseMonto(exp.montoFacturadoTotalExp) : null;
 
         const estadoNorm = normalizarTexto(estadoComercial);
         const etapaNorm = normalizarTexto(etapaOperativa);
@@ -411,6 +418,8 @@
             prioridad,
             montoCotizado,
             montoFacturado,
+            montoFacturadoTotalExp,
+            tieneMontoFacturadoTotalExp,
             checklistDocumental: {
                 ocOficio: doc.ocOficio || 'Pendiente',
                 numeroOC: String(doc.numeroOC || '').trim(),
@@ -550,6 +559,8 @@
             });
             let sumCot = 0;
             let sumFac = 0;
+            let maxFac = 0;
+            let totalFactExplicito = null;
             let entTotExp = 0;
             let entParcExp = 0;
             let entPendExp = 0;
@@ -560,6 +571,10 @@
             arr.forEach((it) => {
                 if (usadosNumSet.has(it.numeroItem)) hayNumerosDuplicados = true;
                 usadosNumSet.add(it.numeroItem);
+                const rawTotFac = it.montoFacturadoTotalExp;
+                if (totalFactExplicito === null && rawTotFac !== undefined && rawTotFac !== null && rawTotFac !== '' && Number.isFinite(Number(rawTotFac))) {
+                    totalFactExplicito = parseMonto(rawTotFac);
+                }
             });
             arr.forEach((it, idx) => {
                 const docKey = String(it.docId || `${key}_${idx}`);
@@ -568,7 +583,9 @@
                     : (idx + 1);
                 posPorDoc.set(docKey, { pos: idx + 1, numEfectivo });
                 sumCot += parseMonto(it.montoCotizado);
-                sumFac += parseMonto(it.montoFacturado);
+                const itemFac = parseMonto(it.montoFacturado);
+                sumFac += itemFac;
+                if (itemFac > maxFac) maxFac = itemFac;
                 const estEnt = it._calc ? it._calc.estadoEntrega : 'Pendiente';
                 if (estEnt === 'Entrega Total') entTotExp++;
                 else if (estEnt === 'Entrega Parcial') entParcExp++;
@@ -577,11 +594,23 @@
                 if (opNum) opsSet.add(opNum);
                 if (it.cliente && String(it.cliente).trim()) clientesSet.add(String(it.cliente).trim());
             });
+            const subtotalCotizadoExp = Math.round((sumCot + Number.EPSILON) * 100) / 100;
+            const sumaItemsFacturadoExp = Math.round((sumFac + Number.EPSILON) * 100) / 100;
+            // El total facturado del expediente NO se suma automáticamente al agregar ítems:
+            // se respeta montoFacturadoTotalExp cuando está definido, o en legados multi-ítem el mayor valor
+            // de ítem (evitando duplicar facturas al agregar o valorar ítems individuales).
+            const subtotalFacturadoExp = totalFactExplicito !== null
+                ? totalFactExplicito
+                : (arr.length === 1 ? sumaItemsFacturadoExp : Math.round((maxFac + Number.EPSILON) * 100) / 100);
+            const diferenciaFacturadoExp = Math.round(((sumaItemsFacturadoExp - subtotalFacturadoExp) + Number.EPSILON) * 100) / 100;
             statsAll.set(key, {
                 idExpediente: arr[0].idExpediente || '',
                 totalItemsExp: arr.length,
-                subtotalCotizadoExp: Math.round((sumCot + Number.EPSILON) * 100) / 100,
-                subtotalFacturadoExp: Math.round((sumFac + Number.EPSILON) * 100) / 100,
+                subtotalCotizadoExp,
+                subtotalFacturadoExp,
+                sumaItemsFacturadoExp,
+                tieneMontoFacturadoTotalExp: totalFactExplicito !== null,
+                diferenciaFacturadoExp,
                 entregasTotalesExp: entTotExp,
                 entregasParcialesExp: entParcExp,
                 entregasPendientesExp: entPendExp,
@@ -642,6 +671,9 @@
                         esMultiItem: metaAll.totalItemsExp > 1 || infoPos.numEfectivo > 1 || Boolean(it.nombreItem),
                         subtotalCotizadoExp: metaAll.subtotalCotizadoExp,
                         subtotalFacturadoExp: metaAll.subtotalFacturadoExp,
+                        sumaItemsFacturadoExp: metaAll.sumaItemsFacturadoExp !== undefined ? metaAll.sumaItemsFacturadoExp : Math.round((sumFacVis + Number.EPSILON) * 100) / 100,
+                        tieneMontoFacturadoTotalExp: Boolean(metaAll.tieneMontoFacturadoTotalExp),
+                        diferenciaFacturadoExp: metaAll.diferenciaFacturadoExp || 0,
                         subtotalCotizadoVis: Math.round((sumCotVis + Number.EPSILON) * 100) / 100,
                         subtotalFacturadoVis: Math.round((sumFacVis + Number.EPSILON) * 100) / 100,
                         entregasTotalesExp: metaAll.entregasTotalesExp || 0,
@@ -719,9 +751,20 @@
         TIPOS_CLIENTE.forEach(t => mapTipoCliente.set(t, initAgg(t)));
         ETAPAS_OPERATIVAS.forEach(et => mapEtapa.set(et, { label: et, count: 0 }));
 
+        const expFactContabilizados = new Set();
+        const expEjecContabilizados = new Set();
+
         expedientes.forEach(e => {
+            const gKey = (e._grupo && e._grupo.clave) || normalizarTexto(e.idExpediente || e.docId || '');
+            const esPrincipalExp = !expFactContabilizados.has(gKey);
+            if (esPrincipalExp) expFactContabilizados.add(gKey);
+            // Cada ítem conserva su propio montoFacturado editable sin alterar el total facturado del expediente
+            const factExpContable = esPrincipalExp
+                ? ((e._grupo && typeof e._grupo.subtotalFacturadoExp === 'number') ? e._grupo.subtotalFacturadoExp : e.montoFacturado)
+                : 0;
+
             montoTotalCotizado += e.montoCotizado;
-            montoTotalFacturado += e.montoFacturado;
+            montoTotalFacturado += factExpContable;
 
             const estNorm = normalizarTexto(e.estadoComercial);
             if (estNorm === 'aceptada') cotAceptadas++;
@@ -735,28 +778,28 @@
             const stRow = mapEstado.get(e.estadoComercial);
             stRow.count++;
             stRow.montoCotizado += e.montoCotizado;
-            stRow.montoFacturado += e.montoFacturado;
+            stRow.montoFacturado += factExpContable;
 
             const tc = e.tipoCliente || 'OTROS';
             if (!mapTipoCliente.has(tc)) mapTipoCliente.set(tc, initAgg(tc));
             const tcRow = mapTipoCliente.get(tc);
             tcRow.count++;
             tcRow.montoCotizado += e.montoCotizado;
-            tcRow.montoFacturado += e.montoFacturado;
+            tcRow.montoFacturado += factExpContable;
 
             const aKey = normalizarPersonaKey(e.asesor);
             if (!mapAsesor.has(aKey)) mapAsesor.set(aKey, initAgg(tituloPersona(e.asesor)));
             const aRow = mapAsesor.get(aKey);
             aRow.count++;
             aRow.montoCotizado += e.montoCotizado;
-            aRow.montoFacturado += e.montoFacturado;
+            aRow.montoFacturado += factExpContable;
 
             const cKey = normalizarPersonaKey(e.cotizador);
             if (!mapCotizador.has(cKey)) mapCotizador.set(cKey, initAgg(tituloPersona(e.cotizador)));
             const cRow = mapCotizador.get(cKey);
             cRow.count++;
             cRow.montoCotizado += e.montoCotizado;
-            cRow.montoFacturado += e.montoFacturado;
+            cRow.montoFacturado += factExpContable;
 
             if (!mapEtapa.has(e.etapaOperativa)) mapEtapa.set(e.etapaOperativa, { label: e.etapaOperativa, count: 0 });
             mapEtapa.get(e.etapaOperativa).count++;
@@ -772,7 +815,10 @@
 
             if (normalizarTexto(e.etapaOperativa) === 'ejecutada') {
                 opEjecutadas++;
-                montoEjecutadoConfirmado += e.montoFacturado;
+                if (!expEjecContabilizados.has(gKey)) {
+                    expEjecContabilizados.add(gKey);
+                    montoEjecutadoConfirmado += ((e._grupo && typeof e._grupo.subtotalFacturadoExp === 'number') ? e._grupo.subtotalFacturadoExp : e.montoFacturado);
+                }
             }
             if (e._calc.esSubsanar) subsanarCount++;
 
@@ -787,8 +833,11 @@
                 else disenoSinEnviar++;
             }
 
-            // Ranking de facturación por cliente
-            if (e.montoFacturado > 0 && e.cliente) {
+            // Ranking de facturación por cliente (1 vez por expediente usando el total facturado autoritativo)
+            const cotExpParaRanking = esPrincipalExp
+                ? ((e._grupo && typeof e._grupo.subtotalCotizadoExp === 'number') ? e._grupo.subtotalCotizadoExp : e.montoCotizado)
+                : 0;
+            if (factExpContable > 0 && e.cliente) {
                 const cliKey = normalizarTexto(e.cliente).toUpperCase();
                 if (!mapClienteFact.has(cliKey)) {
                     mapClienteFact.set(cliKey, {
@@ -801,8 +850,8 @@
                 }
                 const cr = mapClienteFact.get(cliKey);
                 cr.ordenesFacturadas++;
-                cr.montoFacturado += e.montoFacturado;
-                cr.montoCotizadoEnFacturadas += e.montoCotizado;
+                cr.montoFacturado += factExpContable;
+                cr.montoCotizadoEnFacturadas += cotExpParaRanking;
             }
         });
 
@@ -1187,13 +1236,18 @@
         const matRows = [
             [`ENAG | MATRIZ DE CONTROL DE VENTAS Y COTIZACIONES (${tituloPeriodo || 'SISTEMA ENAG'})`],
             [],
-            ['ID expediente', 'N.º cotización Odoo', 'Fecha solicitud', 'Cliente / institución', 'TIPO DE CLIENTE', 'Descripción del trabajo', 'Fecha entrega cotización', 'Asesor comercial', 'Cotizador', 'Fecha cotización', 'Monto cotizado L', 'MONTO FACTURADO', 'Estado comercial', '# FACTURA', 'Próxima gestión', 'Fecha próxima gestión', 'Prioridad', 'Etapa operativa', 'Observaciones', 'Ruta expediente digital', 'N.º OP vinculada', 'Fecha ingreso OP', 'Avance OP', 'N.º Ítem', 'Nombre / Código Ítem', 'Estado Entrega', 'Cant. Solicitada', 'Cant. Entregada', 'Avance Entrega (%)', 'Detalle Entregas']
+            ['ID expediente', 'N.º cotización Odoo', 'Fecha solicitud', 'Cliente / institución', 'TIPO DE CLIENTE', 'Descripción del trabajo', 'Fecha entrega cotización', 'Asesor comercial', 'Cotizador', 'Fecha cotización', 'Monto cotizado L', 'MONTO FACTURADO ÍTEM', 'Estado comercial', '# FACTURA', 'Próxima gestión', 'Fecha próxima gestión', 'Prioridad', 'Etapa operativa', 'Observaciones', 'Ruta expediente digital', 'N.º OP vinculada', 'Fecha ingreso OP', 'Avance OP', 'N.º Ítem', 'Nombre / Código Ítem', 'Estado Entrega', 'Cant. Solicitada', 'Cant. Entregada', 'Avance Entrega (%)', 'Detalle Entregas', 'Total Facturado Exp. (Contable)']
         ];
+        const expVistosExcel = new Set();
         exps.forEach(e => {
             const numItem = e._grupo ? e._grupo.numeroItemEfectivo : (e.numeroItem || 1);
             const etiquetaItem = [e.nombreItem, e.codigoItem].filter(Boolean).join(' • ');
             const ent = e.entrega || {};
             const histTxt = (ent.historial || []).map(h => `${formatearFechaCorta(h.fecha)} [${h.tipo}: ${h.cantidad}${h.remision ? ' • ' + h.remision : ''}]`).join(' | ');
+            const gKeyEx = (e._grupo && e._grupo.clave) || normalizarTexto(e.idExpediente || e.docId || '');
+            const esPrimEx = !expVistosExcel.has(gKeyEx);
+            if (esPrimEx) expVistosExcel.add(gKeyEx);
+            const factContableEx = esPrimEx ? (e._grupo ? e._grupo.subtotalFacturadoExp : e.montoFacturado) : 0;
             matRows.push([
                 e.idExpediente, e.cotizacionOdoo || '', formatearFechaCorta(e.fechaSolicitud),
                 e.cliente || '', e.tipoCliente || '', e.descripcion || '',
@@ -1204,7 +1258,8 @@
                 e.observaciones || '', e.rutaExpedienteDigital || '',
                 e._calc.opNumero || '', formatearFechaCorta(e._calc.fechaIngresoOP), e._calc.avanceOP || '',
                 numItem, etiquetaItem, e._calc.estadoEntrega || 'Pendiente',
-                ent.cantidadTotal || 0, ent.cantidadEntregada || 0, `${e._calc.porcentajeEntrega || 0}%`, histTxt
+                ent.cantidadTotal || 0, ent.cantidadEntregada || 0, `${e._calc.porcentajeEntrega || 0}%`, histTxt,
+                factContableEx
             ]);
         });
         const wsMat = XLSX.utils.aoa_to_sheet(matRows);
@@ -1325,13 +1380,13 @@
             ['INDICADOR', 'RESULTADO'],
             ['Expedientes registrados', { f: `COUNTIF('MATRIZ GENERAL DE COTIZACIONES'!D4:D${maxRowMat},"<>")` }],
             ['Monto total cotizado (L)', { f: `SUM('MATRIZ GENERAL DE COTIZACIONES'!K4:K${maxRowMat})` }],
-            ['Monto total facturado (L)', { f: `SUM('MATRIZ GENERAL DE COTIZACIONES'!L4:L${maxRowMat})` }],
+            ['Monto total facturado (L)', { f: `SUM('MATRIZ GENERAL DE COTIZACIONES'!AE4:AE${maxRowMat})` }],
             ['Tasa conversión facturada', { f: 'IFERROR(B7/B6,0)' }],
             ['Cotizaciones aceptadas', { f: `COUNTIF('MATRIZ GENERAL DE COTIZACIONES'!M4:M${maxRowMat},"Aceptada")` }],
             ['Conversión sobre decisiones (%)', { f: `IFERROR(B9/(B9+COUNTIF('MATRIZ GENERAL DE COTIZACIONES'!M4:M${maxRowMat},"Rechazada")),0)` }],
             ['Expedientes listos para OP', { f: `COUNTIF('DOCUMENTACION DE CLIENTES'!J4:J${docMax},"COMPLETO")` }],
             ['OP ejecutadas', { f: `COUNTIF('MATRIZ GENERAL DE COTIZACIONES'!R4:R${maxRowMat},"Ejecutada")` }],
-            ['Monto ejecutado confirmado (L)', { f: `SUMIF('MATRIZ GENERAL DE COTIZACIONES'!R4:R${maxRowMat},"Ejecutada",'MATRIZ GENERAL DE COTIZACIONES'!L4:L${maxRowMat})` }],
+            ['Monto ejecutado confirmado (L)', { f: `SUMIF('MATRIZ GENERAL DE COTIZACIONES'!R4:R${maxRowMat},"Ejecutada",'MATRIZ GENERAL DE COTIZACIONES'!AE4:AE${maxRowMat})` }],
             [],
             ['ESTADO COMERCIAL', 'Expedientes', 'Monto Cotizado (L)', 'Monto Facturado (L)']
         ];
@@ -1341,7 +1396,7 @@
                 row.label,
                 { f: `COUNTIF('MATRIZ GENERAL DE COTIZACIONES'!$M$4:$M$${maxRowMat},A${rr})` },
                 { f: `SUMIF('MATRIZ GENERAL DE COTIZACIONES'!$M$4:$M$${maxRowMat},A${rr},'MATRIZ GENERAL DE COTIZACIONES'!$K$4:$K$${maxRowMat})` },
-                { f: `SUMIF('MATRIZ GENERAL DE COTIZACIONES'!$M$4:$M$${maxRowMat},A${rr},'MATRIZ GENERAL DE COTIZACIONES'!$L$4:$L$${maxRowMat})` }
+                { f: `SUMIF('MATRIZ GENERAL DE COTIZACIONES'!$M$4:$M$${maxRowMat},A${rr},'MATRIZ GENERAL DE COTIZACIONES'!$AE$4:$AE$${maxRowMat})` }
             ]);
         });
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(corpRows), 'INDICADORES Y RESUMEN');
@@ -1358,13 +1413,13 @@
             const rr = 5 + idx;
             topRows.push([
                 c.posicion, c.cliente, c.tipoCliente,
-                { f: `COUNTIFS('MATRIZ GENERAL DE COTIZACIONES'!$D$4:$D$${maxRowMat},B${rr},'MATRIZ GENERAL DE COTIZACIONES'!$L$4:$L$${maxRowMat},">0")` },
-                { f: `SUMIFS('MATRIZ GENERAL DE COTIZACIONES'!$L$4:$L$${maxRowMat},'MATRIZ GENERAL DE COTIZACIONES'!$D$4:$D$${maxRowMat},B${rr})` },
+                { f: `COUNTIFS('MATRIZ GENERAL DE COTIZACIONES'!$D$4:$D$${maxRowMat},B${rr},'MATRIZ GENERAL DE COTIZACIONES'!$AE$4:$AE$${maxRowMat},">0")` },
+                { f: `SUMIFS('MATRIZ GENERAL DE COTIZACIONES'!$AE$4:$AE$${maxRowMat},'MATRIZ GENERAL DE COTIZACIONES'!$D$4:$D$${maxRowMat},B${rr})` },
                 c.porcentajeTotal / 100,
-                { f: `SUMIFS('MATRIZ GENERAL DE COTIZACIONES'!$K$4:$K$${maxRowMat},'MATRIZ GENERAL DE COTIZACIONES'!$D$4:$D$${maxRowMat},B${rr},'MATRIZ GENERAL DE COTIZACIONES'!$L$4:$L$${maxRowMat},">0")` }
+                { f: `SUMIFS('MATRIZ GENERAL DE COTIZACIONES'!$K$4:$K$${maxRowMat},'MATRIZ GENERAL DE COTIZACIONES'!$D$4:$D$${maxRowMat},B${rr},'MATRIZ GENERAL DE COTIZACIONES'!$AE$4:$AE$${maxRowMat},">0")` }
             ]);
         });
-        topRows.push(['', 'TOTAL GENERAL FACTURADO', `${rk.totalClientesFacturados} clientes`, rk.totalOrdenesFacturadas, { f: `SUM('MATRIZ GENERAL DE COTIZACIONES'!$L$4:$L$${maxRowMat})` }, 1, rk.totalCotizadoEnFacturadas]);
+        topRows.push(['', 'TOTAL GENERAL FACTURADO', `${rk.totalClientesFacturados} clientes`, rk.totalOrdenesFacturadas, { f: `SUM('MATRIZ GENERAL DE COTIZACIONES'!$AE$4:$AE$${maxRowMat})` }, 1, rk.totalCotizadoEnFacturadas]);
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(topRows), 'TOP 10 CLIENTES');
 
         return wb;

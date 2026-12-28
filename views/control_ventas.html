@@ -1214,9 +1214,15 @@
                         <div class="field"><label>Monto Cotizado (L) <small id="lblLockMontoCot"
                                     style="color:#64748b; font-weight:normal;"></small></label><input type="number"
                                 id="mMontoCot" step="0.01" min="0" value="0"></div>
-                        <div class="field"><label>Monto Facturado (L) <small id="lblLockFactura"
+                        <div class="field"><label>Monto Facturado Ítem (L) <small id="lblLockFactura"
                                     style="color:#64748b; font-weight:normal;"></small></label><input type="number"
-                                id="mMontoFac" step="0.01" min="0" value="0"></div>
+                                id="mMontoFac" step="0.01" min="0" value="0"
+                                title="Valor individual de este ítem. No modifica el Total Facturado del Expediente."></div>
+                        <div class="field"><label>Total Facturado Exp. (L) <small id="lblLockFacturaExp"
+                                    style="color:#0369a1; font-weight:600;"></small></label><input type="number"
+                                id="mMontoFacTotalExp" step="0.01" min="0" value="0"
+                                oninput="window.__montoFacExpEditadoManual = true"
+                                title="Monto total facturado autoritativo de todo el expediente (no se suma al agregar ítems)"></div>
                         <div class="field"><label>Estado Comercial</label><select id="mEstadoCom"
                                 onchange="actualizarPreviewModal()"></select></div>
                         <div class="field"><label>N.º Factura <small id="lblLockNumFactura"
@@ -1690,16 +1696,23 @@
                 return;
             }
             const clave = CV.normalizarTexto(filtroIdExpediente);
-            const itemsExp = (todosEval || []).filter(e => CV.normalizarTexto(e.idExpediente) === clave);
-            const totCot = itemsExp.reduce((s, e) => s + CV.parseMonto(e.montoCotizado), 0);
-            const totFac = itemsExp.reduce((s, e) => s + CV.parseMonto(e.montoFacturado), 0);
+            const itemsExp = CV.ordenarYEnriquecerItemsExpedientes(
+                (todosEval || []).filter(e => CV.normalizarTexto(e.idExpediente) === clave)
+            );
+            const gInfo = itemsExp[0] && itemsExp[0]._grupo ? itemsExp[0]._grupo : null;
+            const totCot = gInfo ? gInfo.subtotalCotizadoExp : itemsExp.reduce((s, e) => s + CV.parseMonto(e.montoCotizado), 0);
+            const totFac = gInfo ? gInfo.subtotalFacturadoExp : itemsExp.reduce((s, e) => s + CV.parseMonto(e.montoFacturado), 0);
+            const sumItemsFac = gInfo ? gInfo.sumaItemsFacturadoExp : itemsExp.reduce((s, e) => s + CV.parseMonto(e.montoFacturado), 0);
+            const difNota = (Math.abs(sumItemsFac - totFac) > 0.009 && sumItemsFac > 0)
+                ? ` <small style="color:#64748b;">(Suma ítems: ${escapeHTML(CV.formatLempiras(sumItemsFac))})</small>`
+                : '';
             const primerDoc = itemsExp[0] ? itemsExp[0].docId : '';
             banner.style.display = 'flex';
             banner.innerHTML = `
                 <span>
                     📁 Mostrando <strong>${itemsExp.length}</strong> ítem(s) del Expediente <strong>${escapeHTML(filtroIdExpediente)}</strong>
                     • Cotizado: <strong>${escapeHTML(CV.formatLempiras(totCot))}</strong>
-                    • Facturado: <strong>${escapeHTML(CV.formatLempiras(totFac))}</strong>
+                    • Facturado Exp.: <strong style="color:#15803d;">${escapeHTML(CV.formatLempiras(totFac))}</strong>${difNota}
                 </span>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     ${permVentas.puedeCrearExpediente && primerDoc ? `<button type="button" class="btn-xs add-item" onclick="abrirModalNuevoItemEnExpediente('${escapeHTML(primerDoc)}')">➕ Agregar Ítem a este Expediente</button>` : ''}
@@ -2133,7 +2146,7 @@
                             <span class="pill pill-info">${g.totalItemsExp} ítem(s)</span>
                             <span>Cliente: <strong>${escapeHTML(g.clientePrincipal || e.cliente || '-')}</strong></span>
                             <span>• Cotizado Exp.: <strong>${escapeHTML(CV.formatLempiras(g.subtotalCotizadoExp))}</strong></span>
-                            <span>• Facturado Exp.: <strong style="color:#15803d;">${escapeHTML(CV.formatLempiras(g.subtotalFacturadoExp))}</strong></span>
+                            <span>• Facturado Exp.: <strong style="color:#15803d;">${escapeHTML(CV.formatLempiras(g.subtotalFacturadoExp))}</strong>${(Math.abs((g.sumaItemsFacturadoExp || 0) - (g.subtotalFacturadoExp || 0)) > 0.009 && (g.sumaItemsFacturadoExp || 0) > 0) ? ` <small style="color:#64748b;" title="La suma de valores individuales de los ítems no altera el Total Facturado del Expediente">(Ítems: ${escapeHTML(CV.formatLempiras(g.sumaItemsFacturadoExp))})</small>` : ''}</span>
                             <span>• Entregas: <strong>${escapeHTML(entResumenTxt)}</strong></span>
                         </div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -2803,6 +2816,7 @@
             const cont = document.getElementById('listaExtraItemsModal');
             if (!cont) return;
             const canCotMonto = Boolean(permVentas.puedeEditarCotizadorYMontos);
+            const canFact = Boolean(permVentas.puedeEditarFacturacion);
             const baseNum = Math.max(1, parseInt(document.getElementById('mNumeroItem')?.value, 10) || 1);
             const existingCards = cont.querySelectorAll('.multi-item-card').length;
             const seqNum = (preset && parseInt(preset.numeroItem, 10)) || (baseNum + existingCards + 1);
@@ -2821,6 +2835,7 @@
                     <div class="field"><label>N.º Ítem *</label><input type="number" class="ei-numero" min="1" max="999" value="${seqNum}" onchange="this.dataset.manual='1'"></div>
                     <div class="field"><label>N.º Odoo (si difiere)</label><input type="text" class="ei-odoo" value="${escapeHTML((preset && preset.cotizacionOdoo) || '')}" placeholder="Hereda el principal si se deja vacío"></div>
                     <div class="field"><label>Monto Cotizado (L)${canCotMonto ? '' : ' <small style="color:#64748b;">🔒 Restringido</small>'}</label><input type="number" class="ei-monto" step="0.01" min="0" value="${Number((preset && preset.montoCotizado) || 0)}" ${canCotMonto ? 'placeholder="0.00"' : 'disabled style="background:#f1f5f9;"'}></div>
+                    <div class="field"><label>Monto Facturado Ítem (L)${canFact ? '' : ' <small style="color:#64748b;">🔒 Solo Jefe</small>'}</label><input type="number" class="ei-monto-fac" step="0.01" min="0" value="${Number((preset && preset.montoFacturado) || 0)}" ${canFact ? 'placeholder="0.00" title="No altera el Total Facturado del Expediente"' : 'disabled style="background:#f1f5f9;"'}></div>
                     <div class="field full"><label>Nombre / Concepto del Ítem</label><input type="text" class="ei-nombre" maxlength="200" value="${escapeHTML((preset && preset.nombreItem) || '')}" placeholder="Ej. 500 Carpetas institucionales / Talonarios"></div>
                     <div class="field full"><label>Descripción del Trabajo del Ítem *</label><input type="text" class="ei-desc" maxlength="3000" value="${escapeHTML((preset && preset.descripcion) || '')}" placeholder="Especificaciones, tamaño, cantidades de este ítem"></div>
                     <div class="field"><label>Estado Comercial</label><select class="ei-estado">${optionsHtml(CV.ESTADOS_COMERCIALES, estadoSel)}</select></div>
@@ -2985,6 +3000,16 @@
             document.getElementById('mCotizador').value = e.cotizador || '';
             document.getElementById('mMontoCot').value = e.montoCotizado || 0;
             document.getElementById('mMontoFac').value = e.montoFacturado || 0;
+            window.__montoFacExpEditadoManual = false;
+            const grpExpActual = CV.ordenarYEnriquecerItemsExpedientes(
+                expedientesRaw.filter(x => CV.normalizarTexto(x.idExpediente) === CV.normalizarTexto(e.idExpediente)).map(x => CV.evaluarExpediente(x))
+            )[0]?._grupo || null;
+            const totalFacExpActual = isAddItem
+                ? (grpExpActual ? grpExpActual.subtotalFacturadoExp : (parentRaw ? CV.parseMonto(parentRaw.montoFacturadoTotalExp !== undefined && parentRaw.montoFacturadoTotalExp !== null ? parentRaw.montoFacturadoTotalExp : parentRaw.montoFacturado) : 0))
+                : (grpExpActual ? grpExpActual.subtotalFacturadoExp : (e.montoFacturadoTotalExp !== null ? e.montoFacturadoTotalExp : e.montoFacturado));
+            if (document.getElementById('mMontoFacTotalExp')) {
+                document.getElementById('mMontoFacTotalExp').value = totalFacExpActual || 0;
+            }
             document.getElementById('mEstadoCom').value = e.estadoComercial || 'Cotizada / seguimiento';
             document.getElementById('mFactura').value = e.numeroFactura || '';
             document.getElementById('mEtapaOp').value = e.etapaOperativa || 'Sin iniciar';
@@ -3059,7 +3084,7 @@
                 'eRegRecibido', 'eRegObs', 'btnAddEntregaParcial', 'btnAddEntregaTotal'
             ], !canWriteBasico);
             setCamposDeshabilitados(['mAsesor', 'mCotizador', 'mMontoCot'], !canCotMonto, '🔒 Restringido (Jefe / Cotizador)');
-            setCamposDeshabilitados(['mMontoFac', 'mFactura'], !canFact, '🔒 Solo Jefe de Ventas');
+            setCamposDeshabilitados(['mMontoFac', 'mMontoFacTotalExp', 'mFactura'], !canFact, '🔒 Solo Jefe de Ventas');
             setCamposDeshabilitados([
                 'dOcOficio', 'dNumeroOC', 'dF01', 'dNumeroF01', 'dArteDigital', 'dVbFirmado', 'dCotAceptada',
                 'dCambiosPrecio', 'dResponsable', 'dFechaVerif', 'dObs'
@@ -3073,7 +3098,10 @@
             document.getElementById('lblLockAsesor').textContent = canCotMonto ? '' : '🔒 Restringido';
             document.getElementById('lblLockCotizador').textContent = canCotMonto ? '' : '🔒 Restringido';
             document.getElementById('lblLockMontoCot').textContent = canCotMonto ? '' : '🔒 Restringido';
-            document.getElementById('lblLockFactura').textContent = canFact ? '' : '🔒 Solo Jefe';
+            document.getElementById('lblLockFactura').textContent = canFact ? '(solo este ítem)' : '🔒 Solo Jefe';
+            if (document.getElementById('lblLockFacturaExp')) {
+                document.getElementById('lblLockFacturaExp').textContent = canFact ? '(no se suma por ítem)' : '🔒 Solo Jefe';
+            }
             document.getElementById('lblLockNumFactura').textContent = canFact ? '' : '🔒 Solo Jefe';
 
             const puedeGuardar = isEdit
@@ -3344,8 +3372,19 @@
                 payload.montoCotizado = CV.parseMonto(document.getElementById('mMontoCot').value);
             }
 
+            let totalFactExpParaSync = null;
             if (canFact) {
-                payload.montoFacturado = CV.parseMonto(document.getElementById('mMontoFac').value);
+                const montoFacItem = CV.parseMonto(document.getElementById('mMontoFac').value);
+                const montoFacExpInput = CV.parseMonto(document.getElementById('mMontoFacTotalExp')?.value);
+                const hermanosMismoExp = expedientesRaw.filter(x => CV.normalizarTexto(x.idExpediente) === CV.normalizarTexto(idExpediente));
+                const seraMultiItem = (mode === 'add_item') || (hermanosMismoExp.length > 1) || (document.querySelectorAll('#listaExtraItemsModal .multi-item-card').length > 0);
+                // Si es un expediente de 1 solo ítem y no se editó aparte el total, sincronizamos ambos campos.
+                // Si es multi-ítem, el valor del ítem NO afecta el Total Facturado del Expediente.
+                totalFactExpParaSync = (!seraMultiItem && !window.__montoFacExpEditadoManual)
+                    ? montoFacItem
+                    : montoFacExpInput;
+                payload.montoFacturado = montoFacItem;
+                payload.montoFacturadoTotalExp = totalFactExpParaSync;
                 payload.numeroFactura = document.getElementById('mFactura').value.trim();
             }
 
@@ -3453,24 +3492,48 @@
                         exPayload.cotizador = document.getElementById('mCotizador').value.trim();
                         exPayload.montoCotizado = CV.parseMonto(card.querySelector('.ei-monto')?.value);
                     }
+                    if (canFact) {
+                        exPayload.montoFacturado = CV.parseMonto(card.querySelector('.ei-monto-fac')?.value);
+                        exPayload.montoFacturadoTotalExp = totalFactExpParaSync !== null ? totalFactExpParaSync : 0;
+                    }
                     extraWrites.push({ docId: exDocId, payload: exPayload });
                 }
             }
 
+            const siblingSyncDocs = (canFact && totalFactExpParaSync !== null && ((mode === 'edit_item' && Boolean(window.__montoFacExpEditadoManual)) || mode === 'add_item'))
+                ? expedientesRaw.filter(x =>
+                    CV.normalizarTexto(x.idExpediente) === CV.normalizarTexto(idExpediente)
+                    && x.docId !== docId
+                    && (x.montoFacturadoTotalExp === undefined || x.montoFacturadoTotalExp === null || CV.parseMonto(x.montoFacturadoTotalExp) !== totalFactExpParaSync)
+                  )
+                : [];
+
             const btn = document.getElementById('btnGuardarExp');
             btn.disabled = true;
             try {
-                if (extraWrites.length > 0 && typeof dbFirestore.batch === 'function') {
+                if ((extraWrites.length > 0 || siblingSyncDocs.length > 0) && typeof dbFirestore.batch === 'function') {
                     const batch = dbFirestore.batch();
-                    batch.set(dbFirestore.collection('control_ventas_expedientes').doc(docId), payload);
+                    batch.set(dbFirestore.collection('control_ventas_expedientes').doc(docId), payload, { merge: true });
                     extraWrites.forEach(item => {
                         batch.set(dbFirestore.collection('control_ventas_expedientes').doc(item.docId), item.payload);
+                    });
+                    siblingSyncDocs.forEach(sib => {
+                        batch.set(dbFirestore.collection('control_ventas_expedientes').doc(sib.docId), {
+                            montoFacturadoTotalExp: totalFactExpParaSync,
+                            fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
                     });
                     await batch.commit();
                 } else {
                     await dbFirestore.collection('control_ventas_expedientes').doc(docId).set(payload, { merge: true });
                     for (const item of extraWrites) {
                         await dbFirestore.collection('control_ventas_expedientes').doc(item.docId).set(item.payload);
+                    }
+                    for (const sib of siblingSyncDocs) {
+                        await dbFirestore.collection('control_ventas_expedientes').doc(sib.docId).set({
+                            montoFacturadoTotalExp: totalFactExpParaSync,
+                            fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
                     }
                 }
                 if (window.registrarBitacora) {
