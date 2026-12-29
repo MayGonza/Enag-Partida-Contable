@@ -37,6 +37,5 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           RECORDATORIOS_DESTINATARIOS: ${{ secrets.RECORDATORIOS_DESTINATARIOS }}
-          ENVIAR_A_ASESORES: ${{ vars.ENVIAR_A_ASESORES }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
         run: node scripts/enviar_recordatorios_ventas.js

@@ -15,8 +15,9 @@
  *   SMTP_PORT                    Puerto SMTP (por defecto: 587)
  *   SMTP_USER                    Correo remitente SMTP
  *   SMTP_PASS                    Contraseña de aplicación SMTP
- *   RECORDATORIOS_DESTINATARIOS  Lista de correos destino separados por coma (por defecto: nortiz@enag.gob.hn)
- *   ENVIAR_A_ASESORES            (Opcional) "true" para agregar correos de asesores encontrados en colección usuarios
+ *   RECORDATORIOS_DESTINATARIOS  (Opcional) Correos extra separados por coma.
+ *                                Por defecto se envía a nortiz@enag.gob.hn y a TODOS los correos
+ *                                activos registrados en Ventas / Comercialización (colección usuarios).
  *   VENTAS_URL                   (Opcional) Enlace al módulo (por defecto: https://sistema.enag.gob.hn/views/control_ventas.html)
  */
 
@@ -325,24 +326,74 @@ async function cargarDatosDesdeFirestore(db) {
         docs.push({ docId: doc.id, ...doc.data() });
     });
 
-    let usuarios = [];
-    if (process.env.ENVIAR_A_ASESORES === 'true') {
-        const uSnap = await db.collection('usuarios').get();
-        uSnap.forEach(doc => usuarios.push({ id: doc.id, ...doc.data() }));
-    }
+    const uSnap = await db.collection('usuarios').get();
+    const usuarios = [];
+    uSnap.forEach(doc => usuarios.push({ id: doc.id, ...doc.data() }));
     return { docs, usuarios };
+}
+
+function esCuentaActivaUsuario(u) {
+    if (!u || typeof u !== 'object') return false;
+    if (u.activo === false) return false;
+    const estado = ENGINE.normalizarTexto(u.estado || '');
+    if (estado === 'inactivo' || estado === 'suspendido' || estado === 'bloqueado') return false;
+    return true;
+}
+
+function esUsuarioDeVentas(u) {
+    if (!esCuentaActivaUsuario(u)) return false;
+
+    const bloqueados = Array.isArray(u.modulosBloqueados)
+        ? u.modulosBloqueados.map(m => ENGINE.normalizarTexto(m))
+        : [];
+    if (bloqueados.includes('comercializacion') || bloqueados.includes('control_ventas')) {
+        return false;
+    }
+
+    const depNorm = ENGINE.normalizarTexto(u.departamento || '');
+    if (depNorm === 'comercializacion' || depNorm.includes('comercial') || depNorm.includes('ventas')) {
+        return true;
+    }
+
+    if (String(u.rolVentas || '').trim()) {
+        return true;
+    }
+
+    const areasArr = Array.isArray(u.areasPermitidas)
+        ? u.areasPermitidas
+        : (Array.isArray(u.areas) ? u.areas : []);
+    if (areasArr.some(a => {
+        const an = ENGINE.normalizarTexto(a);
+        return an === 'comercializacion' || an === 'ventas' || an === 'control_ventas';
+    })) {
+        return true;
+    }
+
+    return false;
+}
+
+function obtenerCorreosUsuariosVentas(usuarios) {
+    if (!Array.isArray(usuarios) || !usuarios.length) return [];
+    const emails = [];
+    usuarios.forEach(u => {
+        if (!esUsuarioDeVentas(u)) return;
+        const correo = String(u.correo || u.email || '').trim();
+        if (correo) emails.push(correo);
+    });
+    return parseDestinatarios(emails.join(','));
 }
 
 function resolverCorreosAsesores(items, usuarios) {
     if (!usuarios || !usuarios.length) return [];
     const encontrados = new Set();
     const index = usuarios
-        .filter(u => u && u.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(u.email).trim()))
+        .filter(u => esCuentaActivaUsuario(u) && (u.correo || u.email))
         .map(u => ({
-            email: String(u.email).trim(),
+            email: String(u.correo || u.email || '').trim(),
             normNombre: ENGINE.normalizarTexto(u.nombre || u.nombreCompleto || ''),
             normUsuario: ENGINE.normalizarTexto(u.usuario || u.id || '')
-        }));
+        }))
+        .filter(u => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email));
 
     items.forEach(it => {
         [it.asesorComercial, it.ejecutivoVentas].forEach(ref => {
@@ -408,13 +459,16 @@ async function main() {
     }
 
     const destinatariosBase = parseDestinatarios(process.env.RECORDATORIOS_DESTINATARIOS || DEFAULT_DESTINATARIOS);
-    const destinatariosAsesores = process.env.ENVIAR_A_ASESORES === 'true'
-        ? resolverCorreosAsesores([...vencidas, ...hoy], usuarios)
-        : [];
-    const destinatarios = parseDestinatarios([...destinatariosBase, ...destinatariosAsesores].join(','));
+    const destinatariosVentas = obtenerCorreosUsuariosVentas(usuarios);
+    const destinatariosAsesores = resolverCorreosAsesores([...vencidas, ...hoy], usuarios);
+    const destinatarios = parseDestinatarios([
+        ...destinatariosBase,
+        ...destinatariosVentas,
+        ...destinatariosAsesores
+    ].join(','));
 
     if (!destinatarios.length) {
-        throw new Error('No hay destinatarios válidos en RECORDATORIOS_DESTINATARIOS.');
+        throw new Error('No hay destinatarios válidos para enviar el recordatorio.');
     }
 
     const nodemailer = require('nodemailer');
@@ -436,7 +490,7 @@ async function main() {
         html
     });
 
-    console.log(`[Recordatorios Ventas] Correo enviado exitosamente a ${destinatarios.length} destinatario(s).`);
+    console.log(`[Recordatorios Ventas] Correo enviado exitosamente a ${destinatarios.length} destinatario(s): ${destinatarios.join(', ')}`);
 }
 
 if (require.main === module) {
@@ -451,6 +505,7 @@ module.exports = {
     clasificarRecordatorios,
     buildEmailContent,
     parseDestinatarios,
+    obtenerCorreosUsuariosVentas,
     resolverCorreosAsesores,
     calcularDiasAtraso
 };
