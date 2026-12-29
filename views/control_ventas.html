@@ -4354,6 +4354,396 @@
             return { doc, fileName, tipo: tipoTag, totalPages: totalPgs };
         }
 
+        function pdfFmtCorto(num) {
+            const n = Number(num) || 0;
+            if (Math.abs(n) >= 1e6) return 'L.' + (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'M';
+            if (Math.abs(n) >= 1e3) return 'L.' + (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K';
+            return 'L.' + n.toFixed(0);
+        }
+
+        function pdfTrunc(str, max) {
+            const s = String(str || '').trim();
+            return s.length > max ? s.slice(0, max - 1) + '…' : s;
+        }
+
+        function pdfRoundRect(ctx, x, y, w, h, r) {
+            const rr = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rr, y);
+            ctx.arcTo(x + w, y, x + w, y + h, rr);
+            ctx.arcTo(x + w, y + h, x, y + h, rr);
+            ctx.arcTo(x, y + h, x, y, rr);
+            ctx.arcTo(x, y, x + w, y, rr);
+            ctx.closePath();
+        }
+
+        function crearCanvasCardPDF(w, h, titulo, subtitulo) {
+            const scale = 2;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(w * scale);
+            canvas.height = Math.round(h * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            // Fondo blanco semitransparente con borde sutil
+            pdfRoundRect(ctx, 1, 1, w - 2, h - 2, 12);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+            ctx.fill();
+            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+
+            // Franja superior institucional
+            ctx.save();
+            pdfRoundRect(ctx, 1, 1, w - 2, h - 2, 12);
+            ctx.clip();
+            ctx.fillStyle = '#002147';
+            ctx.fillRect(1, 1, w - 2, 5);
+            ctx.restore();
+
+            // Título
+            ctx.fillStyle = '#002147';
+            ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(titulo, 14, 13);
+
+            if (subtitulo) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10.5px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(subtitulo, 14, 30);
+            }
+
+            return { canvas, ctx, w, h };
+        }
+
+        function chartDonutPDF(titulo, subtitulo, items, centerLabel, centerValue) {
+            const w = 440, h = 290;
+            const { canvas, ctx } = crearCanvasCardPDF(w, h, titulo, subtitulo);
+            const validos = (items || []).filter(it => (Number(it.value) || 0) > 0);
+            const total = validos.reduce((s, it) => s + Number(it.value), 0);
+
+            const cx = 112, cy = 166, rOut = 80, rIn = 46;
+            if (!total) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, rOut, 0, Math.PI * 2);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx, cy, rIn, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px "Segoe UI", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Sin datos', cx, cy);
+                return canvas.toDataURL('image/png');
+            }
+
+            let ang = -Math.PI / 2;
+            validos.forEach(it => {
+                const slice = (Number(it.value) / total) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, rOut, ang, ang + slice);
+                ctx.closePath();
+                ctx.fillStyle = it.color || '#002147';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+                ang += slice;
+            });
+
+            // Hueco central
+            ctx.beginPath();
+            ctx.arc(cx, cy, rIn, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#002147';
+            ctx.font = 'bold 24px "Segoe UI", Arial, sans-serif';
+            ctx.fillText(String(centerValue !== undefined ? centerValue : total), cx, cy - 6);
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10.5px "Segoe UI", Arial, sans-serif';
+            ctx.fillText(centerLabel || 'Total', cx, cy + 14);
+
+            // Leyenda lateral
+            const lx = 212;
+            let ly = Math.max(66, cy - (Math.min(validos.length, 7) * 26) / 2);
+            validos.slice(0, 7).forEach(it => {
+                const pct = total > 0 ? ((Number(it.value) / total) * 100).toFixed(1) : '0.0';
+                pdfRoundRect(ctx, lx, ly + 2, 12, 12, 3);
+                ctx.fillStyle = it.color || '#002147';
+                ctx.fill();
+
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 11.5px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(pdfTrunc(it.label, 22), lx + 18, ly);
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10.5px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(`${it.value} (${pct}%)`, lx + 18, ly + 13);
+                ly += 30;
+            });
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function chartBarrasTipoClientePDF(titulo, porTipoCliente) {
+            const w = 440, h = 280;
+            const { canvas, ctx } = crearCanvasCardPDF(w, h, titulo, 'Monto cotizado vs. facturado en Lempiras');
+            const rows = (porTipoCliente || []).slice(0, 5);
+            if (!rows.length) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px "Segoe UI", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sin datos por tipo de cliente', w / 2, h / 2);
+                return canvas.toDataURL('image/png');
+            }
+
+            // Leyenda superior derecha
+            ctx.fillStyle = '#002147';
+            ctx.fillRect(w - 155, 16, 10, 10);
+            ctx.fillStyle = '#334155';
+            ctx.font = '10.5px "Segoe UI", Arial, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText('Cotizado', w - 141, 15);
+            ctx.fillStyle = '#0f766e';
+            ctx.fillRect(w - 86, 16, 10, 10);
+            ctx.fillStyle = '#334155';
+            ctx.fillText('Facturado', w - 72, 15);
+
+            const padL = 56, padR = 16, padT = 62, padB = 46;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+            const maxVal = Math.max(1, ...rows.map(r => Math.max(Number(r.montoCotizado) || 0, Number(r.montoFacturado) || 0)));
+
+            // Líneas guía horizontales
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#64748b';
+            ctx.font = '9.5px "Segoe UI", Arial, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i <= 4; i++) {
+                const gy = padT + plotH - (i / 4) * plotH;
+                ctx.beginPath();
+                ctx.moveTo(padL, gy);
+                ctx.lineTo(w - padR, gy);
+                ctx.stroke();
+                ctx.fillText(pdfFmtCorto((maxVal * i) / 4), padL - 6, gy);
+            }
+
+            const groupW = plotW / rows.length;
+            const barW = Math.min(28, (groupW - 18) / 2);
+            rows.forEach((r, idx) => {
+                const gx = padL + idx * groupW + groupW / 2;
+                const hCot = ((Number(r.montoCotizado) || 0) / maxVal) * plotH;
+                const hFac = ((Number(r.montoFacturado) || 0) / maxVal) * plotH;
+
+                // Barra Cotizado
+                pdfRoundRect(ctx, gx - barW - 2, padT + plotH - hCot, barW, Math.max(2, hCot), 3);
+                ctx.fillStyle = '#002147';
+                ctx.fill();
+
+                // Barra Facturado
+                pdfRoundRect(ctx, gx + 2, padT + plotH - hFac, barW, Math.max(2, hFac), 3);
+                ctx.fillStyle = '#0f766e';
+                ctx.fill();
+
+                // Etiqueta superior si cabe
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.font = 'bold 8.5px "Segoe UI", Arial, sans-serif';
+                if (hCot > 12) {
+                    ctx.fillStyle = '#002147';
+                    ctx.fillText(pdfFmtCorto(r.montoCotizado).replace('L.', ''), gx - barW / 2 - 2, padT + plotH - hCot - 2);
+                }
+                if (hFac > 12) {
+                    ctx.fillStyle = '#0f766e';
+                    ctx.fillText(pdfFmtCorto(r.montoFacturado).replace('L.', ''), gx + barW / 2 + 2, padT + plotH - hFac - 2);
+                }
+
+                // Etiqueta eje X
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = '#334155';
+                ctx.font = 'bold 10px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(pdfTrunc(r.label, 12), gx, padT + plotH + 8);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '9.5px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(`${r.count || 0} exp.`, gx, padT + plotH + 22);
+            });
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function chartBarrasAsesoresPDF(titulo, porAsesor) {
+            const w = 440, h = 280;
+            const { canvas, ctx } = crearCanvasCardPDF(w, h, titulo, 'Top asesores por monto cotizado vs. facturado');
+            const rows = (porAsesor || []).filter(r => r.label && r.label !== 'Sin Asignar').slice(0, 6);
+            const lista = rows.length ? rows : (porAsesor || []).slice(0, 6);
+            if (!lista.length) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px "Segoe UI", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sin datos por asesor', w / 2, h / 2);
+                return canvas.toDataURL('image/png');
+            }
+
+            // Leyenda
+            ctx.fillStyle = '#002147';
+            ctx.fillRect(w - 155, 16, 10, 10);
+            ctx.fillStyle = '#334155';
+            ctx.font = '10.5px "Segoe UI", Arial, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText('Cotizado', w - 141, 15);
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(w - 86, 16, 10, 10);
+            ctx.fillStyle = '#334155';
+            ctx.fillText('Facturado', w - 72, 15);
+
+            const padL = 112, padR = 68, padT = 56, padB = 18;
+            const plotW = w - padL - padR;
+            const rowH = (h - padT - padB) / Math.max(1, lista.length);
+            const maxVal = Math.max(1, ...lista.map(r => Math.max(Number(r.montoCotizado) || 0, Number(r.montoFacturado) || 0)));
+
+            lista.forEach((r, idx) => {
+                const ry = padT + idx * rowH;
+                const bh = Math.min(11, Math.max(6, rowH * 0.31));
+                const wCot = ((Number(r.montoCotizado) || 0) / maxVal) * plotW;
+                const wFac = ((Number(r.montoFacturado) || 0) / maxVal) * plotW;
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 10.5px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(pdfTrunc(r.label, 15), padL - 8, ry + rowH / 2 - 2);
+
+                pdfRoundRect(ctx, padL, ry + rowH / 2 - bh - 1, Math.max(2, wCot), bh, 3);
+                ctx.fillStyle = '#002147';
+                ctx.fill();
+
+                pdfRoundRect(ctx, padL, ry + rowH / 2 + 1, Math.max(2, wFac), bh, 3);
+                ctx.fillStyle = '#d97706';
+                ctx.fill();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#002147';
+                ctx.font = '9.5px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(pdfFmtCorto(r.montoCotizado), padL + Math.max(2, wCot) + 5, ry + rowH / 2 - bh / 2 - 1);
+                ctx.fillStyle = '#b45309';
+                ctx.fillText(pdfFmtCorto(r.montoFacturado), padL + Math.max(2, wFac) + 5, ry + rowH / 2 + bh / 2 + 1);
+            });
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function chartTopClientesPDF(titulo, top10) {
+            const w = 900, h = 320;
+            const { canvas, ctx } = crearCanvasCardPDF(w, h, titulo, 'Participación de los principales clientes sobre el total facturado');
+            const rows = (top10 || []).slice(0, 10);
+            if (!rows.length) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '13px "Segoe UI", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Aún no hay clientes facturados para graficar', w / 2, h / 2);
+                return canvas.toDataURL('image/png');
+            }
+
+            const padL = 245, padR = 148, padT = 56, padB = 18;
+            const plotW = w - padL - padR;
+            const rowH = (h - padT - padB) / rows.length;
+            const maxVal = Math.max(1, ...rows.map(r => Number(r.montoFacturado) || 0));
+
+            // Líneas guía verticales
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const gx = padL + (plotW * i) / 4;
+                ctx.beginPath();
+                ctx.moveTo(gx, padT - 4);
+                ctx.lineTo(gx, h - padB);
+                ctx.stroke();
+            }
+
+            rows.forEach((c, idx) => {
+                const ry = padT + idx * rowH;
+                const bh = Math.min(16, Math.max(9, rowH * 0.62));
+                const bw = ((Number(c.montoFacturado) || 0) / maxVal) * plotW;
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = idx < 3 ? '#002147' : '#334155';
+                ctx.font = (idx < 3 ? 'bold ' : '') + '11.5px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(`#${c.posicion} ${pdfTrunc(c.cliente, 30)}`, padL - 10, ry + rowH / 2);
+
+                pdfRoundRect(ctx, padL, ry + (rowH - bh) / 2, Math.max(4, bw), bh, 4);
+                ctx.fillStyle = idx === 0 ? '#002147' : (idx < 3 ? '#1e40af' : '#3b82f6');
+                ctx.fill();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 11px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(`${CV.formatLempiras(c.montoFacturado)} (${c.porcentajeTotal.toFixed(1)}%)`, padL + Math.max(4, bw) + 8, ry + rowH / 2);
+            });
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function chartEtapasOperativasPDF(titulo, etapas) {
+            const w = 900, h = 260;
+            const { canvas, ctx } = crearCanvasCardPDF(w, h, titulo, 'Cantidad de ítems/expedientes por etapa actual del proceso');
+            const rows = (etapas || [])
+                .filter(e => (Number(e.count) || 0) > 0)
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 8);
+            if (!rows.length) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '13px "Segoe UI", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sin etapas registradas', w / 2, h / 2);
+                return canvas.toDataURL('image/png');
+            }
+
+            const colores = ['#002147', '#0f766e', '#2563eb', '#d97706', '#7c3aed', '#0891b2', '#475569', '#dc2626'];
+            const padL = 210, padR = 95, padT = 56, padB = 18;
+            const plotW = w - padL - padR;
+            const rowH = (h - padT - padB) / rows.length;
+            const maxVal = Math.max(1, ...rows.map(r => Number(r.count) || 0));
+
+            rows.forEach((e, idx) => {
+                const ry = padT + idx * rowH;
+                const bh = Math.min(15, Math.max(9, rowH * 0.62));
+                const bw = ((Number(e.count) || 0) / maxVal) * plotW;
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#1e293b';
+                ctx.font = '11.5px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(pdfTrunc(e.label, 28), padL - 10, ry + rowH / 2);
+
+                pdfRoundRect(ctx, padL, ry + (rowH - bh) / 2, Math.max(4, bw), bh, 4);
+                ctx.fillStyle = colores[idx % colores.length];
+                ctx.fill();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 11px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(`${e.count} (${(e.pct || 0).toFixed(1)}%)`, padL + Math.max(4, bw) + 8, ry + rowH / 2);
+            });
+
+            return canvas.toDataURL('image/png');
+        }
+
         async function exportarPDFEjecutivo() {
             const tab = tablerosCache || CV.calcularTablero(obtenerFiltrados(), obtenerIncidenciasFiltradas());
             if (!tab.expedientes.length) {
@@ -4378,46 +4768,155 @@
 
             const ind = tab.indicadores;
             const rk = tab.rankingClientes;
+            const fechaEmision = CV.formatearFechaCorta(new Date());
+
+            // ===== PÁGINA 1: RESUMEN EJECUTIVO VISUAL =====
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(13);
             doc.setTextColor(0, 33, 71);
             doc.text('REPORTE EJECUTIVO DE CONTROL DE VENTAS Y COTIZACIONES', pw / 2, 42, { align: 'center' });
 
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9);
+            doc.setFontSize(8.5);
             doc.setTextColor(71, 85, 105);
-            doc.text(pdfSafe(`Fecha emision: ${CV.formatearFechaCorta(new Date())} | Expedientes: ${ind.totalExpedientes} | Cotizado: ${CV.formatLempiras(ind.montoTotalCotizado)} | Facturado: ${CV.formatLempiras(ind.montoTotalFacturado)}`), pw / 2, 48, { align: 'center' });
+            doc.text(pdfSafe(`Fecha emision: ${fechaEmision} | Expedientes: ${ind.totalExpedientesUnicos || ind.totalExpedientes} | Items: ${ind.totalItems || ind.totalExpedientes} | Incidencias abiertas: ${ind.incidenciasAbiertas}`), pw / 2, 47.5, { align: 'center' });
 
+            // 4 Tarjetas KPI vectoriales
+            const kpis = [
+                { titulo: 'EXPEDIENTES', valor: String(ind.totalExpedientesUnicos || ind.totalExpedientes), sub: `${ind.totalItems || ind.totalExpedientes} items registrados`, color: [0, 33, 71] },
+                { titulo: 'TOTAL COTIZADO', valor: pdfSafe(CV.formatLempiras(ind.montoTotalCotizado)), sub: `${ind.cotAceptadas} aceptadas`, color: [30, 64, 175] },
+                { titulo: 'TOTAL FACTURADO', valor: pdfSafe(CV.formatLempiras(ind.montoTotalFacturado)), sub: `${ind.opEjecutadas} OP ejecutadas`, color: [15, 118, 110] },
+                { titulo: 'CONVERSION', valor: `${ind.tasaConversionFacturada.toFixed(1)}%`, sub: `Docs: ${ind.docsCompletos}/${ind.docsTotal} completos`, color: [217, 119, 6] }
+            ];
+            const cardGap = 3.5;
+            const cardW = (pw - 28 - cardGap * 3) / 4;
+            kpis.forEach((k, i) => {
+                const cx = 14 + i * (cardW + cardGap);
+                const cy = 52;
+                doc.setFillColor(248, 250, 252);
+                doc.setDrawColor(203, 213, 225);
+                doc.roundedRect(cx, cy, cardW, 18.5, 2, 2, 'FD');
+                doc.setFillColor(k.color[0], k.color[1], k.color[2]);
+                doc.rect(cx, cy, cardW, 2.2, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text(k.titulo, cx + cardW / 2, cy + 5.8, { align: 'center' });
+                doc.setFontSize(k.valor.length > 13 ? 8.5 : 10.5);
+                doc.setTextColor(k.color[0], k.color[1], k.color[2]);
+                doc.text(k.valor, cx + cardW / 2, cy + 11.4, { align: 'center' });
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(6.5);
+                doc.setTextColor(71, 85, 105);
+                doc.text(pdfSafe(k.sub), cx + cardW / 2, cy + 16, { align: 'center' });
+            });
+
+            // Tabla compacta de indicadores
             doc.autoTable({
-                startY: 54,
+                startY: 74,
                 margin: { top: 40, bottom: 32, left: 14, right: 14 },
                 head: [['Indicador Ejecutivo', 'Resultado', 'Detalle Operativo', 'Valor']],
                 body: [
-                    ['Expedientes Registrados', String(ind.totalExpedientes), 'Listos para OP (COMPLETO)', `${ind.docsCompletos} / ${ind.docsTotal}`],
+                    ['Expedientes / Items', `${ind.totalExpedientesUnicos || ind.totalExpedientes} / ${ind.totalItems || ind.totalExpedientes}`, 'Listos para OP (COMPLETO)', `${ind.docsCompletos} / ${ind.docsTotal}`],
                     ['Monto Total Cotizado', pdfSafe(CV.formatLempiras(ind.montoTotalCotizado)), 'OP Ejecutadas', String(ind.opEjecutadas)],
                     ['Monto Total Facturado', pdfSafe(CV.formatLempiras(ind.montoTotalFacturado)), 'Monto Ejecutado Confirmado', pdfSafe(CV.formatLempiras(ind.montoEjecutadoConfirmado))],
                     ['Conversion Facturada', `${ind.tasaConversionFacturada.toFixed(1)}%`, 'Procesos a Subsanar / Incidencias', `${ind.subsanarCount} / ${ind.incidenciasAbiertas}`],
-                    ['Cotizaciones Aceptadas', String(ind.cotAceptadas), 'Entregas Total / Parcial', `${ind.entregasTotales || 0} / ${ind.entregasParciales || 0}`]
+                    ['Cotizaciones Aceptadas', String(ind.cotAceptadas), 'Entregas Total / Parcial / Pend.', `${ind.entregasTotales || 0} / ${ind.entregasParciales || 0} / ${ind.entregasPendientes || 0}`]
                 ],
-                styles: { fontSize: 8.5, cellPadding: 2.5, fillColor: false },
+                styles: { fontSize: 7.8, cellPadding: 2, fillColor: false },
                 headStyles: { fillColor: [0, 33, 71], textColor: 255 }
             });
 
+            // Gráficos Fila 1: Estado Comercial + Estado de Entregas
+            const imgEstado = chartDonutPDF(
+                'Estado Comercial',
+                'Distribución de cotizaciones por estado actual',
+                [
+                    { label: 'Aceptada', value: ind.cotAceptadas, color: '#0f766e' },
+                    { label: 'Cotizada / seg.', value: ind.cotSeguimiento, color: '#2563eb' },
+                    { label: 'Pendiente cotizar', value: ind.cotPendientes, color: '#d97706' },
+                    { label: 'Sin respuesta', value: ind.cotSinRespuesta, color: '#64748b' },
+                    { label: 'Rechazada', value: ind.cotRechazadas, color: '#dc2626' },
+                    { label: 'Cancelada', value: ind.cotCanceladas, color: '#991b1b' }
+                ],
+                'Ítems',
+                ind.totalItems || ind.totalExpedientes
+            );
+
+            const imgEntregas = chartDonutPDF(
+                'Estado de Entregas',
+                `Doc. completa: ${ind.docsCompletos}/${ind.docsTotal} expedientes`,
+                [
+                    { label: 'Entrega Total', value: ind.entregasTotales || 0, color: '#15803d' },
+                    { label: 'Entrega Parcial', value: ind.entregasParciales || 0, color: '#d97706' },
+                    { label: 'Pendiente', value: ind.entregasPendientes || 0, color: '#64748b' }
+                ],
+                'Ítems',
+                ind.totalItems || ind.totalExpedientes
+            );
+
+            const yCharts1 = doc.lastAutoTable.finalY + 5;
+            const halfW = (pw - 32) / 2;
+            const ch1H = 59.5;
+            doc.addImage(imgEstado, 'PNG', 14, yCharts1, halfW, ch1H);
+            doc.addImage(imgEntregas, 'PNG', 14 + halfW + 4, yCharts1, halfW, ch1H);
+
+            // Gráficos Fila 2: Tipo de Cliente + Asesores
+            const imgTipos = chartBarrasTipoClientePDF('Cotizado vs. Facturado por Tipo', tab.porTipoCliente);
+            const imgAsesores = chartBarrasAsesoresPDF('Desempeño por Asesor Comercial', tab.porAsesor);
+
+            const yCharts2 = yCharts1 + ch1H + 4;
+            const ch2H = 57.5;
+            if (yCharts2 + ch2H > ph - 29) {
+                doc.addPage();
+                doc.addImage(imgTipos, 'PNG', 14, 42, halfW, ch2H);
+                doc.addImage(imgAsesores, 'PNG', 14 + halfW + 4, 42, halfW, ch2H);
+            } else {
+                doc.addImage(imgTipos, 'PNG', 14, yCharts2, halfW, ch2H);
+                doc.addImage(imgAsesores, 'PNG', 14 + halfW + 4, yCharts2, halfW, ch2H);
+            }
+
+            // ===== PÁGINA 2: RANKING DE CLIENTES Y ETAPAS OPERATIVAS =====
+            doc.addPage();
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.setTextColor(0, 33, 71);
+            doc.text('ANALISIS VISUAL DE CLIENTES Y FLUJO OPERATIVO', pw / 2, 42, { align: 'center' });
+
+            const fullW = pw - 28;
+            const imgTopCli = chartTopClientesPDF('Top 10 Clientes Facturados (Ranking Visual)', rk.top10Clientes);
+            doc.addImage(imgTopCli, 'PNG', 14, 46, fullW, 66);
+
             doc.autoTable({
-                startY: doc.lastAutoTable.finalY + 6,
+                startY: 116,
                 margin: { top: 40, bottom: 32, left: 14, right: 14 },
                 head: [['Pos.', 'Top 10 Clientes Facturados', 'Tipo', 'Ordenes', 'Facturado (L)', '% Total']],
                 body: rk.top10Clientes.map(c => [
                     `#${c.posicion}`, pdfSafe(c.cliente), pdfSafe(c.tipoCliente),
                     String(c.ordenesFacturadas), pdfSafe(CV.formatLempiras(c.montoFacturado)), `${c.porcentajeTotal.toFixed(2)}%`
                 ]),
-                styles: { fontSize: 7.5, cellPadding: 2, fillColor: false },
+                styles: { fontSize: 7.5, cellPadding: 1.9, fillColor: false },
                 headStyles: { fillColor: [0, 33, 71], textColor: 255 },
                 columnStyles: { 0: { cellWidth: 12 }, 2: { cellWidth: 30 }, 3: { cellWidth: 18, halign: 'right' }, 4: { cellWidth: 32, halign: 'right' }, 5: { cellWidth: 18, halign: 'right' } }
             });
 
+            const imgEtapas = chartEtapasOperativasPDF('Distribucion por Etapa Operativa', tab.porEtapaOperativa);
+            let yEtapas = doc.lastAutoTable.finalY + 5;
+            if (yEtapas + 54 > ph - 30) {
+                doc.addPage();
+                yEtapas = 44;
+            }
+            doc.addImage(imgEtapas, 'PNG', 14, yEtapas, fullW, 54);
+
+            // ===== PÁGINA 3+: DETALLE DE EXPEDIENTES E ITEMS =====
+            doc.addPage();
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.setTextColor(0, 33, 71);
+            doc.text('DETALLE COMPLETO DE EXPEDIENTES E ITEMS', pw / 2, 42, { align: 'center' });
+
             doc.autoTable({
-                startY: doc.lastAutoTable.finalY + 6,
+                startY: 46,
                 margin: { top: 40, bottom: 32, left: 14, right: 14 },
                 head: [['ID Exp. / Item', 'Odoo', 'Cliente', 'Estado', 'Entrega', 'OP', 'Cotizado (L)', 'Facturado (L)']],
                 body: tab.expedientes.map(e => {
