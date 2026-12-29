@@ -1,0 +1,42 @@
+name: Recordatorios Diarios de Ventas (ENAG)
+
+on:
+  schedule:
+    # Lunes a Viernes a las 8:00 a.m. hora de Honduras (America/Tegucigalpa, UTC-6)
+    - cron: '0 14 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Modo prueba (no envía correo, solo muestra el resumen en el log)'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  enviar-recordatorios:
+    name: Enviar recordatorios por correo
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias mínimas del script
+        run: npm install --no-save nodemailer@^9.0.4 firebase-admin@^13.0.0
+
+      - name: Ejecutar envío de recordatorios
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          RECORDATORIOS_DESTINATARIOS: ${{ secrets.RECORDATORIOS_DESTINATARIOS }}
+          ENVIAR_A_ASESORES: ${{ vars.ENVIAR_A_ASESORES }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+        run: node scripts/enviar_recordatorios_ventas.js
