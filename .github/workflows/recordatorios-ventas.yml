@@ -2,8 +2,8 @@ name: Recordatorios Diarios de Ventas (ENAG)
 
 on:
   schedule:
-    # Lunes a Viernes a las 8:00 a.m. hora de Honduras (America/Tegucigalpa, UTC-6)
-    - cron: '0 14 * * 1-5'
+    # Lunes a Viernes a las 7:30 a.m. hora de Honduras (America/Tegucigalpa, UTC-6)
+    - cron: '30 13 * * 1-5'
   workflow_dispatch:
     inputs:
       dry_run:

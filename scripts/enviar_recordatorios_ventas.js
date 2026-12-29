@@ -15,7 +15,7 @@
  *   SMTP_PORT                    Puerto SMTP (por defecto: 587)
  *   SMTP_USER                    Correo remitente SMTP
  *   SMTP_PASS                    Contraseña de aplicación SMTP
- *   RECORDATORIOS_DESTINATARIOS  Lista de correos destino separados por coma o punto y coma
+ *   RECORDATORIOS_DESTINATARIOS  Lista de correos destino separados por coma (por defecto: nortiz@enag.gob.hn)
  *   ENVIAR_A_ASESORES            (Opcional) "true" para agregar correos de asesores encontrados en colección usuarios
  *   VENTAS_URL                   (Opcional) Enlace al módulo (por defecto: https://sistema.enag.gob.hn/views/control_ventas.html)
  */
@@ -34,6 +34,7 @@ if (!ENGINE) {
 }
 
 const DEFAULT_VENTAS_URL = 'https://sistema.enag.gob.hn/views/control_ventas.html';
+const DEFAULT_DESTINATARIOS = 'nortiz@enag.gob.hn';
 
 function parseArgs(argv) {
     const args = {
@@ -406,7 +407,7 @@ async function main() {
         throw new Error('Faltan credenciales SMTP (SMTP_USER y/o SMTP_PASS) para enviar el correo.');
     }
 
-    const destinatariosBase = parseDestinatarios(process.env.RECORDATORIOS_DESTINATARIOS);
+    const destinatariosBase = parseDestinatarios(process.env.RECORDATORIOS_DESTINATARIOS || DEFAULT_DESTINATARIOS);
     const destinatariosAsesores = process.env.ENVIAR_A_ASESORES === 'true'
         ? resolverCorreosAsesores([...vencidas, ...hoy], usuarios)
         : [];
